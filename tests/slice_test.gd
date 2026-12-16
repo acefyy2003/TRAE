@@ -13,6 +13,7 @@ const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 const RoguePanelScene = preload("res://scenes/ui/rogue_panel.tscn")
 const TeamPanelScene = preload("res://scenes/ui/team_panel.tscn")
 const CutsceneScene = preload("res://scenes/ui/cutscene_player.tscn")
+const SaveSlotsScene = preload("res://scenes/ui/save_slots.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 const CombatRules = preload("res://rules/combat_rules.gd")
 const Settlement = preload("res://rules/settlement.gd")
@@ -45,6 +46,8 @@ func _run() -> void:
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
 	_test_save_slots()
+	await _test_save_zone_summary()
+	_test_legacy_marker()
 	await _test_world_chunks()
 	await _test_world_play()
 	await _test_quest_loop()
@@ -499,6 +502,94 @@ func _test_save_slots() -> void:
 	_assert(bool(SaveManager.slot_summary(1).get("exists", false))
 		and bool(SaveManager.slot_summary(3).get("exists", false)), "删槽 2 不影响槽 1/3")
 	_assert(SaveManager.load_meta(1) and SaveManager.load_meta(3), "槽 1/3 仍可读回")
+
+
+## 1.8：子区域要落进 meta——保存 → 读回 → 再自动保存，摘要里的区域串仍带子区域名。
+func _test_save_zone_summary() -> void:
+	_prepare_save(SLOT)
+	GameState.map_id = "map.shanhai"
+	GameState.zone_id = "qingqiu"
+	SaveManager.save_meta()
+
+	GameState.reset_new_game()
+	_assert(SaveManager.load_meta(SLOT), "带子区域的存档可读回")
+	_assert(GameState.zone_id == "qingqiu", "读档恢复子区域 id", GameState.zone_id)
+	# 读档后自动保存一次，子区域不能在这步丢掉。
+	SaveManager.save_meta()
+	var summary: Dictionary = SaveManager.slot_summary(SLOT)
+	_assert(str(summary.get("zone_id", "")) == "qingqiu"
+		and str(summary.get("zone_name_key", "")) == "zone.qingqiu.name",
+		"自动保存后摘要仍带子区域", str(summary.get("zone_id")))
+	var expected_region: String = "%s · %s" % [tr("map.shanhai.name"), tr("zone.qingqiu.name")]
+	var region_text: String = "%s · %s" % [tr(str(summary.get("region_name_key", ""))),
+		tr(str(summary.get("zone_name_key", "")))]
+	_assert(region_text == expected_region, "摘要区域串含子区域名", region_text)
+
+	# 槽位行同样显示「地图 · 子区域」。
+	var slots: Control = SaveSlotsScene.instantiate()
+	add_child(slots)
+	await get_tree().process_frame
+	var head: String = str(slots.call("_head_text", summary))
+	_assert(head.contains(expected_region), "槽位行显示地图与子区域", head)
+	slots.queue_free()
+	await get_tree().process_frame
+
+	# 旧档 meta 里没有 zone 字段：回退成只显示地图名，不报错。
+	var legacy_path: String = SaveManager.slot_path(12)
+	DirAccess.make_dir_recursive_absolute(legacy_path.get_base_dir())
+	var file: FileAccess = FileAccess.open(legacy_path, FileAccess.WRITE)
+	file.store_string(JSON.stringify({
+		"schema_version": SaveManager.SCHEMA_VERSION,
+		"meta": {"slot": 12, "map": "map.shanhai", "roster": {}, "party": [], "dex": {}},
+	}))
+	file.close()
+	var old_summary: Dictionary = SaveManager.slot_summary(12)
+	_assert(str(old_summary.get("zone_id", "x")).is_empty()
+		and str(old_summary.get("region_name_key", "")) == "map.shanhai.name",
+		"旧档缺 zone 字段时回退只显示地图名", str(old_summary.get("zone_name_key")))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(legacy_path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(legacy_path.get_base_dir()))
+
+
+## 1.8：旧档与槽 1 同时存在时也要写迁移标记，删掉槽 1 后旧档不会自己搬回来。
+func _test_legacy_marker() -> void:
+	var marker: String = SaveManager.LEGACY_MARKER
+	var legacy_path: String = SaveManager.LEGACY_FILES[0]
+	_remove_if_exists(marker)
+	_remove_if_exists(legacy_path)
+	if SaveManager.has_save(1):
+		SaveManager.delete_slot(1)
+	DirAccess.make_dir_recursive_absolute(legacy_path.get_base_dir())
+	var legacy: FileAccess = FileAccess.open(legacy_path, FileAccess.WRITE)
+	legacy.store_string(JSON.stringify({
+		"schema_version": SaveManager.SCHEMA_VERSION,
+		"meta": {"slot": 0, "map": "map.shanhai", "roster": {}, "party": [], "dex": {}},
+		"world": {"day": 1, "minute": 480.0, "weather": "clear"},
+	}))
+	legacy.close()
+	# 槽 1 已有存档：迁移不能覆盖，但必须留下“已处理”标记。
+	_prepare_save(1)
+	SaveManager.save_meta()
+	var kept: String = SaveManager._read(SaveManager.slot_path(1)).get("saved_at", "")
+	_assert(SaveManager.migrate_legacy_save() == 0, "槽 1 已存在时不迁移旧档")
+	_assert(FileAccess.file_exists(marker), "槽 1 已存在也写迁移标记")
+	_assert(str(SaveManager._read(SaveManager.slot_path(1)).get("saved_at", "")) == kept,
+		"迁移标记不覆盖槽 1 原有存档")
+	# 删掉槽 1 后再跑一次迁移：标记已写，旧档不许复活。
+	_assert(SaveManager.delete_slot(1), "可删掉槽 1")
+	_assert(SaveManager.migrate_legacy_save() == 0 and not SaveManager.has_save(1),
+		"删槽 1 后旧档不会自动复活")
+	_remove_if_exists(marker)
+	_remove_if_exists(legacy_path)
+	# 收尾：恢复槽 1，别影响后面的用例。
+	_prepare_save(1)
+	SaveManager.save_meta()
+
+
+## 删掉 user:// 下的某个文件（不存在就跳过）。
+func _remove_if_exists(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _test_world_chunks() -> void:
@@ -1341,6 +1432,34 @@ func _test_battle_ui() -> void:
 		"我方队伍面板不越出窗口、底部符纸行完整可见",
 		"panel=%s talismans=%s viewport=%s" % [str(team_rect),
 			str(talismans_label.get_global_rect()), str(get_viewport().get_visible_rect())])
+	# 1.8：符纸标签被自身宽度截断（只剩「缚灵符 ×」）。现在按文本内容给最小宽、不裁切，
+	# 两种符纸的名称与数量都要完整显示。
+	var bind_count: int = int(GameState.talismans.get("talisman.bind", 0))
+	var seal_count: int = int(GameState.talismans.get("talisman.seal", 0))
+	var expected_talismans: String = "%s ×%d  %s ×%d" % [
+		tr("talisman.bind.name"), bind_count, tr("talisman.seal.name"), seal_count,
+	]
+	_assert(talismans_label.text == expected_talismans,
+		"符纸标签是两种符纸的完整串", talismans_label.text)
+	_assert(not talismans_label.clip_text
+		and talismans_label.size.x >= talismans_label.get_minimum_size().x,
+		"符纸标签不被自身宽度截断",
+		"size=%s min=%s" % [str(talismans_label.size), str(talismans_label.get_minimum_size())])
+	_assert(talismans_label.get_global_rect().end.x <= team_rect.end.x,
+		"符纸标签不越出队伍面板", str(talismans_label.get_global_rect()))
+	# 英文下同理：切成 en 后整串仍在标签内。
+	LocaleManager.set_locale("en")
+	await get_tree().process_frame
+	_assert(talismans_label.text.contains(tr("talisman.bind.name"))
+		and talismans_label.text.contains(tr("talisman.seal.name"))
+		and talismans_label.text.contains("×%d" % bind_count)
+		and talismans_label.size.x >= talismans_label.get_minimum_size().x
+		and talismans_label.get_global_rect().end.x <= team_rect.end.x,
+		"英文下符纸串不被截断",
+		"%s / size=%s min=%s" % [talismans_label.text, str(talismans_label.size),
+			str(talismans_label.get_minimum_size())])
+	LocaleManager.set_locale("zh")
+	await get_tree().process_frame
 	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
 	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
 	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")

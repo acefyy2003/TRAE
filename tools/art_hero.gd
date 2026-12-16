@@ -121,15 +121,20 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_sleeve(img, 21, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
-	# 靴：前脚 6px、后脚 4px，跨步时前后分开，脚步比旧版长 2px；后脚压暗。
+	# 靴：靴筒 4px + 脚背前伸（后脚压暗），靴筒 51..56、脚背 57..58、靴底墨线 59；
+	# 两腿之间恒定留 3px 缝（描边吃掉 1px，中间那 1px 才是背景，腿不会糊成一块）。
 	var gait: int = clampi(step, -1, 1)
-	var tall: int = FEET_ROW - BOOT_ROW - 1
-	_rect(img, 13 - gait, BOOT_ROW + y, 4, 1, ROBE_DEEP)
-	_rect(img, 20 + gait, BOOT_ROW + y, 6, 1, ROBE_DEEP)
-	_rect(img, 13 - gait, BOOT_ROW + 1 + y, 4, tall - 1, BOOT.darkened(0.25))
-	_rect(img, 20 + gait, BOOT_ROW + 1 + y, 6, tall - 1, BOOT)
-	_hline(img, 13 - gait, 16 - gait, FEET_ROW - 1 + y, INK)
-	_hline(img, 20 + gait, 25 + gait, FEET_ROW - 1 + y, INK)
+	var sole: int = FEET_ROW - 1
+	var toe: int = 6 if gait > 0 else (4 if gait < 0 else 5)
+	_rect(img, 13, BOOT_ROW + y, 4, 1, ROBE_DEEP)
+	_rect(img, 20, BOOT_ROW + y, 4, 1, ROBE_DEEP)
+	_rect(img, 13, BOOT_ROW + 1 + y, 4, FEET_ROW - BOOT_ROW - 4, BOOT.darkened(0.25))
+	_rect(img, 20, BOOT_ROW + 1 + y, 4, FEET_ROW - BOOT_ROW - 4, BOOT)
+	# 脚背：往前伸 1~3px，靴子明显比旧版长。
+	_rect(img, 13, sole - 2 + y, 4, 2, BOOT.darkened(0.25))
+	_rect(img, 20, sole - 2 + y, toe, 2, BOOT)
+	_hline(img, 13, 16, sole + y, INK)
+	_hline(img, 20, 19 + toe, sole + y, INK)
 
 
 ## 背面：整片头发、后领、腰带结与双袖。
@@ -159,19 +164,20 @@ func _cape_side(img: Image, y: int, mode: String, index: int) -> void:
 	var bottom: int = HEM_ROW
 	for row: int in range(top, bottom + 1):
 		var t: float = float(row - top) / float(bottom - top)
-		# 上窄下宽；摆动只影响后缘，越往下越明显。
+		# 上窄下宽；摆动只影响后缘，越往下越明显。后缘收在腿前面，腿加长也不穿帮。
 		var back: int = 10 - int(round(t * 1.0)) - int(round(t * float(sway)))
 		var front: int = 18
-		back = mini(back, front - 3)
+		back = clampi(mini(back, front - 3), 4, 11)
 		_rect(img, back, row + y, front - back, 1, S_BLUE)
 		_px(img, back, row + y, AZURITE_DEEP)
 		_px(img, front - 1, row + y, S_BLUE_LIGHT)
-	# 下摆甩角：摆动大的两档多垂 2px，落在腿后缘之外，腿加长也不穿帮。
+	# 下摆甩角：后缘多垂两行、逐行收窄成一块布角，落在靴子后面。
 	if sway != 0:
-		var tail: int = clampi(8 - sway, 3, 12)
-		_px(img, tail, bottom + 1 + y, S_BLUE)
-		_px(img, tail, bottom + 2 + y, AZURITE_DEEP)
-		_px(img, tail - 1, bottom + 1 + y, AZURITE_DEEP)
+		var edge: int = clampi(9 - sway, 4, 11)
+		_rect(img, edge - 2, bottom + 1 + y, 3, 1, S_BLUE)
+		_rect(img, edge - 2, bottom + 2 + y, 2, 1, S_BLUE)
+		_px(img, edge - 2, bottom + 1 + y, AZURITE_DEEP)
+		_px(img, edge - 2, bottom + 2 + y, AZURITE_DEEP)
 	# 领口：肩后一道石青缘 + 朱砂系带。
 	_rect(img, 11, top + y, 6, 1, AZURITE_DEEP)
 	_px(img, 15, top + 1 + y, CINNABAR)
@@ -235,11 +241,11 @@ func _robe(img: Image, y: int, swing: int, back: bool) -> void:
 			_line(img, 20 + half - 4, row + y, 20 + half - 5, row + 3 + y, ROBE_SHADE)
 	if not back:
 		_vline(img, 20, WAIST_ROW + 3 + y, HEM_ROW + y, ROBE_MID)
-	# 下摆：深一档收边。
+	# 下摆：末行留住浅一档，裤脚压深（ROBE_DEEP）才读得出来是裤脚而不是靴筒。
 	_hline(img, 20 - _half_width(HEM_ROW) + 1, 20 + _half_width(HEM_ROW) - 2,
 		HEM_ROW - 1 + y, ROBE_SHADE)
 	_rect(img, 20 - _half_width(HEM_ROW) + 2, HEM_ROW + y, _half_width(HEM_ROW) * 2 - 4, 1,
-		ROBE_DEEP)
+		ROBE_SHADE)
 
 
 func _half_width(row: int) -> int:
@@ -310,9 +316,6 @@ func _boots(img: Image, y: int, step: int) -> void:
 	_rect(img, 21 + boot, BOOT_ROW + y, 5, 1, ROBE_DEEP)
 	_rect(img, 15 - boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
 	_rect(img, 21 + boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
-	# 靴筒靠内一列提亮 1px，长腿不糊成一块黑。
-	_vline(img, 16 - boot, BOOT_ROW + 2 + y, BOOT_ROW + tall - 1 + y, BOOT.lightened(0.18))
-	_vline(img, 22 + boot, BOOT_ROW + 2 + y, BOOT_ROW + tall - 1 + y, BOOT.lightened(0.18))
 	_hline(img, 15 - boot, 19 - boot, FEET_ROW - 1 + y, INK)
 	_hline(img, 21 + boot, 25 + boot, FEET_ROW - 1 + y, INK)
 

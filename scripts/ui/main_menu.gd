@@ -60,6 +60,7 @@ func _start_new_game(slot: int) -> void:
 	WorldClock.paused = false
 	GameState.pending_clock_reset = true
 	GameState.map_id = "map.shanhai"
+	GameState.zone_id = "qingqiu"
 	GameState.player_pos = Vector2(300.0, 110.0)
 	GameState.party.clear()
 	for species_id: String in STARTER_CREATURES:

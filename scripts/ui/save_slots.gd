@@ -23,7 +23,13 @@ signal menu_requested()
 @onready var _close_button: Button = $Panel/Margin/VBox/Actions/Close
 
 var _mode: String = MODE_LOAD
-var _confirm: ConfirmationDialog
+## 删除 / 覆盖确认弹窗：自绘居中弹窗（标题栏 + 纸底正文 + 确认/取消）。
+## 不再用 AcceptDialog：它的标题与关闭按钮会浮在槽位列表上，正文还会透出下层。
+var _confirm_layer: Control
+var _confirm_title: Label
+var _confirm_body: Label
+var _confirm_ok: Button
+var _confirm_cancel: Button
 var _pending_action: String = ""
 var _pending_slot: int = 0
 
@@ -31,15 +37,114 @@ var _pending_slot: int = 0
 func _ready() -> void:
 	_close_button.pressed.connect(close_panel)
 	_menu_button.pressed.connect(func() -> void: menu_requested.emit())
-	_confirm = ConfirmationDialog.new()
-	_confirm.theme = InkTheme.theme()
-	_confirm.ok_button_text = tr("ui.common.confirm")
-	_confirm.cancel_button_text = tr("ui.common.cancel")
-	_confirm.confirmed.connect(_on_confirmed)
-	add_child(_confirm)
-	InkTheme.style_secondary(_confirm.get_cancel_button())
+	_build_confirm_dialog()
 	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_if_open())
 	close_panel()
+
+
+## 确认弹窗骨架：全屏压暗层 + 居中的纸纹弹窗，标题与红色关闭按钮在弹窗自己的标题栏里。
+## 弹窗整体略低于屏幕正中，避免压住槽位 1 那一行。
+func _build_confirm_dialog() -> void:
+	_confirm_layer = Control.new()
+	_confirm_layer.name = "Confirm"
+	_confirm_layer.visible = false
+	_confirm_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_confirm_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_confirm_layer)
+
+	var dim: ColorRect = ColorRect.new()
+	dim.name = "Dim"
+	dim.color = Color(0.05, 0.06, 0.05, 0.55)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_confirm_layer.add_child(dim)
+
+	# 居中容器整体下移 90px（中心下移 45px），让弹窗顶边落在槽位 1 下方。
+	var center: CenterContainer = CenterContainer.new()
+	center.name = "Center"
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.offset_top = 90.0
+	center.offset_bottom = 90.0
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_confirm_layer.add_child(center)
+
+	# 弹窗本体：主题里的 panel 是宣纸纹理，实底不透明，下层列表透不出来。
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Panel"
+	panel.custom_minimum_size = Vector2(720.0, 0.0)
+	center.add_child(panel)
+
+	var margin: MarginContainer = MarginContainer.new()
+	margin.name = "Margin"
+	for side: String in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	panel.add_child(margin)
+
+	var box: VBoxContainer = VBoxContainer.new()
+	box.name = "VBox"
+	box.add_theme_constant_override("separation", 12)
+	margin.add_child(box)
+
+	# 标题栏：标题左、朱砂关闭按钮右，都在弹窗内部。
+	var bar: HBoxContainer = HBoxContainer.new()
+	bar.name = "TitleBar"
+	bar.add_theme_constant_override("separation", 12)
+	box.add_child(bar)
+
+	_confirm_title = Label.new()
+	_confirm_title.name = "Title"
+	_confirm_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_confirm_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bar.add_child(_confirm_title)
+
+	var close_button: Button = Button.new()
+	close_button.name = "Close"
+	close_button.text = "X"
+	close_button.custom_minimum_size = Vector2(52.0, 44.0)
+	close_button.pressed.connect(_dismiss_confirm)
+	bar.add_child(close_button)
+
+	# 标题栏与正文之间的墨线，让标题栏有明确的边界。
+	var rule: ColorRect = ColorRect.new()
+	rule.name = "Rule"
+	rule.color = InkPalette.ink_alpha(0.35)
+	rule.custom_minimum_size = Vector2(0.0, 2.0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(rule)
+
+	_confirm_body = Label.new()
+	_confirm_body.name = "Body"
+	_confirm_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm_body.custom_minimum_size = Vector2(0.0, 56.0)
+	box.add_child(_confirm_body)
+
+	var actions: HBoxContainer = HBoxContainer.new()
+	actions.name = "Actions"
+	actions.alignment = BoxContainer.ALIGNMENT_END
+	actions.add_theme_constant_override("separation", 12)
+	box.add_child(actions)
+
+	_confirm_cancel = Button.new()
+	_confirm_cancel.name = "Cancel"
+	_confirm_cancel.pressed.connect(_dismiss_confirm)
+	InkTheme.style_secondary(_confirm_cancel)
+	actions.add_child(_confirm_cancel)
+
+	_confirm_ok = Button.new()
+	_confirm_ok.name = "OK"
+	_confirm_ok.pressed.connect(_on_confirm_pressed)
+	actions.add_child(_confirm_ok)
+
+	_refresh_confirm_text()
+
+
+## 弹窗按钮文案（跟界面语言走）。
+func _refresh_confirm_text() -> void:
+	if _confirm_ok == null:
+		return
+	_confirm_ok.text = tr("ui.common.confirm")
+	_confirm_cancel.text = tr("ui.common.cancel")
 
 
 func is_open() -> bool:
@@ -56,14 +161,16 @@ func open_panel(mode: String = MODE_LOAD) -> void:
 func close_panel() -> void:
 	_pending_action = ""
 	_pending_slot = 0
+	if _confirm_layer != null:
+		_confirm_layer.visible = false
 	visible = false
 
 
-## Esc 关闭面板（确认框打开时交给确认框自己处理）。
+## Esc 关闭面板（确认弹窗打开时交给弹窗自己处理）。
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if _confirm != null and _confirm.visible:
+	if _confirm_layer != null and _confirm_layer.visible:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		close_panel()
@@ -76,6 +183,7 @@ func refresh() -> void:
 	_close_button.text = tr("ui.common.close")
 	_menu_button.text = tr("ui.world.menu")
 	_menu_button.visible = _mode == MODE_MANAGE
+	_refresh_confirm_text()
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -133,19 +241,32 @@ func _build_actions(slot: int, exists: bool) -> Control:
 	return actions
 
 
-## 第一行：保存时间 · 区域。
+## 第一行：保存时间 · 地图 · 子区域（旧档没有子区域时只显示地图）。
 func _head_text(summary: Dictionary) -> String:
 	var saved_at: String = str(summary.get("saved_at", ""))
 	if saved_at.is_empty():
 		saved_at = tr("ui.saves.unknown_time")
+	var parts: PackedStringArray = PackedStringArray([saved_at])
+	var region: String = _region_text(summary)
+	if not region.is_empty():
+		parts.append(region)
+	return " · ".join(parts)
+
+
+## 区域串：「山海大荒 · 青丘」（英文同理）。子区域缺失时回退成只显示地图名。
+func _region_text(summary: Dictionary) -> String:
+	var parts: PackedStringArray = PackedStringArray()
 	var region: String = str(summary.get("region_name_key", ""))
 	if not region.is_empty():
-		region = tr(region)
+		parts.append(tr(region))
 	elif not str(summary.get("region_id", "")).is_empty():
-		region = str(summary.get("region_id", ""))
-	if region.is_empty():
-		return saved_at
-	return "%s · %s" % [saved_at, region]
+		parts.append(str(summary.get("region_id", "")))
+	var zone: String = str(summary.get("zone_name_key", ""))
+	if not zone.is_empty():
+		parts.append(tr(zone))
+	elif not str(summary.get("zone_id", "")).is_empty():
+		parts.append(str(summary.get("zone_id", "")))
+	return " · ".join(parts)
 
 
 ## 第二行：游玩时长 · 队伍。
@@ -221,13 +342,27 @@ func _on_delete_pressed(slot: int) -> void:
 		tr("ui.saves.confirm_delete_body").format({"n": slot}))
 
 
+## 删除与覆盖两种动作共用同一个弹窗，只是标题与正文不同。
 func _request_confirm(action: String, slot: int, title: String, body: String) -> void:
 	_pending_action = action
 	_pending_slot = slot
-	_confirm.title = title
-	_confirm.dialog_text = body
-	# 主题字号是 28，弹框要留够宽高，否则正文被裁。
-	_confirm.popup_centered(Vector2i(560, 220))
+	_confirm_title.text = title
+	_confirm_body.text = body
+	_confirm_layer.visible = true
+	_confirm_layer.move_to_front()
+
+
+## 关闭按钮与取消按钮都走这里：只收起弹窗，不动存档。
+func _dismiss_confirm() -> void:
+	_pending_action = ""
+	_pending_slot = 0
+	if _confirm_layer != null:
+		_confirm_layer.visible = false
+
+
+func _on_confirm_pressed() -> void:
+	_confirm_layer.visible = false
+	_on_confirmed()
 
 
 func _on_confirmed() -> void:

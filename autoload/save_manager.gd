@@ -130,6 +130,8 @@ func slot_summary(slot: int) -> Dictionary:
 		"saved_at_unix": 0,
 		"region_id": "",
 		"region_name_key": "",
+		"zone_id": "",
+		"zone_name_key": "",
 		"play_time": 0.0,
 		"party_size": 0,
 		"party_max_level": 0,
@@ -151,6 +153,10 @@ func slot_summary(slot: int) -> Dictionary:
 	summary["migrated"] = bool(data.get(MIGRATED_KEY, false))
 	summary["region_id"] = str(meta.get("map", ""))
 	summary["region_name_key"] = str(DataRegistry.get_map(str(meta.get("map", ""))).get("name_key", ""))
+	# 1.8：子区域（meta.zone，旧档没有这个字段，这里留空只显示地图名）。
+	summary["zone_id"] = str(meta.get("zone", ""))
+	summary["zone_name_key"] = str(DataRegistry.get_zone(
+		str(meta.get("map", "")), str(meta.get("zone", ""))).get("name_key", ""))
 	summary["play_time"] = float(meta.get("play_time", 0.0))
 	var roster: Dictionary = meta.get("roster", {})
 	var party: Array = meta.get("party", [])
@@ -199,11 +205,10 @@ func delete_slot(slot: int) -> bool:
 
 
 ## 旧单存档自动迁移进槽 1：槽 1 为空且没迁移过时才做，旧文件保留。
+## 槽 1 已有存档时不覆盖，但也算“处理过”，照样写标记，避免玩家删掉槽 1 后旧档又自动复活。
 ## 返回迁移到的槽位号（没迁移返回 0）。
 func migrate_legacy_save() -> int:
 	if FileAccess.file_exists(LEGACY_MARKER):
-		return 0
-	if has_save(1):
 		return 0
 	var source: String = ""
 	for path: String in LEGACY_FILES:
@@ -211,6 +216,9 @@ func migrate_legacy_save() -> int:
 			source = path
 			break
 	if source.is_empty():
+		return 0
+	if has_save(1):
+		_write_legacy_marker(source)
 		return 0
 	var payload: Variant = _read(source)
 	if typeof(payload) != TYPE_DICTIONARY:
@@ -225,11 +233,17 @@ func migrate_legacy_save() -> int:
 	data["saved_at_unix"] = int(Time.get_unix_time_from_system())
 	if not _write(slot_path(slot), data):
 		return 0
+	_write_legacy_marker(source)
+	return slot
+
+
+## 写迁移标记：内容是处理过的旧档路径，只为“已处理过”留痕。
+func _write_legacy_marker(source: String) -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_ROOT)
 	var marker: FileAccess = FileAccess.open(LEGACY_MARKER, FileAccess.WRITE)
 	if marker != null:
-		marker.store_string(str(source))
+		marker.store_string(source)
 		marker.close()
-	return slot
 
 
 ## 本地时间文本，形如 2026-12-16 21:40。

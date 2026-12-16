@@ -8,6 +8,8 @@ const MAX_PARTY := 3
 var slot: int = 0
 var play_time: float = 0.0
 var map_id: String = ""
+## 当前子区域 id（地图 zones 里的 id，如 qingqiu）。存档 meta 里写作 zone。
+var zone_id: String = ""
 var player_pos: Vector2 = Vector2.ZERO
 ## 出战队伍：存的是灵兽个体 id（roster 的键），不是物种 id。
 var party: Array[String] = []
@@ -34,6 +36,7 @@ func reset_new_game() -> void:
 	slot = 0
 	play_time = 0.0
 	map_id = ""
+	zone_id = ""
 	player_pos = Vector2.ZERO
 	party = []
 	box = []
@@ -212,6 +215,7 @@ func to_dict() -> Dictionary:
 		"slot": slot,
 		"play_time": play_time,
 		"map": map_id,
+		"zone": zone_id,
 		"pos": [player_pos.x, player_pos.y],
 		"party": party,
 		"box": box,
@@ -230,6 +234,8 @@ func from_dict(data: Dictionary) -> void:
 	slot = int(data.get("slot", 0))
 	play_time = float(data.get("play_time", 0.0))
 	map_id = str(data.get("map", ""))
+	# 旧档没有 zone 字段：留空，界面只显示区域名。
+	zone_id = str(data.get("zone", ""))
 	var pos: Array = data.get("pos", [0.0, 0.0])
 	player_pos = Vector2(float(pos[0]), float(pos[1]))
 	party.assign(data.get("party", []))

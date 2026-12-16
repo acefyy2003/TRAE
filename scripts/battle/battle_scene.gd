@@ -22,8 +22,8 @@ const ELEMENT_GLYPHS := {
 @onready var _enemy_rows: VBoxContainer = $EnemyPanel/Margin/VBox/Team
 @onready var _player_title: Label = $PlayerPanel/Margin/VBox/Title
 @onready var _player_rows: VBoxContainer = $PlayerPanel/Margin/VBox/Team
-@onready var _spirit_text: Label = $PlayerPanel/Margin/VBox/Footer/SpiritText
-@onready var _player_spirit: ProgressBar = $PlayerPanel/Margin/VBox/Footer/Spirit
+@onready var _spirit_text: Label = $PlayerPanel/Margin/VBox/Footer/SpiritRow/SpiritText
+@onready var _player_spirit: ProgressBar = $PlayerPanel/Margin/VBox/Footer/SpiritRow/Spirit
 @onready var _talisman_label: Label = $PlayerPanel/Margin/VBox/Footer/Talismans
 @onready var _command_panel: PanelContainer = $CommandPanel
 @onready var _command_title: Label = $CommandPanel/Margin/VBox/Title
@@ -72,6 +72,8 @@ func _ready() -> void:
 	_talisman_draw.drawn.connect(_on_talisman_drawn)
 	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
+	# 1.8：符纸行独占页脚第二行，字号收到 20，两种符纸的中英文全串都能一行排下。
+	_talisman_label.add_theme_font_size_override("font_size", InkTheme.font_px(10))
 	_refresh_static_text()
 	# 战斗里也保留白袍道士：在玩家面板右侧立一个像素版的自己，并切到战斗姿势。
 	# 1.5.2：缩到 2×（64×96），整幅立在“我方队伍”面板内的右侧留白带里，
@@ -301,10 +303,21 @@ func _refresh_hud() -> void:
 		tr("ui.battle.spirit_pool"), controller.player_spirit, controller.player_spirit_max,
 	]
 	_talisman_label.text = _talisman_text()
-	# 1.7：底部改成“灵力池 + 灵力条 + 符纸”一行，宽度不够时按省略号裁切，悬停看全称。
+	# 1.8：符纸标签不再裁切，改成按文本内容算出最小宽，保证多符串（缚灵符 ×N 镇灵符 ×M）
+	# 与英文全串都完整显示；换语言后重新量一次。
+	_talisman_label.custom_minimum_size.x = _text_width(_talisman_label)
 	_spirit_text.tooltip_text = _spirit_text.text
 	_talisman_label.tooltip_text = _talisman_label.text
 	_switch_button.disabled = _switchable_count() <= 0
+
+
+## 某标签当前字体下的文本像素宽（向上取整），用于按内容给最小宽。
+func _text_width(label: Label) -> float:
+	var font: Font = label.get_theme_font("font")
+	var font_size: int = label.get_theme_font_size("font_size")
+	if font == null:
+		return 0.0
+	return ceilf(font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 
 ## 队伍行：名字 + 血条 + 状态，出战的加箭头并高亮。

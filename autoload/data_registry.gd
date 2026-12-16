@@ -204,6 +204,18 @@ func get_map(id: String) -> Dictionary:
 	return get_entry("map", id)
 
 
+## 地图下的子区域（zone）条目；地图或区域对不上时返回空字典。
+func get_zone(map_id: String, zone_id: String) -> Dictionary:
+	if zone_id.is_empty():
+		return {}
+	for entry: Variant in get_map(map_id).get("zones", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		if str(entry.get("id", "")) == zone_id:
+			return entry
+	return {}
+
+
 func get_encounter(id: String) -> Dictionary:
 	return get_entry("encounter", id)
 

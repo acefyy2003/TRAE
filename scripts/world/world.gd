@@ -460,6 +460,8 @@ func _update_zone(force: bool) -> void:
 		return
 	_current_zone_id = zone_id
 	GameState.map_id = _map_id()
+	# 1.8：子区域也要落进存档 meta，否则读档再自动保存后摘要只剩地图名。
+	GameState.zone_id = zone_id
 	_stream_zones(zone_id)
 	_update_portal()
 	_update_rogue_entry()
