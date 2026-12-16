@@ -632,6 +632,37 @@ func _test_world_chunks() -> void:
 				await get_tree().physics_frame
 			_assert(occluder.modulate.a > 0.98, "离开后遮挡物恢复不透明",
 				str(occluder.modulate.a))
+		# 1.3：树、石头、房屋、围栏逐项验证遮挡与恢复。
+		for target_kind: String in [WorldProp.KIND_PINE, WorldProp.KIND_BROADLEAF,
+				WorldProp.KIND_ROCK, WorldProp.KIND_HOUSE, WorldProp.KIND_FENCE]:
+			var target: WorldProp = null
+			for prop: Node in world.props_in_sort_root():
+				var candidate: WorldProp = prop
+				if candidate.kind == target_kind:
+					target = candidate
+					break
+			if target == null:
+				_assert(false, "遮挡验证缺少道具：" + target_kind)
+				continue
+			player.position = target.position + Vector2(0.0, -6.0)
+			for step: int in 16:
+				world.call("_update_occlusion")
+				await get_tree().physics_frame
+			_assert(target.modulate.a < 0.9, "遮挡半透明：" + target_kind,
+				str(target.modulate.a))
+			player.position = target.position + Vector2(0.0, 96.0)
+			for step: int in 16:
+				world.call("_update_occlusion")
+				await get_tree().physics_frame
+			_assert(target.modulate.a > 0.98, "遮挡恢复：" + target_kind,
+				str(target.modulate.a))
+		# 1.3：高台布局随区域变化（青丘与幽都的台面位置不同）。
+		var other_terrain: ZoneTerrain = world.terrain_for("youdu")
+		if other_terrain != null:
+			_assert(terrain.plateau_rects()[0].position != other_terrain.plateau_rects()[0].position,
+				"高台布局按区变化",
+				"%s vs %s" % [str(terrain.plateau_rects()[0].position),
+					str(other_terrain.plateau_rects()[0].position)])
 		world.set_physics_process(true)
 
 	# 首只保底（1.2 降级）：第一场不再强制毕方，连遇两场没抓到才保底。
@@ -857,6 +888,15 @@ func _test_battle_ui() -> void:
 	_assert(battle.controller.enemy_team.size() == 2, "界面支持多只敌人")
 	_assert(battle.get_node("PlayerPanel/Margin/VBox/Team").get_child_count() == 3, "玩家队伍行 3 行")
 	_assert(battle.get_node("EnemyPanel/Margin/VBox/Team").get_child_count() == 2, "敌人队伍行 2 行")
+	# 1.3：战斗立绘切到白袍道士的战斗姿势，队伍行用灵兽 PNG 立绘。
+	var portrait: PlayerArt = battle.get_node("PlayerPanel/PlayerPortrait")
+	_assert(portrait.is_battle(), "战斗立绘切到战斗姿势")
+	var portrait_sprite: AnimatedSprite2D = portrait.sprite_node()
+	_assert(portrait_sprite != null
+		and portrait_sprite.sprite_frames.get_frame_count("battle") == 3, "战斗立绘用 3 帧 PNG")
+	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
+	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
+	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")
 
 	var attack_button: Button = battle.get_node("CommandPanel/Margin/VBox/Grid/AttackButton")
 	var log_label: RichTextLabel = battle.get_node("LogPanel/Margin/Log")

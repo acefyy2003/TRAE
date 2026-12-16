@@ -200,15 +200,26 @@ func _bake_creatures() -> void:
 		icon.setup(species_id)
 		_viewport.add_child(icon)
 		await get_tree().process_frame
-		var frames: Array = []
+		# 先拍两帧，再按两帧的并集裁掉透明边，让图标在小尺寸下也别显得太小。
+		var shots: Array[Image] = []
+		var union: Rect2i = Rect2i()
 		for index: int in 2:
 			icon.idle_frame = index
 			icon.queue_redraw()
-			var rel: String = "creature/%s_idle_%d.png" % [
-				species_id.trim_prefix("creature."), index]
-			_save(await _capture(), rel)
-			frames.append(rel)
-		data[species_id] = frames
+			var img: Image = await _capture()
+			shots.append(img)
+			var used: Rect2i = img.get_used_rect()
+			if used.size.x > 0 and used.size.y > 0:
+				union = used if union.size.x <= 0 else union.merge(used)
 		icon.queue_free()
 		await get_tree().process_frame
+		if union.size.x <= 0 or union.size.y <= 0:
+			continue
+		var frames: Array = []
+		for index: int in shots.size():
+			var rel: String = "creature/%s_idle_%d.png" % [
+				species_id.trim_prefix("creature."), index]
+			_save(shots[index].get_region(union), rel)
+			frames.append(rel)
+		data[species_id] = frames
 	_manifest["creature"] = data

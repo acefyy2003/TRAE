@@ -370,6 +370,7 @@ func _button(text_value: String, handler: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = text_value
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_size_override("font_size", InkTheme.font_px(11))
+	# 特训 / 技能解锁与正文同号，避免关键信息看不清。
+	button.add_theme_font_size_override("font_size", InkTheme.font_px(13))
 	button.pressed.connect(handler)
 	return button

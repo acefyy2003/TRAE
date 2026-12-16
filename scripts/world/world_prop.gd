@@ -75,9 +75,9 @@ func has_sprite() -> bool:
 	return _sprite != null
 
 
-## 会挡住角色的物件：树、房、石、山神龛。围栏与灌木太矮，不算遮挡。
+## 会挡住角色的物件：树、房、石、山神龛，以及木栏（1.3 起也参与遮挡）。
 func is_occluder() -> bool:
-	return kind in [KIND_PINE, KIND_BROADLEAF, KIND_HOUSE, KIND_ROCK, KIND_SHRINE]
+	return kind in [KIND_PINE, KIND_BROADLEAF, KIND_HOUSE, KIND_ROCK, KIND_SHRINE, KIND_FENCE]
 
 
 ## 世界坐标下的视觉包围盒，遮挡判定用。

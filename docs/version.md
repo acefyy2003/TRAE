@@ -8,7 +8,7 @@
 | 版本串 | `4.7.2.stable.official.ed1daf0bf` |
 | 渲染后端 | `gl_compatibility`（Compatibility / OpenGL） |
 | 脚本 | GDScript |
-| 窗口基准 | 640×360 逻辑分辨率，`viewport` 拉伸 + `keep` 宽高比 |
+| 窗口基准 | 1280×720 逻辑分辨率，`canvas_items` 拉伸 + `keep` 宽高比（1920×1080 下 UI 等比放大） |
 | 像素 | 2D 变换与顶点对齐像素，Canvas 纹理默认最近邻 |
 
 ## 升级规则

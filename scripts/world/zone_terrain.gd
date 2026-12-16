@@ -14,6 +14,16 @@ const PLATEAU_LAYOUTS := [
 	{"plateau": [620, 900, 300, 240], "ramp": [722, 1140, 96, 96]},
 	{"plateau": [120, 1800, 300, 240], "ramp": [222, 2040, 96, 96]},
 ]
+## 1.3：每个区把整组高台平移一段，布局随区域变化，不再五个区同一位置。
+## 平移量避开各区 NPC 站位与传送点。
+const REGION_SHIFTS := {
+	"qingqiu": [0, 0],
+	"shanhai": [0, 0],
+	"youdu": [30, -260],
+	"guixu": [-40, 220],
+	"kunlun": [60, -120],
+	"danxue": [-60, 300],
+}
 const WATER_RECT := [150, 760, 200, 150]
 ## 这些区域的水面是熔浆（丹穴），只影响配色。
 const HAZARD_REGIONS := ["danxue"]
@@ -38,14 +48,32 @@ func setup(region_id: String, zone_size: Vector2) -> void:
 	_hazard = HAZARD_REGIONS.has(region)
 	_plateaus.clear()
 	_ramps.clear()
+	var shift: Vector2 = _region_shift(region_id)
 	for layout: Dictionary in PLATEAU_LAYOUTS:
-		_plateaus.append(_rect_from(layout.get("plateau", [0, 0, 0, 0]), zone_size))
-		_ramps.append(_rect_from(layout.get("ramp", [0, 0, 0, 0]), zone_size))
+		var plateau: Rect2 = _rect_from(layout.get("plateau", [0, 0, 0, 0]), zone_size)
+		var ramp: Rect2 = _rect_from(layout.get("ramp", [0, 0, 0, 0]), zone_size)
+		plateau.position = _clamp_position(plateau.position + shift, zone_size)
+		ramp.position = _clamp_position(ramp.position + shift, zone_size)
+		_plateaus.append(plateau)
+		_ramps.append(ramp)
 	_water = _rect_from(WATER_RECT, zone_size)
 	name = "Terrain"
 	_build_water_body()
 	_build_cliffs()
 	queue_redraw()
+
+
+## 区域对应的整组高台偏移，未知区域不偏移。
+func _region_shift(region_id: String) -> Vector2:
+	var raw: Array = REGION_SHIFTS.get(region_id.trim_prefix("zone."), [0, 0])
+	return Vector2(float(raw[0]), float(raw[1]))
+
+
+func _clamp_position(point: Vector2, zone_size: Vector2) -> Vector2:
+	return Vector2(
+		clampf(point.x, 24.0, maxf(zone_size.x - 24.0, 24.0)),
+		clampf(point.y, 24.0, maxf(zone_size.y - 24.0, 24.0)),
+	)
 
 
 func _rect_from(raw: Array, zone_size: Vector2) -> Rect2:

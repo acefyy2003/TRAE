@@ -73,13 +73,14 @@ func _ready() -> void:
 	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
 	_refresh_static_text()
-	# 战斗里也保留白袍道士：在玩家面板右侧立一个缩小版的自己。
+	# 战斗里也保留白袍道士：在玩家面板右侧立一个缩小版的自己，并切到战斗姿势。
 	var portrait: PlayerArt = PlayerArt.new()
 	portrait.name = "PlayerPortrait"
 	portrait.position = Vector2(498.0, 132.0)
 	portrait.scale = Vector2(1.25, 1.25)
 	$PlayerPanel.add_child(portrait)
 	portrait.set_state("down", false)
+	portrait.set_battle(true)
 
 
 ## 由世界场景调用：payload = {members: [{creature_id, level}], tier, weather, phase}
@@ -342,13 +343,21 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBo
 	bar.value = float(unit.hp)
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(128.0, 20.0)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# 血条固定宽度，剩余空间全给状态文字，避免两者互相挤压。
+	bar.size_flags_horizontal = Control.SIZE_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(bar)
 
 	var status: Label = Label.new()
 	status.text = "-" if unit.statuses.is_empty() else ", ".join(unit.status_names())
+	status.tooltip_text = status.text
+	status.custom_minimum_size = Vector2(96.0, 0.0)
+	# 状态多时裁切并加省略号，绝不压到血条上。
+	status.clip_text = true
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(status)
 
 	if unit.is_down():

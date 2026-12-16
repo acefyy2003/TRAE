@@ -191,6 +191,11 @@ func battle_frame_count() -> int:
 	return BATTLE_FRAMES
 
 
+## 是否处于战斗姿势（战斗场景与自检用）。
+func is_battle() -> bool:
+	return _battle
+
+
 ## 有 PNG 序列帧时返回 AnimatedSprite2D，自检用。
 func sprite_node() -> AnimatedSprite2D:
 	return _sprite
