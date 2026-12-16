@@ -10,13 +10,34 @@
     {
       "id": "s1",
       "objectives": [
-        { "type": "dex", "creature": "creature.baize", "count": 1 }
+        {
+          "type": "dex",
+          "creature": "creature.baize",
+          "count": 1
+        }
       ],
       "dialogue": "dialogue.dex_baize",
       "next": ""
     }
   ],
   "rewards": [
-    { "type": "currency", "id": "", "n": 150 }
+    {
+      "type": "item",
+      "id": "item.herb",
+      "n": 2,
+      "text_key": "ui.reward.item"
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 150,
+      "text_key": "ui.reward.currency"
+    },
+    {
+      "type": "unlock",
+      "id": "unlock.weather_forecast",
+      "n": 1,
+      "text_key": "ui.reward.unlock"
+    }
   ]
 }

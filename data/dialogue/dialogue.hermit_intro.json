@@ -20,12 +20,19 @@
         {
           "text_key": "dlg.choice.accept",
           "next": "n3",
-          "action": { "type": "start_quest", "id": "quest.first_bind" }
+          "action": {
+            "type": "start_quest",
+            "id": "quest.first_bind"
+          }
         },
         {
           "text_key": "dlg.choice.later",
           "next": "",
-          "action": {}
+          "action": {
+            "type": "set_flag",
+            "id": "hermit_postponed",
+            "value": true
+          }
         }
       ]
     },
@@ -34,7 +41,19 @@
       "speaker": "npc.hermit",
       "text_key": "dlg.hermit_accept",
       "next": "",
-      "choices": []
+      "choices": [],
+      "actions": [
+        {
+          "type": "give_item",
+          "id": "item.herb",
+          "n": 1
+        },
+        {
+          "type": "set_flag",
+          "id": "hermit_quest_given",
+          "value": true
+        }
+      ]
     }
   ]
 }

@@ -8,11 +8,30 @@
   "effects": [
     {
       "stat": "def",
-      "mode": "percent",
-      "value": 4
+      "mode": "flat",
+      "value": 6
     }
   ],
   "tags": [
-    "kunlun_guard"
-  ]
+    "guard",
+    "earth"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 200
+      },
+      {
+        "currency": 450
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "def",
+        "mode": "flat",
+        "value": 2
+      }
+    ]
+  }
 }

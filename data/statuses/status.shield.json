@@ -4,15 +4,13 @@
   "stack_max": 1,
   "tick": "none",
   "modifiers": [
-    {
-      "stat": "def",
-      "mode": "percent",
-      "value": 50
-    }
+    { "stat": "def", "mode": "percent", "value": 50 }
   ],
-  "dispel": [
-    "pierce"
-  ],
+  "dispel": ["pierce"],
   "element": "earth",
-  "absorb_percent": 50
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": { "ratio": 0.1, "tags": ["physical"] }
+  }
 }

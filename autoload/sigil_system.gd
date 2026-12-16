@@ -107,6 +107,7 @@ func effects(instance_id: String) -> Array:
 				var entry: Dictionary = effect.duplicate()
 				entry["source"] = sigil_id
 				result.append(entry)
+		_append_upgrade_effects(sigil_id, result)
 	for bonus: Dictionary in active_set_bonuses(instance_id):
 		for effect: Variant in bonus.get("effects", []):
 			if typeof(effect) == TYPE_DICTIONARY:
@@ -137,3 +138,115 @@ func validate(instance_id: String) -> Dictionary:
 	if equipped(instance_id).size() > max_slots():
 		problems.append("over_capacity")
 	return {"ok": problems.is_empty(), "problems": problems}
+
+
+## 契印强化：把 upgrade.effects_per_level 按 (等级-1) 次累加进效果列表。
+func _append_upgrade_effects(sigil_id: String, result: Array) -> void:
+	var upgrade: Dictionary = DataRegistry.get_sigil(sigil_id).get("upgrade", {})
+	var step_effects: Variant = upgrade.get("effects_per_level", [])
+	if typeof(step_effects) != TYPE_ARRAY:
+		return
+	var steps: int = GameState.sigil_level(sigil_id) - 1
+	if steps <= 0:
+		return
+	for _index: int in steps:
+		for effect: Variant in step_effects:
+			if typeof(effect) != TYPE_DICTIONARY:
+				continue
+			var entry: Dictionary = effect.duplicate()
+			entry["source"] = "%s+%d" % [sigil_id, GameState.sigil_level(sigil_id)]
+			result.append(entry)
+
+
+func sigil_level(sigil_id: String) -> int:
+	return GameState.sigil_level(sigil_id)
+
+
+## 强化一枚契印。返回 {ok, reason, level, cost}
+func upgrade_sigil(sigil_id: String) -> Dictionary:
+	var sigil: Dictionary = DataRegistry.get_sigil(sigil_id)
+	if sigil.is_empty():
+		return {"ok": false, "reason": "sigil_missing", "level": 0, "cost": 0}
+	var upgrade: Variant = sigil.get("upgrade", {})
+	if typeof(upgrade) != TYPE_DICTIONARY or upgrade.is_empty():
+		return {"ok": false, "reason": "no_upgrade", "level": sigil_level(sigil_id), "cost": 0}
+	var level: int = sigil_level(sigil_id)
+	var max_level: int = int(upgrade.get("max_level", 1))
+	if level >= max_level:
+		return {"ok": false, "reason": "max_level", "level": level, "cost": 0}
+	var costs: Array = upgrade.get("cost_per_level", [])
+	var cost_index: int = mini(level - 1, maxi(0, costs.size() - 1))
+	var cost: int = 0
+	if not costs.is_empty() and typeof(costs[cost_index]) == TYPE_DICTIONARY:
+		cost = int(costs[cost_index].get("currency", 0))
+	if GameState.currency < cost:
+		return {"ok": false, "reason": "not_enough_currency", "level": level, "cost": cost}
+	GameState.currency -= cost
+	GameState.set_sigil_level(sigil_id, level + 1)
+	EventBus.sigil_upgraded.emit(sigil_id, level + 1)
+	return {"ok": true, "reason": "", "level": level + 1, "cost": cost}
+
+
+## 铸造前置检查。返回 {ok, reason, missing:[{type,id,n}]}
+func can_craft(recipe_id: String) -> Dictionary:
+	var recipe: Dictionary = DataRegistry.get_sigil_recipe(recipe_id)
+	if recipe.is_empty():
+		return {"ok": false, "reason": "recipe_missing", "missing": []}
+	var unlock_flag: String = str(recipe.get("unlock_flag", ""))
+	if not unlock_flag.is_empty():
+		var unlocks: Dictionary = GameState.flags.get("unlocks", {})
+		if not bool(unlocks.get(unlock_flag, false)):
+			return {"ok": false, "reason": "locked", "missing": []}
+	var missing: Array = []
+	for input: Variant in recipe.get("inputs", []):
+		if typeof(input) != TYPE_DICTIONARY:
+			continue
+		var owned: int = _owned_amount(str(input.get("type", "")), str(input.get("id", "")))
+		var need: int = int(input.get("n", 1))
+		if owned < need:
+			missing.append({"type": str(input.get("type", "")), "id": str(input.get("id", "")), "n": need - owned})
+	var cost: int = int(recipe.get("cost", {}).get("currency", 0))
+	if GameState.currency < cost:
+		missing.append({"type": "currency", "id": "", "n": cost - GameState.currency})
+	return {"ok": missing.is_empty(), "reason": "" if missing.is_empty() else "missing_materials", "missing": missing}
+
+
+func _owned_amount(entry_type: String, entry_id: String) -> int:
+	match entry_type:
+		"talisman":
+			return int(GameState.talismans.get(entry_id, 0))
+		"item", "sigil":
+			return int(GameState.items.get(entry_id, 0))
+		_:
+			return 0
+
+
+## 铸造。材料与货币在开始时扣除，成功率 <1 时失败不退（手续费语义）。
+## 返回 {ok, reason, output, output_n}
+func craft(recipe_id: String) -> Dictionary:
+	var check: Dictionary = can_craft(recipe_id)
+	if not bool(check.get("ok", false)):
+		return {"ok": false, "reason": str(check.get("reason", "")), "output": "", "output_n": 0}
+	var recipe: Dictionary = DataRegistry.get_sigil_recipe(recipe_id)
+	for input: Variant in recipe.get("inputs", []):
+		if typeof(input) != TYPE_DICTIONARY:
+			continue
+		_consume(str(input.get("type", "")), str(input.get("id", "")), int(input.get("n", 1)))
+	GameState.currency -= int(recipe.get("cost", {}).get("currency", 0))
+	var success_rate: float = float(recipe.get("success_rate", 1.0))
+	if randf() > success_rate:
+		EventBus.sigil_crafted.emit(recipe_id, false)
+		return {"ok": false, "reason": "failed_roll", "output": "", "output_n": 0}
+	var output_id: String = str(recipe.get("output", ""))
+	var output_n: int = int(recipe.get("output_n", 1))
+	GameState.add_item(output_id, output_n)
+	EventBus.sigil_crafted.emit(recipe_id, true)
+	return {"ok": true, "reason": "", "output": output_id, "output_n": output_n}
+
+
+func _consume(entry_type: String, entry_id: String, amount: int) -> void:
+	match entry_type:
+		"talisman":
+			GameState.talismans[entry_id] = maxi(0, int(GameState.talismans.get(entry_id, 0)) - amount)
+		"item", "sigil":
+			GameState.items[entry_id] = maxi(0, int(GameState.items.get(entry_id, 0)) - amount)

@@ -9,7 +9,18 @@
       "speaker": "npc.hermit",
       "text_key": "dlg.dex_baize_report",
       "next": "",
-      "choices": []
+      "choices": [],
+      "actions": [
+        {
+          "type": "add_currency",
+          "n": 20
+        },
+        {
+          "type": "set_flag",
+          "id": "dex_baize_reported",
+          "value": true
+        }
+      ]
     }
   ]
 }

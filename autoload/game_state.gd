@@ -16,6 +16,8 @@ var box: Array[String] = []
 ## 灵兽个体表：instance_id -> {species, level, exp, skills, affinity, sigils, evolved}
 var roster: Dictionary = {}
 var talismans: Dictionary = {}          # talisman_id -> 数量
+## 契印强化等级：sigil_id -> level（默认 1）。
+var sigil_levels: Dictionary = {}
 var items: Dictionary = {}              # item_id -> 数量
 var currency: int = 0
 var dex: Dictionary = {}                # species_id -> {seen,caught,count}
@@ -35,6 +37,7 @@ func reset_new_game() -> void:
 	box = []
 	roster = {}
 	talismans = {}
+	sigil_levels = {}
 	items = {}
 	currency = 0
 	dex = {}
@@ -71,6 +74,15 @@ func consume_talisman(talisman_id: String, amount: int = 1) -> bool:
 		return false
 	talismans[talisman_id] = owned - amount
 	return true
+
+
+## 契印强化等级，默认 1。
+func sigil_level(sigil_id: String) -> int:
+	return int(sigil_levels.get(sigil_id, 1))
+
+
+func set_sigil_level(sigil_id: String, level: int) -> void:
+	sigil_levels[sigil_id] = maxi(1, level)
 
 
 func add_item(item_id: String, amount: int = 1) -> void:
@@ -202,6 +214,7 @@ func to_dict() -> Dictionary:
 		"box": box,
 		"roster": roster,
 		"talismans": talismans,
+		"sigil_levels": sigil_levels,
 		"items": items,
 		"currency": currency,
 		"dex": dex,
@@ -220,6 +233,7 @@ func from_dict(data: Dictionary) -> void:
 	box.assign(data.get("box", []))
 	roster = data.get("roster", {})
 	talismans = data.get("talismans", {})
+	sigil_levels = data.get("sigil_levels", {})
 	items = data.get("items", {})
 	currency = int(data.get("currency", 0))
 	dex = data.get("dex", {})

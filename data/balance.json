@@ -14,7 +14,10 @@
   },
   "damage": {
     "level_scale": 0.03,
-    "random_range": [0.85, 1.0]
+    "random_range": [
+      0.85,
+      1.0
+    ]
   },
   "growth": {
     "exp_curve": "quadratic",
@@ -30,8 +33,14 @@
   "party": {
     "max_active": 3,
     "max_bench": 18,
-    "switch_cost": { "spirit": 1 },
-    "first_slot_bonus": { "stat": "hp", "mode": "percent", "value": 5 }
+    "switch_cost": {
+      "spirit": 1
+    },
+    "first_slot_bonus": {
+      "stat": "hp",
+      "mode": "percent",
+      "value": 5
+    }
   },
   "meta": {
     "level_cap": 60,
@@ -40,7 +49,13 @@
     "affinity_max": 100,
     "affinity_per_capture": 5,
     "skill_upgrade_max": 5,
-    "skill_upgrade_cost": [1, 2, 4, 7, 11],
+    "skill_upgrade_cost": [
+      1,
+      2,
+      4,
+      7,
+      11
+    ],
     "sigil_slots": 3
   },
   "weather_time": {
@@ -54,5 +69,18 @@
     "defeat_keep_ratio": 0.3,
     "exp_per_node": 30,
     "currency_per_node": 40
+  },
+  "combat": {
+    "hit_clamp": [
+      5,
+      100
+    ],
+    "evasion_cap": 50,
+    "crit_chance_base": 5,
+    "crit_chance_cap": 60,
+    "crit_mult_default": 1.5,
+    "crit_mult_cap": 3.0,
+    "resist_cap": 0.8,
+    "reflect_cap": 0.5
   }
 }

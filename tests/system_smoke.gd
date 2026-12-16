@@ -15,6 +15,8 @@ func _ready() -> void:
 	_check_dialogue_and_quest()
 	_check_rogue_run()
 	_check_weather_time()
+	_check_v3_1_fields()
+	_check_shop_and_sigil_interfaces()
 	_check_save_round_trip()
 	_check_migration()
 	print("== %d 项检查，%d 项失败 ==" % [_checks, _failures])
@@ -165,6 +167,69 @@ func _check_weather_time() -> void:
 		is_equal_approx(WorldClock.encounter_multiplier(), float(fog_data.get("encounter_weight_mult", 1.0))),
 		str(WorldClock.encounter_multiplier()))
 
+
+func _check_v3_1_fields() -> void:
+	# 状态 / 被动 flags
+	var entangle: Dictionary = DataRegistry.get_status("status.entangle")
+	var entangle_flags: Dictionary = entangle.get("flags", {})
+	_check("flags.status_skip_turn", bool(entangle_flags.get("skip_turn", false)) == true, str(entangle_flags))
+	var stone_ward: Dictionary = DataRegistry.get_passive("passive.stone_ward")
+	var ward_flags: Dictionary = stone_ward.get("flags", {})
+	var ward_reflect: Dictionary = ward_flags.get("reflect", {})
+	_check("flags.passive_reflect", is_equal_approx(float(ward_reflect.get("ratio", 0)), 0.2), str(ward_reflect))
+	var rage: Dictionary = DataRegistry.get_passive("passive.berserk_rage")
+	_check("flags.passive_force_target", str(rage.get("flags", {}).get("force_target", "")) == "random_enemy")
+
+	# 命中 / 暴击 / 抗性
+	var flame: Dictionary = DataRegistry.get_skill("skill.flame_breath")
+	var crit: Dictionary = flame.get("crit", {})
+	_check("combat.skill_crit", int(crit.get("chance", 0)) == 8 and is_equal_approx(float(crit.get("mult", 0)), 1.6), str(crit))
+	var baize: Dictionary = DataRegistry.get_creature("creature.baize")
+	var resist: Dictionary = baize.get("defense", {}).get("resist", {})
+	_check("combat.creature_resist", is_equal_approx(float(resist.get("physical", 0)), 0.15), str(resist))
+	var combat_rules: Dictionary = DataRegistry.balance_section("combat")
+	_check("combat.balance", combat_rules.has("crit_mult_default") and combat_rules.has("resist_cap"))
+
+	# 任务奖励：exp / unlock
+	var target: String = GameState.party[0]
+	var exp_before: int = int(GameState.instance(target).get("level", 1)) * 10000 + int(GameState.instance(target).get("exp", 0))
+	QuestManager._apply_reward({"type": "exp", "id": "", "n": 120, "scope": "party"})
+	var exp_after: int = int(GameState.instance(target).get("level", 1)) * 10000 + int(GameState.instance(target).get("exp", 0))
+	_check("reward.exp", exp_after > exp_before)
+	QuestManager._apply_reward({"type": "unlock", "id": "unlock.weather_forecast", "n": 1})
+	_check("reward.unlock", bool(GameState.flags.get("unlocks", {}).get("unlock.weather_forecast", false)))
+
+	# 对话节点动作
+	var currency_before: int = GameState.currency
+	var started: Dictionary = DialogueRunner.start("dialogue.dex_baize")
+	_check("dialogue.node_actions", bool(started.get("ok", false)) and GameState.currency == currency_before + 20, str(GameState.currency - currency_before))
+	_check("dialogue.node_flag", bool(GameState.flags.get("dex_baize_reported", false)))
+	DialogueRunner.end()
+
+
+
+func _check_shop_and_sigil_interfaces() -> void:
+	var shop: Dictionary = DataRegistry.get_shop("shop.kunlun_hermit")
+	_check("shop.data", shop.get("items", []).size() == 4, "items=%d" % shop.get("items", []).size())
+
+	GameState.currency = 2000
+	var def_before: float = float(SigilSystem.stat_totals(GameState.party[1]).get("def", {}).get("flat", 0.0))
+	var upgrade: Dictionary = SigilSystem.upgrade_sigil("sigil.kunlun_guard_1")
+	_check("sigil.upgrade", bool(upgrade.get("ok", false)) and int(upgrade.get("level", 0)) == 2, str(upgrade))
+	_check("sigil.upgrade_level", GameState.sigil_level("sigil.kunlun_guard_1") == 2)
+	var def_after: float = float(SigilSystem.stat_totals(GameState.party[1]).get("def", {}).get("flat", 0.0))
+	_check("sigil.upgrade_effect", is_equal_approx(def_after - def_before, 2.0), "%s -> %s" % [def_before, def_after])
+
+	var blocked: Dictionary = SigilSystem.can_craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft_locked_by_materials", bool(blocked.get("ok", true)) == false, str(blocked.get("missing", [])))
+	GameState.add_item("item.sigil_shard", 3)
+	var ready: Dictionary = SigilSystem.can_craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft_ready", bool(ready.get("ok", false)), str(ready))
+	var sigil_before: int = int(GameState.items.get("sigil.kunlun_guard_1", 0))
+	var crafted: Dictionary = SigilSystem.craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft", bool(crafted.get("ok", false)) and int(GameState.items.get("sigil.kunlun_guard_1", 0)) == sigil_before + 1, str(crafted))
+	_check("sigil.craft_consumes", int(GameState.items.get("item.sigil_shard", 0)) == 0)
+	_check("save.has_sigil_levels", GameState.to_dict().has("sigil_levels"))
 
 func _check_save_round_trip() -> void:
 	GameState.slot = 77

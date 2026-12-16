@@ -5,12 +5,18 @@
   "type": "main",
   "chain": "chain.kunlun",
   "giver": "npc.hermit",
-  "prereq": ["quest.first_bind"],
+  "prereq": [
+    "quest.first_bind"
+  ],
   "stages": [
     {
       "id": "s1",
       "objectives": [
-        { "type": "reach", "map": "map.kunlun", "count": 1 }
+        {
+          "type": "reach",
+          "map": "map.kunlun",
+          "count": 1
+        }
       ],
       "dialogue": "",
       "next": "s2"
@@ -18,8 +24,16 @@
     {
       "id": "s2",
       "objectives": [
-        { "type": "capture", "creature": "creature.qiongqi", "count": 1 },
-        { "type": "talisman", "id": "talisman.bind", "count": 2 }
+        {
+          "type": "capture",
+          "creature": "creature.qiongqi",
+          "count": 1
+        },
+        {
+          "type": "talisman",
+          "id": "talisman.bind",
+          "count": 2
+        }
       ],
       "dialogue": "",
       "next": "s3"
@@ -27,14 +41,41 @@
     {
       "id": "s3",
       "objectives": [
-        { "type": "talk", "npc": "npc.hermit", "count": 1 }
+        {
+          "type": "talk",
+          "npc": "npc.hermit",
+          "count": 1
+        }
       ],
       "dialogue": "dialogue.hermit_report",
       "next": ""
     }
   ],
   "rewards": [
-    { "type": "talisman", "id": "talisman.seal", "n": 2 },
-    { "type": "currency", "id": "", "n": 300 }
+    {
+      "type": "talisman",
+      "id": "talisman.seal",
+      "n": 2,
+      "text_key": "ui.reward.talisman"
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.kunlun_guard_3",
+      "n": 1,
+      "text_key": "ui.reward.sigil"
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 300,
+      "text_key": "ui.reward.currency"
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 300,
+      "scope": "party",
+      "text_key": "ui.reward.exp"
+    }
   ]
 }

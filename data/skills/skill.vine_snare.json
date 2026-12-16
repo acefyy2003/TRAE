@@ -6,11 +6,23 @@
   "category": "physical",
   "power": 32,
   "accuracy": 100,
-  "cost": { "spirit": 2 },
+  "cost": {
+    "spirit": 2
+  },
   "priority": 0,
   "target": "single",
   "effects": [
-    { "type": "status", "id": "status.entangle", "chance": 40, "turns": 2 }
+    {
+      "type": "status",
+      "id": "status.entangle",
+      "chance": 40,
+      "turns": 2
+    }
   ],
-  "fx": "fx.vine_snare"
+  "fx": "fx.vine_snare",
+  "crit": {
+    "chance": 5,
+    "mult": 1.5
+  },
+  "hit_tags": []
 }
