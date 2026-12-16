@@ -1,30 +1,31 @@
 extends "res://tools/bake_pixel_sample_v2.gd"
-## 1.6：40×64 成年比例像素小人（约 5.5~6 头身），四方向行走 6 帧 / 待机 4 帧 / 战斗 3 帧。
+## 1.8：40×64 成年比例像素小人（约 6 头身），四方向行走 6 帧 / 待机 4 帧 / 战斗 3 帧。
 ## 由 tools/bake_pixel_assets.gd 调用；只负责把图形画进 Image，描边由调用方统一加。
 ## 画法仍是 1× 像素网格逐点绘制：硬边、无抗锯齿、有限水墨色板。
 ## 行高基准（脚底在第 60 行，帧内留 4 行给影子/贴地）：
-##   发顶 8 / 头顶 11 / 眉 13 / 眼 14 / 嘴 16 / 颈 20 / 肩 22 / 腰 33 / 腰带 34 / 摆 54 / 靴 55
+##   冠顶 4 / 发顶 6 / 眉 8 / 眼 10 / 嘴 12 / 下巴 14 / 颈 15 / 肩 17 / 腰 30 / 腰带 31 / 摆 52 / 靴 53
+## 头（发顶 6 到下巴 14）9px、本体墨迹 4→59 共 56px、连描边实测 58px，约 6.2 头身；衣摆与腿都拉长，不再是 Q 版大头。
 
 const W := 40
 const H := 64
 const ANCHOR := Vector2i(20, 60)
 
-const CROWN_ROW := 8
-const HEAD_TOP := 11
-const BROW_ROW := 12
-const EYE_ROW := 14
-const MOUTH_ROW := 16
-const HEAD_BOTTOM := 19
-const NECK_ROW := 20
-const SHOULDER_ROW := 22
-const WAIST_ROW := 33
-const BELT_ROW := 34
-const HEM_ROW := 54
-const BOOT_ROW := 55
+const CROWN_ROW := 4
+const HEAD_TOP := 6
+const BROW_ROW := 8
+const EYE_ROW := 10
+const MOUTH_ROW := 12
+const HEAD_BOTTOM := 14
+const NECK_ROW := 15
+const SHOULDER_ROW := 17
+const WAIST_ROW := 30
+const BELT_ROW := 31
+const HEM_ROW := 52
+const BOOT_ROW := 53
 const FEET_ROW := 60
 
-## 每套脸的头部宽度：脸型 w=5/6/7 → 9/10/11 像素。
-const HEAD_WIDTHS := {5: 9, 6: 10, 7: 11}
+## 每套脸的头部宽度：脸型 w=5/6/7 → 8/9/10 像素（头收窄才读得出 6 头身）。
+const HEAD_WIDTHS := {5: 8, 6: 9, 7: 10}
 
 
 ## 画一帧。face 为空时用主角默认（道冠、细眉、窄眼、无须）。
@@ -66,13 +67,16 @@ func _draw_front(img: Image, y: int, step: int, swing: int, face: Dictionary,
 		mode: String, index: int) -> void:
 	var arm_lift: int = [0, -7, -3][index] if mode == "battle" else 0
 	_robe(img, y + 0, swing, false)
-	# 交领：石青缘 V 字，两行斜下收进腰带。
-	_px(img, 16, SHOULDER_ROW + y, AZURITE)
-	_px(img, 17, SHOULDER_ROW + 1 + y, AZURITE)
-	_px(img, 23, SHOULDER_ROW + y, AZURITE)
-	_px(img, 22, SHOULDER_ROW + 1 + y, AZURITE)
-	_px(img, 19, SHOULDER_ROW + 2 + y, AZURITE)
-	_px(img, 20, SHOULDER_ROW + 2 + y, AZURITE)
+	# 交领：石青缘 V 字，从肩沿胸一路斜收到腰带上沿。
+	var v_top: int = SHOULDER_ROW + 1
+	var v_bottom: int = BELT_ROW - 2
+	for row: int in range(v_top, v_bottom + 1):
+		var t: float = float(row - v_top) / float(maxi(1, v_bottom - v_top))
+		var inset: int = int(round(t * 3.0))
+		_px(img, 16 + inset, row + y, AZURITE)
+		_px(img, 23 - inset, row + y, AZURITE)
+	_px(img, 17, v_top + y, AZURITE_DEEP)
+	_px(img, 22, v_top + y, AZURITE_DEEP)
 	_belt(img, y)
 	# 双袖：以肩为轴，袖口前后摆；战斗时右袖抬起画符。
 	var lswing: int = swing
@@ -90,9 +94,13 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	var lift: int = [0, -7, -3][index] if mode == "battle" else 0
 	# 1.7：披风先落在身后，随步态三档摆动；身体再压在上面。
 	_cape_side(img, y, mode, index)
-	# 袍身：侧面加宽到腰 8 / 摆 10，背线直、腹线略鼓，不再像纸片人。
+	# 袍身：侧面腰 8 / 裙摆 10 / 下摆 12，背线直、腹线略鼓，不再是纸片人。
 	for row: int in range(SHOULDER_ROW, HEM_ROW + 1):
-		var half: int = 5 if row <= WAIST_ROW else 6
+		var half: int = 5
+		if row > WAIST_ROW:
+			half = 6
+		if row > HEM_ROW - 8:
+			half = 7
 		var left: int = 20 - half + 1
 		_rect(img, left, row + y, half * 2 - 2, 1, ROBE)
 		if (row - SHOULDER_ROW) % 3 == 0:
@@ -107,8 +115,9 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
 	# 靴：前后各一只，靠内的一只压暗。
-	_rect(img, 13 + clampi(step, -1, 1), BOOT_ROW + y, 4, 5, BOOT)
-	_rect(img, 20 - clampi(step, -1, 1), BOOT_ROW + y, 4, 5, BOOT.darkened(0.25))
+	_rect(img, 13 + clampi(step, -1, 1), BOOT_ROW + y, 4, FEET_ROW - BOOT_ROW, BOOT)
+	_rect(img, 20 - clampi(step, -1, 1), BOOT_ROW + y, 4, FEET_ROW - BOOT_ROW,
+		BOOT.darkened(0.25))
 
 
 ## 背面：整片头发、后领、腰带结与双袖。
@@ -243,7 +252,7 @@ func _belt(img: Image, y: int) -> void:
 	_px(img, 19, BELT_ROW + 6 + y, AZURITE_DEEP)
 
 
-## 一只窄袖：4px 袖管 + 内缘墨线缝 + 2px 手；lift 为负时抬臂。
+## 一只窄袖：5px 袖管 + 内缘墨线缝 + 2px 手；袖口正落在腰带上沿，lift 为负时抬臂。
 func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
 		tone: Color = ROBE) -> void:
 	var sx: int = x + shift
@@ -256,13 +265,13 @@ func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
 		_px(img, sx + (6 if side > 0 else 1), sy + 6, SKIN)
 		_px(img, sx + (6 if side > 0 else 1), sy + 7, SKIN_SHADE)
 		return
-	_rect(img, sx, sy, 5, 10, tone)
+	_rect(img, sx, sy, 5, 11, tone)
 	# 内缘墨线缝：袖与袍之间一道 1px 墨线，读成两只手臂而不是一块白。
-	_vline(img, sx + (4 if side < 0 else 0), sy, sy + 8, ROBE_DEEP if tone != ROBE else INK_MID)
-	_hline(img, sx, sx + 4, sy + 9, ROBE_SHADE)
-	# 袖口与手。
-	_rect(img, sx + (1 if side < 0 else 1), sy + 10, 3, 2, SKIN)
-	_px(img, sx + (1 if side < 0 else 3), sy + 11, SKIN_SHADE)
+	_vline(img, sx + (4 if side < 0 else 0), sy, sy + 9, ROBE_DEEP if tone != ROBE else INK_MID)
+	_hline(img, sx, sx + 4, sy + 10, ROBE_SHADE)
+	# 袖口与手：手停在腰带上方一格，不悬空也不压腰带。
+	_rect(img, sx + 1, sy + 11, 3, 2, SKIN)
+	_px(img, sx + (1 if side < 0 else 3), sy + 12, SKIN_SHADE)
 
 
 ## 颈与领口阴影。
@@ -272,14 +281,15 @@ func _neck(img: Image, y: int, face: Dictionary) -> void:
 	_hline(img, 18, 21, NECK_ROW + 2 + y, shade)
 
 
-## 靴：接触帧前后各错 1px，靴底一行压深。
+## 靴：从衣摆到脚底共 7px 长腿，两靴之间只留 1px 缝；接触帧前后各错 1px，靴底一行压深。
 func _boots(img: Image, y: int, step: int) -> void:
 	var boot: int = clampi(step, -1, 1)
-	_rect(img, 14 - boot, BOOT_ROW + y, 5, FEET_ROW - BOOT_ROW, BOOT)
-	_rect(img, 21 + boot, BOOT_ROW + y, 5, FEET_ROW - BOOT_ROW, BOOT)
-	_hline(img, 14 - boot, 18 - boot, FEET_ROW - 1 + y, INK)
+	var tall: int = FEET_ROW - BOOT_ROW
+	_rect(img, 15 - boot, BOOT_ROW + y, 5, tall, BOOT)
+	_rect(img, 21 + boot, BOOT_ROW + y, 5, tall, BOOT)
+	_hline(img, 15 - boot, 19 - boot, FEET_ROW - 1 + y, INK)
 	_hline(img, 21 + boot, 25 + boot, FEET_ROW - 1 + y, INK)
-	_px(img, 14 - boot, BOOT_ROW + y, ROBE_DEEP)
+	_px(img, 15 - boot, BOOT_ROW + y, ROBE_DEEP)
 	_px(img, 21 + boot, BOOT_ROW + y, ROBE_DEEP)
 
 
@@ -336,8 +346,8 @@ func _head_front(img: Image, y: int, face: Dictionary) -> void:
 		_:
 			_hline(img, ex0, ex0 + 1, EYE_ROW + y, INK)
 			_hline(img, ex1 - 1, ex1, EYE_ROW + y, INK)
-	# 鼻影一笔、唇线一笔。
-	_px(img, 20, EYE_ROW + 2 + y, shade)
+	# 鼻影一笔（眼下一行）、唇线一笔（再下一行），不糊在一起。
+	_px(img, 20, EYE_ROW + 1 + y, shade)
 	_hline(img, 19, 20, MOUTH_ROW + y, shade)
 	# 胡须。
 	match str(face.get("beard", "none")):
@@ -403,7 +413,7 @@ func _head_side(img: Image, y: int, face: Dictionary) -> void:
 	_rect(img, left, HEAD_TOP + y, fw - 1, HEAD_BOTTOM - HEAD_TOP, skin)
 	_rect(img, left + 1, HEAD_BOTTOM + y, fw - 3, 1, skin)
 	# 1.7：侧面补发量——后脑 3px 发团垂到颈后，头顶加发帽，侧看不再是一条黑边。
-	_rect(img, left - 2, HEAD_TOP + 1 + y, 3, HEAD_BOTTOM - HEAD_TOP + 2, hair)
+	_rect(img, left - 2, HEAD_TOP + 1 + y, 3, HEAD_BOTTOM - HEAD_TOP + 1, hair)
 	_rect(img, left, HEAD_TOP + y, fw - 1, 1, hair)
 	_px(img, left - 2, HEAD_TOP + 2 + y, HAIR_LIGHT)
 	_px(img, left - 1, NECK_ROW + y, hair)

@@ -87,7 +87,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="PlayerPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
@@ -95,20 +95,35 @@ text = "team"
 
 [node name="Team" type="VBoxContainer" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Footer" type="HBoxContainer" parent="PlayerPanel/Margin/VBox"]
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SpiritText" type="Label" parent="PlayerPanel/Margin/VBox"]
+[node name="SpiritText" type="Label" parent="PlayerPanel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
 text = "spirit"
 
-[node name="Spirit" type="ProgressBar" parent="PlayerPanel/Margin/VBox"]
+[node name="Spirit" type="ProgressBar" parent="PlayerPanel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(44, 12)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 max_value = 1.0
 value = 1.0
 show_percentage = false
 
-[node name="Talismans" type="Label" parent="PlayerPanel/Margin/VBox"]
+[node name="Talismans" type="Label" parent="PlayerPanel/Margin/VBox/Footer"]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
+size_flags_horizontal = 8
+clip_text = true
+text_overrun_behavior = 3
 text = "-"
 
 [node name="CommandPanel" type="PanelContainer" parent="."]

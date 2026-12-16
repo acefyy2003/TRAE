@@ -77,6 +77,7 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _sub_viewport: SubViewport = $WorldView/SubViewport
 ## 主角外观：白袍道士，四方向行走动画。
 @onready var _player_art: PlayerArt = $WorldView/SubViewport/YSortWorld/Player/Art
+@onready var _info_panel: Panel = $HUD/Root/InfoPanel
 @onready var _time_label: Label = $HUD/Root/Time
 @onready var _weather_label: Label = $HUD/Root/Weather
 @onready var _region_label: Label = $HUD/Root/Region
@@ -542,6 +543,8 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash(zone_id) + 20260101
 	var reserved: Array[Rect2] = _reserved_rects(zone, rect)
+	# 台面固定布景只避 NPC 站位（台面上的石头不会走 _find_prop_spot）。
+	var npc_squares: Array[Rect2] = _npc_squares(zone)
 	var placed: Array[Rect2] = []
 	var nodes: Array[Node2D] = []
 	var terrain: Variant = _terrains.get(zone_id)
@@ -554,7 +557,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 
 	# 高台场景：每块高台上都有房子、围栏、树、石与神龛，台面不是空的。
 	if terrain != null:
-		_build_plateau_scenes(terrain, zone_id, rng, placed, nodes)
+		_build_plateau_scenes(terrain, zone_id, rng, npc_squares, placed, nodes)
 
 	var houses: Array[Vector2] = []
 	for index: int in 3:
@@ -614,7 +617,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 
 ## 每块高台的布景：房子 + 围栏 + 树 + 石 + 灌木 + 山神龛，位置按台面比例摆放。
 func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNumberGenerator,
-		placed: Array[Rect2], nodes: Array[Node2D]) -> void:
+		reserved: Array[Rect2], placed: Array[Rect2], nodes: Array[Node2D]) -> void:
 	var index: int = 0
 	for plateau: Rect2 in terrain.plateau_rects():
 		# 房屋在台面北半部，避开正对台阶的走廊。
@@ -641,8 +644,14 @@ func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNum
 			nodes.append(tree)
 			placed.append(Rect2(tree.position - Vector2(36.0, 36.0), Vector2(72.0, 72.0)))
 		for spot: Vector2 in [Vector2(0.62, 0.62), Vector2(0.34, 0.86)]:
+			# 固定落点若压到 NPC 站位（昆仑铁匠正好落在 0.34/0.86 这块石头上），
+			# 把石头挪到最近的空位，NPC 保持原地；找不到空位只跳过这一块石头。
+			var point: Vector2 = _nudge_clear_spot(plateau.position + plateau.size * spot,
+				plateau, reserved, placed, 44.0)
+			if point == Vector2.INF:
+				continue
 			var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true, rng.randi_range(0, 3))
-			rock.position = plateau.position + plateau.size * spot
+			rock.position = point
 			nodes.append(rock)
 			placed.append(Rect2(rock.position - Vector2(24.0, 24.0), Vector2(48.0, 48.0)))
 		for spot: Vector2 in [Vector2(0.44, 0.14), Vector2(0.72, 0.48), Vector2(0.2, 0.5)]:
@@ -655,6 +664,27 @@ func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNum
 		nodes.append(shrine)
 		placed.append(Rect2(shrine.position - Vector2(40.0, 40.0), Vector2(80.0, 80.0)))
 		index += 1
+
+
+## 台面落点被 NPC 站位或已放道具占住时，按由近到远的半径找最近空位；找不到返回 Vector2.INF。
+func _nudge_clear_spot(base: Vector2, bounds: Rect2, reserved: Array[Rect2],
+		placed: Array[Rect2], clearance: float) -> Vector2:
+	if bounds.has_point(base) and _spot_free(base, reserved, placed, clearance):
+		return base
+	for radius: float in [96.0, 168.0, 240.0]:
+		var best: Vector2 = Vector2.INF
+		var best_distance: float = INF
+		for step: int in 12:
+			var point: Vector2 = base + Vector2.from_angle(TAU * float(step) / 12.0) * radius
+			if not bounds.has_point(point) or not _spot_free(point, reserved, placed, clearance):
+				continue
+			var distance: float = base.distance_to(point)
+			if distance < best_distance:
+				best_distance = distance
+				best = point
+		if best != Vector2.INF:
+			return best
+	return Vector2.INF
 
 
 func _make_prop(kind: String, zone_id: String, variant: float, horizontal: bool,
@@ -699,6 +729,13 @@ func _reserved_rects(zone: Dictionary, rect: Rect2) -> Array[Rect2]:
 	reserved.append(_square(WorldScale.v(Vector2(float(spawn[0]), float(spawn[1]))), 180.0))
 	reserved.append(_square(Vector2(rect.end.x - PORTAL_MARGIN, rect.position.y + 1024.0), 140.0))
 	reserved.append(_square(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 512.0), 70.0))
+	reserved.append_array(_npc_squares(zone))
+	return reserved
+
+
+## 本区 NPC 站位方块：随机道具与高台固定布景都要避开，别把人压在石头/树下面。
+func _npc_squares(zone: Dictionary) -> Array[Rect2]:
+	var squares: Array[Rect2] = []
 	var npc_table: Dictionary = DataRegistry.get_table("npc")
 	var zone_id: String = str(zone.get("id", ""))
 	for npc_id: String in npc_table:
@@ -709,8 +746,8 @@ func _reserved_rects(zone: Dictionary, rect: Rect2) -> Array[Rect2]:
 		if placement.is_empty():
 			continue
 		var raw: Array = placement.get("pos", [0, 0])
-		reserved.append(_square(WorldScale.v(Vector2(float(raw[0]), float(raw[1]))), 140.0))
-	return reserved
+		squares.append(_square(WorldScale.v(Vector2(float(raw[0]), float(raw[1]))), 140.0))
+	return squares
 
 
 func _square(center: Vector2, size: float) -> Rect2:
@@ -2023,6 +2060,22 @@ func _refresh_hud() -> void:
 		"caught": _caught_count(),
 	})
 	_refresh_tracker()
+	_fit_info_panel()
+
+
+## 左上信息面板宽度：原来固定到 x=560，最长的一行只到 388，右侧空了 172px。
+## 现在按最长一行文字 + 左右各 12px 内边距收边；任务/语言变长时自动放宽，
+## 上限停在右侧入口按钮左边（按钮左边界 1128，留 24px 间距），文字不折行也不压按钮。
+func _fit_info_panel() -> void:
+	var content_right: float = 0.0
+	for label: Label in [_time_label, _weather_label, _region_label, _dex_label, _tracker_label]:
+		if label.text.is_empty():
+			continue
+		content_right = maxf(content_right, label.position.x + label.get_minimum_size().x)
+	var pad: float = 12.0
+	var width: float = content_right + pad - _info_panel.position.x
+	var limit: float = _save_button.position.x - 24.0 - _info_panel.position.x
+	_info_panel.size.x = clampf(width, 160.0, limit)
 
 
 func _refresh_tracker() -> void:

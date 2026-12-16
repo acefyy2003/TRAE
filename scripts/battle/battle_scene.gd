@@ -22,9 +22,9 @@ const ELEMENT_GLYPHS := {
 @onready var _enemy_rows: VBoxContainer = $EnemyPanel/Margin/VBox/Team
 @onready var _player_title: Label = $PlayerPanel/Margin/VBox/Title
 @onready var _player_rows: VBoxContainer = $PlayerPanel/Margin/VBox/Team
-@onready var _spirit_text: Label = $PlayerPanel/Margin/VBox/SpiritText
-@onready var _player_spirit: ProgressBar = $PlayerPanel/Margin/VBox/Spirit
-@onready var _talisman_label: Label = $PlayerPanel/Margin/VBox/Talismans
+@onready var _spirit_text: Label = $PlayerPanel/Margin/VBox/Footer/SpiritText
+@onready var _player_spirit: ProgressBar = $PlayerPanel/Margin/VBox/Footer/Spirit
+@onready var _talisman_label: Label = $PlayerPanel/Margin/VBox/Footer/Talismans
 @onready var _command_panel: PanelContainer = $CommandPanel
 @onready var _command_title: Label = $CommandPanel/Margin/VBox/Title
 @onready var _attack_button: Button = $CommandPanel/Margin/VBox/Grid/AttackButton
@@ -301,6 +301,9 @@ func _refresh_hud() -> void:
 		tr("ui.battle.spirit_pool"), controller.player_spirit, controller.player_spirit_max,
 	]
 	_talisman_label.text = _talisman_text()
+	# 1.7：底部改成“灵力池 + 灵力条 + 符纸”一行，宽度不够时按省略号裁切，悬停看全称。
+	_spirit_text.tooltip_text = _spirit_text.text
+	_talisman_label.tooltip_text = _talisman_label.text
 	_switch_button.disabled = _switchable_count() <= 0
 
 

@@ -13,6 +13,7 @@ const ANCHOR_X := 20
 const ANCHOR_Y := 60
 const HeroArt = preload("res://tools/art_hero.gd")
 const PropArt = preload("res://tools/art_props.gd")
+const CreatureArt = preload("res://tools/art_creatures.gd")
 ## 道具贴图尺寸（与 world_prop 的 footprint / visual_size 对齐，脚底在底边中心）。
 ## 1.6：全部按 2 倍重画，门洞做到 60px 高，和小人 52px 的身高配得上。
 const PROP_SIZES := {
@@ -33,6 +34,8 @@ const REGIONS := ["qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai"]
 var _hero: Node2D = null
 ## 2× 道具画法（tools/art_props.gd），只负责画，描边统一走 _prop_image。
 var _props: Node2D = null
+## 1.7：30 只异兽逐只重画（tools/art_creatures.gd），画布按体型分三档。
+var _creatures: Node2D = null
 
 
 func _ready() -> void:
@@ -40,6 +43,7 @@ func _ready() -> void:
 	_rng.seed = 20260118
 	_hero = HeroArt.new()
 	_props = PropArt.new()
+	_creatures = CreatureArt.new()
 	var npcs: Dictionary = _read_table("res://data/npcs")
 	var creatures: Dictionary = _read_table("res://data/creatures")
 	_build_character()
@@ -54,7 +58,7 @@ func _ready() -> void:
 	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.6 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
+	print("1.7 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
 		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
 			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
 	get_tree().quit()
@@ -421,15 +425,9 @@ func _save_creatures(creatures: Dictionary) -> Dictionary:
 	var manifest: Dictionary = {}
 	for species_id: String in creatures:
 		var data: Dictionary = creatures[species_id]
-		var elements: Array = data.get("elements", [])
-		var size_id: int = clampi(int(data.get("body_size", 1)), 1, 3)
-		var spec: Dictionary = CREATURE_SPECS.get(species_id,
-			{"form": "beast", "feat": [], "scale": 1.0})
-		# 1.6：世界坐标与视口都放大 2 倍，灵兽立绘同步 2 倍，别在小人面前缩成一只小虫。
-		var factor: float = [0.70, 0.85, 1.0][size_id - 1] * float(spec.get("scale", 1.0)) * 2.0
 		var files: Array = []
 		for frame: int in 2:
-			var img: Image = _creature_image(elements, spec, factor, frame)
+			var img: Image = _creature_image(data, frame)
 			var rel: String = "creature/%s_idle_%d.png" % [species_id.trim_prefix("creature."), frame]
 			_save(img, rel)
 			files.append("pixel/" + rel)
@@ -437,488 +435,13 @@ func _save_creatures(creatures: Dictionary) -> Dictionary:
 	return manifest
 
 
-func _creature_image(elements: Array, spec: Dictionary, f: float, frame: int) -> Image:
-	var base: Color = InkPalette.element_color(elements)
-	var feat: Array = spec.get("feat", [])
-	var white: bool = feat.has("white") or feat.has("white_head")
-	var body: Color = base.lerp(InkPalette.PAPER, 0.84 if white else 0.1)
-	var form: String = str(spec.get("form", "beast"))
-	# 鸟的留白本来就多，放大一档才和兽类同一个视觉体量。
-	if form == "bird":
-		f *= 1.18
-	var ctx: Dictionary = {
-		"f": f,
-		"frame": frame,
-		"lift": frame,
-		"body": body,
-		"belly": body.lerp(InkPalette.PAPER, 0.46),
-		"dark": base.lerp(INK, 0.44),
-		"accent": InkPalette.VERMILION if (feat.has("flame") or feat.has("flame_tail")
-			or feat.has("five_color") or feat.has("crest") or feat.has("plume_tail"))
-			else InkPalette.GAMBOGE,
-	}
-	var img: Image = _new_image(CREATURE_CANVAS.x, CREATURE_CANVAS.y)
-	match form:
-		"bird":
-			_bird_body(img, ctx, spec)
-		"fish":
-			_fish_body(img, ctx, spec)
-		"serpent":
-			_serpent_body(img, ctx, spec)
-		_:
-			_beast_body(img, ctx, spec)
+## 1.7：逐只重画（tools/art_creatures.gd），画布按体型分三档，描边统一在这里加。
+func _creature_image(data: Dictionary, frame: int) -> Image:
+	var img: Image = _creatures.creature_image(data, frame)
 	_outline(img, INK)
 	return img
 
 
-# ---------------------------------------------------------------- 共用笔法
-
-## 眼：纸白眼白 + 墨瞳。
-func _eye(img: Image, x: int, y: int) -> void:
-	_rect(img, x, y, 3, 3, InkPalette.PAPER)
-	_rect(img, x, y + 1, 2, 2, INK)
-
-
-## 一对羽翼：肩背向上扇开的叶片状翼，羽分四带、翼尖压深，第二帧抬 1px。
-func _wing_pair(img: Image, ctx: Dictionary, cx: int, cy: int, span: int, tall: int) -> void:
-	var body: Color = ctx["body"]
-	var belly: Color = ctx["belly"]
-	var dark: Color = ctx["dark"]
-	var lift: int = 1 if int(ctx["frame"]) == 1 else 0
-	for side: int in [-1, 1]:
-		var base_x: int = cx + side * 3
-		for step: int in tall:
-			var t: float = float(step) / float(maxi(1, tall - 1))
-			var near_x: int = base_x + side * int(round(float(span) * 0.45 * t))
-			var half: int = int(round(float(span) * 0.4 * sin(t * PI)))
-			var far_x: int = near_x + side * half
-			var tone: Color = body if (step / 4) % 2 == 0 else belly
-			_rect(img, mini(near_x, far_x), cy - step - lift, absi(far_x - near_x) + 1, 1, tone)
-		# 前缘一道墨线 + 翼尖压深，羽片分带靠色阶差读出来。
-		_line(img, base_x, cy - lift, base_x + side * int(round(float(span) * 0.45)),
-			cy - tall - lift, dark)
-		_px(img, base_x + side * int(round(float(span) * 0.45)),
-			cy - tall - lift, dark)
-
-
-## 虎纹：四道两像素宽的斜笔，长短交替，只落在体侧上缘。
-func _stripes(img: Image, cx: int, cy: int, rx: int, ry: int, dark: Color) -> void:
-	for index: int in 4:
-		var sx: int = cx - rx + 5 + index * int(float(rx * 2 - 10) / 3.0)
-		var length: int = ry - 1 if index % 2 == 0 else ry - 5
-		_line(img, sx, cy - ry + 2, sx - 2, cy - ry + 2 + length, dark)
-		_line(img, sx + 1, cy - ry + 2, sx - 1, cy - ry + 2 + length, dark)
-
-
-## 豹斑：六点散在体侧。
-func _spots(img: Image, cx: int, cy: int, rx: int, ry: int, dark: Color) -> void:
-	for index: int in 6:
-		var sx: int = cx - rx + 5 + (index * 7) % maxi(4, rx * 2 - 10)
-		var sy: int = cy - 4 + (index * 5) % maxi(3, ry * 2 - 8)
-		_px(img, sx, sy, dark)
-
-
-## 鳞：四行错缝的点鳞。
-func _scales(img: Image, cx: int, cy: int, rx: int, ry: int, dark: Color) -> void:
-	for row: int in 4:
-		var sy: int = cy - ry + 4 + row * maxi(2, int(float(ry * 2 - 6) / 4.0))
-		for col: int in 6:
-			var sx: int = cx - rx + 5 + col * maxi(3, int(float(rx * 2 - 8) / 5.0)) \
-				+ (row % 2) * 2
-			_px(img, sx, sy, dark)
-
-
-## 鬃毛：背脊上一排竖笔。
-func _mane(img: Image, cx: int, cy: int, rx: int, ry: int, dark: Color) -> void:
-	for index: int in 7:
-		var sx: int = cx - rx + 3 + index * maxi(2, int(float(rx * 2 - 6) / 6.0))
-		_px(img, sx, cy - ry + 1, dark)
-		_px(img, sx, cy - ry, dark)
-
-
-## 龟甲：扣在背上的半圆甲，甲片压暗。
-func _shell(img: Image, cx: int, cy: int, rx: int, ry: int, body: Color,
-		dark: Color) -> void:
-	_ellipse(img, cx, cy - int(ry * 0.3), rx - 1, ry, body)
-	_hline(img, cx - rx + 3, cx + rx - 3, cy - 1, dark)
-	_vline(img, cx, cy - ry, cy + ry - 4, dark)
-	_px(img, cx - rx / 2, cy - ry / 2, dark)
-	_px(img, cx + rx / 2, cy - ry / 2, dark)
-
-
-## 獠牙：吻下两点白牙。
-func _fangs(img: Image, x: int, y: int, tone: Color) -> void:
-	_rect(img, x, y, 2, 2, tone)
-	_rect(img, x + 4, y, 2, 2, tone)
-
-
-## 角：单根弯角（牛角）。
-func _horn(img: Image, x: int, y: int, height: int, tone: Color) -> void:
-	_line(img, x, y, x - 2, y - height, tone)
-	_line(img, x + 1, y, x - 1, y - height + 1, tone)
-	_px(img, x - 2, y - height - 1, tone)
-
-
-## 鹿角：一根主干 + 两处分叉。
-func _antler(img: Image, x: int, y: int, height: int, tone: Color) -> void:
-	_line(img, x, y, x - 2, y - height, tone)
-	_line(img, x - 1, y - height / 2, x - 5, y - height / 2 - 2, tone)
-	_line(img, x - 2, y - height + 1, x - 4, y - height - 3, tone)
-
-
-## 人面：小脸 + 额发 + 两点眼 + 一笔嘴（人面兽/人面鱼共用）。
-func _human_face(img: Image, x: int, y: int, r: int) -> void:
-	_ellipse(img, x, y, r, r, Color("eed3b2"))
-	_ellipse(img, x, y - r, maxi(1, r - 1), 2, HAIR)
-	_hline(img, x - r + 1, x + r - 1, y - r + 1, HAIR)
-	_px(img, x - 2, y, INK)
-	_px(img, x + 2, y, INK)
-	_hline(img, x - 1, x + 1, y + r - 1, Color("a2604f"))
-
-
-# ---------------------------------------------------------------- 四足兽
-
-func _beast_body(img: Image, ctx: Dictionary, spec: Dictionary) -> void:
-	var f: float = ctx["f"]
-	var feat: Array = spec.get("feat", [])
-	var body: Color = ctx["body"]
-	var belly: Color = ctx["belly"]
-	var dark: Color = ctx["dark"]
-	var accent: Color = ctx["accent"]
-	var ground: int = CREATURE_CANVAS.y - 6 - int(ctx["lift"])
-	var big: bool = feat.has("big_head") or feat.has("no_body")
-	var pig: bool = feat.has("pig")
-	var beetle: bool = feat.has("beetle")
-	var rx: int = int(round((11.0 if big else (27.0 if pig else 25.0)) * f))
-	var ry: int = int(round((8.0 if big else (15.0 if pig else (11.0 if beetle else 13.0))) * f))
-	var cx: int = 44
-	var cy: int = ground - int(round((12.0 if big else (16.0 if pig else (14.0 if beetle else 19.0))) * f))
-	# 尾：先落笔，压在身体后面。
-	_beast_tail(img, ctx, feat, cx - rx + int(round(3.0 * f)), cy)
-	# 四足：短腿物种腿压到 8px，落地两像素当蹄。
-	if not feat.has("no_body"):
-		var leg_w: int = maxi(2, int(round(3.0 * f)))
-		var leg_top: int = cy + ry - 3
-		var legs: int = 6 if beetle else 4
-		if feat.has("short_legs") or pig or beetle:
-			leg_top = cy + ry - 1
-		var span: int = maxi(6, rx * 2 - 8)
-		for index: int in legs:
-			var lx: int = cx - rx + 4 + index * int(float(span) / float(maxi(1, legs - 1)))
-			_rect(img, lx, leg_top, leg_w, ground - leg_top, body)
-			_rect(img, lx, ground - 2, leg_w, 2, dark)
-	# 龟甲先压在背上。
-	if feat.has("shell"):
-		_shell(img, cx, cy, rx, ry, body, dark)
-	# 身体 + 浅腹 + 背脊三笔。
-	_ellipse(img, cx, cy, rx, ry, body)
-	_ellipse(img, cx, cy + int(round(2.0 * f)), maxi(2, rx - 3), maxi(2, ry - 3), belly)
-	for index: int in 3:
-		_px(img, cx - 4 + index * 4, cy - ry + 1, dark)
-	# 纹样。
-	if feat.has("stripes"):
-		_stripes(img, cx, cy, rx, ry, dark)
-	if feat.has("spots"):
-		_spots(img, cx, cy, rx, ry, dark)
-	if feat.has("scales"):
-		_scales(img, cx, cy, rx, ry, dark)
-	if feat.has("mane"):
-		_mane(img, cx, cy, rx, ry, dark)
-	if feat.has("wings"):
-		_wing_pair(img, ctx, cx, cy - ry + 2, int(round(26.0 * f)), int(round(24.0 * f)))
-	if feat.has("flame"):
-		for index: int in 4:
-			_line(img, cx - rx + 6 + index * 6, cy - ry, cx - rx + 3 + index * 6,
-				cy - ry - int(round(7.0 * f)), accent)
-	# 颈 + 头（朝右）。
-	var hr: int = int(round((13.0 if big else (8.5 if pig else 7.5)) * f))
-	var hx: int = cx + rx - int(round((0.0 if big else 3.0) * f))
-	var hy: int = cy - ry + int(round((6.0 if big else 3.0) * f))
-	_line(img, cx + rx - int(round(8.0 * f)), cy - ry + 1, hx - 2, hy + 2, body)
-	_line(img, cx + rx - int(round(8.0 * f)), cy - ry + 3, hx - 2, hy + 4, body)
-	_ellipse(img, hx, hy, hr, hr - 1, body)
-	_ellipse(img, hx + 1, hy + 1, maxi(2, hr - 2), maxi(2, hr - 3), belly)
-	# 吻部与鼻：犬科拉长、猪科上翘、巨首兽更宽。
-	var snout: int = maxi(3, int(round((7.0 if feat.has("dog") else 5.0) * f)))
-	var snout_y: int = hy - 1 - (1 if pig else 0)
-	_rect(img, hx + hr - 1, snout_y, snout, maxi(2, int(round(4.0 * f))), body)
-	_px(img, hx + hr + snout - 1, snout_y + 1, dark)
-	if pig:
-		_px(img, hx + hr + snout - 1, snout_y, dark)
-	# 耳：有角的不画耳，狐耳尖挑。
-	if not feat.has("antler") and not feat.has("horn"):
-		if feat.has("dog"):
-			_line(img, hx - 3, hy - hr + 1, hx - 4, hy - hr - 5, body)
-			_line(img, hx - 2, hy - hr + 1, hx - 3, hy - hr - 4, body)
-		else:
-			_rect(img, hx - 3, hy - hr - 1, 2, 3, body)
-		if feat.has("fox_ear"):
-			_line(img, hx - 3, hy - hr, hx - 4, hy - hr - 4, body)
-			_px(img, hx - 4, hy - hr - 4, accent)
-	# 角 / 鹿角。
-	if feat.has("antler"):
-		_antler(img, hx - 2, hy - hr + 1, int(round(11.0 * f)), dark)
-		_antler(img, hx + 3, hy - hr, int(round(9.0 * f)), dark)
-	elif feat.has("horn"):
-		_horn(img, hx - 1, hy - hr + 1, int(round(8.0 * f)), Color("e6ddc8"))
-		_horn(img, hx + 3, hy - hr, int(round(6.0 * f)), Color("e6ddc8"))
-	# 眼：四眼兽上下各一对；人面兽改画小脸。
-	if feat.has("human_face"):
-		_human_face(img, hx, hy - 1, maxi(3, int(round(5.0 * f))))
-	elif feat.has("four_eyes"):
-		_eye(img, hx - 4, hy - 3)
-		_eye(img, hx + 1, hy - 3)
-		_eye(img, hx - 4, hy + 1)
-		_eye(img, hx + 1, hy + 1)
-	else:
-		_eye(img, hx + 1, hy - 2)
-	# 獠牙 + 巨口。
-	if feat.has("fangs"):
-		_fangs(img, hx + hr - 1, hy + 2, InkPalette.PAPER)
-	if feat.has("big_head"):
-		_rect(img, hx - hr + 3, hy + hr - 4, hr * 2 - 4, 3, INK_SOFT)
-		for index: int in 4:
-			_px(img, hx - hr + 5 + index * 4, hy + hr - 4, InkPalette.GAMBOGE)
-			_px(img, hx - hr + 5 + index * 4, hy + hr - 2, InkPalette.GAMBOGE)
-
-
-func _beast_tail(img: Image, ctx: Dictionary, feat: Array, x: int, y: int) -> void:
-	var f: float = ctx["f"]
-	var body: Color = ctx["body"]
-	var dark: Color = ctx["dark"]
-	var accent: Color = ctx["accent"]
-	var shift: int = 1 if int(ctx["frame"]) == 1 else 0
-	if feat.has("nine_tails"):
-		# 九尾：从臀部扇形散开 100 度，每根两像素宽、尾梢独立，能一根根数清。
-		for index: int in 9:
-			var angle: float = deg_to_rad(-8.0 + 13.0 * float(index))
-			var length: float = (0.8 + 0.3 * float(index % 3)) * 19.0 * f
-			var tip_x: int = x - int(round(cos(angle) * length))
-			var tip_y: int = y - int(round(sin(angle) * length)) - shift
-			_line(img, x, y, tip_x, tip_y, body)
-			_line(img, x, y + 1, tip_x, tip_y + 1,
-				body if index % 2 == 0 else body.lerp(accent, 0.3))
-			_px(img, tip_x, tip_y, dark)
-			_px(img, tip_x + (1 if tip_x >= x else -1), tip_y, dark)
-	elif feat.has("long_tail"):
-		_line(img, x, y, x - int(round(14.0 * f)), y - int(round(16.0 * f)) - shift, body)
-		_line(img, x, y, x - int(round(16.0 * f)), y - int(round(9.0 * f)) - shift, body)
-	else:
-		var length: float = 8.0 if feat.has("short_tail") else 12.0
-		_line(img, x, y, x - int(round(length * f)), y - int(round(10.0 * f)) - shift, dark)
-		_px(img, x - int(round(length * f)), y - int(round(10.0 * f)) - shift, body)
-
-
-# ---------------------------------------------------------------- 鱼
-
-func _fish_body(img: Image, ctx: Dictionary, spec: Dictionary) -> void:
-	var f: float = ctx["f"]
-	var feat: Array = spec.get("feat", [])
-	var body: Color = ctx["body"]
-	var belly: Color = ctx["belly"]
-	var dark: Color = ctx["dark"]
-	var ground: int = CREATURE_CANVAS.y - 10 - int(ctx["lift"])
-	var rx: int = int(round(31.0 * f))
-	var ry: int = int(round(15.0 * f))
-	var cx: int = 62
-	var cy: int = ground - ry
-	# 一首多身：身后再叠两条瘦身，读作“十身”。
-	if feat.has("many_bodies"):
-		for index: int in 2:
-			var dx: int = -int(round((18.0 + index * 10.0) * f))
-			var dy: int = int(round((5.0 + index * 4.0) * f)) * (1 if index % 2 == 0 else -1)
-			_ellipse(img, cx + dx, cy + dy, int(round(11.0 * f)), int(round(5.0 * f)), body)
-			_px(img, cx + dx - int(round(10.0 * f)), cy + dy, dark)
-	# 尾鳍：上下两片扇，第二帧摆 1px。
-	var swing: int = 1 if int(ctx["frame"]) == 1 else 0
-	for side: int in [-1, 1]:
-		var tip_y: int = cy + side * int(round(9.0 * f)) + swing * side
-		var tip_x: int = cx - rx - int(round(9.0 * f))
-		_line(img, cx - rx + 1, cy, tip_x, tip_y, body)
-		_line(img, cx - rx + 1, cy, tip_x + 2, tip_y - side * 3, body)
-		_line(img, tip_x + 2, tip_y - side * 3, tip_x, tip_y, body)
-		_px(img, tip_x, tip_y, dark)
-	# 背鳍：沿背脊的三角鳍。
-	for index: int in 4:
-		var sx: int = cx - int(round(10.0 * f)) + index * int(round(8.0 * f))
-		_line(img, sx, cy - ry + 2, sx + 3, cy - ry - int(round(5.0 * f)), body)
-	# 身体 + 浅腹 + 侧鳍。
-	_ellipse(img, cx, cy, rx, ry, body)
-	_ellipse(img, cx, cy + int(round(5.0 * f)), maxi(2, rx - 6), maxi(2, ry - 5), belly)
-	_ellipse(img, cx - int(round(6.0 * f)), cy + int(round(8.0 * f)),
-		int(round(6.0 * f)), maxi(2, int(round(3.0 * f))), belly)
-	if feat.has("scales"):
-		_scales(img, cx, cy, rx, ry, dark)
-	if feat.has("fins"):
-		for index: int in 3:
-			_px(img, cx + index * 4, cy - ry + 1, dark)
-	# 翅（文鳐：夜飞之鱼）。
-	if feat.has("wings"):
-		_wing_pair(img, ctx, cx - int(round(4.0 * f)), cy - ry + 2,
-			int(round(20.0 * f)), int(round(16.0 * f)))
-	# 眼 / 人面 / 人手。
-	if feat.has("human_face"):
-		_human_face(img, cx + rx - int(round(9.0 * f)), cy - int(round(3.0 * f)),
-			maxi(3, int(round(5.0 * f))))
-		if feat.has("long_hair"):
-			for index: int in 4:
-				_vline(img, cx + rx - int(round(13.0 * f)) - index,
-					cy - int(round(4.0 * f)), cy + int(round(8.0 * f)) - index, HAIR)
-	else:
-		_eye(img, cx + rx - int(round(9.0 * f)), cy - int(round(2.0 * f)))
-	# 人手前肢（陵鱼、鲛人）。
-	if feat.has("human_hands"):
-		for side: int in [-1, 1]:
-			var hx: int = cx + int(round(10.0 * f)) + side * 2
-			_line(img, cx + int(round(4.0 * f)), cy + ry - 3, hx, cy + ry + int(round(5.0 * f)),
-				body)
-			_rect(img, hx, cy + ry + int(round(5.0 * f)), 2, 2, Color("eed3b2"))
-
-
-# ---------------------------------------------------------------- 鸟
-
-func _bird_body(img: Image, ctx: Dictionary, spec: Dictionary) -> void:
-	var f: float = ctx["f"]
-	var feat: Array = spec.get("feat", [])
-	var body: Color = ctx["body"]
-	var belly: Color = ctx["belly"]
-	var dark: Color = ctx["dark"]
-	var accent: Color = ctx["accent"]
-	var ground: int = CREATURE_CANVAS.y - 7 - int(ctx["lift"])
-	var cx: int = 46
-	var leg_h: int = int(round(13.0 * f))
-	var cy: int = ground - leg_h - int(round(11.0 * f))
-	# 腿：毕方单足，其余双足，三趾落地。
-	if feat.has("one_leg"):
-		_line(img, cx - 1, cy + int(round(9.0 * f)), cx - 1, ground, dark)
-		_hline(img, cx - 4, cx + 3, ground, dark)
-		_px(img, cx - 4, ground - 1, dark)
-		_px(img, cx + 3, ground - 1, dark)
-	else:
-		for side: int in [-1, 1]:
-			var lx: int = cx + side * 3
-			_line(img, lx, cy + int(round(9.0 * f)), lx, ground, dark)
-			_hline(img, lx - 2, lx + 2, ground, dark)
-	# 尾羽：翎羽越多越长（凤凰/青鸾 5 根长翎），第二帧摆 1px。
-	var swing: int = 1 if int(ctx["frame"]) == 1 else 0
-	var plumes: int = 5 if feat.has("plume_tail") else 3
-	var tail_len: float = 21.0 if feat.has("plume_tail") else 13.0
-	for index: int in plumes:
-		var spread: float = float(index) / float(maxi(1, plumes - 1))
-		var tip_x: int = cx - int(round(6.0 * f)) - int(round(tail_len * (0.5 + 0.7 * spread) * f))
-		var tip_y: int = cy + int(round(3.0 * f)) + int(round(10.0 * f * spread)) + swing
-		var warm: bool = feat.has("flame_tail") or feat.has("plume_tail")
-		var tone: Color = body
-		if feat.has("flame_tail"):
-			tone = accent
-		elif warm and index % 2 == 0:
-			tone = accent
-		_line(img, cx - int(round(5.0 * f)), cy + 1, tip_x, tip_y, tone)
-		_line(img, cx - int(round(5.0 * f)), cy + 2, tip_x, tip_y + 1, tone)
-		_px(img, tip_x, tip_y, dark)
-		_px(img, tip_x, tip_y + 1, dark)
-	# 身体 + 浅腹。
-	_ellipse(img, cx, cy, int(round(13.0 * f)), int(round(11.0 * f)), body)
-	_ellipse(img, cx + 1, cy + int(round(3.0 * f)), int(round(9.0 * f)),
-		int(round(6.0 * f)), belly)
-	# 收起的翼：一片暗羽 + 一道羽缘。
-	_ellipse(img, cx - 2, cy - int(round(1.0 * f)), int(round(8.0 * f)),
-		int(round(6.0 * f)), dark.lerp(body, 0.3))
-	_line(img, cx - int(round(9.0 * f)), cy + 2, cx + int(round(3.0 * f)),
-		cy + int(round(6.0 * f)), belly)
-	if feat.has("wings"):
-		_wing_pair(img, ctx, cx, cy - int(round(9.0 * f)), int(round(22.0 * f)),
-			int(round(18.0 * f)))
-	if feat.has("stripes"):
-		for index: int in 3:
-			var sx: int = cx - int(round(8.0 * f)) + index * int(round(6.0 * f))
-			_vline(img, sx, cy - int(round(8.0 * f)), cy + int(round(8.0 * f)), dark)
-	# 颈与头：鸮形头更大更圆。
-	var hr: int = int(round(8.0 * f)) if feat.has("owl_eyes") else int(round(5.5 * f))
-	var hx: int = cx + int(round(8.0 * f))
-	var hy: int = cy - int(round(15.0 * f))
-	_line(img, cx + int(round(4.0 * f)), cy - int(round(4.0 * f)), hx - 1, hy + hr - 1, body)
-	_line(img, cx + int(round(5.0 * f)), cy - int(round(4.0 * f)), hx, hy + hr, body)
-	_ellipse(img, hx, hy, hr, hr, body)
-	_ellipse(img, hx + 1, hy + 1, maxi(2, hr - 2), maxi(2, hr - 2), belly)
-	# 尖喙：藤黄三角。
-	var beak: int = maxi(3, int(round(4.0 * f)))
-	for row: int in 2:
-		_rect(img, hx + hr - 1, hy - 1 + row, maxi(1, beak - row), 1, InkPalette.GAMBOGE)
-	_px(img, hx + hr + beak - 2, hy + 1, InkPalette.GAMBOGE)
-	# 冠羽：三根向后上方挑。
-	for index: int in 3:
-		_line(img, hx - 1 + index, hy - hr + 1, hx - 3 + index * 2,
-			hy - hr - int(round(6.0 * f)) - index, accent)
-	# 眼：鸮眼大而圆，其余墨瞳 + 眼白。
-	if feat.has("owl_eyes"):
-		_rect(img, hx - 3, hy - 2, 2, 2, InkPalette.PAPER)
-		_rect(img, hx + 1, hy - 2, 2, 2, InkPalette.PAPER)
-		_px(img, hx - 3, hy - 1, INK)
-		_px(img, hx + 2, hy - 1, INK)
-	else:
-		_eye(img, hx + 1, hy - 1)
-	# 尾针（钦原 / 玄蜂）。
-	if feat.has("stinger"):
-		_line(img, cx - int(round(11.0 * f)), cy + 1, cx - int(round(18.0 * f)),
-			cy + int(round(3.0 * f)), dark)
-		_px(img, cx - int(round(18.0 * f)), cy + int(round(3.0 * f)), accent)
-	# 人足（鴸）：两只三趾人足。
-	if feat.has("human_feet"):
-		for side: int in [-1, 1]:
-			var fx: int = cx + side * 5
-			_rect(img, fx, ground - 3, 3, 3, Color("e0bc90"))
-			_hline(img, fx - 1, fx + 3, ground, Color("c9a680"))
-
-
-# ---------------------------------------------------------------- 蛇
-
-func _serpent_body(img: Image, ctx: Dictionary, spec: Dictionary) -> void:
-	var f: float = ctx["f"]
-	var feat: Array = spec.get("feat", [])
-	var body: Color = ctx["body"]
-	var belly: Color = ctx["belly"]
-	var dark: Color = ctx["dark"]
-	var accent: Color = ctx["accent"]
-	var ground: int = CREATURE_CANVAS.y - 8 - int(ctx["lift"])
-	# 蛇身：从地面左侧盘起，向右上方起伏，逐段画圆逐渐收细。
-	var segments: int = 24
-	var points: Array[Vector2i] = []
-	for index: int in segments:
-		var t: float = float(index) / float(segments - 1)
-		var px_pos: int = 16 + int(round(66.0 * t))
-		var py_pos: int = ground - int(round((5.0 + 34.0 * t) * f)) \
-			+ int(round(sin(t * PI * 2.0) * 5.0 * f))
-		points.append(Vector2i(px_pos, py_pos))
-	for index: int in segments:
-		var p: Vector2i = points[index]
-		var r: int = int(round(lerpf(7.0, 3.0, float(index) / float(segments - 1)) * f))
-		_ellipse(img, p.x, p.y, r, r, body)
-		# 腹鳞：内侧一道浅色短线。
-		_px(img, p.x + 1, p.y + 1, belly)
-		if feat.has("scales") and index % 2 == 0:
-			_px(img, p.x - 1, p.y + r - 2, dark)
-	# 头 + 角 + 眼。
-	var head: Vector2i = points[segments - 1]
-	var hr: int = maxi(3, int(round(6.0 * f)))
-	_ellipse(img, head.x, head.y, hr, hr, body)
-	_ellipse(img, head.x + 1, head.y + 1, maxi(2, hr - 2), maxi(2, hr - 2), belly)
-	_px(img, head.x + hr, head.y + 1, dark)
-	_eye(img, head.x, head.y - 1)
-	if feat.has("horn"):
-		_horn(img, head.x - 1, head.y - hr + 1, maxi(3, int(round(7.0 * f))), accent)
-		_horn(img, head.x + 2, head.y - hr + 1, maxi(2, int(round(5.0 * f))), accent)
-	# 幻影：身侧几点淡墨，读作“形影不定”。
-	if feat.has("specter"):
-		for index: int in 5:
-			var p: Vector2i = points[index * 4]
-			_px(img, p.x + 4, p.y - 5, INK_SOFT)
-			_px(img, p.x - 3, p.y + 4, INK_SOFT)
-
-
-# ================================================================ 验收拼图
-
-## 放大拼图：主角四方向、13 张 NPC 脸、30 只异兽、4 个石头变体，一眼核对比例与轮廓。
 func _save_previews() -> void:
 	var player_files: Array = []
 	for dir: String in ["down", "up", "left", "right"]:

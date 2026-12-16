@@ -4,7 +4,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . res://tools/capture_1_5.tscn --resolution 1280x720
 ## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
 
-const OUT := "res://docs/screenshots/1.6"
+const OUT := "res://docs/screenshots/1.7"
 const WORLD_SCENE := preload("res://scenes/world/world.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
@@ -13,7 +13,7 @@ var _world: Node2D
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	_apply_window()
+	await _apply_window()
 	await _capture_world()
 	await _capture_encounter()
 	await _capture_panels()
@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 ## SHOT_SIZE=1920x1080 时把窗口改大，验证 1920 下世界按整数 6× 显示、UI 等比放大。
+## 尺寸必须在世界场景实例化之前真正生效：改完等两帧，让窗口与根 Viewport 一起跟上，
+## 否则第一张图还是旧尺寸、后面的图分辨率也对不上。
 func _apply_window() -> void:
 	var raw: String = OS.get_environment("SHOT_SIZE")
 	if raw.is_empty():
@@ -31,7 +33,11 @@ func _apply_window() -> void:
 	var parts: PackedStringArray = raw.split("x")
 	if parts.size() != 2:
 		return
-	get_window().size = Vector2i(int(parts[0]), int(parts[1]))
+	var target: Vector2i = Vector2i(int(parts[0]), int(parts[1]))
+	get_window().size = target
+	await _frames(2)
+	if get_window().size != target:
+		print("警告：窗口被限制在 %s，目标分辨率 %s 拿不到" % [str(get_window().size), str(target)])
 
 
 func _capture_world() -> void:
@@ -41,6 +47,9 @@ func _capture_world() -> void:
 		GameState.recruit(species, 6)
 	_world = WORLD_SCENE.instantiate()
 	add_child(_world)
+	# 截图全程不进真实战斗：世界截图时角色会被挪来挪去，很容易正好撞上明雷，
+	# 一旦开战战斗层（layer 10）就会盖住后面所有世界/面板图。战斗图是单独摆的。
+	_world.call("set_battle_autostart", false)
 	await _frames(4)
 	await _shot("world_spawn")
 	# 遮挡：把角色挪到一棵松树后面，等遮挡渐变到半透明。
@@ -89,6 +98,11 @@ func _capture_world() -> void:
 func _capture_encounter() -> void:
 	if _world == null:
 		return
+	# 世界截图时角色乱挪有可能已经蹭到明雷、演出正在播：先跳过收尾，否则下面的
+	# _start_encounter 会被 input_locked 挡住，截到的还是上一段演出。
+	if _world.get("_cutscene") != null:
+		_world.call("skip_transition")
+		await _frames(3)
 	if _world.has_method("_rebuild_wild_creatures"):
 		_world.call("_rebuild_wild_creatures")
 	await _frames(2)
@@ -99,13 +113,16 @@ func _capture_encounter() -> void:
 			break
 	if wild == null:
 		return
+	# 先停世界物理、关掉自动开战，再把角色挪到明雷身上。
+	# 顺序反了的话，挪过去的那一帧就会真的触发遇敌演出并在几帧后开战，
+	# 战斗层（layer 10）会盖住后面所有面板/世界截图。
+	_world.set_physics_process(false)
+	_world.call("set_battle_autostart", false)
 	_player().position = wild.position + Vector2(20.0, 16.0)
 	await _frames(6)
 	await _shot("world_wild_creature")
 	var entry: Dictionary = _world.call("wild_encounter_entry", wild)
-	_world.set_physics_process(false)
 	# 只看演出，别真的把战斗开起来（否则会盖住后面的面板截图）。
-	_world.call("set_battle_autostart", false)
 	_world.call("_start_encounter", entry)
 	await _frames(2)
 	_world.call("advance_cutscene", 0.45)
@@ -113,27 +130,46 @@ func _capture_encounter() -> void:
 	await _shot("world_encounter_cutscene")
 	_world.call("skip_transition")
 	await _frames(8)
-	_world.call("set_battle_autostart", true)
 
 
 func _capture_panels() -> void:
 	if _world == null:
 		return
+	# 万一前面真的把战斗开起来了，先收掉：战斗层在 layer 10 且会隐藏 HUD，面板根本截不到。
+	if _world.get("_battle_layer") != null:
+		_world.call("_on_battle_closed")
+		await _frames(2)
+	# 三张面板图统一走“先关掉上一张 → 等一帧 → 再开目标面板 → 再截”。
+	# 面板互斥（开任务日志时 toggle_team 直接返回），连开不关会截到上一张甚至战斗界面。
+	_close_panels()
+	await _frames(2)
 	_world.toggle_quest_log()
-	await _frames(3)
+	await _frames(4)
 	await _shot("panel_quest")
-	_world.toggle_quest_log()
+	_close_panels()
 	await _frames(2)
 	_world.toggle_team()
-	await _frames(3)
+	await _frames(4)
 	await _shot("panel_team")
-	_world.toggle_team()
+	_close_panels()
 	await _frames(2)
 	_world.enter_rogue()
-	await _frames(3)
+	await _frames(4)
 	await _shot("panel_rogue")
-	_world.get_node("HUD/RoguePanel").call("close_panel")
+	_close_panels()
 	await _frames(2)
+
+
+## 关掉任务日志 / 队伍 / 异境三个互斥面板，回到干净状态。
+func _close_panels() -> void:
+	for path: String in ["HUD/QuestLog", "HUD/TeamPanel", "HUD/RoguePanel"]:
+		var panel: Node = _world.get_node_or_null(path)
+		if panel == null or not bool(panel.call("is_open")):
+			continue
+		if panel.has_method("close_log"):
+			panel.call("close_log")
+		else:
+			panel.call("close_panel")
 
 
 func _capture_battle() -> void:

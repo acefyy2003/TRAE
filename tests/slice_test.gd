@@ -1332,6 +1332,15 @@ func _test_battle_ui() -> void:
 			if cell != null and portrait_rect.intersects(cell.get_global_rect()):
 				portrait_overlap = "%s %s" % [cell_name, str(cell.get_global_rect())]
 	_assert(portrait_overlap.is_empty(), "战斗立绘不压队伍血条与状态列", portrait_overlap)
+	# 1.7：队伍面板底部原来被窗口底边裁掉（内容最小高 395 > 可用 336）。
+	# 现在行距收紧、灵力池与符纸合并成一行，面板高度不超 336，底部符纸行整行落在面板内。
+	var talismans_label: Label = battle.get_node("PlayerPanel/Margin/VBox/Footer/Talismans")
+	_assert(team_rect.size.y <= 336.0
+		and team_rect.end.y <= get_viewport().get_visible_rect().size.y
+		and talismans_label.get_global_rect().end.y <= team_rect.end.y,
+		"我方队伍面板不越出窗口、底部符纸行完整可见",
+		"panel=%s talismans=%s viewport=%s" % [str(team_rect),
+			str(talismans_label.get_global_rect()), str(get_viewport().get_visible_rect())])
 	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
 	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
 	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")
