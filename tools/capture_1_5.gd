@@ -4,7 +4,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . res://tools/capture_1_5.tscn --resolution 1280x720
 ## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
 
-const OUT := "res://docs/screenshots/1.12"
+const OUT := "res://docs/screenshots/1.12.1"
 const WORLD_SCENE := preload("res://scenes/world/world.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
@@ -150,7 +150,16 @@ func _capture_panels() -> void:
 	await _frames(2)
 	_world.toggle_team()
 	await _frames(4)
-	await _shot("panel_team")
+	# 1.12.1：未满级时主头像应是彩色 Q 版，另带完整形态锁定行（不再整体涂黑）。
+	await _shot("panel_team_locked")
+	var team: Node = _world.get_node("HUD/TeamPanel")
+	var selected: String = str(team.get("_selected"))
+	if not selected.is_empty() and GameState.roster.has(selected):
+		GameState.roster[selected]["level"] = MetaProgression.level_cap()
+		team.call("_refresh")
+		await _frames(4)
+		# 满级：主头像换完整形态，锁定行消失。
+		await _shot("panel_team_unlocked")
 	_close_panels()
 	await _frames(2)
 	_world.enter_rogue()

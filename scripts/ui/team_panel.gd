@@ -89,6 +89,28 @@ func _build_roster() -> void:
 		_roster_list.add_child(button)
 
 
+## 1.12.1：完整形态未解锁时的小锁标行——44×44 的完整形态墨色剪影 + 中英文提示。
+## 主头像此时正常显示彩色 Q 版，不再整体涂黑。
+func _locked_row(species_id: String) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = "FormLocked"
+	row.add_theme_constant_override("separation", 6)
+	var lock_icon: CreatureIcon = CreatureIcon.new()
+	lock_icon.custom_minimum_size = Vector2(44.0, 44.0)
+	lock_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# 传满级等级让图标取完整形态，再整体压成剪影当“未解锁”标记。
+	lock_icon.setup(species_id, Color(0, 0, 0, 0), false, MetaProgression.level_cap())
+	lock_icon.silhouette = true
+	row.add_child(lock_icon)
+	var hint: Label = _label(tr(CreatureForms.unlock_hint_key()), 11)
+	# 提示是会自动换行的 Label，最小宽度只有 1 个字；必须抢占剩余横向空间，
+	# 否则会被 HBox 压成一列竖排文字。
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(hint)
+	return row
+
+
 func _build_detail() -> void:
 	var instance: Dictionary = GameState.instance(_selected)
 	if instance.is_empty():
@@ -96,19 +118,19 @@ func _build_detail() -> void:
 	var species_id: String = str(instance.get("species", ""))
 	var species: Dictionary = DataRegistry.get_creature(species_id)
 	var level: int = int(instance.get("level", 1))
-	# 1.12：未满级只显示 Q 版；满级（或 Boss）才显露完整形态，未解锁时画剪影。
+	# 1.12.1：未满级时主头像正常显示彩色 Q 版，不再把幼体涂黑；
+	# 完整形态未解锁只在下面加一枚小剪影 + 文案，满级后换成完整形态并去掉这行。
 	var unlocked: bool = CreatureForms.unlocked(species_id, level)
 	var portrait: CreatureIcon = CreatureIcon.new()
 	portrait.custom_minimum_size = Vector2(440.0, 184.0)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	portrait.setup(species_id, Color(0, 0, 0, 0), false, level)
-	portrait.silhouette = not unlocked
 	_detail.add_child(portrait)
 	_detail.add_child(_label("%s  Lv.%d" % [
 		tr(str(species.get("name_key", species_id))), level,
 	], 13))
 	if not unlocked:
-		_detail.add_child(_label(tr(CreatureForms.unlock_hint_key()), 11))
+		_detail.add_child(_locked_row(species_id))
 	_detail.add_child(_label(tr("ui.team.exp").format({
 		"exp": int(instance.get("exp", 0)),
 		"need": MetaProgression.exp_required(level),

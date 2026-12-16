@@ -63,7 +63,7 @@ func _run() -> void:
 	await _test_hud_1_9_1()
 	await _test_world_boundary_1_10()
 	await _test_creatures_1_11()
-	_test_forms_1_12()
+	await _test_forms_1_12()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -2383,6 +2383,52 @@ func _test_forms_1_12() -> void:
 	LocaleManager.set_locale(saved)
 	_assert(zh_text != key and en_text != key and zh_text != en_text,
 		"未解锁提示中英文都有文案", "zh=%s en=%s" % [zh_text, en_text])
+
+	# 1.12.1：队伍详情不再把幼体整体涂黑——主头像彩色 Q 版 + 未解锁小剪影行。
+	GameState.reset_new_game()
+	GameState.slot = 98
+	var low_id: String = GameState.add_instance("creature.bifang", 5)
+	GameState.party.clear()
+	GameState.party.append(low_id)
+	var panel: Control = TeamPanelScene.instantiate()
+	add_child(panel)
+	await get_tree().process_frame
+	panel.call("open_panel")
+	var detail: VBoxContainer = panel.get_node("Panel/Margin/VBox/Body/DetailScroll/Detail")
+	var portrait: CreatureIcon = null
+	for child: Node in detail.get_children():
+		if child is CreatureIcon:
+			portrait = child
+			break
+	_assert(portrait != null and portrait.form == "q" and not portrait.silhouette,
+		"未满级详情主头像显示彩色 Q 版（不涂黑）",
+		("%s silhouette=%s" % [portrait.form, str(portrait.silhouette)]) if portrait != null else "无头像")
+	var locked_row: Node = detail.get_node_or_null("FormLocked")
+	var lock_icon: CreatureIcon = null
+	if locked_row != null:
+		for child: Node in locked_row.get_children():
+			if child is CreatureIcon:
+				lock_icon = child
+	_assert(locked_row != null and lock_icon != null and lock_icon.form == "full"
+		and lock_icon.silhouette,
+		"未满级详情带完整形态墨色小剪影锁定行",
+		"row=%s form=%s" % [
+			str(locked_row != null),
+			lock_icon.form if lock_icon != null else "-",
+		])
+	# 升到满级后换成完整形态，锁定行消失。
+	GameState.roster[low_id]["level"] = cap
+	panel.call("_refresh")
+	portrait = null
+	for child: Node in detail.get_children():
+		if child is CreatureIcon:
+			portrait = child
+			break
+	_assert(portrait != null and portrait.form == "full",
+		"满级详情主头像换成完整形态", portrait.form if portrait != null else "无头像")
+	_assert(detail.get_node_or_null("FormLocked") == null, "满级详情去掉锁定提示")
+	panel.queue_free()
+	await get_tree().process_frame
 
 
 func _collect_labels(node: Node, result: Array[Label]) -> void:

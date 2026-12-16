@@ -130,3 +130,10 @@
 - **战斗 / 队伍 / 图鉴 / 图标同规则**：`CreatureIcon.setup(id, wash, framed, level)` 按等级取形态；战斗队伍行、队伍与图鉴详情都传实际等级。未解锁的详情显示**墨色剪影 + 「未解锁 · 满级后显露完整形态」**（`ui.creature.form_locked`，中英文都已编译）；满级后换成彩色完整形态并去掉提示。
 - **自检**：`slice_test` 新增 `_test_forms_1_12()` 18 条断言（30 只 × 5 段动画 × 2 帧、`creature` 段不变、1 级/满级/Boss 的 `form_for`、世界明雷动画集合、图标形态切换、剪影标记、锁定文案中英文）。
 - 验收截图：`docs/screenshots/1.12/`（1280 与 1920 各 13 张）+ `creatures_q_30.png`（1716×900）、`creatures_forms_pair.png`（1280×492）、`creatures_q_walk.png`（3000×708）。
+
+## 1.12.1 双形态显示与 CI 自检修正
+
+- **队伍/图鉴详情不再涂黑幼体**：`team_panel.gd` 原先只建一个 `CreatureIcon` 并整体 `silhouette = true`，13×30 的 Q 版被放大 6 倍成了黑块。现在主头像按实际等级正常显示**彩色 Q 版**（1.12 的形态规则不变），未满级时在名称下方另加一行 `FormLocked`：44×44 的**完整形态墨色小剪影** + 「未解锁 · 满级后显露完整形态」中英文提示；满级后主头像换成完整形态，该行消失。战斗队伍行图标与 Boss 表现保持 1.12 现状。
+- **CI smoke 命令能正常退出**：`-- --smoke` 只在 boot 场景里生效，而主场景是 `main_menu`，原来的 `godot --headless --path . -- --smoke` 会一直挂着。README 的 CI 自检命令改为显式跑 `res://scenes/boot/boot.tscn -- --smoke`（`boot.gd` 在该参数下自检完 `get_tree().quit(0/1)`），实测返回 0。
+- **自检**：`slice_test` 的 `_test_forms_1_12()` 增补 4 条断言（未满级详情头像为彩色 Q 版且未标剪影、存在 `FormLocked` 行且其锁标为完整形态墨色剪影、满级主头像换完整形态、满级无锁定行），共 493 通过 / 0 失败；`system_smoke` 80/0；`validate_data` 0 错 1 警告。
+- 验收截图：`docs/screenshots/1.12.1/`（1280 与 1920 各 13 张）。
