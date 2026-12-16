@@ -21,13 +21,13 @@ ui.sigil.set_bonus,契印共鸣,Sigil resonance
 ui.meta.level_up,灵兽成长,Creature grew
 ui.meta.evolve_ready,可以进化,Ready to evolve
 creature.qiongqi.name,穷奇,Qiongqi
-creature.qiongqi.desc,昆仑北麓的凶兽，专食忠信之人，性烈如火。,A fierce beast of Kunlun's northern slope that feeds on the loyal and burns with rage.
+creature.qiongqi.desc,背生双翼，虎纹自臂缠到胸口，此人双臂套虎爪护手，獠牙从面甲下探出；他偏爱听谗言，见人相斗便先咬忠信者。,A winged tiger-striped warrior in clawed gauntlets who bares fangs under his mask; he loves slander and bites the loyal first.
 creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
-creature.qiongqi_king.desc,穷奇成年后的模样，翼生赤焰，一声长嗥可裂山石。,The grown form of Qiongqi, its wings wreathed in flame and its howl able to split rock.
+creature.qiongqi_king.desc,赤焰为冠的翼虎人形，黑金重甲压在虎纹肩背上，双翼火焰昼夜不熄；一声长嗥，山石应声而裂。,A winged tiger lord crowned in flame with black-gold armor on striped shoulders and fire never leaving his wings; one howl splits the rock.
 creature.bifang.name,毕方,Bifang
-creature.bifang.desc,一足赤纹的灾火之鸟，所至之处常伴野火。,A one-legged bird of ill omen whose passing leaves wildfire behind.
+creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上；所过之处，野火自草尖次第亮起。,A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg and wildfire blooms where he steps.
 creature.baize.name,白泽,Baize
-creature.baize.desc,通晓万物之名，性情沉稳，善以土石自护。,Knows the names of all things, steady in temper and shielded by earth.
+creature.baize.desc,清瘦的学者披方领白袍，鹿角冠下，额间另有一对半闭的副眼；他手捧摊开的卷册，能一一唤出万物之名。,A lean scholar in a square-collared white robe and antler crown who keeps two half-shut eyes in his brow; his open scroll names every living thing.
 element.metal.name,金,Metal
 element.wood.name,木,Wood
 element.earth.name,土,Earth
@@ -302,57 +302,57 @@ talisman.void.desc,4 品符，画符成功后捕获倍率 2.5。,Grade 4 talisma
 pattern.ward_01.name,岳纹,Warding Glyph
 pattern.ban_01.name,禁纹,Forbidden Glyph
 creature.guanguan.name,灌灌,Guanguan
-creature.guanguan.desc,青丘林间的水鸟，鸣声如唤，常成群出没。,A water bird of Qingqiu whose call sounds like a summon.
+creature.guanguan.desc,娇小的青羽少年，鸟冠头巾压着软发，短披风随步轻扬，腰间挂一枚铃；他极善鸣，一开口便引林中百鸟相和。,A small blue-feathered boy in a crested kerchief and short cape with a bell at his waist; his song draws every bird in the woods to answer.
 creature.lushu.name,鹿蜀,Lushu
-creature.lushu.desc,形如马而白首，纹如虎，佩其毛可宜子孙。,Horse-shaped with a white head and tiger stripes.
+creature.lushu.desc,白首鹿角的少年披一袭虎纹长衣，马尾自衣摆后垂落；他行路时纹样如水波动，传闻佩其毛者宜子孙。,White-headed and antlered in a long tiger-striped robe with a horse tail trailing behind; his fur is said to bless a bloodline.
 creature.boyi.name,猼訑,Boyi
-creature.boyi.desc,白耳猕猴之属，行动飘忽，善借林木藏身。,A white-eared monkey that hides among trees.
+creature.boyi.desc,雪发少年一身赤褐短打，雪白长尾在腰间缠了两匝，尾尖分作两岔垂地；他行止极轻，过林不惊一叶。,A snow-haired youth in russet clothes whose long white tail coils twice at his waist and forks at the tip; he walks without stirring a leaf.
 creature.zhen.name,鸩,Zhen
-creature.zhen.desc,羽含剧毒，振翅可令百虫僵毙。,Its feathers are venomous; a wingbeat stills insects.
+creature.zhen.desc,紫羽毒师以鸮眼面具遮住半张脸，长翎披风拖在身后，羽色浓紫近乎发黑；振翅一瞬，百虫无声坠地。,A poison-master masked in owl eyes and cloaked in long feathers of near-black purple; one beat of his wings drops a hundred insects.
 creature.jiuweihu.name,九尾狐,Nine-Tailed Fox
-creature.jiuweihu.desc,青丘之首，九尾分化，能惑人心神。,"The lord of Qingqiu, nine tails that bewilder the mind."
+creature.jiuweihu.desc,狐面藏于广袖白袍之下，九条尾自身后扇形铺开，尾梢染着赤红纹样；她不语时最是惑人，青丘的少年多不敢直视。,A fox mask under wide white sleeves and nine tails fanned behind her with vermilion tips; her silence beguiles and Qingqiu's youths look away.
 creature.xuanfeng.name,玄蜂,Dark Hornet
-creature.xuanfeng.desc,大如壶的玄色巨蜂，尾针可穿石。,"A dark hornet as large as a jar, its sting pierces stone."
+creature.xuanfeng.desc,着蜂纹紧身衣的玄衣人，黑黄条纹自肩缠到腰，薄翼如纱拢在背后，尾后一枚长针；他悬停半空时，只闻细响。,A dark figure in a tight hornet-striped suit with gauze wings folded at his back; hovering he is only a thin hum.
 creature.tulou.name,土蝼,Earth Grub
-creature.tulou.desc,穴居土中的甲虫，遇敌则缩成磐石。,A burrowing beetle that curls into stone when threatened.
+creature.tulou.desc,背着圆弧甲壳的矮甲士，头顶一对虫角，短腿一踏土即陷；遇敌便缩成一枚圆石，任人翻找也不出声。,A squat shell-backed soldier with insect horns and short legs that sink into soil; threatened he curls into a round stone.
 creature.wangxiang.name,罔象,Wangxiang
-creature.wangxiang.desc,水木之怪，形影不定，善以幻象诱人。,A water-and-wood specter that lures with illusions.
+creature.wangxiang.desc,幽魂般的水鬼披半透长袍，衣上水纹缓缓流动，额前一角微弯；他踏过之处不留足印，只余一圈圈涟漪。,A specter in a half-transparent robe of drifting water patterns with one horn at his brow; he leaves no prints at all — only ripples.
 creature.yu.name,蜮,Yu
-creature.yu.desc,短狐之属，含沙射影，中者生疾。,A short fox that spits sand at shadows.
+creature.yu.desc,矮小的犬耳少年穿斑点短衣，短尾在身后轻晃，犬齿藏在唇边；他伏于水畔含沙射影，中者归家便病。,A short dog-eared boy in a spotted jacket with a stub tail and hidden fangs; crouched by the water he spits sand at shadows.
 creature.wenyao.name,文鳐,Wenyao
-creature.wenyao.desc,夜飞之鱼，见则天下大穰。,A flying fish whose sight foretells abundance.
+creature.wenyao.desc,生着鱼翼的滑翔者，广袖连成翼膜，细鳞甲贴着肋侧；他夜里掠过海面，人见其影便知来年丰穰。,A glider with fish wings and sleeves joined into membranes over fine scale armor; when his shadow crosses the night sea the harvest will be full.
 creature.chiru.name,赤鱬,Chiru
-creature.chiru.desc,人面鱼身，啼声如鸳鸯。,Human-faced fish with a mandarin-duck cry.
+creature.chiru.desc,人面鱼灵以腮鳍作耳，丹红鳞甲覆身，脚踝处垂着鱼尾似的飘带；他啼声婉转如鸳鸯，闻者往往忘归。,A human-faced fish spirit with gill fins for ears and red scale armor; his call is sweet as a mandarin duck's and listeners forget home.
 creature.heluo.name,何罗鱼,Heluo Fish
-creature.heluo.desc,一首十身，气腥而群游。,"One head and ten bodies, swimming in foul-smelling shoals."
+creature.heluo.desc,上身是水纹衣的人形，下摆垂着十条细鱼形的布片，每片各缀一点眼纹；一首而十身，游动时满水腥气。,Human to the waist in a water-patterned robe with ten fish-shaped panels hanging from the hem — each marked with an eye; one head and ten bodies.
 creature.lingyu.name,陵鱼,Lingyu
-creature.lingyu.desc,人面手足，居海中，声如婴啼。,"Human face and limbs, dwelling in the sea."
+creature.lingyu.desc,鳍耳少年披一领背鳍短披风，手足皆似人，鳞光藏在袖口；他栖于海中礁石，声如婴啼，诱人近水。,A fin-eared youth in a short dorsal-fin cape with human hands and feet; he cries like an infant on sea rocks to draw people to the water.
 creature.kun.name,鲲,Kun
-creature.kun.desc,北冥巨鱼，不知其几千里也。,The giant fish of the Northern Sea.
+creature.kun.desc,鲸甲覆胸，鳍状肩甲向两侧张开，肤色深青近墨；这巨躯大汉立在北冥岸上，投下的影长不见其尾。,Whale armor on his chest and fin-shaped pauldrons spread wide over deep blue-black skin; the shadow he casts on the northern shore has no end.
 creature.qinyuan.name,钦原,Qinyuan
-creature.qinyuan.desc,昆仑之鸟，蛰兽则死，蛰木则枯。,A Kunlun bird whose sting kills beasts and withers trees.
+creature.qinyuan.desc,矮个的蜂装童子，黄黑条纹衣裹得紧实，薄翼披风一展即鸣，尾后蜂针泛着乌光；被他蛰过的草木当场枯死。,A small hornet-clad boy in tight yellow-and-black stripes whose wing cape hums and whose black sting withers the plants it pierces.
 creature.jiao.name,狡,Jiao
-creature.jiao.desc,玉山之犬，牛角豹纹，善奔。,A dog of Jade Mountain with ox horns and leopard spots.
+creature.jiao.desc,额生双角的少年肩披青鳞甲，斑点围巾绕过颈侧，犬齿微露，一双赤足踏石无声；他奔起来如犬逐风。,A horned youth in blue scale armor and a spotted scarf with fangs just showing and bare feet silent on stone; he runs like a hound in wind.
 creature.yingzhao.name,英招,Yingzhao
-creature.yingzhao.desc,马身人面虎纹，守昆仑之圃。,"Horse body, human face, tiger stripes; guards Kunlun's garden."
+creature.yingzhao.desc,人面虎纹的守园人，长袖垂落成翼形，长腿束着马靴；他终日巡行昆仑之圃，一声长吟，草木皆低伏。,A tiger-striped warden with a human face and sleeves hanging like wings; at his long cry the plants of Kunlun's garden bow.
 creature.luwu.name,陆吾,Luwu
-creature.luwu.desc,昆仑之神，虎身九尾，人面虎爪。,"The god of Kunlun: tiger body, nine tails, human face."
+creature.luwu.desc,虎纹重甲压身，兽面护肩露出獠牙，九条尾自腰后散开如屏；这位人面虎将守着昆仑天门，从不侧目。,A tiger-striped general in heavy armor with beast-faced pauldrons baring fangs and nine tails spread like a screen; he guards Kunlun's gate.
 creature.zhu.name,鴸,Zhu
-creature.zhu.desc,鸱形人足，见则其邑多放士。,Owl-shaped with human feet; its sight exiles scholars.
+creature.zhu.desc,鸮面人足的羽士，斗篷垂落遮住半身，足下五趾分明，踩在石上留人足印记；他所至之邑，士人多遭放逐。,An owl-faced figure in a long cloak with human feet that leave five-toed prints on stone; where he appears the scholars are exiled.
 creature.shangao.name,山膏,Shangao
-creature.shangao.desc,苦山之兽，状如猪，好骂人。,A pig-like beast of Mount Ku that loves to curse.
+creature.shangao.desc,猪面的矮壮汉子，锦衣短打勒出肩背，獠牙顶起唇角；他最好骂人，苦山道上远远便听得他的骂声。,A stocky pig-faced man in a brocade jacket with fangs lifting his lip; his cursing carries far along the road of Mount Ku.
 creature.fenghuang.name,凤凰,Fenghuang
-creature.fenghuang.desc,五色备举，见则天下安宁。,Five colors complete; its sight brings peace.
+creature.fenghuang.desc,凤冠高立，五色羽衣层层相叠，长羽披风拖成尾屏；她起舞时青赤黄白玄一同流转，四野便觉安宁。,A high phoenix crest and layered five-colored feather robes with a plumed cape trailing into a tail fan; her dance quiets the whole land.
 creature.qingluan.name,青鸾,Qingluan
-creature.qingluan.desc,青羽凤属，鸣则清越，可涤浊气。,A blue-feathered phoenix kin whose cry purifies.
+creature.qingluan.desc,青羽长裙的女子戴羽冠，长翎自冠后垂到肩，广袖张开便如双翼；她鸣声清越，能涤去一山浊气。,A woman in a long blue-feather gown and feathered crown with wide sleeves opening like wings; her clear call washes the mountain clean.
 creature.chenghuang.name,乘黄,Chenghuang
-creature.chenghuang.desc,乘黄之寿，两千岁而化，寿者之兆。,"A beast of longevity, a sign of long life."
+creature.chenghuang.desc,高个的狐面青年，金色鬃毛披过双肩，额间只生一角，长腿套着白靴；世传尝乘之者寿至两千岁。,A tall fox-faced youth with a golden mane and a single horn in white boots; riders are said to live two thousand years.
 creature.jiaoren.name,鲛人,Jiaoren
-creature.jiaoren.desc,泣泪成珠，织水为绡。,Its tears become pearls; it weaves water into silk.
+creature.jiaoren.desc,长发鲛人以耳鳍听潮，鳞纹长裙曳在水中，手里握一柄分水短匕；她泣时泪落成珠，织水便成绡。,A long-haired merfolk with finned ears and a scaled gown trailing in water holds a short splitting dagger; her tears become pearls.
 creature.tiangou.name,天狗,Tiangou
-creature.tiangou.desc,白首之犬，其声如榴，能御凶。,A white-headed hound whose cry wards off evil.
+creature.tiangou.desc,白首犬耳的夜行者，一身深衣劲装，獠牙半露，腰间挂着符袋；他在月下长嗥，声如榴榴，能御凶邪。,A white-headed dog-eared night runner in dark clothes with bared fangs and a charm pouch; his howl under the moon wards off evil.
 creature.taotie.name,饕餮,Taotie
-creature.taotie.desc,有首无身，食而不饱，终噬其身。,"A head without a body, ever hungry."
+creature.taotie.desc,面甲便是一张巨口，腹上另刻吞口纹，颈项细得几乎不存；他食而不饱，终至连自身也一并吞下。,His faceplate is one vast mouth and another devouring maw is carved on his belly with almost no neck; he eats and at last swallows himself.
 ai.fodder.name,杂兵,Fodder
 ai.elite.name,精英,Elite
 ai.boss.name,首领,Boss
