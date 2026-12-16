@@ -476,7 +476,7 @@ func _test_world_chunks() -> void:
 	var loaded: Array[String] = world.loaded_zone_ids()
 	loaded.sort()
 	_assert(loaded == ["qingqiu", "youdu"], "只加载当前区与相邻区", str(loaded))
-	_assert(world.get_node("Player").position != Vector2.ZERO, "玩家按区域出生点落位")
+	_assert(world.get_node("YSortWorld/Player").position != Vector2.ZERO, "玩家按区域出生点落位")
 	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "青丘至少 2 个 NPC",
 		str(world.npc_ids_in_zone("qingqiu")))
 	# 跨区地表：每区一整块 1024×5120 的地面，NPC 在 y=1250-1500 也踩在地表上。
@@ -489,6 +489,57 @@ func _test_world_chunks() -> void:
 			ground_rect = world.call("_polygon_rect", ground.polygon)
 		_assert(ground_rect.size.y >= 5120.0 and ground_rect.size.x >= 1024.0,
 			"地表覆盖整区高度", str(ground_rect.size))
+
+	# 1.1 俯视 + 1280×720 + 可碰撞道具 + 三级地形。
+	var view_size: Vector2 = world.get_viewport().get_visible_rect().size
+	_assert(view_size == Vector2(1280.0, 720.0), "逻辑分辨率 1280×720", str(view_size))
+	_assert((world.get_node("YSortWorld") as Node2D).y_sort_enabled, "世界启用 y-sort")
+	var props: Array[Node] = world.props_in_sort_root()
+	_assert(props.size() >= 60, "青丘生成足量道具", str(props.size()))
+	var blocked_props: int = 0
+	for prop: Node in props:
+		if prop is WorldProp and (prop as WorldProp).kind != WorldProp.KIND_SHRUB:
+			var body: WorldProp = prop
+			if body.get_child_count() > 0 and body.get_child(0) is CollisionShape2D:
+				blocked_props += 1
+	_assert(blocked_props >= 40, "树/石/房/围栏都有 StaticBody2D 碰撞", str(blocked_props))
+	var terrain: ZoneTerrain = world.terrain_for("qingqiu")
+	_assert(terrain != null, "青丘有地形节点")
+	if terrain != null:
+		var plateau: Rect2 = terrain.plateau_rect()
+		var spawn_point: Vector2 = world.get_node("YSortWorld/Player").position
+		_assert(terrain.height_at(spawn_point) == ZoneTerrain.HEIGHT_GROUND, "出生点在平地")
+		_assert(terrain.height_at(plateau.get_center()) == ZoneTerrain.HEIGHT_PLATEAU,
+			"高台高度层为 2")
+		_assert(terrain.height_at(terrain.water_rect().get_center()) == ZoneTerrain.HEIGHT_WATER,
+			"水面高度层为 0")
+		# 关掉世界自身的移动控制，手动驱动玩家验证碰撞与坡道。
+		world.set_physics_process(false)
+		var player: CharacterBody2D = world.get_node("YSortWorld/Player")
+		player.position = Vector2(plateau.position.x - 40.0, plateau.get_center().y)
+		for step: int in 40:
+			player.velocity = Vector2(150.0, 0.0)
+			player.move_and_slide()
+			await get_tree().physics_frame
+		_assert(player.position.x < plateau.position.x, "悬崖阻挡：平地推不上高台",
+			str(player.position))
+		var water: Rect2 = terrain.water_rect()
+		player.position = Vector2(water.position.x - 40.0, water.get_center().y)
+		for step: int in 40:
+			player.velocity = Vector2(150.0, 0.0)
+			player.move_and_slide()
+			await get_tree().physics_frame
+		_assert(terrain.height_at(player.position) != ZoneTerrain.HEIGHT_WATER,
+			"水面碰撞：走不进水里", str(player.position))
+		var ramp: Rect2 = terrain.ramp_rect()
+		player.position = Vector2(ramp.get_center().x, ramp.end.y + 8.0)
+		for step: int in 90:
+			player.velocity = Vector2(0.0, -190.0)
+			player.move_and_slide()
+			await get_tree().physics_frame
+		_assert(terrain.height_at(player.position) == ZoneTerrain.HEIGHT_PLATEAU,
+			"坡道可走上高台", str(player.position))
+		world.set_physics_process(true)
 
 	# 首只保底：没捕获毕方前，青丘遇敌第一只必为毕方。
 	var saved_dex: Variant = GameState.dex.get("creature.bifang", null)
@@ -505,7 +556,7 @@ func _test_world_chunks() -> void:
 	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
 	await get_tree().process_frame
 	_assert(world.current_zone_id() == "danxue", "区域切换生效", str(world.current_zone_id()))
-	var spawn: Vector2 = world.get_node("Player").position
+	var spawn: Vector2 = world.get_node("YSortWorld/Player").position
 	_assert(spawn.distance_to(Vector2(4300.0, 110.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
 	loaded = world.loaded_zone_ids()
 	loaded.sort()

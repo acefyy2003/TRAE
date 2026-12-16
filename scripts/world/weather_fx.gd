@@ -21,8 +21,8 @@ func _ready() -> void:
 	_fog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_rain = _make_particles("Rain", _streak_texture(Color(0.72, 0.82, 0.96, 0.85)), 280)
-	_rain.position = Vector2(330.0, -16.0)
-	_rain.emission_rect_extents = Vector2(340.0, 6.0)
+	_rain.position = Vector2(640.0, -16.0)
+	_rain.emission_rect_extents = Vector2(660.0, 6.0)
 	_rain.direction = Vector2(0.18, 1.0)
 	_rain.spread = 2.0
 	_rain.initial_velocity_min = 420.0
@@ -32,8 +32,8 @@ func _ready() -> void:
 	_rain.scale_amount_max = 1.3
 
 	_snow = _make_particles("Snow", _dot_texture(Color(0.95, 0.97, 1.0, 0.95)), 160)
-	_snow.position = Vector2(330.0, -12.0)
-	_snow.emission_rect_extents = Vector2(340.0, 4.0)
+	_snow.position = Vector2(640.0, -12.0)
+	_snow.emission_rect_extents = Vector2(660.0, 4.0)
 	_snow.direction = Vector2(0.1, 1.0)
 	_snow.spread = 18.0
 	_snow.initial_velocity_min = 26.0

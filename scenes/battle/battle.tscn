@@ -27,17 +27,17 @@ show_seal = false
 
 [node name="LogPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 10.0
-offset_right = 300.0
-offset_bottom = 168.0
+offset_left = 32
+offset_top = 20
+offset_right = 600
+offset_bottom = 336
 
 [node name="Margin" type="MarginContainer" parent="LogPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="Log" type="RichTextLabel" parent="LogPanel/Margin"]
 layout_mode = 2
@@ -47,21 +47,21 @@ autowrap_mode = 3
 
 [node name="EnemyPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 312.0
-offset_top = 10.0
-offset_right = 624.0
-offset_bottom = 168.0
+offset_left = 624
+offset_top = 20
+offset_right = 1248
+offset_bottom = 336
 
 [node name="Margin" type="MarginContainer" parent="EnemyPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="EnemyPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="EnemyPanel/Margin/VBox"]
 layout_mode = 2
@@ -69,25 +69,25 @@ text = "enemies"
 
 [node name="Team" type="VBoxContainer" parent="EnemyPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="PlayerPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 178.0
-offset_right = 300.0
-offset_bottom = 346.0
+offset_left = 32
+offset_top = 356
+offset_right = 600
+offset_bottom = 692
 
 [node name="Margin" type="MarginContainer" parent="PlayerPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="PlayerPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
@@ -95,7 +95,7 @@ text = "team"
 
 [node name="Team" type="VBoxContainer" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="SpiritText" type="Label" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
@@ -113,21 +113,21 @@ text = "-"
 
 [node name="CommandPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 312.0
-offset_top = 178.0
-offset_right = 624.0
-offset_bottom = 346.0
+offset_left = 624
+offset_top = 356
+offset_right = 1248
+offset_bottom = 692
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="CommandPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
@@ -138,48 +138,48 @@ layout_mode = 2
 columns = 2
 
 [node name="AttackButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "attack"
 
 [node name="SkillButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "skill"
 
 [node name="CaptureButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "capture"
 
 [node name="SwitchButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "switch"
 
 [node name="FleeButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(280, 72)
 layout_mode = 2
 text = "flee"
 
 [node name="SkillPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 312.0
-offset_top = 178.0
-offset_right = 624.0
-offset_bottom = 346.0
+offset_left = 624
+offset_top = 356
+offset_right = 1248
+offset_bottom = 692
 
 [node name="Margin" type="MarginContainer" parent="SkillPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="SkillPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="SkillPanel/Margin/VBox"]
 layout_mode = 2
@@ -187,7 +187,7 @@ text = "skill"
 
 [node name="List" type="VBoxContainer" parent="SkillPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="Back" type="Button" parent="SkillPanel/Margin/VBox"]
 layout_mode = 2
@@ -196,21 +196,21 @@ text = "back"
 [node name="SwitchPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 312.0
-offset_top = 178.0
-offset_right = 624.0
-offset_bottom = 346.0
+offset_left = 624
+offset_top = 356
+offset_right = 1248
+offset_bottom = 692
 
 [node name="Margin" type="MarginContainer" parent="SwitchPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="SwitchPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="SwitchPanel/Margin/VBox"]
 layout_mode = 2
@@ -218,7 +218,7 @@ text = "switch"
 
 [node name="List" type="VBoxContainer" parent="SwitchPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="Back" type="Button" parent="SwitchPanel/Margin/VBox"]
 layout_mode = 2
@@ -227,21 +227,21 @@ text = "back"
 [node name="TalismanPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 312.0
-offset_top = 178.0
-offset_right = 624.0
-offset_bottom = 346.0
+offset_left = 624
+offset_top = 356
+offset_right = 1248
+offset_bottom = 692
 
 [node name="Margin" type="MarginContainer" parent="TalismanPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
 
 [node name="VBox" type="VBoxContainer" parent="TalismanPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="TalismanPanel/Margin/VBox"]
 layout_mode = 2
@@ -249,7 +249,7 @@ text = "capture"
 
 [node name="List" type="VBoxContainer" parent="TalismanPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 8
 
 [node name="Back" type="Button" parent="TalismanPanel/Margin/VBox"]
 layout_mode = 2
@@ -258,21 +258,21 @@ text = "back"
 [node name="ResultPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 160.0
-offset_top = 88.0
-offset_right = 480.0
-offset_bottom = 280.0
+offset_left = 320
+offset_top = 176
+offset_right = 960
+offset_bottom = 560
 
 [node name="Margin" type="MarginContainer" parent="ResultPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
 
 [node name="VBox" type="VBoxContainer" parent="ResultPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="ResultPanel/Margin/VBox"]
 layout_mode = 2

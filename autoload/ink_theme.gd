@@ -24,8 +24,8 @@ func _on_node_added(node: Node) -> void:
 
 ## 统一滚动条宽度，避免各面板只有 6px 难拖。
 func _widen_scroll(scroll: ScrollContainer) -> void:
-	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(14.0, 0.0)
-	scroll.get_h_scroll_bar().custom_minimum_size = Vector2(0.0, 14.0)
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(28.0, 0.0)
+	scroll.get_h_scroll_bar().custom_minimum_size = Vector2(0.0, 28.0)
 
 
 ## 面板/弹层等手动应用时用。
@@ -33,12 +33,17 @@ func theme() -> Theme:
 	return _theme
 
 
+## 逻辑分辨率是 1280×720，代码里的字号仍按 640×360 的视觉尺度书写，统一在这里放大。
+func font_px(base: int) -> int:
+	return maxi(8, base * 2)
+
+
 func _build_theme() -> Theme:
 	var built: Theme = Theme.new()
-	built.default_font_size = 14
+	built.default_font_size = 28
 	built.set_color("font_color", "Label", InkPalette.INK)
 	built.set_color("default_color", "RichTextLabel", InkPalette.INK)
-	built.set_constant("line_separation", "RichTextLabel", 2)
+	built.set_constant("line_separation", "RichTextLabel", 4)
 
 	# 宣纸面板。
 	var panel: StyleBoxTexture = _paper_box()
@@ -98,8 +103,8 @@ func _paper_box() -> StyleBoxTexture:
 	var box: StyleBoxTexture = StyleBoxTexture.new()
 	box.texture = _paper
 	for side: String in ["left", "right", "top", "bottom"]:
-		box.set("texture_margin_" + side, 6)
-		box.set("content_margin_" + side, 6)
+		box.set("texture_margin_" + side, 12)
+		box.set("content_margin_" + side, 12)
 	return box
 
 
@@ -143,13 +148,13 @@ func _seal_box(color: Color, pressed: bool) -> StyleBoxFlat:
 	box.border_color = InkPalette.ink_alpha(0.65)
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(2)
-	box.content_margin_left = 8
-	box.content_margin_right = 8
-	box.content_margin_top = 4
-	box.content_margin_bottom = 4
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
 	if pressed:
-		box.content_margin_top = 5
-		box.content_margin_bottom = 3
+		box.content_margin_top = 11
+		box.content_margin_bottom = 5
 	return box
 
 
@@ -159,10 +164,10 @@ func _disabled_box() -> StyleBoxFlat:
 	box.border_color = InkPalette.ink_alpha(0.25)
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(2)
-	box.content_margin_left = 8
-	box.content_margin_right = 8
-	box.content_margin_top = 4
-	box.content_margin_bottom = 4
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
 	return box
 
 

@@ -7,7 +7,7 @@ signal cancelled()
 
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 
-const CANVAS_SIZE := Vector2(280.0, 240.0)
+const CANVAS_SIZE := Vector2(560.0, 480.0)
 const INK_COLOR := Color(0.16, 0.12, 0.1, 1.0)
 const GUIDE_COLOR := Color(0.55, 0.5, 0.42, 0.85)
 const CURRENT_COLOR := Color(0.75, 0.2, 0.15, 1.0)

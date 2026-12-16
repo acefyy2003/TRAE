@@ -128,7 +128,7 @@ func begin(payload: Dictionary) -> void:
 func _on_attack() -> void:
 	if controller == null:
 		return
-	_vfx.burst("slash", InkPalette.OCHRE, Vector2(352.0, 150.0))
+	_vfx.burst("slash", InkPalette.OCHRE, Vector2(704.0, 300.0))
 	controller.player_attack()
 	_after_action()
 
@@ -164,7 +164,7 @@ func _on_skill_selected(skill_id: String) -> void:
 	if controller == null:
 		return
 	var element: String = _player_element()
-	_vfx.burst("skill", InkPalette.element_color([element]), Vector2(352.0, 150.0),
+	_vfx.burst("skill", InkPalette.element_color([element]), Vector2(704.0, 300.0),
 		str(ELEMENT_GLYPHS.get(element, "术")))
 	controller.player_skill(skill_id)
 	_after_action()
@@ -237,7 +237,7 @@ func _on_talisman_selected(talisman_id: String) -> void:
 func _on_talisman_drawn(payload: Dictionary) -> void:
 	if controller == null:
 		return
-	_vfx.burst("seal", InkPalette.VERMILION, Vector2(352.0, 150.0))
+	_vfx.burst("seal", InkPalette.VERMILION, Vector2(704.0, 300.0))
 	controller.player_capture(payload.get("scoring", {}), str(payload.get("talisman", "")))
 	_after_action()
 	_show_commands()
@@ -317,7 +317,7 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBo
 	row.add_theme_constant_override("separation", 4)
 
 	var icon: CreatureIcon = CreatureIcon.new()
-	icon.custom_minimum_size = Vector2(22.0, 22.0)
+	icon.custom_minimum_size = Vector2(44.0, 44.0)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.setup(str(unit.creature_id))
 	row.add_child(icon)
@@ -327,14 +327,14 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBo
 	if is_enemy and _is_same_species_as_team(str(unit.creature_id)):
 		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
 	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", display_name, unit.level]
-	name_label.custom_minimum_size = Vector2(86.0, 0.0)
+	name_label.custom_minimum_size = Vector2(172.0, 0.0)
 	row.add_child(name_label)
 
 	var bar: ProgressBar = ProgressBar.new()
 	bar.max_value = float(maxi(unit.max_hp, 1))
 	bar.value = float(unit.hp)
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(64.0, 10.0)
+	bar.custom_minimum_size = Vector2(128.0, 20.0)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(bar)

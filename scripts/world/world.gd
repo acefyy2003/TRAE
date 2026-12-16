@@ -38,8 +38,10 @@ const ROLE_COLORS := {
 	"boss_gate": Color("b23a2b"),
 }
 
-@onready var _player: CharacterBody2D = $Player
-@onready var _camera: Camera2D = $Player/Camera2D
+@onready var _player: CharacterBody2D = $YSortWorld/Player
+@onready var _camera: Camera2D = $YSortWorld/Player/Camera2D
+## 参与 y-sort 的容器：玩家与所有可碰撞道具都是它的直接子节点，按 y 排深度。
+@onready var _sort_root: Node2D = $YSortWorld
 @onready var _time_label: Label = $HUD/Root/Time
 @onready var _weather_label: Label = $HUD/Root/Weather
 @onready var _region_label: Label = $HUD/Root/Region
@@ -64,6 +66,12 @@ var _world_size: Vector2 = Vector2(640.0, 360.0)
 var _current_zone_id: String = ""
 ## zone_id -> 已加载的 chunk 节点。
 var _loaded_zones: Dictionary = {}
+## zone_id -> 该区地形节点（水面 / 高台 / 坡道）。
+var _terrains: Dictionary = {}
+## zone_id -> 该区生成的道具节点数组，卸载时一并释放。
+var _zone_props: Dictionary = {}
+## 玩家当前所在高度层：0 水面（不可达）、1 平地、2 高台。
+var _player_height: int = 1
 ## 当前已加载区域里的 NPC：{id, node, data}。
 var _npc_nodes: Array[Dictionary] = []
 ## 已加载 chunk 里的草丛世界矩形（按占位场景的 Grass 色块实时收集）。
@@ -113,6 +121,7 @@ func _ready() -> void:
 	_player.position = spawn
 	GameState.player_pos = spawn
 	_update_zone(true)
+	_update_player_height()
 	_refresh_text()
 	_refresh_hud()
 	_refresh_atmosphere()
@@ -268,6 +277,7 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector2 = _read_direction()
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
+	_update_player_height()
 	_update_zone(false)
 	GameState.player_pos = _player.position
 	_update_nearest_interactable()
@@ -396,7 +406,156 @@ func _load_zone(zone: Dictionary) -> void:
 			tile.position = Vector2(col * tile_size.x, row * tile_size.y)
 			holder.add_child(tile)
 	_loaded_zones[str(zone.get("id", ""))] = holder
+	_build_zone_terrain(holder, zone, rect)
 	_spawn_zone_npcs(holder, zone, rect.position)
+	_build_zone_props(str(zone.get("id", "")), zone, rect)
+
+
+## 每区一块地形：水面（0 级）、平地（1 级）、高台（2 级）与坡道。
+func _build_zone_terrain(holder: Node2D, zone: Dictionary, rect: Rect2) -> void:
+	var zone_id: String = str(zone.get("id", ""))
+	var terrain: ZoneTerrain = ZoneTerrain.new()
+	terrain.z_index = -6
+	holder.add_child(terrain)
+	terrain.setup(zone_id, rect.size)
+	_terrains[zone_id] = terrain
+
+
+## 按确定性随机种子生成树/石/屋/围栏/灌木，全部带碰撞并放进 y-sort 容器。
+func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
+	_free_zone_props(zone_id)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(zone_id) + 20260101
+	var reserved: Array[Rect2] = _reserved_rects(zone, rect)
+	var placed: Array[Rect2] = []
+	var nodes: Array[Node2D] = []
+	var terrain: Variant = _terrains.get(zone_id)
+	if terrain != null:
+		# 水面、坡道、上台走廊都不放道具，避免视觉与碰撞对不上或堵死坡道。
+		for blocked: Rect2 in terrain.blocked_rects():
+			reserved.append(blocked)
+		reserved.append(terrain.walk_corridor())
+
+	var houses: Array[Vector2] = []
+	for index: int in 5:
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 70.0)
+		if point == Vector2.INF:
+			continue
+		var house: WorldProp = _make_prop("house", zone_id, rng.randf(), true)
+		house.position = point
+		placed.append(Rect2(point - house.footprint * 0.6, house.footprint * 1.2))
+		houses.append(point)
+		nodes.append(house)
+
+	for index: int in houses.size():
+		for side: int in 2:
+			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), side == 0)
+			var offset: Vector2 = Vector2(rng.randf_range(-30.0, 30.0), 22.0 + side * 12.0)
+			fence.position = houses[index] + offset
+			fence.position.x = clampf(fence.position.x, rect.position.x + 40.0, rect.end.x - 40.0)
+			fence.position.y = clampf(fence.position.y, rect.position.y + 40.0, rect.end.y - 40.0)
+			placed.append(Rect2(fence.position - fence.footprint * 0.6, fence.footprint * 1.2))
+			nodes.append(fence)
+
+	for index: int in 130:
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 26.0)
+		if point == Vector2.INF:
+			continue
+		var kind: String = "pine" if rng.randf() < 0.55 else "broadleaf"
+		var tree: WorldProp = _make_prop(kind, zone_id, rng.randf(), true)
+		tree.position = point
+		placed.append(Rect2(point - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
+		nodes.append(tree)
+
+	for index: int in 80:
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 18.0)
+		if point == Vector2.INF:
+			continue
+		var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true)
+		rock.position = point
+		placed.append(Rect2(point - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
+		nodes.append(rock)
+
+	for index: int in 200:
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 10.0)
+		if point == Vector2.INF:
+			continue
+		var shrub: WorldProp = _make_prop("shrub", zone_id, rng.randf(), true)
+		shrub.position = point
+		nodes.append(shrub)
+
+	for node: Node2D in nodes:
+		_sort_root.add_child(node)
+	_zone_props[zone_id] = nodes
+
+
+func _make_prop(kind: String, zone_id: String, variant: float, horizontal: bool) -> WorldProp:
+	var prop: WorldProp = WorldProp.new()
+	var region: String = zone_id if zone_id != "" else "shanhai"
+	prop.name = "Prop_%s_%d" % [kind, randi() % 100000]
+	prop.setup(kind, region, variant, horizontal)
+	return prop
+
+
+## 在区域内找一个不与保留区/已放置道具冲突的点；找不到返回 Vector2.INF。
+func _find_prop_spot(rng: RandomNumberGenerator, rect: Rect2, reserved: Array[Rect2],
+		placed: Array[Rect2], clearance: float) -> Vector2:
+	for attempt: int in 24:
+		var point: Vector2 = Vector2(
+			rect.position.x + rng.randf_range(48.0, maxf(56.0, rect.size.x - 48.0)),
+			rect.position.y + rng.randf_range(48.0, maxf(56.0, rect.size.y - 48.0)),
+		)
+		if not _spot_free(point, reserved, placed, clearance):
+			continue
+		return point
+	return Vector2.INF
+
+
+func _spot_free(point: Vector2, reserved: Array[Rect2], placed: Array[Rect2],
+		clearance: float) -> bool:
+	var probe: Rect2 = Rect2(point - Vector2(clearance, clearance), Vector2(clearance, clearance) * 2.0)
+	for rect: Rect2 in reserved:
+		if rect.intersects(probe):
+			return false
+	for rect: Rect2 in placed:
+		if rect.intersects(probe):
+			return false
+	return true
+
+
+## 保留区：出生点、传送点、异境入口、NPC 站位、水面与坡道。
+func _reserved_rects(zone: Dictionary, rect: Rect2) -> Array[Rect2]:
+	var reserved: Array[Rect2] = []
+	var spawn: Array = zone.get("spawn", [rect.position.x + 48.0, rect.position.y + 48.0])
+	reserved.append(_square(Vector2(float(spawn[0]), float(spawn[1])), 90.0))
+	reserved.append(_square(Vector2(rect.end.x - PORTAL_MARGIN, rect.position.y + 512.0), 70.0))
+	reserved.append(_square(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 512.0), 70.0))
+	var npc_table: Dictionary = DataRegistry.get_table("npc")
+	var zone_id: String = str(zone.get("id", ""))
+	for npc_id: String in npc_table:
+		var npc: Dictionary = npc_table[npc_id]
+		if str(npc.get("zone", "")) != zone_id:
+			continue
+		var placement: Dictionary = _placement_on_map(npc)
+		if placement.is_empty():
+			continue
+		var raw: Array = placement.get("pos", [0, 0])
+		reserved.append(_square(Vector2(float(raw[0]), float(raw[1])), 70.0))
+	return reserved
+
+
+func _square(center: Vector2, size: float) -> Rect2:
+	return Rect2(center - Vector2(size, size) * 0.5, Vector2(size, size))
+
+
+func _free_zone_props(zone_id: String) -> void:
+	var nodes: Variant = _zone_props.get(zone_id)
+	if nodes == null:
+		return
+	for node: Node in nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	_zone_props.erase(zone_id)
 
 
 ## 量出占位 chunk 的地面尺寸，决定平铺步长。
@@ -440,6 +599,8 @@ func _rebuild_grass_rects() -> void:
 
 func _unload_zone(zone_id: String) -> void:
 	var node: Variant = _loaded_zones.get(zone_id)
+	_free_zone_props(zone_id)
+	_terrains.erase(zone_id)
 	if node == null:
 		return
 	_loaded_zones.erase(zone_id)
@@ -620,8 +781,35 @@ func travel_to_zone(zone_id: String) -> bool:
 	GameState.player_pos = _player.position
 	_distance_since_roll = 0.0
 	_update_zone(true)
+	_update_player_height()
 	_refresh_hud()
 	return true
+
+
+## 记录玩家当前高度层：水面 0（走不进去）、平地 1、高台 2。
+func _update_player_height() -> void:
+	var terrain: Variant = _terrains.get(_current_zone_id)
+	if terrain == null:
+		return
+	_player_height = terrain.height_at(_player.position)
+
+
+func current_height() -> int:
+	return _player_height
+
+
+func terrain_for(zone_id: String) -> ZoneTerrain:
+	var terrain: Variant = _terrains.get(zone_id)
+	return terrain
+
+
+## y-sort 容器里的道具节点（自检用）。
+func props_in_sort_root() -> Array[Node]:
+	var result: Array[Node] = []
+	for child: Node in _sort_root.get_children():
+		if child is WorldProp:
+			result.append(child)
+	return result
 
 
 ## 与 NPC 对话：有进行中的交付目标时优先走交付对话。

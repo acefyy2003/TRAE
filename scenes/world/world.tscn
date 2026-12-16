@@ -13,21 +13,25 @@ size = Vector2(16, 16)
 [node name="World" type="Node2D"]
 script = ExtResource("1_world")
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="YSortWorld" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" type="CharacterBody2D" parent="YSortWorld"]
 position = Vector2(300, 110)
 
-[node name="Body" type="Polygon2D" parent="Player"]
+[node name="Body" type="Polygon2D" parent="YSortWorld/Player"]
 polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 color = Color(0.16, 0.15, 0.13, 1)
 
-[node name="Core" type="Polygon2D" parent="Player"]
+[node name="Core" type="Polygon2D" parent="YSortWorld/Player"]
 polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
 color = Color(0.7, 0.23, 0.17, 1)
 
-[node name="Shape" type="CollisionShape2D" parent="Player"]
+[node name="Shape" type="CollisionShape2D" parent="YSortWorld/Player"]
 shape = SubResource("Rect_player")
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera2D" type="Camera2D" parent="YSortWorld/Player"]
+zoom = Vector2(2, 2)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
@@ -49,83 +53,83 @@ mouse_filter = 2
 
 [node name="Time" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 320.0
-offset_bottom = 28.0
+offset_left = 24
+offset_top = 16
+offset_right = 640
+offset_bottom = 56
 text = "time"
 
 [node name="Weather" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 28.0
-offset_right = 320.0
-offset_bottom = 48.0
+offset_left = 24
+offset_top = 56
+offset_right = 640
+offset_bottom = 96
 text = "weather"
 
 [node name="Region" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 48.0
-offset_right = 420.0
-offset_bottom = 68.0
+offset_left = 24
+offset_top = 96
+offset_right = 840
+offset_bottom = 136
 text = "region"
 
 [node name="Dex" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 68.0
-offset_right = 420.0
-offset_bottom = 88.0
+offset_left = 24
+offset_top = 136
+offset_right = 840
+offset_bottom = 176
 text = "dex"
 
 [node name="Tracker" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 88.0
-offset_right = 420.0
-offset_bottom = 108.0
+offset_left = 24
+offset_top = 176
+offset_right = 840
+offset_bottom = 216
 text = "tracker"
 
 [node name="Hint" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 320.0
-offset_right = 760.0
-offset_bottom = 348.0
+offset_left = 24
+offset_top = 640
+offset_right = 1256
+offset_bottom = 696
 text = "hint"
 autowrap_mode = 3
 
 [node name="Save" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 534.0
-offset_top = 8.0
-offset_right = 628.0
-offset_bottom = 36.0
+offset_left = 1068
+offset_top = 16
+offset_right = 1256
+offset_bottom = 72
 text = "save"
 
 [node name="Menu" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 534.0
-offset_top = 42.0
-offset_right = 628.0
-offset_bottom = 70.0
+offset_left = 1068
+offset_top = 84
+offset_right = 1256
+offset_bottom = 140
 text = "menu"
 
 [node name="Quest" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 534.0
-offset_top = 76.0
-offset_right = 628.0
-offset_bottom = 104.0
+offset_left = 1068
+offset_top = 152
+offset_right = 1256
+offset_bottom = 208
 text = "quest"
 
 [node name="Team" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 534.0
-offset_top = 110.0
-offset_right = 628.0
-offset_bottom = 138.0
+offset_left = 1068
+offset_top = 220
+offset_right = 1256
+offset_bottom = 276
 text = "team"
 
 [node name="DialogueBox" parent="HUD" instance=ExtResource("2_dialogue")]

@@ -92,7 +92,7 @@ func _build_detail() -> void:
 	var species: Dictionary = DataRegistry.get_creature(species_id)
 	var level: int = int(instance.get("level", 1))
 	var portrait: CreatureIcon = CreatureIcon.new()
-	portrait.custom_minimum_size = Vector2(220.0, 92.0)
+	portrait.custom_minimum_size = Vector2(440.0, 184.0)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	portrait.setup(species_id)
 	_detail.add_child(portrait)
@@ -360,7 +360,7 @@ func _label(text_value: String, font_size: int) -> Label:
 	var label: Label = Label.new()
 	label.text = text_value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", InkTheme.font_px(font_size))
 	return label
 
 

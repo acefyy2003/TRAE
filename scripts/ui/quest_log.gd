@@ -99,7 +99,7 @@ func _make_label(text_value: String, font_size: int) -> Label:
 	var label: Label = Label.new()
 	label.text = text_value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", InkTheme.font_px(font_size))
 	return label
 
 

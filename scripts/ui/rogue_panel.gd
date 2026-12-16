@@ -29,7 +29,7 @@ func _ready() -> void:
 	_confirm.confirmed.connect(close_panel)
 	add_child(_confirm)
 	var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
-	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(14.0, 0.0)
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(28.0, 0.0)
 	EventBus.run_started.connect(func(_seed: int) -> void: _refresh())
 	EventBus.run_node_entered.connect(func(_id: String, _type: String) -> void: _refresh())
 	EventBus.run_rewards_offered.connect(func(_options: Array) -> void: _refresh())
@@ -147,7 +147,7 @@ func _build_map() -> void:
 		var button: Button = Button.new()
 		button.text = type_name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_size_override("font_size", 10)
+		button.add_theme_font_size_override("font_size", InkTheme.font_px(10))
 		button.disabled = pending or not available.has(node_id)
 		if RunContext.visited.has(node_id):
 			button.text = "✓ " + button.text
@@ -192,7 +192,7 @@ func _build_options() -> void:
 		var option: Dictionary = pending[index]
 		var button: Button = Button.new()
 		button.text = "%d. %s" % [index + 1, _option_name(option)]
-		button.add_theme_font_size_override("font_size", 10)
+		button.add_theme_font_size_override("font_size", InkTheme.font_px(10))
 		button.pressed.connect(_on_reward_pressed.bind(index))
 		_options.add_child(button)
 

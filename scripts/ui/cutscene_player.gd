@@ -169,7 +169,7 @@ func _apply(step: Dictionary) -> void:
 			_name_label.text = _to_name
 			_orb.color = Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35)
 			_sigil.setup(_to_id, _to_color)
-			_vfx.burst("skill", _to_color, Vector2(320.0, 150.0), _glyph())
+			_vfx.burst("skill", _to_color, Vector2(640.0, 300.0), _glyph())
 			var tween: Tween = create_tween()
 			tween.tween_property(_sigil, "scale", Vector2(1.18, 1.18), 0.12)
 			tween.tween_property(_sigil, "scale", Vector2.ONE, 0.2)
