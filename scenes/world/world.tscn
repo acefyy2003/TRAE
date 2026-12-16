@@ -131,7 +131,7 @@ script = ExtResource("8_prompt")
 
 [node name="Save" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1068
+offset_left = 1128
 offset_top = 16
 offset_right = 1256
 offset_bottom = 72
@@ -139,7 +139,7 @@ text = "save"
 
 [node name="Menu" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1068
+offset_left = 1128
 offset_top = 84
 offset_right = 1256
 offset_bottom = 140
@@ -147,7 +147,7 @@ text = "menu"
 
 [node name="Quest" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1068
+offset_left = 1128
 offset_top = 152
 offset_right = 1256
 offset_bottom = 208
@@ -155,7 +155,7 @@ text = "quest"
 
 [node name="Team" type="Button" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1068
+offset_left = 1128
 offset_top = 220
 offset_right = 1256
 offset_bottom = 276

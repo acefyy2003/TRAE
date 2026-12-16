@@ -112,8 +112,10 @@ func _save_characters() -> void:
 
 ## 六帧行走：触地帧摆最大、过渡帧回中；待机只做 1px 呼吸与袖口轻摆。
 func _char_frame(dir: String, mode: String, frame: int) -> Image:
-	if dir == "right":
-		var mirrored: Image = _char_frame("left", mode, frame)
+	# 侧视只画“朝右”一版（_side_head 的鼻尖在右侧），朝左靠镜像，
+	# 别把 left/right 接反，否则按键方向和人物朝向会拧着。
+	if dir == "left":
+		var mirrored: Image = _char_frame("right", mode, frame)
 		mirrored.flip_x()
 		return mirrored
 	var img: Image = _new_image(FRAME_W, FRAME_H)
@@ -134,7 +136,7 @@ func _char_frame(dir: String, mode: String, frame: int) -> Image:
 	match dir:
 		"up":
 			_char_back(img, bob, step, swing)
-		"left":
+		"right":
 			_char_side(img, bob, step, swing, mode, frame)
 		_:
 			_char_front(img, bob, step, swing, 0, mode, frame)
@@ -224,9 +226,9 @@ func _head_front(img: Image, y: int, face: Dictionary) -> void:
 	# 脸：额头到眼下 4 行，下巴再收窄一行。
 	_rect(img, left, FACE_ROW + y, fw, 4, skin)
 	_rect(img, left + 1, FACE_ROW + 4 + y, fw - 2, 1, skin)
-	# 额发只压 1px，鬓角各 1px：露出干净的额头。
-	_px(img, left - 1, FACE_ROW + y, hair)
-	_px(img, left + fw, FACE_ROW + y, hair)
+	# 鬓角与额发同在一行，别落到眉毛那一行，否则眉眼和头发糊成一块。
+	_px(img, left - 1, HEAD_ROW + y, hair)
+	_px(img, left + fw, HEAD_ROW + y, hair)
 	if hat == "bald":
 		_rect(img, left - 1, CROWN_ROW + y, fw + 2, 2, skin)
 		_px(img, left + 1, CROWN_ROW + 1 + y, shade)
@@ -244,8 +246,8 @@ func _head_front(img: Image, y: int, face: Dictionary) -> void:
 			_hline(img, left - 1, ex0 + 1, FACE_ROW + y, WHISK)
 			_hline(img, ex1 - 1, left + fw, FACE_ROW + y, WHISK)
 		_:
-			_px(img, ex0, FACE_ROW + y, hair)
-			_px(img, ex1, FACE_ROW + y, hair)
+			_hline(img, ex0 - 1, ex0, FACE_ROW + y, hair)
+			_hline(img, ex1, ex1 + 1, FACE_ROW + y, hair)
 	match str(face.get("eye", "narrow")):
 		"round":
 			_px(img, ex0, FACE_ROW + 1 + y, InkPalette.PAPER)
@@ -256,8 +258,7 @@ func _head_front(img: Image, y: int, face: Dictionary) -> void:
 			_px(img, ex0, FACE_ROW + 2 + y, INK)
 			_px(img, ex1, FACE_ROW + 2 + y, INK)
 		_:
-			_px(img, ex0, FACE_ROW + 1 + y, INK)
-			_px(img, ex1, FACE_ROW + 1 + y, INK)
+			# 眼只占 1 行，与眉毛之间留 1 行皮肤，读得出“眉—眼”两层。
 			_px(img, ex0, FACE_ROW + 2 + y, INK)
 			_px(img, ex1, FACE_ROW + 2 + y, INK)
 	# 鼻影一笔、唇线一笔：只比肤色深一档，不用朱红点嘴。

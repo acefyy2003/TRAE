@@ -1245,3 +1245,4 @@ npc.kunlun.guard.name,巡山守卫,Mountain Guard
 npc.kunlun.guard.desc,守在昆仑山道上的守卫。,A guard watching the Kunlun pass.
 dialogue.npc.guard.name,巡山守卫,Mountain Guard
 dialogue.npc.guard.n1,山道风大，过了残塔就别回头。,"Winds are strong. Past the tower, do not look back."
+ui.world.in_grass,草丛中,In grass

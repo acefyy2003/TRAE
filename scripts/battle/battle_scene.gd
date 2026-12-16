@@ -77,8 +77,9 @@ func _ready() -> void:
 	# 1.4 立绘是 32×48 像素帧，按 4× 放大，和世界里“1 像素 = 4 屏幕像素”的颗粒一致。
 	var portrait: PlayerArt = PlayerArt.new()
 	portrait.name = "PlayerPortrait"
-	portrait.position = Vector2(430.0, 132.0)
-	portrait.scale = Vector2(4.0, 4.0)
+	# 1.5.1：站到“战斗日志”和“我方队伍”两块面板之间的空档里，绝不压血条与状态列。
+	portrait.position = Vector2(120.0, -12.0)
+	portrait.scale = Vector2(3.0, 3.0)
 	$PlayerPanel.add_child(portrait)
 	portrait.set_state("down", false)
 	portrait.set_battle(true)

@@ -93,6 +93,8 @@ var _grass_blocks: Array[Rect2] = []
 var _grass_tufts: Array[Dictionary] = []
 ## 当前加载区里的明雷灵兽（y-sort 容器的直接子节点）。
 var _wild_creatures: Array[WorldCreature] = []
+## 遇敌演出/战斗期间临时藏起来的同种明雷，结束后恢复。
+var _hidden_wild: Array[WorldCreature] = []
 ## 玩家靠近的那只明雷（交互按钮与 E 键用）。
 var _near_wild: WorldCreature = null
 var _portal_node: Node2D
@@ -362,7 +364,7 @@ func _update_status() -> void:
 		_status_toast = ""
 	var parts: Array[String] = []
 	if _in_grass:
-		parts.append(_inline_text("草丛中", "In grass"))
+		parts.append(tr("ui.world.in_grass"))
 	if not _status_toast.is_empty():
 		parts.append(_status_toast)
 	_status_label.text = " · ".join(parts)
@@ -1476,8 +1478,31 @@ func _start_encounter(entry: Dictionary = {}) -> void:
 	_encounter_requests.append(resolved)
 	GameState.player_pos = _player.position
 	_distance_since_roll = 0.0
+	# 演出期间把旁边同种明雷收起来，别同屏出现两只一模一样的灵兽。
+	_hide_same_species_wild(resolved)
 	# 先播 ~1 秒遇敌演出，演出结束才切战斗。
 	_play_encounter_cutscene(resolved)
+
+
+## 按遇敌条目的第一只灵兽种类，临时隐藏场上同种的明雷（演出/战斗结束后恢复）。
+func _hide_same_species_wild(entry: Dictionary) -> void:
+	var members: Array = entry.get("members", [])
+	if members.is_empty():
+		return
+	var species: String = str((members[0] as Dictionary).get("creature_id", ""))
+	if species.is_empty():
+		return
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild) and wild.visible and wild.creature_id == species:
+			wild.visible = false
+			_hidden_wild.append(wild)
+
+
+func _restore_hidden_wild() -> void:
+	for wild: WorldCreature in _hidden_wild:
+		if is_instance_valid(wild):
+			wild.visible = true
+	_hidden_wild.clear()
 
 
 ## 遇敌演出：草丛左右抖 2~3 下 → 灵兽跳出 → 水墨扩散 + 压暗 → 镜头轻推。
@@ -1519,6 +1544,8 @@ func _on_cutscene_finished(entry: Dictionary) -> void:
 		_cutscene.queue_free()
 	_cutscene = null
 	_input_locked = false
+	# 演出结束（或被跳过）就把同种明雷放回场上。
+	_restore_hidden_wild()
 	_open_battle(entry)
 
 
