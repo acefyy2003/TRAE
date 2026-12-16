@@ -6,10 +6,16 @@
   "rarity": 3,
   "stats": { "hp": 62, "atk": 58, "def": 46, "spd": 57, "spirit": 42 },
   "growth": { "hp": 6.2, "atk": 4.8, "def": 3.4, "spd": 3.6, "spirit": 2.8 },
+  "defense": {
+    "evasion": 5,
+    "crit_resist": 0,
+    "resist": { "physical": 0.05, "special": 0.0, "fire": -0.2, "water": 0.15 }
+  },
   "skill_pool": [
     { "id": "skill.flame_breath", "lv": 1 },
     { "id": "skill.wind_howl", "lv": 8 }
   ],
+  "passives": ["passive.berserk_rage"],
   "capture": {
     "base": 32,
     "prefer_talisman": ["talisman.bind"],

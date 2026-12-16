@@ -6,10 +6,16 @@
   "rarity": 2,
   "stats": { "hp": 54, "atk": 44, "def": 40, "spd": 66, "spirit": 52 },
   "growth": { "hp": 5.0, "atk": 3.8, "def": 3.2, "spd": 4.8, "spirit": 3.6 },
+  "defense": {
+    "evasion": 12,
+    "crit_resist": 5,
+    "resist": { "physical": 0.0, "special": 0.1, "wood": 0.2, "metal": -0.15 }
+  },
   "skill_pool": [
     { "id": "skill.vine_snare", "lv": 1 },
     { "id": "skill.wind_howl", "lv": 6 }
   ],
+  "passives": [],
   "capture": {
     "base": 55,
     "prefer_talisman": ["talisman.bind"],

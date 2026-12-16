@@ -194,16 +194,49 @@ func _grant_rewards(quest_id: String) -> void:
 	for reward: Variant in quest_data(quest_id).get("rewards", []):
 		if typeof(reward) != TYPE_DICTIONARY:
 			continue
-		var amount: int = int(reward.get("n", 1))
-		match str(reward.get("type", "")):
-			"talisman":
-				GameState.add_talisman(str(reward.get("id", "")), amount)
-			"item":
-				GameState.add_item(str(reward.get("id", "")), amount)
-			"currency":
-				GameState.currency += amount
-			_:
-				push_warning("未知任务奖励类型：%s" % str(reward.get("type", "")))
+		_apply_reward(reward)
+
+
+## 奖励类型的唯一处理入口；新增类型在这里加分支，校验器同步加规则。
+func _apply_reward(reward: Dictionary) -> void:
+	var amount: int = int(reward.get("n", 1))
+	var reward_id: String = str(reward.get("id", ""))
+	match str(reward.get("type", "")):
+		"talisman":
+			GameState.add_talisman(reward_id, amount)
+		"item":
+			GameState.add_item(reward_id, amount)
+		"currency":
+			GameState.currency += amount
+		"exp":
+			_grant_exp(amount, str(reward.get("scope", "party")), reward_id)
+		"sigil":
+			# 契印先入背包（items），由玩家在养成界面装备。
+			GameState.add_item(reward_id, amount)
+		"unlock":
+			var unlocks: Dictionary = GameState.flags.get("unlocks", {})
+			unlocks[reward_id] = true
+			GameState.flags["unlocks"] = unlocks
+		"flag":
+			GameState.flags[reward_id] = true
+		_:
+			push_warning("未知任务奖励类型：%s" % str(reward.get("type", "")))
+
+
+## scope：party 只给队伍，all 给全部个体，instance 指定 id（放 reward.id）。
+func _grant_exp(amount: int, scope: String, target_id: String) -> void:
+	var targets: Array[String] = []
+	match scope:
+		"instance":
+			if GameState.has_instance(target_id):
+				targets.append(target_id)
+		"all":
+			for instance_id: String in GameState.roster:
+				targets.append(instance_id)
+		_:
+			targets = GameState.party.duplicate()
+	for instance_id: String in targets:
+		MetaProgression.gain_exp(instance_id, amount)
 
 
 ## 与对话系统对接：对话里说“交任务”时调用。

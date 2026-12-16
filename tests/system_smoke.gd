@@ -15,6 +15,7 @@ func _ready() -> void:
 	_check_dialogue_and_quest()
 	_check_rogue_run()
 	_check_weather_time()
+	_check_v3_1_fields()
 	_check_save_round_trip()
 	_check_migration()
 	print("== %d 项检查，%d 项失败 ==" % [_checks, _failures])

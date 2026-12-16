@@ -10,7 +10,11 @@
     {
       "id": "s1",
       "objectives": [
-        { "type": "capture", "creature": "creature.bifang", "count": 1 }
+        {
+          "type": "capture",
+          "creature": "creature.bifang",
+          "count": 1
+        }
       ],
       "dialogue": "dialogue.hermit_intro",
       "next": "s2"
@@ -18,14 +22,35 @@
     {
       "id": "s2",
       "objectives": [
-        { "type": "talk", "npc": "npc.hermit", "count": 1 }
+        {
+          "type": "talk",
+          "npc": "npc.hermit",
+          "count": 1
+        }
       ],
       "dialogue": "dialogue.hermit_intro",
       "next": ""
     }
   ],
   "rewards": [
-    { "type": "talisman", "id": "talisman.bind", "n": 3 },
-    { "type": "currency", "id": "", "n": 80 }
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "n": 3,
+      "text_key": "ui.reward.talisman"
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 80,
+      "text_key": "ui.reward.currency"
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 120,
+      "scope": "party",
+      "text_key": "ui.reward.exp"
+    }
   ]
 }

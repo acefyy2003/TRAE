@@ -117,12 +117,15 @@ func _goto(node_id: String) -> bool:
 	var node: Dictionary = current_node()
 	if node.is_empty():
 		return false
+	# 节点级动作：进入即执行（发奖励、置旗标等）。
+	for action: Variant in node.get("actions", []):
+		_run_action(action)
 	EventBus.dialogue_line.emit(current_speaker(), current_text_key())
 	EventBus.dialogue_choices.emit(choices())
 	return true
 
 
-## 支持的动作用数据描述，新增动作只需在这里加分支。
+## 支持的动作用数据描述，新增动作只需在这里加分支，校验器同步加规则。
 func _run_action(action: Variant) -> void:
 	if typeof(action) != TYPE_DICTIONARY:
 		return
@@ -134,8 +137,18 @@ func _run_action(action: Variant) -> void:
 			GameState.flags[str(action.get("id", ""))] = action.get("value", true)
 		"give_talisman":
 			GameState.add_talisman(str(action.get("id", "")), int(action.get("n", 1)))
+		"give_item":
+			GameState.add_item(str(action.get("id", "")), int(action.get("n", 1)))
+		"add_currency":
+			GameState.currency += int(action.get("n", 0))
 		"notify":
 			QuestManager.notify(str(action.get("objective", "")), action.get("payload", {}))
+		"start_run":
+			RunManager.start_run(str(action.get("map", "")), int(action.get("seed", 0)))
+		"unlock":
+			var unlocks: Dictionary = GameState.flags.get("unlocks", {})
+			unlocks[str(action.get("id", ""))] = true
+			GameState.flags["unlocks"] = unlocks
 		"":
 			return
 		_:

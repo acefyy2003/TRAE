@@ -25,6 +25,7 @@ const COLLECTIONS := {
 	"dialogue": "dialogue",
 	"weather": "weather",
 	"time": "time",
+	"passive": "passives",
 }
 
 ## id 前缀约定（与校验器保持一致）。
@@ -48,6 +49,7 @@ const ID_PREFIXES := {
 	"dialogue": "dialogue.",
 	"weather": "weather.",
 	"time": "time.",
+	"passive": "passive.",
 }
 
 var _tables: Dictionary = {}
@@ -230,6 +232,10 @@ func get_weather(id: String) -> Dictionary:
 
 func get_time_table(id: String) -> Dictionary:
 	return get_entry("time", id)
+
+
+func get_passive(id: String) -> Dictionary:
+	return get_entry("passive", id)
 
 
 ## 按 id 前缀猜种类，供奖励池等“混合类型 id”使用。

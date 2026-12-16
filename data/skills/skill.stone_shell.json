@@ -6,11 +6,25 @@
   "category": "status",
   "power": 0,
   "accuracy": 100,
-  "cost": { "spirit": 3 },
+  "cost": {
+    "spirit": 3
+  },
   "priority": 1,
   "target": "self",
   "effects": [
-    { "type": "status", "id": "status.shield", "chance": 100, "turns": 3 }
+    {
+      "type": "status",
+      "id": "status.shield",
+      "chance": 100,
+      "turns": 3
+    }
   ],
-  "fx": "fx.stone_shell"
+  "fx": "fx.stone_shell",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  },
+  "hit_tags": [
+    "sure_hit"
+  ]
 }

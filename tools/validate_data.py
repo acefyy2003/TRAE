@@ -38,6 +38,7 @@ KINDS = {
     "dialogue": "dialogue",
     "weather": "weather",
     "time": "time",
+    "passive": "passives",
 }
 
 ## id 前缀约定：人类可读优先，不强制等同种类名。
@@ -61,6 +62,7 @@ ID_PREFIXES = {
     "dialogue": "dialogue.",
     "weather": "weather.",
     "time": "time.",
+    "passive": "passive.",
 }
 
 PHASES = {"dawn", "day", "dusk", "night"}
@@ -76,6 +78,21 @@ NODE_TYPES = {"battle", "elite", "event", "shop", "rest", "boss"}
 AI_TARGET_POLICIES = {"lowest_hp", "highest_threat", "random", "lowest_def"}
 AI_ITEM_POLICIES = {"never", "low_hp", "always"}
 AI_SWITCH_POLICIES = {"never", "on_disadvantage", "on_faint"}
+DAMAGE_TYPES = {"physical", "special"}
+FORCE_TARGETS = {"", "self", "random_enemy", "random_ally", "lowest_hp_ally"}
+PASSIVE_TRIGGERS = {"battle_start", "turn_start", "turn_end", "on_hit", "on_faint", "on_capture"}
+REWARD_TYPES = {"talisman", "item", "currency", "exp", "sigil", "unlock", "flag"}
+REWARD_SCOPES = {"party", "all", "instance"}
+ACTION_TYPES = {
+    "start_quest",
+    "set_flag",
+    "give_talisman",
+    "give_item",
+    "add_currency",
+    "notify",
+    "start_run",
+    "unlock",
+}
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -152,7 +169,7 @@ def check_elements(table: dict[str, dict], elements: dict[str, dict]) -> None:
         need(entry, "color", str, ctx)
 
 
-def check_creatures(table, elements, skills, talismans, ai_profiles) -> None:
+def check_creatures(table, elements, skills, talismans, ai_profiles, passives) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
@@ -174,6 +191,10 @@ def check_creatures(table, elements, skills, talismans, ai_profiles) -> None:
             for stat, value in values.items():
                 if stat in STAT_KEYS and not isinstance(value, (int, float)):
                     error(f"{ctx}.{field}.{stat}: 必须是数字")
+        check_defense(entry.get("defense", {}), elements, ctx)
+        for passive_id in opt(entry, "passives", list, []):
+            if passive_id not in passives:
+                error(f"{ctx}.passives: 不存在的被动 {passive_id}")
         for slot in opt(entry, "skill_pool", list, []):
             if not isinstance(slot, dict):
                 error(f"{ctx}.skill_pool: 每项必须是对象")
@@ -227,6 +248,17 @@ def check_skills(table, elements, statuses) -> None:
         need(entry, "priority", int, ctx)
         if entry.get("target") not in SKILL_TARGETS:
             error(f"{ctx}.target: 应为 {sorted(SKILL_TARGETS)}")
+        crit = need(entry, "crit", dict, ctx)
+        if crit:
+            chance = crit.get("chance")
+            if not isinstance(chance, int) or not 0 <= chance <= 100:
+                error(f"{ctx}.crit.chance: 应为 0..100 的整数")
+            mult = crit.get("mult")
+            if not isinstance(mult, (int, float)) or not 1.0 <= mult <= 3.0:
+                error(f"{ctx}.crit.mult: 应在 1.0..3.0")
+        for tag in opt(entry, "hit_tags", list, []):
+            if tag not in {"sure_hit", "ignore_evasion", "cannot_crit"}:
+                error(f"{ctx}.hit_tags: 未知标签 {tag}")
         for effect in opt(entry, "effects", list, []):
             if not isinstance(effect, dict):
                 error(f"{ctx}.effects: 每项必须是对象")
@@ -256,6 +288,7 @@ def check_statuses(table, elements) -> None:
                 error(f"{ctx}.modifiers: value 必须是数字")
         if f"element.{entry.get('element')}" not in elements:
             error(f"{ctx}.element: 不存在的属性 {entry.get('element')}")
+        check_flags(entry.get("flags", {}), ctx)
 
 
 def check_talismans(table, patterns, elements) -> None:
@@ -378,7 +411,7 @@ def check_levels(table, maps, encounters, creatures, talismans) -> None:
                 error(f"{ctx}.time_range: 应在 0..1440 且开始 < 结束")
 
 
-def check_quests(table, creatures, talismans, dialogues, i18n_keys) -> None:
+def check_quests(table, creatures, talismans, sigils, dialogues, i18n_keys) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
@@ -444,14 +477,9 @@ def check_quests(table, creatures, talismans, dialogues, i18n_keys) -> None:
             next_stage = stage.get("next", "")
             if next_stage and next_stage not in stage_ids:
                 error(f"{stage_ctx}.next: 不存在的阶段 {next_stage}")
-        for reward in opt(entry, "rewards", list, []):
-            if not isinstance(reward, dict):
-                error(f"{ctx}.rewards: 每项必须是对象")
-                continue
-            if reward.get("type") == "talisman" and reward.get("id") not in talismans:
-                error(f"{ctx}.rewards: 不存在的符 {reward.get('id')}")
-            if not isinstance(reward.get("n", 1), int):
-                error(f"{ctx}.rewards: n 必须是整数")
+        rewards = opt(entry, "rewards", list, [])
+        for index, reward in enumerate(rewards):
+            check_reward(reward, talismans, sigils, i18n_keys, f"{ctx}.rewards[{index}]")
 
 
 def check_maps(table, encounters, quests, i18n_keys, repo_root: Path) -> None:
@@ -623,6 +651,152 @@ def check_sigil_sets(table, sigils) -> None:
                     error(f"{ctx}.bonuses.effects: 未知属性 {effect.get('stat')}")
 
 
+
+def check_flags(flags, ctx: str, cap: float = 0.5) -> None:
+    """状态/被动的行为 flags：skip_turn / force_target / reflect。"""
+    if not isinstance(flags, dict):
+        error(f"{ctx}.flags: 必须是对象")
+        return
+    skip_turn = need(flags, "skip_turn", bool, f"{ctx}.flags")
+    force_target = need(flags, "force_target", str, f"{ctx}.flags")
+    if force_target is not None and force_target not in FORCE_TARGETS:
+        error(f"{ctx}.flags.force_target: 应为 {sorted(FORCE_TARGETS)}")
+    reflect = need(flags, "reflect", dict, f"{ctx}.flags")
+    if not reflect:
+        return
+    ratio = need(reflect, "ratio", (int, float), f"{ctx}.flags.reflect")
+    if ratio is not None and not 0 <= ratio <= cap:
+        error(f"{ctx}.flags.reflect.ratio: 应在 0..{cap}")
+    for tag in opt(reflect, "tags", list, []):
+        if tag not in DAMAGE_TYPES:
+            error(f"{ctx}.flags.reflect.tags: 应为 {sorted(DAMAGE_TYPES)}")
+    _ = skip_turn  # 已通过 need() 校验类型
+
+
+def check_defense(defense, elements, ctx: str) -> None:
+    if not isinstance(defense, dict):
+        error(f"{ctx}.defense: 必须是对象")
+        return
+    evasion = need(defense, "evasion", (int, float), f"{ctx}.defense")
+    if evasion is not None and not 0 <= evasion <= 50:
+        error(f"{ctx}.defense.evasion: 应在 0..50")
+    crit_resist = need(defense, "crit_resist", (int, float), f"{ctx}.defense")
+    if crit_resist is not None and not 0 <= crit_resist <= 100:
+        error(f"{ctx}.defense.crit_resist: 应在 0..100")
+    resist = need(defense, "resist", dict, f"{ctx}.defense")
+    if not resist:
+        return
+    element_names = {element_id.removeprefix("element.") for element_id in elements}
+    for key, value in resist.items():
+        if key not in DAMAGE_TYPES and key not in element_names:
+            error(f"{ctx}.defense.resist: 键应为 physical/special 或属性短名，收到 {key}")
+        if not isinstance(value, (int, float)):
+            error(f"{ctx}.defense.resist.{key}: 必须是数字")
+        elif not -1 <= value <= 1:
+            error(f"{ctx}.defense.resist.{key}: 应在 -1..1")
+
+
+def check_reward(reward, talismans, sigils, i18n_keys, ctx: str) -> None:
+    """任务奖励字段：type / id / n / scope / text_key。"""
+    if not isinstance(reward, dict):
+        error(f"{ctx}: 每项必须是对象")
+        return
+    reward_type = need(reward, "type", str, ctx)
+    if reward_type not in REWARD_TYPES:
+        error(f"{ctx}.type: 应为 {sorted(REWARD_TYPES)}")
+        return
+    amount = need(reward, "n", int, ctx)
+    if amount is not None and amount < 1:
+        error(f"{ctx}.n: 必须 >= 1")
+    reward_id = reward.get("id", "")
+    if not isinstance(reward_id, str):
+        error(f"{ctx}.id: 必须是字符串")
+        return
+    if reward_type == "talisman" and reward_id not in talismans:
+        error(f"{ctx}.id: 不存在的符 {reward_id}")
+    elif reward_type == "sigil" and reward_id not in sigils:
+        error(f"{ctx}.id: 不存在的契印 {reward_id}")
+    elif reward_type in {"item", "unlock", "flag"} and not reward_id:
+        error(f"{ctx}.id: {reward_type} 类型必须给 id")
+    elif reward_type in {"currency", "exp"} and reward_id:
+        error(f"{ctx}.id: {reward_type} 类型不需要 id，请留空")
+    scope = reward.get("scope", "")
+    if reward_type == "exp":
+        if scope not in REWARD_SCOPES:
+            error(f"{ctx}.scope: exp 奖励应为 {sorted(REWARD_SCOPES)}")
+        if scope == "instance" and not reward_id:
+            error(f"{ctx}.id: scope=instance 时必须给个体 id")
+    elif scope:
+        error(f"{ctx}.scope: 只有 exp 奖励使用 scope")
+    text_key = reward.get("text_key", "")
+    if text_key and text_key not in i18n_keys:
+        error(f"{ctx}.text_key: i18n 中不存在 {text_key}")
+
+
+def check_action(action, quests, talismans, maps, i18n_keys, ctx: str) -> None:
+    """对话动作字段：type 及各自必填项。"""
+    if not isinstance(action, dict):
+        error(f"{ctx}: 必须是对象")
+        return
+    action_type = action.get("type", "")
+    if not action_type:
+        return
+    if action_type not in ACTION_TYPES:
+        error(f"{ctx}.type: 应为 {sorted(ACTION_TYPES)}")
+        return
+    if action_type == "start_quest":
+        if action.get("id") not in quests:
+            error(f"{ctx}.id: 不存在的任务 {action.get('id')}")
+    elif action_type in {"give_talisman", "give_item"}:
+        if action_type == "give_talisman" and action.get("id") not in talismans:
+            error(f"{ctx}.id: 不存在的符 {action.get('id')}")
+        if not action.get("id"):
+            error(f"{ctx}.id: 必须给 id")
+        if not isinstance(action.get("n", 1), int):
+            error(f"{ctx}.n: 必须是整数")
+    elif action_type == "add_currency":
+        if not isinstance(action.get("n"), int):
+            error(f"{ctx}.n: 必须是整数")
+    elif action_type == "set_flag":
+        if not isinstance(action.get("id", ""), str) or not action.get("id"):
+            error(f"{ctx}.id: 旗标必须有 id")
+    elif action_type == "notify":
+        if not action.get("objective"):
+            error(f"{ctx}.objective: 必须给目标类型")
+        if not isinstance(action.get("payload", {}), dict):
+            error(f"{ctx}.payload: 必须是对象")
+    elif action_type == "start_run":
+        map_id = action.get("map", "")
+        if map_id and map_id not in maps:
+            error(f"{ctx}.map: 不存在的爬塔图 {map_id}")
+    elif action_type == "unlock":
+        if not action.get("id"):
+            error(f"{ctx}.id: 解锁必须有 id")
+
+
+def check_passives(table) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        triggers = need(entry, "triggers", list, ctx) or []
+        if not triggers:
+            error(f"{ctx}.triggers: 至少一个触发时机")
+        for trigger in triggers:
+            if trigger not in PASSIVE_TRIGGERS:
+                error(f"{ctx}.triggers: 未知触发时机 {trigger}")
+        check_flags(entry.get("flags", {}), ctx)
+        for effect in opt(entry, "effects", list, []):
+            if not isinstance(effect, dict):
+                error(f"{ctx}.effects: 每项必须是对象")
+                continue
+            if effect.get("stat") not in STAT_KEYS:
+                error(f"{ctx}.effects: 未知属性 {effect.get('stat')}")
+            if effect.get("mode") not in {"flat", "percent"}:
+                error(f"{ctx}.effects: mode 应为 flat / percent")
+            if not isinstance(effect.get("value"), (int, float)):
+                error(f"{ctx}.effects: value 必须是数字")
+
 def check_rogue_maps(table, levels, rewards, modifiers) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
@@ -748,7 +922,7 @@ def check_rogue_rewards(table, modifiers, sigils, talismans) -> None:
                 error(f"{ctx}.options: weight 必须大于 0")
 
 
-def check_dialogues(table, i18n_keys) -> None:
+def check_dialogues(table, quests, talismans, maps, i18n_keys) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
@@ -771,6 +945,8 @@ def check_dialogues(table, i18n_keys) -> None:
             text_key = node.get("text_key")
             if text_key not in i18n_keys:
                 error(f"{node_ctx}.text_key: i18n 中不存在 {text_key}")
+            for action in node.get("actions", []):
+                check_action(action, quests, talismans, maps, i18n_keys, f"{node_ctx}.actions")
             next_node = node.get("next", "")
             if next_node and next_node not in node_ids:
                 error(f"{node_ctx}.next: 不存在的节点 {next_node}")
@@ -778,7 +954,7 @@ def check_dialogues(table, i18n_keys) -> None:
             if not isinstance(choices, list):
                 error(f"{node_ctx}.choices: 必须是数组")
                 continue
-            for choice in choices:
+            for index, choice in enumerate(choices):
                 if not isinstance(choice, dict):
                     error(f"{node_ctx}.choices: 每项必须是对象")
                     continue
@@ -788,18 +964,9 @@ def check_dialogues(table, i18n_keys) -> None:
                 choice_next = choice.get("next", "")
                 if choice_next and choice_next not in node_ids:
                     error(f"{node_ctx}.choices: 不存在的 next {choice_next}")
-                action = choice.get("action", {})
-                if action and not isinstance(action, dict):
-                    error(f"{node_ctx}.choices.action: 必须是对象")
-                elif isinstance(action, dict):
-                    action_type = action.get("type", "")
-                    if action_type and action_type not in {
-                        "start_quest",
-                        "set_flag",
-                        "give_talisman",
-                        "notify",
-                    }:
-                        error(f"{node_ctx}.choices.action: 未知动作 {action_type}")
+                action = choice.get("action")
+                if action:
+                    check_action(action, quests, talismans, maps, i18n_keys, f"{node_ctx}.choices[{index}].action")
 
 
 def check_weathers(table) -> None:
@@ -880,6 +1047,7 @@ def check_balance() -> None:
         "meta",
         "weather_time",
         "rogue",
+        "combat",
     ):
         if section not in payload:
             error(f"data/balance.json: 缺少 {section} 段")
@@ -1002,6 +1170,7 @@ def main() -> int:
         tables["skill"],
         tables["talisman"],
         tables["ai_profile"],
+        tables["passive"],
     )
     check_skills(tables["skill"], tables["element"], tables["status"])
     check_statuses(tables["status"], tables["element"])
@@ -1014,11 +1183,19 @@ def main() -> int:
         tables["creature"],
         tables["talisman"],
     )
-    check_dialogues(tables["dialogue"], i18n)
+    check_passives(tables["passive"])
+    check_dialogues(
+        tables["dialogue"],
+        tables["quest"],
+        tables["talisman"],
+        tables["rogue_map"],
+        i18n,
+    )
     check_quests(
         tables["quest"],
         tables["creature"],
         tables["talisman"],
+        tables["sigil"],
         tables["dialogue"],
         i18n,
     )

@@ -92,3 +92,13 @@ rogue_reward.stat_boon.name,契物·增益,Boon Cache
 rogue_reward.talisman_cache.name,符匣,Talisman Cache
 dialogue.hermit_intro.name,隐者初见,Meeting the Hermit
 dialogue.dex_baize.name,白泽图鉴,Baize Codex
+ui.reward.talisman,获得符,Obtained talisman
+ui.reward.currency,获得灵钱,Gained spirit coins
+ui.reward.exp,灵兽获得经验,Creatures gained EXP
+ui.reward.item,获得物品,Obtained item
+ui.reward.sigil,获得契印,Obtained sigil
+ui.reward.unlock,解锁图鉴条目,Unlocked codex entry
+passive.berserk_rage.name,狂性,Feral Rage
+passive.berserk_rage.desc,进场即陷入狂性，攻势更盛，但出手难控。,"Enters battle enraged: more force, less control."
+passive.stone_ward.name,石骨,Stoneframe
+passive.stone_ward.desc,受击时以石骨反震部分伤害。,"Stoneframe reflects part of incoming physical damage."

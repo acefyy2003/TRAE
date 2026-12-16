@@ -7,5 +7,10 @@
     { "stat": "hp", "mode": "percent", "value": -6 }
   ],
   "dispel": ["cleanse"],
-  "element": "fire"
+  "element": "fire",
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": { "ratio": 0.0, "tags": [] }
+  }
 }
