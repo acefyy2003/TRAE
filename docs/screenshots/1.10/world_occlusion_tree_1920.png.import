@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1ffh3rfpvd10"
-path="res://.godot/imported/quest_giver_idle_1.png-5d065d284f76baaf1c22f0aacfce91a0.ctex"
+uid="uid://dm7yt3ltavimq"
+path="res://.godot/imported/world_occlusion_tree_1920.png-b979d7ca2dfb71afab13289baa4df644.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pixel/npc/quest_giver_idle_1.png"
-dest_files=["res://.godot/imported/quest_giver_idle_1.png-5d065d284f76baaf1c22f0aacfce91a0.ctex"]
+source_file="res://docs/screenshots/1.10/world_occlusion_tree_1920.png"
+dest_files=["res://.godot/imported/world_occlusion_tree_1920.png-b979d7ca2dfb71afab13289baa4df644.ctex"]
 
 [params]
 

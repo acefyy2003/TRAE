@@ -1440,8 +1440,9 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
-	# 人物只有约 22px 高，名字标签贴着头顶放，别浮在半空。
-	label.position = Vector2(-48.0, -36.0)
+	# 1.10.1：人物身高 52px（连冠 54px），名字标签抬到头顶上方 8~10px，
+	# 落在 y=-62，既不会压到胸口/下巴，也不会浮得太高。
+	label.position = Vector2(-48.0, -62.0)
 	label.size = Vector2(96.0, 14.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 12)

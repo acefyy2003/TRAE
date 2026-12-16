@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dt5q1k2fjlr82"
-path="res://.godot/imported/merchant_idle_0.png-267c1394f21ca04d6019efe0d51dfa94.ctex"
+uid="uid://dvva6ekgqfob"
+path="res://.godot/imported/panel_team_1920.png-214c854fa96d815404f37c405a56fbc7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pixel/npc/merchant_idle_0.png"
-dest_files=["res://.godot/imported/merchant_idle_0.png-267c1394f21ca04d6019efe0d51dfa94.ctex"]
+source_file="res://docs/screenshots/1.10/panel_team_1920.png"
+dest_files=["res://.godot/imported/panel_team_1920.png-214c854fa96d815404f37c405a56fbc7.ctex"]
 
 [params]
 

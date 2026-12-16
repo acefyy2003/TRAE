@@ -104,3 +104,9 @@
 - **去掉区块竖边墨线**：`scripts/art/ink_chunk.gd` 原来给每个 chunk 画一整圈 1px 墨线，相邻区之间会留下贯穿全高的硬缝；1.10 只保留上下两条世界外沿线，左右竖线交给过渡带处理。
 - **主角/NPC 身高微调**：`tools/art_hero.gd` 行位改成集中常量（`CROWN_ROW 8 / HEAD_TOP 10 / SHOULDER_ROW 21 / WAIST_ROW 33 / HEM_ROW 52 / BOOT_ROW 53 / FEET_ROW 60`），身体墨迹 56 → **52px**、靴子 9 → **7 行**，头仍 9px、袖长/手宽/披风/配色不动；四方向 walk 6 / idle 4 / battle 3 帧脚底行逐帧一致。NPC 复用同一画法，同步到 52px（含冠的主角实测 54px）。
 - 验收截图：`docs/screenshots/1.10/`（1280 与 1920 两套 + 左上角 HUD、交界西/东/正中三张专项图）。
+
+## 1.10.1 NPC 名牌位置与旧贴图清理
+
+- **NPC 名牌抬到头顶**：`_build_npc()` 里名牌原来写死 `(-48, -36)`，是按 22px 小人定的，身高改成 52px（连冠 54px）后会压住胸口和下巴；现在改到 `(-48, -62)`，落在头顶上方 8~10px，注释同步说明身高依据。
+- **清掉未进 manifest 的旧贴图**：删除 `assets/sprites/pixel/npc/` 下 `quest_giver` / `merchant` / `wanderer` / `boss_gate` 四套 `idle_0`、`idle_1` PNG 及 `.import`（共 8 张图），这些是 1.2 按职责命名的遗留产物，`assets/sprites/manifest.json` 与代码里都不再引用，NPC 只用按 npc id 的 13 套贴图。
+- 验收截图：`docs/screenshots/1.10.1/`（1280 与 1920 两套）。

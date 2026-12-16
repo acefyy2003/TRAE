@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://f6j2qx2umh7k"
-path="res://.godot/imported/merchant_idle_1.png-984d59f1584b3105a82638f8928d70b5.ctex"
+uid="uid://clpy8187cr48s"
+path="res://.godot/imported/world_collision_house_1920.png-66ce5a656ec793eeb7299b1c97c71545.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pixel/npc/merchant_idle_1.png"
-dest_files=["res://.godot/imported/merchant_idle_1.png-984d59f1584b3105a82638f8928d70b5.ctex"]
+source_file="res://docs/screenshots/1.10/world_collision_house_1920.png"
+dest_files=["res://.godot/imported/world_collision_house_1920.png-66ce5a656ec793eeb7299b1c97c71545.ctex"]
 
 [params]
 

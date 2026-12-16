@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbw3hv6pxifaq"
-path="res://.godot/imported/boss_gate_idle_1.png-6f05be381804352a1c2555086fc92d2e.ctex"
+uid="uid://bfjsw0ei6fe4r"
+path="res://.godot/imported/world_grass_tuft_1920.png-cf481872d1fbe719452fd5fc5304dfb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pixel/npc/boss_gate_idle_1.png"
-dest_files=["res://.godot/imported/boss_gate_idle_1.png-6f05be381804352a1c2555086fc92d2e.ctex"]
+source_file="res://docs/screenshots/1.10/world_grass_tuft_1920.png"
+dest_files=["res://.godot/imported/world_grass_tuft_1920.png-cf481872d1fbe719452fd5fc5304dfb9.ctex"]
 
 [params]
 

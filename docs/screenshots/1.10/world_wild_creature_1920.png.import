@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnitn4ep5wq6g"
-path="res://.godot/imported/wanderer_idle_0.png-31546ad256f575b63e1c1235afb840c8.ctex"
+uid="uid://cmdlbl7npdj2k"
+path="res://.godot/imported/world_wild_creature_1920.png-5870ff96234088b742acbcf885930500.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/pixel/npc/wanderer_idle_0.png"
-dest_files=["res://.godot/imported/wanderer_idle_0.png-31546ad256f575b63e1c1235afb840c8.ctex"]
+source_file="res://docs/screenshots/1.10/world_wild_creature_1920.png"
+dest_files=["res://.godot/imported/world_wild_creature_1920.png-5870ff96234088b742acbcf885930500.ctex"]
 
 [params]
 
