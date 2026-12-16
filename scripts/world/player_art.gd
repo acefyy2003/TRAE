@@ -136,11 +136,31 @@ func _apply_sprite() -> void:
 	_sprite.sprite_frames = frames
 	_sprite.centered = false
 	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
-	# 帧内脚底锚点 (96,176) 对齐节点原点，保证和程序化绘制的落点一致。
-	_sprite.position = -SpriteBank.ANCHOR * SpriteBank.SPRITE_SCALE
+	# 帧内脚底锚点对齐节点原点。ANCHOR 是 1x 逻辑坐标，贴图是 2x（384），
+	# 锚点已在贴图坐标系里，不能再乘 SPRITE_SCALE，否则会多偏 (48,88)。
+	_sprite.position = -SpriteBank.anchor_in_texture(_first_frame_texture(frames))
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_sprite)
 	_sync_anim()
+
+
+## 取第一张帧贴图，用来换算锚点在贴图里的像素位置。
+func _first_frame_texture(frames: SpriteFrames) -> Texture2D:
+	for anim: StringName in frames.get_animation_names():
+		var tex: Texture2D = frames.get_frame_texture(anim, 0)
+		if tex != null:
+			return tex
+	return null
+
+
+## 脚底锚点当前所在的 canvas 坐标；应恒等于节点自身 canvas 坐标。
+func anchor_canvas_position() -> Vector2:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return global_position
+	var tex: Texture2D = _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
+	if tex == null:
+		return global_position
+	return _sprite.get_global_transform() * SpriteBank.anchor_in_texture(tex)
 
 
 ## 按当前状态切动画；缺少对应动画时退回待机。

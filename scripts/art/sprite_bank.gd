@@ -10,6 +10,17 @@ const FRAME := 192
 const ANCHOR := Vector2(96.0, 176.0)
 ## 2× 烘焙图在世界里的缩小系数：贴图 384px -> 192 世界像素。
 const SPRITE_SCALE := 0.5
+
+
+## 帧内脚底锚点在贴图坐标系里的位置。
+## ANCHOR 记的是 1x 逻辑坐标，贴图可能是 2x（384）也可能是像素版的 1x（32×48），
+## 按当前贴图尺寸等比换算，避免锚点被缩放系数重复放大。
+static func anchor_in_texture(tex: Texture2D) -> Vector2:
+	if tex == null:
+		return ANCHOR
+	var ratio: Vector2 = Vector2(ANCHOR.x / float(FRAME), ANCHOR.y / float(FRAME))
+	return Vector2(float(tex.get_width()), float(tex.get_height())) * ratio
+
 ## 行走 / 待机 / 战斗的播放速度（帧/秒）。
 const WALK_FPS := 9.0
 const IDLE_FPS := 3.0
