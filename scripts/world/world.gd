@@ -42,6 +42,8 @@ const ROLE_COLORS := {
 @onready var _camera: Camera2D = $YSortWorld/Player/Camera2D
 ## 参与 y-sort 的容器：玩家与所有可碰撞道具都是它的直接子节点，按 y 排深度。
 @onready var _sort_root: Node2D = $YSortWorld
+## 主角外观：白袍道士，四方向行走动画。
+@onready var _player_art: PlayerArt = $YSortWorld/Player/Art
 @onready var _time_label: Label = $HUD/Root/Time
 @onready var _weather_label: Label = $HUD/Root/Weather
 @onready var _region_label: Label = $HUD/Root/Region
@@ -277,8 +279,10 @@ func _physics_process(delta: float) -> void:
 	var direction: Vector2 = _read_direction()
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
+	_update_player_art(direction)
 	_update_player_height()
 	_update_zone(false)
+	_update_occlusion()
 	GameState.player_pos = _player.position
 	_update_nearest_interactable()
 	_update_interaction_hint()
@@ -421,7 +425,7 @@ func _build_zone_terrain(holder: Node2D, zone: Dictionary, rect: Rect2) -> void:
 	_terrains[zone_id] = terrain
 
 
-## 按确定性随机种子生成树/石/屋/围栏/灌木，全部带碰撞并放进 y-sort 容器。
+## 按确定性随机种子生成树/石/屋/围栏/灌木/神龛，全部带碰撞并放进 y-sort 容器。
 func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	_free_zone_props(zone_id)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -434,14 +438,19 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		# 水面、坡道、上台走廊都不放道具，避免视觉与碰撞对不上或堵死坡道。
 		for blocked: Rect2 in terrain.blocked_rects():
 			reserved.append(blocked)
-		reserved.append(terrain.walk_corridor())
+		for corridor: Rect2 in terrain.walk_corridors():
+			reserved.append(corridor)
+
+	# 高台场景：每块高台上都有房子、围栏、树、石与神龛，台面不是空的。
+	if terrain != null:
+		_build_plateau_scenes(terrain, zone_id, rng, placed, nodes)
 
 	var houses: Array[Vector2] = []
-	for index: int in 5:
+	for index: int in 3:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 70.0)
 		if point == Vector2.INF:
 			continue
-		var house: WorldProp = _make_prop("house", zone_id, rng.randf(), true)
+		var house: WorldProp = _make_prop("house", zone_id, rng.randf(), true, rng.randi_range(0, 3))
 		house.position = point
 		placed.append(Rect2(point - house.footprint * 0.6, house.footprint * 1.2))
 		houses.append(point)
@@ -464,7 +473,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		if point == Vector2.INF:
 			continue
 		var kind: String = "pine" if rng.randf() < 0.55 else "broadleaf"
-		var tree: WorldProp = _make_prop(kind, zone_id, rng.randf(), true)
+		var tree: WorldProp = _make_prop(kind, zone_id, rng.randf(), true, rng.randi_range(0, 2))
 		tree.position = point
 		placed.append(Rect2(point - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
 		nodes.append(tree)
@@ -473,7 +482,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 18.0)
 		if point == Vector2.INF:
 			continue
-		var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true)
+		var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true, rng.randi_range(0, 3))
 		rock.position = point
 		placed.append(Rect2(point - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
 		nodes.append(rock)
@@ -491,11 +500,57 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	_zone_props[zone_id] = nodes
 
 
-func _make_prop(kind: String, zone_id: String, variant: float, horizontal: bool) -> WorldProp:
+## 每块高台的布景：房子 + 围栏 + 树 + 石 + 灌木 + 山神龛，位置按台面比例摆放。
+func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNumberGenerator,
+		placed: Array[Rect2], nodes: Array[Node2D]) -> void:
+	var index: int = 0
+	for plateau: Rect2 in terrain.plateau_rects():
+		# 房屋在台面北半部，避开正对台阶的走廊。
+		var house_pos: Vector2 = Vector2(plateau.position.x + plateau.size.x * 0.5,
+			plateau.position.y + plateau.size.y * 0.34)
+		var house: WorldProp = _make_prop("house", zone_id, rng.randf(), true,
+			3 if index == 1 else rng.randi_range(0, 2))
+		house.position = house_pos
+		nodes.append(house)
+		placed.append(Rect2(house_pos - house.footprint * 0.6, house.footprint * 1.2))
+		for side: int in 2:
+			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), true)
+			fence.position = house_pos + Vector2(96.0 * (1.0 if side == 0 else -1.0), 26.0)
+			nodes.append(fence)
+			placed.append(Rect2(fence.position - fence.footprint * 0.6, fence.footprint * 1.2))
+		# 树、石、灌木按台面比例撒在四周。
+		var spots: Array[Vector2] = [
+			Vector2(0.14, 0.22), Vector2(0.86, 0.24), Vector2(0.16, 0.74), Vector2(0.84, 0.78),
+		]
+		for spot: Vector2 in spots:
+			var tree: WorldProp = _make_prop("pine" if rng.randf() < 0.6 else "broadleaf",
+				zone_id, rng.randf(), true, rng.randi_range(0, 2))
+			tree.position = plateau.position + plateau.size * spot
+			nodes.append(tree)
+			placed.append(Rect2(tree.position - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
+		for spot: Vector2 in [Vector2(0.62, 0.62), Vector2(0.34, 0.86)]:
+			var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true, rng.randi_range(0, 3))
+			rock.position = plateau.position + plateau.size * spot
+			nodes.append(rock)
+			placed.append(Rect2(rock.position - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
+		for spot: Vector2 in [Vector2(0.44, 0.14), Vector2(0.72, 0.48), Vector2(0.2, 0.5)]:
+			var shrub: WorldProp = _make_prop("shrub", zone_id, rng.randf(), true)
+			shrub.position = plateau.position + plateau.size * spot
+			nodes.append(shrub)
+		# 山神龛：台面上的视觉落点。
+		var shrine: WorldProp = _make_prop("shrine", zone_id, rng.randf(), true)
+		shrine.position = plateau.position + plateau.size * Vector2(0.78, 0.66)
+		nodes.append(shrine)
+		placed.append(Rect2(shrine.position - Vector2(20.0, 20.0), Vector2(40.0, 40.0)))
+		index += 1
+
+
+func _make_prop(kind: String, zone_id: String, variant: float, horizontal: bool,
+		shape_id: int = 0) -> WorldProp:
 	var prop: WorldProp = WorldProp.new()
 	var region: String = zone_id if zone_id != "" else "shanhai"
 	prop.name = "Prop_%s_%d" % [kind, randi() % 100000]
-	prop.setup(kind, region, variant, horizontal)
+	prop.setup(kind, region, variant, horizontal, shape_id)
 	return prop
 
 
@@ -813,6 +868,38 @@ func props_in_sort_root() -> Array[Node]:
 		if child is WorldProp:
 			result.append(child)
 	return result
+
+
+## 把移动方向喂给主角外观，驱动四方向行走动画。
+func _update_player_art(direction: Vector2) -> void:
+	if direction.x > 0.1:
+		_player_art.set_state("right", true)
+	elif direction.x < -0.1:
+		_player_art.set_state("left", true)
+	elif direction.y > 0.1:
+		_player_art.set_state("down", true)
+	elif direction.y < -0.1:
+		_player_art.set_state("up", true)
+	else:
+		_player_art.set_state(_player_art.direction(), false)
+
+
+## 遮挡处理：走到树/房/大石/神龛后面时，把这些遮挡物渐变为半透明；离开后恢复。
+func _update_occlusion() -> void:
+	var body: Rect2 = Rect2(_player.position + Vector2(-9.0, -30.0), Vector2(18.0, 34.0))
+	for child: Node in _sort_root.get_children():
+		if not (child is WorldProp):
+			continue
+		var prop: WorldProp = child
+		if not prop.is_occluder():
+			continue
+		# 只有排在角色前面（y 更大）的物件才会挡住角色。
+		var in_front: bool = prop.global_position.y >= _player.position.y - 1.0
+		var covering: bool = in_front and prop.visual_rect().intersects(body)
+		var target: float = 0.42 if covering else 1.0
+		var current: float = prop.modulate.a
+		if not is_equal_approx(current, target):
+			prop.modulate.a = move_toward(current, target, 0.12)
 
 
 ## 与 NPC 对话：有进行中的交付目标时优先走交付对话。
