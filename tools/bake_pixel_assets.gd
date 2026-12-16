@@ -175,7 +175,7 @@ func _region_set(region: String) -> Dictionary:
 	var accent: Color = palette.get("accent", InkPalette.OCHRE)
 	var paper: Color = InkPalette.PAPER
 	var leaf: Color = paper.lerp(accent.lerp(hill, 0.45), 0.52)
-	var wall: Color = paper.lerp(accent, 0.08)
+	var wall: Color = paper.lightened(0.04).lerp(accent, 0.04)
 	return {
 		"wall": wall,
 		"wall_light": wall.lightened(0.08),

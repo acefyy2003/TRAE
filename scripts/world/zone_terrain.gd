@@ -259,7 +259,7 @@ func _draw_water(accent: Color, rng: RandomNumberGenerator) -> void:
 func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 		rng: RandomNumberGenerator) -> void:
 	# 台面用压暗的纸石色，配石缝，避免 320×180 视野下变成一块惨白方块。
-	var top_color: Color = InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.22)
+	var top_color: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.34)
 	var face_color: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.62)
 	draw_rect(Rect2(plate.position + Vector2(6.0, 8.0), plate.size), InkPalette.ink_alpha(0.12))
 	# 南侧挡土墙：有高度的立面，石缝错缝。
@@ -293,18 +293,21 @@ func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 			InkPalette.ink_alpha(0.2))
 	# 台面：石铺地，横缝 + 错缝竖缝，读到“砌起来的平台”。
 	draw_rect(plate, top_color)
-	var row_h: float = 10.0
-	var col_w: float = 16.0
+	var row_h: float = 8.0
+	var col_w: float = 24.0
 	var paving_rows: int = int(plate.size.y / row_h)
 	for row: int in paving_rows:
+		# 隔行留白，避免整块台面被网格铺满，读起来像石板而不是瓷砖。
+		if row % 3 == 2:
+			continue
 		var y: float = plate.position.y + float(row) * row_h
 		draw_line(Vector2(plate.position.x, y), Vector2(plate.end.x, y),
-			InkPalette.ink_alpha(0.10), 1.0)
+			InkPalette.ink_alpha(0.07), 1.0)
 		var shift: float = 0.0 if row % 2 == 0 else col_w * 0.5
 		var cols: int = int(plate.size.x / col_w)
 		for col: int in cols:
 			var x: float = plate.position.x + shift + float(col) * col_w
-			draw_line(Vector2(x, y), Vector2(x, y + row_h), InkPalette.ink_alpha(0.08), 1.0)
+			draw_line(Vector2(x, y), Vector2(x, y + row_h), InkPalette.ink_alpha(0.05), 1.0)
 	for index: int in int(plate.size.x * plate.size.y / 1100.0):
 		var point: Vector2 = plate.position + Vector2(
 			rng.randf() * plate.size.x, rng.randf() * plate.size.y)
