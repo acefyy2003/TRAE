@@ -1,0 +1,33 @@
+{
+  "id": "shop.kunlun_hermit",
+  "name_key": "shop.kunlun_hermit.name",
+  "currency": "spirit",
+  "refresh": "daily",
+  "items": [
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "price": 60,
+      "stock": 5
+    },
+    {
+      "type": "talisman",
+      "id": "talisman.seal",
+      "price": 180,
+      "stock": 1
+    },
+    {
+      "type": "item",
+      "id": "item.herb",
+      "price": 30,
+      "stock": -1
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.kunlun_guard_1",
+      "price": 400,
+      "stock": 1,
+      "unlock_flag": "unlock.sigil_shop"
+    }
+  ]
+}

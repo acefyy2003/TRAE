@@ -135,10 +135,73 @@
 
 | 组件 | 接口 | 说明 |
 |---|---|---|
-| `DataRegistry` | `get_passive(id)` / `get_boss_phase(id)` / `get_cutscene(id)` / `get_npc(id)` | 只读查询 |
+| `DataRegistry` | `get_passive(id)` / `get_boss_phase(id)` / `get_cutscene(id)` / `get_npc(id)` / `get_shop(id)` / `get_sigil_recipe(id)` | 只读查询 |
 | `QuestManager` | `_apply_reward(reward)`（内部统一入口）/ `_grant_exp(amount, scope, target)` | 奖励类型集中在一处，新增类型改这里 + 校验器 |
 | `DialogueRunner` | `nodes[].actions` 自动执行；`_run_action(action)` | 动作集合见第 4 节 |
 | `BattleUnit` | 见 [battle_contract.md](battle_contract.md) | 只定义契约，未实现 |
+
+
+## 10. 商店 `shop.*`（`data/shops/`）
+
+NPC 通过 `npc.shop` 引用商店；商店与 NPC 解耦，方便同一摊位换人。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string | `shop.*` |
+| `name_key` | string | |
+| `currency` | string | 目前只支持 `spirit`（灵钱） |
+| `refresh` | string | `daily` / `weekly` / `never`，刷新时 `stock` 重置 |
+| `items` | object[] | 至少一件 |
+| `items[].type` | string | `talisman` / `item` / `sigil` |
+| `items[].id` | string | 符与契印必须存在；物品只需非空 |
+| `items[].price` | int | ≥1，单位为 `currency` |
+| `items[].stock` | int | `-1` 表示无限，其余 ≥0 |
+| `items[].unlock_flag` | string | 可选，需 `flags.unlocks` 里为 true 才显示 |
+
+`npc.shop` 校验：`shops` 非空时必须是已存在的 `shop.*`；商店表为空时只警告。
+
+## 11. 契印强化 `upgrade` 与铸造 `sigil_recipe.*`
+
+**强化**写在契印自身（`sigil.kunlun_guard_1.upgrade`）：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `max_level` | int | ≥1，当前等级由 `GameState.sigil_levels[sigil_id]` 记录，默认 1 |
+| `cost_per_level` | object[] | 长度必须等于 `max_level - 1`，每项 `{currency: int}` |
+| `effects_per_level` | object[] | 每升一级追加一次的修饰器，与契印 `effects` 同构 |
+
+强化后的效果：`SigilSystem.effects()` 会按 `(等级-1)` 次累加 `effects_per_level`，再与单件效果、套装效果一起聚合。
+
+**铸造（`sigil_recipe.*`，`data/sigil_recipes/`）**
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `id` | string | `sigil_recipe.*` |
+| `name_key` / `desc_key` | string | |
+| `output` | string | 产出的 `sigil.*` |
+| `output_n` | int | ≥1 |
+| `inputs` | object[] | `{type:"item"/"talisman"/"sigil", id, n}`，至少一种 |
+| `cost.currency` | int | 铸造费 |
+| `success_rate` | number | (0,1]，小于 1 时失败材料不退（手续费语义） |
+| `unlock_flag` | string | 可选，未解锁时 `can_craft` 返回 `locked` |
+| `workshop` | string | 工坊标识，表现层用，不做校验 |
+
+**接口（`SigilSystem`）**
+
+| 方法 | 返回 | 说明 |
+|---|---|---|
+| `sigil_level(sigil_id)` | int | 当前强化等级 |
+| `upgrade_sigil(sigil_id)` | `{ok, reason, level, cost}` | `reason` ∈ `sigil_missing`/`no_upgrade`/`max_level`/`not_enough_currency` |
+| `can_craft(recipe_id)` | `{ok, reason, missing[]}` | `missing` 为 `{type,id,n}` 缺口清单，UI 直接可渲染 |
+| `craft(recipe_id)` | `{ok, reason, output, output_n}` | 扣材料与货币；`success_rate` 未过返回 `failed_roll` |
+
+背包口径：符在 `GameState.talismans`，物品与契印在 `GameState.items`（契印进背包后再装备到灵兽）。
+
+## 12. NPC 对话与商店的关系
+
+- 对话内容（`dialogue.*`）由策划补，本分支不填。
+- NPC 的 `dialogue` 管开场白，`shop` 管摊位，`quest_hooks` 管任务挂载，三者互相独立。
+- 商人 NPC 的典型流程：`dialogue` 最后一句的 `action` 用 `{"type":"notify","objective":"talk"}` 或直接由 UI 打开 `npc.shop` 指向的商店。
 
 ## 9. 自检
 

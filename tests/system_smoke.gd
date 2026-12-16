@@ -16,6 +16,7 @@ func _ready() -> void:
 	_check_rogue_run()
 	_check_weather_time()
 	_check_v3_1_fields()
+	_check_shop_and_sigil_interfaces()
 	_check_save_round_trip()
 	_check_migration()
 	print("== %d 项检查，%d 项失败 ==" % [_checks, _failures])
@@ -198,6 +199,30 @@ func _check_v3_1_fields() -> void:
 	_check("dialogue.node_flag", bool(GameState.flags.get("dex_baize_reported", false)))
 	DialogueRunner.end()
 
+
+
+func _check_shop_and_sigil_interfaces() -> void:
+	var shop: Dictionary = DataRegistry.get_shop("shop.kunlun_hermit")
+	_check("shop.data", shop.get("items", []).size() == 4, "items=%d" % shop.get("items", []).size())
+
+	GameState.currency = 2000
+	var def_before: float = float(SigilSystem.stat_totals(GameState.party[1]).get("def", {}).get("flat", 0.0))
+	var upgrade: Dictionary = SigilSystem.upgrade_sigil("sigil.kunlun_guard_1")
+	_check("sigil.upgrade", bool(upgrade.get("ok", false)) and int(upgrade.get("level", 0)) == 2, str(upgrade))
+	_check("sigil.upgrade_level", GameState.sigil_level("sigil.kunlun_guard_1") == 2)
+	var def_after: float = float(SigilSystem.stat_totals(GameState.party[1]).get("def", {}).get("flat", 0.0))
+	_check("sigil.upgrade_effect", is_equal_approx(def_after - def_before, 2.0), "%s -> %s" % [def_before, def_after])
+
+	var blocked: Dictionary = SigilSystem.can_craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft_locked_by_materials", bool(blocked.get("ok", true)) == false, str(blocked.get("missing", [])))
+	GameState.add_item("item.sigil_shard", 3)
+	var ready: Dictionary = SigilSystem.can_craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft_ready", bool(ready.get("ok", false)), str(ready))
+	var sigil_before: int = int(GameState.items.get("sigil.kunlun_guard_1", 0))
+	var crafted: Dictionary = SigilSystem.craft("sigil_recipe.kunlun_guard_1")
+	_check("sigil.craft", bool(crafted.get("ok", false)) and int(GameState.items.get("sigil.kunlun_guard_1", 0)) == sigil_before + 1, str(crafted))
+	_check("sigil.craft_consumes", int(GameState.items.get("item.sigil_shard", 0)) == 0)
+	_check("save.has_sigil_levels", GameState.to_dict().has("sigil_levels"))
 
 func _check_save_round_trip() -> void:
 	GameState.slot = 77

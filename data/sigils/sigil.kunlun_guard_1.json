@@ -6,7 +6,32 @@
   "slot": 1,
   "rarity": 2,
   "effects": [
-    { "stat": "def", "mode": "flat", "value": 6 }
+    {
+      "stat": "def",
+      "mode": "flat",
+      "value": 6
+    }
   ],
-  "tags": ["guard", "earth"]
+  "tags": [
+    "guard",
+    "earth"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 200
+      },
+      {
+        "currency": 450
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "def",
+        "mode": "flat",
+        "value": 2
+      }
+    ]
+  }
 }

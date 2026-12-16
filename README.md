@@ -63,6 +63,8 @@ godot --headless --path . --export-release "Web" build/web/index.html
 
 - [docs/data_schema.md](docs/data_schema.md)：v1 基础数据字段定义
 - [docs/schema_v3.md](docs/schema_v3.md)：v3 新增类型（契印/爬塔/对话/天气昼夜）与模块接口
+- [docs/schema_v3_1.md](docs/schema_v3_1.md)：v3.1 flags/命中暴击抗性/奖励动作/商店/契印强化铸造
+- [docs/battle_contract.md](docs/battle_contract.md)：BattleUnit 接口契约（仅契约，未实现）
 - [docs/migration_v3.md](docs/migration_v3.md)：存档 v1→v2→v3 迁移说明
 - [docs/version.md](docs/version.md)：版本锁定与升级规则
 

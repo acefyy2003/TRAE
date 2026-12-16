@@ -42,6 +42,8 @@ KINDS = {
     "boss_phase": "bosses",
     "evolution_cutscene": "cutscenes",
     "npc": "npcs",
+    "shop": "shops",
+    "sigil_recipe": "sigil_recipes",
 }
 
 ## id 前缀约定：人类可读优先，不强制等同种类名。
@@ -69,6 +71,8 @@ ID_PREFIXES = {
     "boss_phase": "boss_phase.",
     "evolution_cutscene": "cutscene.",
     "npc": "npc.",
+    "shop": "shop.",
+    "sigil_recipe": "sigil_recipe.",
 }
 
 PHASES = {"dawn", "day", "dusk", "night"}
@@ -91,6 +95,9 @@ REWARD_TYPES = {"talisman", "item", "currency", "exp", "sigil", "unlock", "flag"
 REWARD_SCOPES = {"party", "all", "instance"}
 PHASE_ENTRY_TYPES = {"hp_ratio_below", "hp_ratio_above", "turn_reached", "always"}
 CUTSCENE_STEPS = {"fade", "sprite_swap", "text", "shake", "flash", "sfx", "bgm", "wait", "hold"}
+SHOP_ITEM_TYPES = {"talisman", "item", "sigil"}
+SHOP_CURRENCIES = {"spirit"}
+SHOP_REFRESH = {"daily", "weekly", "never"}
 NPC_ROLES = {"quest_giver", "merchant", "wanderer", "boss_gate", "dex_keeper"}
 ACTION_TYPES = {
     "start_quest",
@@ -529,6 +536,12 @@ def check_maps(table, encounters, quests, i18n_keys, repo_root: Path) -> None:
         for quest_id in opt(entry, "quest_hooks", list, []):
             if quest_id not in quests:
                 error(f"{ctx}.quest_hooks: 不存在的任务 {quest_id}")
+        shop_id = entry.get("shop", "")
+        if shop_id:
+            if shops and shop_id not in shops:
+                error(f"{ctx}.shop: 不存在的商店 {shop_id}")
+            elif not shops:
+                warn(f"{ctx}.shop: 商店 {shop_id} 尚未定义")
 
 
 def check_encounters(table, creatures) -> None:
@@ -630,6 +643,25 @@ def check_sigils(table, sigil_sets, elements) -> None:
         for tag in opt(entry, "tags", list, []):
             if not isinstance(tag, str):
                 error(f"{ctx}.tags: 必须是字符串")
+        upgrade = opt(entry, "upgrade", dict, {})
+        if upgrade:
+            max_level = need(upgrade, "max_level", int, f"{ctx}.upgrade")
+            if max_level is not None and max_level < 1:
+                error(f"{ctx}.upgrade.max_level: 必须 >= 1")
+            costs = need(upgrade, "cost_per_level", list, f"{ctx}.upgrade") or []
+            if max_level is not None and len(costs) != max_level - 1:
+                error(f"{ctx}.upgrade.cost_per_level: 长度应为 max_level - 1")
+            for index, cost in enumerate(costs):
+                if not isinstance(cost, dict) or not isinstance(cost.get("currency", 0), int):
+                    error(f"{ctx}.upgrade.cost_per_level[{index}]: 应为 {{currency:int}}")
+            for effect in opt(upgrade, "effects_per_level", list, []):
+                if not isinstance(effect, dict):
+                    error(f"{ctx}.upgrade.effects_per_level: 每项必须是对象")
+                    continue
+                if effect.get("stat") not in STAT_KEYS:
+                    error(f"{ctx}.upgrade.effects_per_level: 未知属性 {effect.get('stat')}")
+                if not isinstance(effect.get("value"), (int, float)):
+                    error(f"{ctx}.upgrade.effects_per_level: value 必须是数字")
 
 
 def check_sigil_sets(table, sigils) -> None:
@@ -1094,7 +1126,7 @@ def check_cutscenes(table, creatures, i18n_keys) -> None:
             error(f"{ctx}.skippable: 必须是布尔值")
 
 
-def check_npcs(table, maps, dialogues, quests) -> None:
+def check_npcs(table, maps, dialogues, quests, shops) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
@@ -1123,6 +1155,87 @@ def check_npcs(table, maps, dialogues, quests) -> None:
         for quest_id in opt(entry, "quest_hooks", list, []):
             if quest_id not in quests:
                 error(f"{ctx}.quest_hooks: 不存在的任务 {quest_id}")
+        shop_id = entry.get("shop", "")
+        if shop_id:
+            if shops and shop_id not in shops:
+                error(f"{ctx}.shop: 不存在的商店 {shop_id}")
+            elif not shops:
+                warn(f"{ctx}.shop: 商店 {shop_id} 尚未定义")
+
+
+def check_shops(table, talismans, sigils) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        if entry.get("currency") not in SHOP_CURRENCIES:
+            error(f"{ctx}.currency: 应为 {sorted(SHOP_CURRENCIES)}")
+        if entry.get("refresh") not in SHOP_REFRESH:
+            error(f"{ctx}.refresh: 应为 {sorted(SHOP_REFRESH)}")
+        items = need(entry, "items", list, ctx) or []
+        if not items:
+            error(f"{ctx}.items: 至少一件商品")
+        for index, item in enumerate(items):
+            item_ctx = f"{ctx}.items[{index}]"
+            if not isinstance(item, dict):
+                error(f"{item_ctx}: 必须是对象")
+                continue
+            item_type = item.get("type")
+            if item_type not in SHOP_ITEM_TYPES:
+                error(f"{item_ctx}.type: 应为 {sorted(SHOP_ITEM_TYPES)}")
+                continue
+            item_id = item.get("id")
+            if item_type == "talisman" and item_id not in talismans:
+                error(f"{item_ctx}.id: 不存在的符 {item_id}")
+            if item_type == "sigil" and item_id not in sigils:
+                error(f"{item_ctx}.id: 不存在的契印 {item_id}")
+            if not isinstance(item_id, str) or not item_id:
+                error(f"{item_ctx}.id: 必须给 id")
+            price = need(item, "price", int, item_ctx)
+            if price is not None and price < 1:
+                error(f"{item_ctx}.price: 必须 >= 1")
+            stock = need(item, "stock", int, item_ctx)
+            if stock is not None and stock < -1:
+                error(f"{item_ctx}.stock: -1 表示无限，其余必须 >= 0")
+            if not isinstance(item.get("unlock_flag", ""), str):
+                error(f"{item_ctx}.unlock_flag: 必须是字符串")
+
+
+def check_sigil_recipes(table, sigils) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        if entry.get("output") not in sigils:
+            error(f"{ctx}.output: 不存在的契印 {entry.get('output')}")
+        output_n = need(entry, "output_n", int, ctx)
+        if output_n is not None and output_n < 1:
+            error(f"{ctx}.output_n: 必须 >= 1")
+        inputs = need(entry, "inputs", list, ctx) or []
+        if not inputs:
+            error(f"{ctx}.inputs: 至少一种材料")
+        for index, material in enumerate(inputs):
+            material_ctx = f"{ctx}.inputs[{index}]"
+            if not isinstance(material, dict):
+                error(f"{material_ctx}: 必须是对象")
+                continue
+            material_type = material.get("type")
+            if material_type not in SHOP_ITEM_TYPES:
+                error(f"{material_ctx}.type: 应为 {sorted(SHOP_ITEM_TYPES)}")
+            if material_type == "sigil" and material.get("id") not in sigils:
+                error(f"{material_ctx}.id: 不存在的契印 {material.get('id')}")
+            if not isinstance(material.get("id", ""), str) or not material.get("id"):
+                error(f"{material_ctx}.id: 必须给 id")
+            amount = need(material, "n", int, material_ctx)
+            if amount is not None and amount < 1:
+                error(f"{material_ctx}.n: 必须 >= 1")
+        cost = need(entry, "cost", dict, ctx)
+        if cost and not isinstance(cost.get("currency", 0), int):
+            error(f"{ctx}.cost.currency: 必须是整数")
+        rate = need(entry, "success_rate", (int, float), ctx)
+        if rate is not None and not 0 < rate <= 1:
+            error(f"{ctx}.success_rate: 应在 (0, 1]")
+        if not isinstance(entry.get("unlock_flag", ""), str):
+            error(f"{ctx}.unlock_flag: 必须是字符串")
 
 def check_weathers(table) -> None:
     for entry_id, entry in table.items():
@@ -1378,7 +1491,15 @@ def main() -> int:
             warn(f"{empty_kind}: 内容尚未填充（schema 与校验已就绪）")
     check_boss_phases(tables["boss_phase"], tables["creature"], tables["skill"], i18n)
     check_cutscenes(tables["evolution_cutscene"], tables["creature"], i18n)
-    check_npcs(tables["npc"], tables["map"], tables["dialogue"], tables["quest"])
+    check_npcs(
+        tables["npc"],
+        tables["map"],
+        tables["dialogue"],
+        tables["quest"],
+        tables["shop"],
+    )
+    check_shops(tables["shop"], tables["talisman"], tables["sigil"])
+    check_sigil_recipes(tables["sigil_recipe"], tables["sigil"])
     check_weathers(tables["weather"])
     check_time_tables(tables["time"])
     check_balance()
