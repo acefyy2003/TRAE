@@ -490,6 +490,18 @@ func _test_world_chunks() -> void:
 		_assert(ground_rect.size.y >= 5120.0 and ground_rect.size.x >= 1024.0,
 			"地表覆盖整区高度", str(ground_rect.size))
 
+	# 首只保底：没捕获毕方前，青丘遇敌第一只必为毕方。
+	var saved_dex: Variant = GameState.dex.get("creature.bifang", null)
+	GameState.dex["creature.bifang"] = {"seen": false, "caught": false, "count": 0}
+	_assert(str(world.call("_pity_species")) == "creature.bifang",
+		"青丘未捕获毕方时首只保底")
+	GameState.dex["creature.bifang"]["caught"] = true
+	_assert(str(world.call("_pity_species")).is_empty(), "捕获毕方后取消保底")
+	if saved_dex == null:
+		GameState.dex.erase("creature.bifang")
+	else:
+		GameState.dex["creature.bifang"] = saved_dex
+
 	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
 	await get_tree().process_frame
 	_assert(world.current_zone_id() == "danxue", "区域切换生效", str(world.current_zone_id()))
@@ -871,6 +883,16 @@ func _mark_dex_objective(objective: Dictionary) -> void:
 ## 阻断回归：异境面板首屏可点 / 关闭可用 / 滚动条加宽，画符超时先提示，读档不改语言。
 func _test_blocker_fixes() -> void:
 	_prepare_save()
+	# 新游戏进入世界时时钟精确落在第 1 天 08:00。
+	GameState.pending_clock_reset = true
+	var fresh_world: Node2D = WorldScene.instantiate()
+	add_child(fresh_world)
+	await get_tree().process_frame
+	_assert(WorldClock.day == 1 and WorldClock.minute_of_day >= 480.0
+		and WorldClock.minute_of_day < 481.0, "新游戏落点整 08:00", WorldClock.clock_text())
+	fresh_world.queue_free()
+	await get_tree().process_frame
+	_prepare_save()
 	RunContext.end_run({})
 	var panel: Control = RoguePanelScene.instantiate()
 	add_child(panel)
@@ -888,6 +910,17 @@ func _test_blocker_fixes() -> void:
 	var scroll: ScrollContainer = panel.get_node("Panel/Margin/VBox/Scroll")
 	_assert(scroll.get_v_scroll_bar().custom_minimum_size.x >= 12.0, "异境滚动条已加宽",
 		str(scroll.get_v_scroll_bar().custom_minimum_size.x))
+	# 节点按钮显示名称编号，不能把内部 id 露出来。
+	var leaked: bool = false
+	for child: Node in map_list.get_children():
+		if child is Button and (child as Button).text.contains("n1_"):
+			leaked = true
+	_assert(not leaked, "异境节点显示名称而非 id")
+	# 局内关闭先弹二次确认，取消后本局仍在。
+	panel.request_close()
+	var confirm: ConfirmationDialog = panel.get("_confirm")
+	_assert(confirm.visible and panel.visible and RunManager.is_running(), "异境关闭先二次确认")
+	confirm.hide()
 	panel.close_panel()
 	_assert(not panel.visible and not RunManager.is_running(), "关闭异境面板会退出本局")
 	panel.queue_free()
@@ -906,6 +939,26 @@ func _test_blocker_fixes() -> void:
 	_assert(not draw.visible, "超时提示后再结算关闭")
 	draw.queue_free()
 	await get_tree().process_frame
+
+	# 取消画符也要留一条战报。
+	var battle: Control = BattleScene.instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	battle.call("_on_talisman_cancelled")
+	var log: RichTextLabel = battle.get_node("LogPanel/Margin/Log")
+	var log_text: String = log.get_parsed_text()
+	if log_text.is_empty():
+		log_text = log.text
+	_assert(log_text.contains(tr("ui.battle.log_draw_cancel")), "取消画符写入战报",
+		log_text.strip_edges())
+	battle.queue_free()
+	await get_tree().process_frame
+
+	# 队伍状态栏允许长文案换行。
+	var team: Control = TeamPanelScene.instantiate()
+	var status: Label = team.get_node("Panel/Margin/VBox/Status")
+	_assert(status.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "队伍状态文字自动换行")
+	team.free()
 
 	LocaleManager.set_locale("en")
 	SaveManager.save_meta()

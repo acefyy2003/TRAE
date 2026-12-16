@@ -16,10 +16,18 @@ const ROGUE_MAP_ID := "rogue_map.kunlun_tower"
 
 var _battle_layer: CanvasLayer
 var _battle: Control
+## 局内关闭前的二次确认。
+var _confirm: ConfirmationDialog
 
 
 func _ready() -> void:
-	_close_button.pressed.connect(close_panel)
+	_close_button.pressed.connect(request_close)
+	_confirm = ConfirmationDialog.new()
+	_confirm.title = tr("ui.rogue.confirm_close_title")
+	_confirm.ok_button_text = tr("ui.common.confirm")
+	_confirm.cancel_button_text = tr("ui.common.cancel")
+	_confirm.confirmed.connect(close_panel)
+	add_child(_confirm)
 	var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
 	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(14.0, 0.0)
 	EventBus.run_started.connect(func(_seed: int) -> void: _refresh())
@@ -34,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not visible or _battle != null:
 		return
 	if event.is_action_pressed("ui_cancel"):
-		close_panel()
+		request_close()
 		get_viewport().set_input_as_handled()
 
 
@@ -63,6 +71,18 @@ func close_panel() -> void:
 	AudioManager.play_bgm("region")
 	AudioManager.play_sfx("ui")
 	SaveManager.save_meta()
+
+
+## 关闭入口：局内先二次确认，避免误触丢进度。
+func request_close() -> void:
+	if not RunManager.is_running():
+		close_panel()
+		return
+	_confirm.title = tr("ui.rogue.confirm_close_title")
+	_confirm.dialog_text = tr("ui.rogue.confirm_close_body")
+	_confirm.ok_button_text = tr("ui.common.confirm")
+	_confirm.cancel_button_text = tr("ui.common.cancel")
+	_confirm.popup_centered(Vector2i(240, 100))
 
 
 func _refresh_if_open() -> void:
@@ -110,13 +130,22 @@ func _build_map() -> void:
 	layer_nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return available.has(str(a.get("id", ""))) and not available.has(str(b.get("id", "")))
 	)
+	# 同类型节点按序号命名（战斗 1 / 战斗 2），不显示内部 id。
+	var type_totals: Dictionary = {}
+	for node: Variant in layer_nodes:
+		var node_type: String = str(node.get("type", ""))
+		type_totals[node_type] = int(type_totals.get(node_type, 0)) + 1
+	var type_seen: Dictionary = {}
 	for node: Variant in layer_nodes:
 		var node_id: String = str(node.get("id", ""))
 		var node_type: String = str(node.get("type", ""))
 		var type_name: String = tr("ui.rogue.node.%s" % node_type)
-		var suffix: String = node_id.get_slice("_", 1) if node_id.contains("_") else node_id
+		var ordinal: int = int(type_seen.get(node_type, 0)) + 1
+		type_seen[node_type] = ordinal
+		if int(type_totals.get(node_type, 1)) > 1:
+			type_name = "%s %d" % [type_name, ordinal]
 		var button: Button = Button.new()
-		button.text = "%s · %s" % [type_name, suffix]
+		button.text = type_name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", 10)
 		button.disabled = pending or not available.has(node_id)

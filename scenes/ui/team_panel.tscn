@@ -73,7 +73,8 @@ theme_override_constants/separation = 3
 
 [node name="Status" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-autowrap_mode = 2
+custom_minimum_size = Vector2(0, 18)
+autowrap_mode = 3
 text = ""
 
 [node name="Close" type="Button" parent="Panel/Margin/VBox"]

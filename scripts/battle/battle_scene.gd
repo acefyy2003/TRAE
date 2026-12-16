@@ -70,7 +70,7 @@ func _ready() -> void:
 	_talisman_draw = TalismanDrawScene.instantiate()
 	add_child(_talisman_draw)
 	_talisman_draw.drawn.connect(_on_talisman_drawn)
-	_talisman_draw.cancelled.connect(_show_commands)
+	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
 	_refresh_static_text()
 
@@ -243,6 +243,12 @@ func _on_talisman_drawn(payload: Dictionary) -> void:
 	_show_commands()
 
 
+## 取消画符也记一条战报，避免玩家以为没扣符。
+func _on_talisman_cancelled() -> void:
+	_append_log(tr("ui.battle.log_draw_cancel"))
+	_show_commands()
+
+
 ## --- 显示 ---
 
 func _after_action() -> void:
@@ -275,8 +281,8 @@ func _on_state_changed(state: String) -> void:
 func _refresh_hud() -> void:
 	if controller == null:
 		return
-	_fill_rows(_enemy_rows, controller.enemy_team, controller.enemy_index)
-	_fill_rows(_player_rows, controller.player_team, controller.player_index)
+	_fill_rows(_enemy_rows, controller.enemy_team, controller.enemy_index, true)
+	_fill_rows(_player_rows, controller.player_team, controller.player_index, false)
 	_player_spirit.max_value = float(maxi(controller.player_spirit_max, 1))
 	_player_spirit.value = float(controller.player_spirit)
 	_spirit_text.text = "%s %d/%d" % [
@@ -287,15 +293,26 @@ func _refresh_hud() -> void:
 
 
 ## 队伍行：名字 + 血条 + 状态，出战的加箭头并高亮。
-func _fill_rows(container: VBoxContainer, team: Array, active_index: int) -> void:
+func _fill_rows(container: VBoxContainer, team: Array, active_index: int,
+		is_enemy: bool = false) -> void:
 	for child: Node in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
 	for index: int in team.size():
-		container.add_child(_make_row(team[index], index == active_index))
+		container.add_child(_make_row(team[index], index == active_index, is_enemy))
 
 
-func _make_row(unit: RefCounted, is_active: bool) -> HBoxContainer:
+## 敌方与己方同种时加“野生”前缀，避免两只同名分不清。
+func _is_same_species_as_team(creature_id: String) -> bool:
+	if controller == null:
+		return false
+	for unit: RefCounted in controller.player_team:
+		if str(unit.creature_id) == creature_id:
+			return true
+	return false
+
+
+func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 
@@ -306,7 +323,10 @@ func _make_row(unit: RefCounted, is_active: bool) -> HBoxContainer:
 	row.add_child(icon)
 
 	var name_label: Label = Label.new()
-	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", unit.display_name(), unit.level]
+	var display_name: String = unit.display_name()
+	if is_enemy and _is_same_species_as_team(str(unit.creature_id)):
+		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
+	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", display_name, unit.level]
 	name_label.custom_minimum_size = Vector2(86.0, 0.0)
 	row.add_child(name_label)
 

@@ -105,6 +105,10 @@ func _ready() -> void:
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
 	_setup_camera_limits()
 	_build_walls()
+	# 新游戏进入世界时把时钟精确落到第 1 天 08:00，避免加载期间走表。
+	if GameState.pending_clock_reset:
+		WorldClock.set_time(1, 480.0)
+		GameState.pending_clock_reset = false
 	var spawn: Vector2 = _resolve_spawn()
 	_player.position = spawn
 	GameState.player_pos = spawn
@@ -836,13 +840,32 @@ func _roll_encounter() -> Dictionary:
 	var min_team: int = int(team_range[0]) if team_range.size() > 0 else 1
 	var max_team: int = int(team_range[1]) if team_range.size() > 1 else min_team
 	var count: int = _rng.randi_range(maxi(1, min_team), maxi(1, max_team))
+	var min_level: int = int(level_range[0]) if level_range.size() > 0 else 5
+	var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
 	var members: Array = []
+	# 首只保底：青丘还没捕获过毕方时，第一只敌人必定是毕方，保证首个主线可完成。
+	var pity: String = _pity_species()
 	for index: int in count:
+		if index == 0 and not pity.is_empty():
+			members.append({
+				"creature_id": pity,
+				"level": _rng.randi_range(min_level, maxi(min_level, max_level)),
+			})
+			continue
 		members.append(_roll_member(pool, level_range))
 	return {
 		"members": members,
 		"tier": str(zone.get("tier", "normal")),
 	}
+
+
+## 首只保底物种：青丘且尚未捕获毕方时返回毕方，否则空。
+func _pity_species() -> String:
+	if str(_current_zone().get("encounter", "")) != "qingqiu":
+		return ""
+	if bool(GameState.dex.get("creature.bifang", {}).get("caught", false)):
+		return ""
+	return "creature.bifang"
 
 
 ## 按权重抽一只生物，并在区域等级区间内取等级。

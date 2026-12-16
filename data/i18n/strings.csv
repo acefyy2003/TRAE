@@ -1065,6 +1065,8 @@ ui.battle.back,返回,Back
 ui.battle.spirit_cost,灵力,SP
 ui.battle.no_status,无状态,No status
 ui.battle.no_talisman,没有符纸,No talismans
+ui.battle.wild_prefix,野生 · {name},Wild {name}
+ui.battle.log_draw_cancel,你收笔作罢，符力散去。,You stop drawing and the talisman fizzles.
 ui.talisman.title,画符,Draw Talisman
 ui.talisman.hint,按住鼠标左键沿灰色引导线描画，松开一笔再画下一笔。,Hold the left mouse button and trace the grey guide lines. Release to end each stroke.
 ui.talisman.hint_simple,简易模式：不用描画，点“结符”直接结算。,Simple mode: skip tracing and press Finish.
@@ -1169,6 +1171,8 @@ ui.rogue.title,异境 · 昆仑残塔,Otherworld · Kunlun Tower
 ui.rogue.floor,第 {n} 层,Floor {n}
 ui.rogue.current_floor,第 {n} 层 · 可前往,Floor {n} · routes
 ui.rogue.no_route,本层暂无可前往节点,No route on this floor
+ui.rogue.confirm_close_title,离开异境？,Leave the rogue realm?
+ui.rogue.confirm_close_body,关闭会放弃本局进度，已得奖励按失败结算。,Closing abandons this run; rewards settle as a failure.
 ui.rogue.status,第 {floor} 层 · 已过 {nodes} 节点 · 种子 {seed},Floor {floor} · {nodes} cleared · seed {seed}
 ui.rogue.node.battle,战斗,Battle
 ui.rogue.node.elite,精英,Elite

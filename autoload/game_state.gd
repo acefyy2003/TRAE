@@ -24,6 +24,8 @@ var dex: Dictionary = {}                # species_id -> {seen,caught,count}
 ## 任务进度：quest_id -> {stage: 阶段 id, counts: {目标键: 计数}}
 var quests: Dictionary = {}
 var flags: Dictionary = {}              # 任意剧情标记
+## 新游戏进入世界时把时钟精确落到第 1 天 08:00，避免加载期间走表。
+var pending_clock_reset: bool = false
 
 var _instance_counter: int = 0
 
@@ -43,6 +45,7 @@ func reset_new_game() -> void:
 	dex = {}
 	quests = {}
 	flags = {}
+	pending_clock_reset = false
 	_instance_counter = 0
 
 
