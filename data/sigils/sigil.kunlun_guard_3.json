@@ -1,0 +1,12 @@
+{
+  "id": "sigil.kunlun_guard_3",
+  "name_key": "sigil.kunlun_guard_3.name",
+  "desc_key": "sigil.kunlun_guard_3.desc",
+  "set_id": "sigil_set.kunlun_guard",
+  "slot": 3,
+  "rarity": 3,
+  "effects": [
+    { "stat": "spirit", "mode": "flat", "value": 4 }
+  ],
+  "tags": ["guard", "earth"]
+}

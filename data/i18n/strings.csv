@@ -9,6 +9,17 @@ ui.hud.weather,天象,Weather
 ui.battle.capture,画符,Draw Talisman
 ui.battle.flee,遁走,Flee
 ui.talisman.simple_mode,简易画符,Simple Trace
+ui.party.full,出战已满,A party is full
+ui.party.switch,调换出战,Switch member
+ui.quest.new,接受任务,Quest accepted
+ui.quest.stage_done,阶段完成,Stage complete
+ui.quest.done,任务完成,Quest complete
+ui.rogue.pick_reward,选择一件契物,Choose one boon
+ui.rogue.run_failed,此程止步,The climb ends here
+ui.sigil.slot_conflict,契印位冲突,Sigil slot conflict
+ui.sigil.set_bonus,契印共鸣,Sigil resonance
+ui.meta.level_up,灵兽成长,Creature grew
+ui.meta.evolve_ready,可以进化,Ready to evolve
 creature.qiongqi.name,穷奇,Qiongqi
 creature.qiongqi.desc,昆仑北麓的凶兽，专食忠信之人，性烈如火。,A fierce beast of Kunlun's northern slope that feeds on the loyal and burns with rage.
 creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
@@ -45,6 +56,10 @@ map.kunlun.name,昆仑,Kunlun
 enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
 quest.first_bind.name,初缚,A First Binding
 quest.first_bind.desc,隐者要你亲手画符拘住一只毕方。,The hermit asks you to bind a Bifang with your own hand-drawn talisman.
+quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
+quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,Climb the Kunlun path, tame Qiongqi, and report back to the hermit.
+quest.dex_baize.name,图鉴·白泽,Codex: Baize
+quest.dex_baize.desc,记录一只白泽，补全图鉴。,Record one Baize to complete its codex entry.
 ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
 dlg.first_bind_s1,画符讲究一笔不散、气脉相连。先缚一只毕方给我看看。,A talisman lives in one unbroken stroke. Bind a Bifang and show me.
@@ -149,3 +164,31 @@ log.dispel_none,{target} 没有可驱散的状态。,{target} has nothing to dis
 log.all_down,队伍全员倒下……,Your whole party has fallen...
 log.enemies_clear,敌方全部倒下。,All enemies are down.
 log.capture_team_left,{target} 被收服，敌方还剩 {count} 只。,{target} is captured; {count} enemies remain.
+dlg.hermit_ask,可愿一试？,Will you try?
+dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
+dlg.choice.accept,愿意一试,I will.
+dlg.choice.later,容后再议,Not yet.
+dlg.dex_baize_report,白泽之名已入图鉴。它知道的事，比你我多得多。,"Baize is recorded. It knows far more than you or I."
+weather.clear.name,晴,Clear
+weather.rain.name,雨,Rain
+weather.fog.name,雾,Fog
+weather.storm.name,雷暴,Storm
+weather.snow.name,雪,Snow
+time.daycycle.name,昼夜,Lunar Cycle
+sigil.kunlun_guard_1.name,契印·昆仑甲,Iron Sigil of Kunlun
+sigil.kunlun_guard_1.desc,昆仑三印之首，主守。,First of the three Kunlun sigils; the one that guards.
+sigil.kunlun_guard_2.name,契印·昆仑乙,Stone Sigil of Kunlun
+sigil.kunlun_guard_2.desc,昆仑三印之二，固本。,Second of the three Kunlun sigils; it steadies the body.
+sigil.kunlun_guard_3.name,契印·昆仑丙,Jade Sigil of Kunlun
+sigil.kunlun_guard_3.desc,昆仑三印之三，通灵。,Third of the three Kunlun sigils; it opens the spirit.
+sigil_set.kunlun_guard.name,昆仑守御,Kunlun Ward
+sigil_set.kunlun_guard.desc,集齐两枚则血脉稳固，三枚则山岳为盾。,Two pieces steady the blood; three turn the mountain into a shield.
+rogue_map.kunlun_tower.name,昆仑塔,Kunlun Tower
+rogue_mod.flame_heart.name,炎心,Ember Heart
+rogue_mod.flame_heart.desc,攻势渐盛，攻+12%。,Your assault burns hotter: ATK +12%.
+rogue_mod.iron_skin.name,铁肤,Iron Hide
+rogue_mod.iron_skin.desc,皮甲坚硬，防+4。,"Hide like iron: DEF +4."
+rogue_reward.stat_boon.name,契物·增益,Boon Cache
+rogue_reward.talisman_cache.name,符匣,Talisman Cache
+dialogue.hermit_intro.name,隐者初见,Meeting the Hermit
+dialogue.dex_baize.name,白泽图鉴,Baize Codex

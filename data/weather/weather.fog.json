@@ -1,0 +1,11 @@
+{
+  "id": "weather.fog",
+  "name_key": "weather.fog.name",
+  "capture_mult": 1.15,
+  "encounter_weight_mult": 0.9,
+  "stat_modifiers": [
+    { "stat": "spd", "mode": "percent", "value": -10, "scope": "all" }
+  ],
+  "tags": ["obscure"],
+  "vfx": "fx.weather_fog"
+}

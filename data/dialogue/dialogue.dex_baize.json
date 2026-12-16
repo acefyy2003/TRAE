@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.dex_baize",
+  "name_key": "dialogue.dex_baize.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.dex_baize_report",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

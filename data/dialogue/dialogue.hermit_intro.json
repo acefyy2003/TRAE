@@ -1,0 +1,40 @@
+{
+  "id": "dialogue.hermit_intro",
+  "name_key": "dialogue.hermit_intro.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.first_bind_s1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_ask",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dlg.choice.accept",
+          "next": "n3",
+          "action": { "type": "start_quest", "id": "quest.first_bind" }
+        },
+        {
+          "text_key": "dlg.choice.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_accept",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

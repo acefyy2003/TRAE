@@ -1,0 +1,22 @@
+{
+  "id": "quest.dex_baize",
+  "name_key": "quest.dex_baize.name",
+  "desc_key": "quest.dex_baize.desc",
+  "type": "dex",
+  "chain": "",
+  "giver": "npc.hermit",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        { "type": "dex", "creature": "creature.baize", "count": 1 }
+      ],
+      "dialogue": "dialogue.dex_baize",
+      "next": ""
+    }
+  ],
+  "rewards": [
+    { "type": "currency", "id": "", "n": 150 }
+  ]
+}

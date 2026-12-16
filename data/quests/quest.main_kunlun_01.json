@@ -1,0 +1,40 @@
+{
+  "id": "quest.main_kunlun_01",
+  "name_key": "quest.main_kunlun_01.name",
+  "desc_key": "quest.main_kunlun_01.desc",
+  "type": "main",
+  "chain": "chain.kunlun",
+  "giver": "npc.hermit",
+  "prereq": ["quest.first_bind"],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        { "type": "reach", "map": "map.kunlun", "count": 1 }
+      ],
+      "dialogue": "",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "objectives": [
+        { "type": "capture", "creature": "creature.qiongqi", "count": 1 },
+        { "type": "talisman", "id": "talisman.bind", "count": 2 }
+      ],
+      "dialogue": "",
+      "next": "s3"
+    },
+    {
+      "id": "s3",
+      "objectives": [
+        { "type": "talk", "npc": "npc.hermit", "count": 1 }
+      ],
+      "dialogue": "",
+      "next": ""
+    }
+  ],
+  "rewards": [
+    { "type": "talisman", "id": "talisman.seal", "n": 2 },
+    { "type": "currency", "id": "", "n": 300 }
+  ]
+}

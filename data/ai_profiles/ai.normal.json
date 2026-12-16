@@ -1,8 +1,15 @@
 {
   "id": "ai.normal",
   "name_key": "ai.normal.name",
+  "tier": 1,
   "knowledge": "partial",
   "noise": 0.2,
+  "aggression": 0.5,
+  "target_policy": "lowest_hp",
+  "item_use": "low_hp",
+  "switch_policy": "never",
+  "flee_hp_ratio": 0.0,
+  "memory_turns": 1,
   "weights": {
     "lethal": 25,
     "damage": 30,

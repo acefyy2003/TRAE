@@ -1,8 +1,15 @@
 {
   "id": "ai.elite",
   "name_key": "ai.elite.name",
+  "tier": 2,
   "knowledge": "partial",
   "noise": 0.12,
+  "aggression": 0.75,
+  "target_policy": "lowest_hp",
+  "item_use": "low_hp",
+  "switch_policy": "on_faint",
+  "flee_hp_ratio": 0.0,
+  "memory_turns": 2,
   "weights": {
     "lethal": 35,
     "damage": 30,

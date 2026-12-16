@@ -30,5 +30,33 @@
   "battle": {
     "party_size": 3,
     "skill_slots": 3
+  },
+  "party": {
+    "max_active": 3,
+    "max_bench": 18,
+    "switch_cost": { "spirit": 1 },
+    "first_slot_bonus": { "stat": "hp", "mode": "percent", "value": 5 }
+  },
+  "meta": {
+    "level_cap": 60,
+    "exp_base": 20,
+    "exp_growth": 1.25,
+    "affinity_max": 100,
+    "affinity_per_capture": 5,
+    "skill_upgrade_max": 5,
+    "skill_upgrade_cost": [1, 2, 4, 7, 11],
+    "sigil_slots": 3
+  },
+  "weather_time": {
+    "weather_min_sec": 120,
+    "weather_max_sec": 420,
+    "transition_sec": 8,
+    "time_scale_in_battle": 0.0
+  },
+  "rogue": {
+    "reward_rerolls": 1,
+    "defeat_keep_ratio": 0.3,
+    "exp_per_node": 30,
+    "currency_per_node": 40
   }
 }

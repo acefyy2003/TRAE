@@ -1,0 +1,9 @@
+{
+  "id": "weather.clear",
+  "name_key": "weather.clear.name",
+  "capture_mult": 1.0,
+  "encounter_weight_mult": 1.0,
+  "stat_modifiers": [],
+  "tags": ["dry"],
+  "vfx": ""
+}

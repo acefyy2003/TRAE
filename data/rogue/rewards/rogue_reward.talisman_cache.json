@@ -1,0 +1,12 @@
+{
+  "id": "rogue_reward.talisman_cache",
+  "name_key": "rogue_reward.talisman_cache.name",
+  "node_types": ["event", "rest"],
+  "options_min": 2,
+  "options_max": 3,
+  "options": [
+    { "type": "talisman", "id": "talisman.bind", "weight": 60 },
+    { "type": "talisman", "id": "talisman.seal", "weight": 30 },
+    { "type": "sigil", "id": "sigil.kunlun_guard_2", "weight": 10 }
+  ]
+}

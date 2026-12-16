@@ -17,6 +17,14 @@ const COLLECTIONS := {
 	"map": "maps",
 	"encounter": "encounters",
 	"ai_profile": "ai_profiles",
+	"sigil": "sigils",
+	"sigil_set": "sigil_sets",
+	"rogue_map": "rogue/maps",
+	"rogue_modifier": "rogue/modifiers",
+	"rogue_reward": "rogue/rewards",
+	"dialogue": "dialogue",
+	"weather": "weather",
+	"time": "time",
 }
 
 ## id 前缀约定（与校验器保持一致）。
@@ -32,13 +40,23 @@ const ID_PREFIXES := {
 	"map": "map.",
 	"encounter": "enc.",
 	"ai_profile": "ai.",
+	"sigil": "sigil.",
+	"sigil_set": "sigil_set.",
+	"rogue_map": "rogue_map.",
+	"rogue_modifier": "rogue_mod.",
+	"rogue_reward": "rogue_reward.",
+	"dialogue": "dialogue.",
+	"weather": "weather.",
+	"time": "time.",
 }
 
 var _tables: Dictionary = {}
 var _errors: PackedStringArray = PackedStringArray()
+var _balance: Dictionary = {}
 
 
 func _ready() -> void:
+	_balance = _load_balance()
 	reload()
 
 
@@ -46,9 +64,29 @@ func _ready() -> void:
 func reload() -> void:
 	_tables = {}
 	_errors = PackedStringArray()
+	_balance = _load_balance()
 	for kind: String in COLLECTIONS:
 		_tables[kind] = _load_collection(kind, COLLECTIONS[kind])
 	EventBus.data_loaded.emit(summary())
+
+
+func _load_balance() -> Dictionary:
+	var parsed: Variant = _read_json("%s/balance.json" % DATA_ROOT)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_errors.append("无法解析 data/balance.json")
+		return {}
+	return parsed
+
+
+## 全局平衡参数；只读。
+func balance() -> Dictionary:
+	return _balance
+
+
+## 取 balance 里的一段，缺失返回空字典。
+func balance_section(section: String) -> Dictionary:
+	var value: Variant = _balance.get(section, {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
 func _load_collection(kind: String, folder: String) -> Dictionary:
@@ -160,6 +198,53 @@ func get_encounter(id: String) -> Dictionary:
 
 func get_ai_profile(id: String) -> Dictionary:
 	return get_entry("ai_profile", id)
+
+
+func get_sigil(id: String) -> Dictionary:
+	return get_entry("sigil", id)
+
+
+func get_sigil_set(id: String) -> Dictionary:
+	return get_entry("sigil_set", id)
+
+
+func get_rogue_map(id: String) -> Dictionary:
+	return get_entry("rogue_map", id)
+
+
+func get_rogue_modifier(id: String) -> Dictionary:
+	return get_entry("rogue_modifier", id)
+
+
+func get_rogue_reward(id: String) -> Dictionary:
+	return get_entry("rogue_reward", id)
+
+
+func get_dialogue(id: String) -> Dictionary:
+	return get_entry("dialogue", id)
+
+
+func get_weather(id: String) -> Dictionary:
+	return get_entry("weather", id)
+
+
+func get_time_table(id: String) -> Dictionary:
+	return get_entry("time", id)
+
+
+## 按 id 前缀猜种类，供奖励池等“混合类型 id”使用。
+## 注意 sigil. 与 sigil_set. 前缀重叠，这里取最长匹配。
+func resolve_entry(id: String) -> Dictionary:
+	var matched_kind: String = ""
+	var matched_length: int = 0
+	for kind: String in ID_PREFIXES:
+		var prefix: String = ID_PREFIXES[kind]
+		if id.begins_with(prefix) and prefix.length() > matched_length:
+			matched_kind = kind
+			matched_length = prefix.length()
+	if matched_kind.is_empty():
+		return {}
+	return get_entry(matched_kind, id)
 
 
 ## 各类数据条数，用于启动自检与日志。

@@ -61,10 +61,17 @@ func _prepare_save(slot: int = SLOT) -> void:
 	GameState.map_id = "map.kunlun"
 	GameState.party.clear()
 	for creature_id: String in STARTERS:
-		GameState.party.append(creature_id)
-		GameState.ensure_roster(creature_id, 5)
+		GameState.party.append(GameState.add_instance(creature_id, 5))
 	GameState.add_talisman("talisman.bind", 99)
 	GameState.add_talisman("talisman.seal", 99)
+
+
+## 背包里是否有某物种的个体（v3 背包存个体 id）。
+func _box_has_species(species_id: String) -> bool:
+	for instance_id: String in GameState.box:
+		if str(GameState.instance(instance_id).get("species", "")) == species_id:
+			return true
+	return false
 
 
 func _perfect_scoring() -> Dictionary:
@@ -262,7 +269,8 @@ func _test_capture_team() -> void:
 
 func _test_settlement_and_save() -> void:
 	_prepare_save()
-	var exp_before: int = int(GameState.roster["creature.bifang"].get("exp", 0))
+	var restarted_id: String = GameState.party[0]
+	var exp_before: int = int(GameState.roster[restarted_id].get("exp", 0))
 	var summary: Dictionary = Settlement.apply({
 		"outcome": "captured",
 		"captured": ["creature.baize"],
@@ -274,15 +282,15 @@ func _test_settlement_and_save() -> void:
 	})
 	_assert(bool(summary.get("caught", false)), "捕获写入结算")
 	_assert(bool(GameState.dex.get("creature.baize", {}).get("caught", false)), "图鉴记录捕获")
-	_assert(GameState.box.has("creature.baize"), "队伍满 3 只后捕获进背包")
+	_assert(_box_has_species("creature.baize"), "队伍满 3 只后捕获进背包")
 	_assert(int(summary.get("levels", []).size()) == 3, "全队都结算经验")
-	_assert(int(GameState.roster["creature.bifang"].get("exp", -1)) != exp_before
-		or int(GameState.roster["creature.bifang"].get("lv", 5)) > 5, "出战成员获得经验")
+	_assert(int(GameState.roster[restarted_id].get("exp", -1)) != exp_before
+		or int(GameState.roster[restarted_id].get("level", 5)) > 5, "出战成员获得经验")
 	_assert(bool(summary.get("saved", false)), "结算后自动存档")
 
-	var level_before: int = GameState.creature_level("creature.bifang")
-	GameState.add_exp("creature.bifang", 5000)
-	var level_after: int = GameState.creature_level("creature.bifang")
+	var level_before: int = GameState.creature_level(restarted_id)
+	GameState.add_exp(restarted_id, 5000)
+	var level_after: int = GameState.creature_level(restarted_id)
 	_assert(level_after > level_before, "经验可升级", "%d -> %d" % [level_before, level_after])
 	SaveManager.save_meta()
 
@@ -290,10 +298,10 @@ func _test_settlement_and_save() -> void:
 	var loaded: bool = SaveManager.load_meta(SLOT)
 	_assert(loaded, "存档可读回")
 	_assert(GameState.party.size() == 3, "3 人队伍存读档一致", str(GameState.party))
-	_assert(GameState.creature_level("creature.bifang") == level_after, "等级存读档一致",
-		"%d vs %d" % [GameState.creature_level("creature.bifang"), level_after])
+	_assert(GameState.creature_level(restarted_id) == level_after, "等级存读档一致",
+		"%d vs %d" % [GameState.creature_level(restarted_id), level_after])
 	_assert(GameState.dex.has("creature.baize"), "图鉴存读档一致")
-	_assert(GameState.box.has("creature.baize"), "背包存读档一致")
+	_assert(_box_has_species("creature.baize"), "背包存读档一致")
 
 
 func _test_legacy_save_migration() -> void:

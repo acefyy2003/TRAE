@@ -73,12 +73,12 @@ func begin(payload: Dictionary) -> void:
 	encounter = payload
 	var tier: String = str(payload.get("tier", "normal"))
 	var player_units: Array = []
-	for creature_id: String in GameState.party:
-		if DataRegistry.get_creature(creature_id).is_empty():
+	for instance_id: String in GameState.party:
+		var instance: Dictionary = GameState.instance(instance_id)
+		var species_id: String = str(instance.get("species", ""))
+		if DataRegistry.get_creature(species_id).is_empty():
 			continue
-		var level: int = GameState.creature_level(creature_id)
-		GameState.ensure_roster(creature_id, level)
-		player_units.append(BattleUnit.new(creature_id, level, true))
+		player_units.append(BattleUnit.new(species_id, int(instance.get("level", 5)), true))
 	if player_units.is_empty():
 		player_units.append(BattleUnit.new("creature.bifang", 5, true))
 

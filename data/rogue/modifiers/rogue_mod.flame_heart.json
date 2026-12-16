@@ -1,0 +1,12 @@
+{
+  "id": "rogue_mod.flame_heart",
+  "name_key": "rogue_mod.flame_heart.name",
+  "desc_key": "rogue_mod.flame_heart.desc",
+  "rarity": 2,
+  "stack_max": 3,
+  "scope": "run",
+  "effects": [
+    { "stat": "atk", "mode": "percent", "value": 12 }
+  ],
+  "tags": ["offense", "fire"]
+}

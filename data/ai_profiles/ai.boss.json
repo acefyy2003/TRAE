@@ -1,8 +1,15 @@
 {
   "id": "ai.boss",
   "name_key": "ai.boss.name",
+  "tier": 3,
   "knowledge": "full",
   "noise": 0.05,
+  "aggression": 0.9,
+  "target_policy": "highest_threat",
+  "item_use": "low_hp",
+  "switch_policy": "on_faint",
+  "flee_hp_ratio": 0.0,
+  "memory_turns": 3,
   "weights": {
     "lethal": 45,
     "damage": 35,

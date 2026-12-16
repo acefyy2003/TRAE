@@ -41,9 +41,9 @@ func _on_new_game() -> void:
 	GameState.map_id = "map.kunlun"
 	GameState.player_pos = Vector2(256.0, 256.0)
 	GameState.party.clear()
-	for creature_id: String in STARTER_CREATURES:
-		GameState.party.append(creature_id)
-		GameState.ensure_roster(creature_id, STARTER_LEVEL)
+	for species_id: String in STARTER_CREATURES:
+		var instance_id: String = MetaProgression.create_instance(species_id, STARTER_LEVEL)
+		GameState.party_add(instance_id)
 	GameState.add_talisman("talisman.bind", 5)
 	GameState.add_talisman("talisman.seal", 2)
 	SaveManager.save_meta()

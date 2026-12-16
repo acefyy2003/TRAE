@@ -2,7 +2,7 @@
 
 国风水墨像素风、山海经题材的 2D 单机抓宠游戏。重战斗，核心操作是**画符捕捉**；局内肉鸽 + 局外养成，含天气时间、剧情任务、中英双语。
 
-当前状态：**3v3 垂直切片（feat/battle-3v3）可玩**——测试地图行走遇敌、3 只出战回合制战斗（换宠/共享灵力/状态驱散）、画符捕捉、图鉴/队伍/背包结算、存读档、中英双语。美术全部为占位色块。
+当前状态：**3v3 垂直切片可玩 + 系统框架（schema v3）已就位**。战斗侧为测试地图行走遇敌、3 只出战回合制战斗（换宠/共享灵力/状态驱散）、画符捕捉、图鉴/队伍/背包结算、存读档、中英双语；系统侧为数据 schema v3、校验器、i18n、自动加载层、任务/对话/爬塔/养成/契印/天气时间，均有 headless 自检。美术全部为占位色块。
 
 ## 核心循环（切片范围）
 
@@ -42,8 +42,11 @@ godot --path .
 # 切片自检（无界面；覆盖数据、克制、画符评分、战斗、捕捉、结算、存读档、界面）
 godot --headless --path . res://tests/slice_test.tscn
 
-# 工程骨架自检（启动探针，非主场景）
-godot --headless --path . res://scenes/boot/boot.tscn -- --smoke
+# 系统框架自检：任务/对话/爬塔/养成/契印/天气时间/存档迁移
+godot --headless --path . res://tests/system_smoke.tscn
+
+# 无界面自检（CI 用；启动探针）
+godot --headless --path . -- --smoke
 ```
 
 自检全部通过返回 0，失败返回 1 并打印 `[FAIL]` 行。
@@ -64,7 +67,7 @@ godot --headless --path . --import
 python3 tools/validate_data.py
 ```
 
-校验内容：JSON 语法、必填字段与类型、id 前缀与唯一性、跨文件引用（技能/属性/状态/符/模板/生物/关卡/任务/AI）、i18n key 覆盖与中英非空。有错误返回非 0。
+校验内容：JSON 语法、必填字段与类型、id 前缀与唯一性、跨文件引用（技能/属性/状态/符/模板/生物/关卡/任务/AI/契印/爬塔/天气时间）、i18n key 覆盖与中英非空。有错误返回非 0。
 
 ## 导出
 
@@ -85,12 +88,15 @@ godot --headless --path . --export-release "Web" build/web/index.html
 - 画符笔顺分按「第 i 笔对第 i 笔」粗判，未做全局最优匹配；允许反向描画；简易模式固定得分。
 - 捕获率上限被钳制为 0.95，即使画得完美也可能失败（设计如此）；失败会消耗符纸并让敌方行动。
 - 敌方 AI 只用了权重与噪声，未使用 `knowledge`（信息可见度）；天气只影响遇敌表筛选，暂不影响捕获率。
-- 只有 1 个存档槽（slot 1），无删档/多槽 UI；存档结构升至 v2（新增 `meta.roster`），v1 老档可自动迁移。
+- 只有 1 个存档槽（slot 1），无删档/多槽 UI；存档结构为 v3（队伍存个体 id，`meta.roster` 存个体），v1/v2 老档可自动迁移。
+- 系统框架（任务/对话/爬塔/契印/养成）已跑通逻辑与自检，尚未接入正式玩法内容与 UI。
 - 未验证 Windows / Web 导出——需要安装同版本导出模板。
 
 ## 文档
 
-- [docs/data_schema.md](docs/data_schema.md)：各类数据与存档的字段定义
+- [docs/data_schema.md](docs/data_schema.md)：v1 基础数据字段定义
+- [docs/schema_v3.md](docs/schema_v3.md)：v3 新增类型（契印/爬塔/对话/天气昼夜）与模块接口
+- [docs/migration_v3.md](docs/migration_v3.md)：存档 v1→v2→v3 迁移说明
 - [docs/version.md](docs/version.md)：版本锁定与升级规则
 
 ## 字体授权

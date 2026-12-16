@@ -1,0 +1,12 @@
+{
+  "id": "rogue_reward.stat_boon",
+  "name_key": "rogue_reward.stat_boon.name",
+  "node_types": ["battle", "elite", "boss"],
+  "options_min": 3,
+  "options_max": 3,
+  "options": [
+    { "type": "modifier", "id": "rogue_mod.flame_heart", "weight": 50 },
+    { "type": "modifier", "id": "rogue_mod.iron_skin", "weight": 40 },
+    { "type": "sigil", "id": "sigil.kunlun_guard_1", "weight": 10 }
+  ]
+}
