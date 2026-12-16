@@ -67,7 +67,7 @@ func _draw() -> void:
 	# 方块整体居中（HBox 会把控件拉满行高），并对齐到整数像素，避免半像素发虚。
 	var origin: Vector2 = ((size - Vector2(ICON_SIZE, ICON_SIZE)) * 0.5).floor()
 	for key: Vector2i in cells:
-		draw_rect(Rect2(origin + Vector2(key) * CELL, Vector2(CELL, CELL)), cells[key], true, false)
+		draw_rect(Rect2(origin + Vector2(key) * CELL, Vector2(CELL, CELL)), cells[key], true, -1.0, false)
 
 
 # --- 五种图标 ---

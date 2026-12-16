@@ -1913,7 +1913,7 @@ func _test_hud_1_9_1() -> void:
 		_assert(weather_icon.visible and count >= 20, "图标可见且有像素内容：%s" % kind, str(count))
 		var signature: String = str(weather_icon.call("cell_signature"))
 		_assert(not signature.is_empty() and not signatures.has(signature),
-			"五种图标绘制结果互不相同：%s" % kind, signatures.keys().size())
+			"五种图标绘制结果互不相同：%s" % kind, str(signatures.keys().size()))
 		signatures[signature] = kind
 	_assert(signatures.size() == 5, "五种天气图标两两不同", str(signatures.size()))
 
@@ -1949,10 +1949,10 @@ func _test_hud_1_9_1() -> void:
 	world.call("_refresh_hud_clock")
 	_assert(time_label.text == "18:00", "读档后时间继续累加", time_label.text)
 	# 旧档兼容：缺 world_time 回退 play_time，两者都缺就从 0 开始，不报错。
-	GameState.from_dict({"play_time": 7200.0})
-	_assert(is_equal_approx(GameState.world_time, 7200.0), "旧档缺 world_time 回退 play_time",
+	GameState.from_dict({"play_time": 1800.0})
+	_assert(is_equal_approx(GameState.world_time, 1800.0), "旧档缺 world_time 回退 play_time",
 		str(GameState.world_time))
-	_assert(str(world.call("hud_clock_text", GameState.world_time)) == "02:00",
+	_assert(str(world.call("hud_clock_text", GameState.world_time)) == "06:00",
 		"回退值按世界时间换算", str(world.call("hud_clock_text", GameState.world_time)))
 	GameState.from_dict({})
 	_assert(GameState.world_time == 0.0, "旧档两者都缺时世界时间从 0 开始",
