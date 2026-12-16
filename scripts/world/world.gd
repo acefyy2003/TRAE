@@ -5,12 +5,16 @@ extends Node2D
 const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 
 const DEFAULT_MAP := "map.shanhai"
-const PLAYER_SPEED := 85.0
+## 1.4：世界在 320×180 逻辑分辨率里跑（再整数 4× 到 1280×720），
+## 视野比 640×360 时代近一倍，移动速度与交互距离同步收一半，手感保持一致。
+const PLAYER_SPEED := 46.0
 ## 每走这么多像素在草丛里掷一次遇敌。
-const ROLL_DISTANCE := 26.0
+const ROLL_DISTANCE := 16.0
 const ENCOUNTER_CHANCE := 0.22
 ## NPC / 传送点的交互距离。
-const INTERACT_RANGE := 52.0
+const INTERACT_RANGE := 34.0
+## 世界四边墙的厚度。
+const WALL_THICKNESS := 8.0
 ## 昼夜与天气的基础色调，叠加后写入 CanvasModulate。
 const PHASE_TINTS := {
 	"dawn": Color(1.0, 0.87, 0.8),
@@ -28,16 +32,19 @@ const WEATHER_TINTS := {
 ## 调试用天气轮换（仅 debug 构建），方便本地验收表现层。
 const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
 ## 传送点距区域右边界的距离。
-const PORTAL_MARGIN := 72.0
+const PORTAL_MARGIN := 40.0
 ## 占位 NPC 按职责用统一水墨点色区分（1.3 起配色与烘焙贴图共用一份）。
 const ROLE_COLORS := SpriteBank.ROLE_COLORS
 
-@onready var _player: CharacterBody2D = $YSortWorld/Player
-@onready var _camera: Camera2D = $YSortWorld/Player/Camera2D
+@onready var _player: CharacterBody2D = $WorldView/SubViewport/YSortWorld/Player
+@onready var _camera: Camera2D = $WorldView/SubViewport/YSortWorld/Player/Camera2D
 ## 参与 y-sort 的容器：玩家与所有可碰撞道具都是它的直接子节点，按 y 排深度。
-@onready var _sort_root: Node2D = $YSortWorld
+@onready var _sort_root: Node2D = $WorldView/SubViewport/YSortWorld
+## 世界视图根：地形、区块、墙、传送点都挂在这里，保证和玩家在同一个 SubViewport（同一物理空间）。
+@onready var _world_root: Node = $WorldView/SubViewport
+@onready var _world_view: SubViewportContainer = $WorldView
 ## 主角外观：白袍道士，四方向行走动画。
-@onready var _player_art: PlayerArt = $YSortWorld/Player/Art
+@onready var _player_art: PlayerArt = $WorldView/SubViewport/YSortWorld/Player/Art
 @onready var _time_label: Label = $HUD/Root/Time
 @onready var _weather_label: Label = $HUD/Root/Weather
 @onready var _region_label: Label = $HUD/Root/Region
@@ -52,7 +59,7 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _quest_log: Control = $HUD/QuestLog
 @onready var _rogue_panel: Control = $HUD/RoguePanel
 @onready var _team_panel: Control = $HUD/TeamPanel
-@onready var _atmosphere: CanvasModulate = $Atmosphere
+@onready var _atmosphere: CanvasModulate = $WorldView/SubViewport/Atmosphere
 @onready var _weather_fx: CanvasLayer = $WeatherFX
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -90,6 +97,8 @@ var _interact_locked: bool = false
 
 func _ready() -> void:
 	_rng.randomize()
+	_sync_view_size()
+	get_viewport().size_changed.connect(_sync_view_size)
 	_map = _map_data()
 	_zones = _map.get("zones", [])
 	_world_size = _resolve_world_size()
@@ -97,6 +106,9 @@ func _ready() -> void:
 	_menu_button.pressed.connect(_back_to_menu)
 	_quest_button.pressed.connect(toggle_quest_log)
 	_team_button.pressed.connect(toggle_team)
+	# HUD 四个入口是次级操作，统一用石青，和朱砂主按钮区分。
+	for button: Button in [_save_button, _menu_button, _quest_button, _team_button]:
+		InkTheme.style_secondary(button)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud(); _refresh_atmosphere())
@@ -127,6 +139,14 @@ func _ready() -> void:
 func _on_quest_objective_progress(_quest_id: String, _stage: String, _index: int,
 		_count: int, _required: int) -> void:
 	_refresh_hud()
+
+
+## 世界视图铺满逻辑分辨率（1280×720），SubViewport 由 stretch_shrink 固定成 320×180。
+## 窗口改到 1920×1080 时同理：画布仍按 1280×720 布局，世界贴图整数 6×。
+func _sync_view_size() -> void:
+	var canvas: Vector2 = get_viewport().get_visible_rect().size
+	_world_view.size = canvas
+	_world_view.position = Vector2.ZERO
 
 
 func _on_dialogue_started(_dialogue_id: String) -> void:
@@ -222,8 +242,8 @@ func _setup_camera_limits() -> void:
 func _build_walls() -> void:
 	var body: StaticBody2D = StaticBody2D.new()
 	body.name = "Walls"
-	add_child(body)
-	var thickness: float = 16.0
+	_world_root.add_child(body)
+	var thickness: float = WALL_THICKNESS
 	var width: float = _world_size.x
 	var height: float = _world_size.y
 	_add_wall(body, Vector2(width * 0.5, -thickness * 0.5), Vector2(width + thickness * 2.0, thickness))
@@ -392,9 +412,9 @@ func _load_zone(zone: Dictionary) -> void:
 	var holder: Node2D = Node2D.new()
 	holder.name = "Chunk_%s" % str(zone.get("id", "zone"))
 	holder.position = rect.position
-	add_child(holder)
+	_world_root.add_child(holder)
 	# chunk 放到最底层，避免盖住玩家与 NPC。
-	move_child(holder, 0)
+	_world_root.move_child(holder, 0)
 	# 占位 chunk 是 1024/512 见方的色块，按区域高度竖向平铺，覆盖整张大地图。
 	var cols: int = maxi(1, int(ceil(rect.size.x / maxf(tile_size.x, 1.0))))
 	var rows: int = maxi(1, int(ceil(rect.size.y / maxf(tile_size.y, 1.0))))
@@ -463,7 +483,8 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 			placed.append(Rect2(fence.position - fence.footprint * 0.6, fence.footprint * 1.2))
 			nodes.append(fence)
 
-	for index: int in 130:
+	# 1.4：视野拉近到 320×180 后，同屏道具变少，密度相应提高一档。
+	for index: int in 260:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 26.0)
 		if point == Vector2.INF:
 			continue
@@ -473,7 +494,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		placed.append(Rect2(point - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
 		nodes.append(tree)
 
-	for index: int in 80:
+	for index: int in 150:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 18.0)
 		if point == Vector2.INF:
 			continue
@@ -482,7 +503,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		placed.append(Rect2(point - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
 		nodes.append(rock)
 
-	for index: int in 200:
+	for index: int in 360:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 10.0)
 		if point == Vector2.INF:
 			continue
@@ -656,7 +677,6 @@ func _unload_zone(zone_id: String) -> void:
 	if node == null:
 		return
 	_loaded_zones.erase(zone_id)
-	remove_child(node)
 	node.queue_free()
 
 
@@ -702,17 +722,17 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
-	label.position = Vector2(-50.0, -46.0)
-	label.size = Vector2(100.0, 16.0)
+	label.position = Vector2(-48.0, -66.0)
+	label.size = Vector2(96.0, 14.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 12)
 	npc_node.add_child(label)
 
 	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
 		marker.text = "!"
-		marker.position = Vector2(-3.0, -62.0)
-		marker.add_theme_font_size_override("font_size", 12)
+		marker.position = Vector2(-4.0, -84.0)
+		marker.add_theme_font_size_override("font_size", 14)
 		npc_node.add_child(marker)
 	return npc_node
 
@@ -740,7 +760,6 @@ func npc_ids_in_zone(zone_id: String) -> Array[String]:
 ## 每区一个传送点，踩近后按 E 前往下一区。
 func _update_portal() -> void:
 	if _portal_node != null:
-		remove_child(_portal_node)
 		_portal_node.queue_free()
 		_portal_node = null
 	var index: int = _zone_index(_current_zone_id)
@@ -753,7 +772,7 @@ func _update_portal() -> void:
 		rect.position.x + rect.size.x - PORTAL_MARGIN,
 		rect.position.y + 512.0,
 	)
-	add_child(_portal_node)
+	_world_root.add_child(_portal_node)
 	var pad: Polygon2D = Polygon2D.new()
 	pad.polygon = PackedVector2Array([
 		Vector2(-12.0, -12.0), Vector2(12.0, -12.0), Vector2(12.0, 12.0), Vector2(-12.0, 12.0),
@@ -762,15 +781,14 @@ func _update_portal() -> void:
 	_portal_node.add_child(pad)
 	var label: Label = Label.new()
 	label.text = ">>"
-	label.position = Vector2(-10.0, -26.0)
-	label.add_theme_font_size_override("font_size", 10)
+	label.position = Vector2(-12.0, -34.0)
+	label.add_theme_font_size_override("font_size", 12)
 	_portal_node.add_child(label)
 
 
 ## 每区一个异境入口，位置取区域横向中心、纵向 512 处。
 func _update_rogue_entry() -> void:
 	if _rogue_entry_node != null:
-		remove_child(_rogue_entry_node)
 		_rogue_entry_node.queue_free()
 		_rogue_entry_node = null
 	var index: int = _zone_index(_current_zone_id)
@@ -783,7 +801,7 @@ func _update_rogue_entry() -> void:
 		rect.position.x + rect.size.x * 0.5,
 		rect.position.y + 512.0,
 	)
-	add_child(_rogue_entry_node)
+	_world_root.add_child(_rogue_entry_node)
 	var gate: Polygon2D = Polygon2D.new()
 	gate.polygon = PackedVector2Array([
 		Vector2(0.0, -14.0), Vector2(13.0, 0.0), Vector2(0.0, 14.0), Vector2(-13.0, 0.0),
@@ -792,10 +810,10 @@ func _update_rogue_entry() -> void:
 	_rogue_entry_node.add_child(gate)
 	var label: Label = Label.new()
 	label.text = tr("ui.world.rogue")
-	label.position = Vector2(-40.0, -32.0)
+	label.position = Vector2(-40.0, -46.0)
 	label.size = Vector2(80.0, 16.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_font_size_override("font_size", 12)
 	_rogue_entry_node.add_child(label)
 
 
@@ -888,7 +906,7 @@ func _update_occlusion() -> void:
 		lift = 1.26
 	elif WorldClock.phase == "dusk":
 		lift = 1.12
-	var body: Rect2 = Rect2(_player.position + Vector2(-9.0, -30.0), Vector2(18.0, 34.0))
+	var body: Rect2 = Rect2(_player.position + Vector2(-9.0, -42.0), Vector2(18.0, 44.0))
 	for child: Node in _sort_root.get_children():
 		if not (child is WorldProp):
 			continue

@@ -29,7 +29,9 @@ const WATER_RECT := [150, 760, 200, 150]
 const HAZARD_REGIONS := ["danxue"]
 
 ## 碰撞体厚度：崖壁用薄墙，水面用整块多边形。
-const WALL_THICKNESS := 12.0
+const WALL_THICKNESS := 6.0
+## 南侧挡土墙的立面高度（1.4 视野拉近后收一半，避免压满屏）。
+const FACE_HEIGHT := 16
 ## 水面椭圆的分段数。
 const WATER_STEPS := 28
 
@@ -253,14 +255,15 @@ func _draw_water(accent: Color, rng: RandomNumberGenerator) -> void:
 		draw_circle(shore, rng.randf_range(1.2, 2.6), InkPalette.ink_alpha(0.16))
 
 
-## 高台：提亮台面 + 南侧挡土墙 + 边缘墨线 + 台阶。
+## 高台：石铺台面 + 南侧挡土墙 + 边缘墨线 + 台阶。
 func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 		rng: RandomNumberGenerator) -> void:
-	var top_color: Color = InkPalette.wash(InkPalette.PAPER, accent, 0.06).lightened(0.22)
+	# 台面用压暗的纸石色，配石缝，避免 320×180 视野下变成一块惨白方块。
+	var top_color: Color = InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.22)
 	var face_color: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.62)
 	draw_rect(Rect2(plate.position + Vector2(6.0, 8.0), plate.size), InkPalette.ink_alpha(0.12))
 	# 南侧挡土墙：有高度的立面，石缝错缝。
-	var face_height: float = 30.0
+	var face_height: float = float(FACE_HEIGHT)
 	var gap_left: float = ramp.position.x if ramp.size.x > 0.0 else plate.end.x
 	var gap_right: float = ramp.end.x if ramp.size.x > 0.0 else plate.end.x
 	var spans: Array[Vector2] = [
@@ -288,30 +291,45 @@ func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 		draw_rect(Rect2(span.x, plate.end.y, span.y - span.x, 3.0), InkPalette.ink_alpha(0.4))
 		draw_rect(Rect2(span.x, plate.end.y + face_height - 3.0, span.y - span.x, 3.0),
 			InkPalette.ink_alpha(0.2))
-	# 台面。
+	# 台面：石铺地，横缝 + 错缝竖缝，读到“砌起来的平台”。
 	draw_rect(plate, top_color)
-	for index: int in int(plate.size.x * plate.size.y / 1200.0):
+	var row_h: float = 10.0
+	var col_w: float = 16.0
+	var paving_rows: int = int(plate.size.y / row_h)
+	for row: int in paving_rows:
+		var y: float = plate.position.y + float(row) * row_h
+		draw_line(Vector2(plate.position.x, y), Vector2(plate.end.x, y),
+			InkPalette.ink_alpha(0.10), 1.0)
+		var shift: float = 0.0 if row % 2 == 0 else col_w * 0.5
+		var cols: int = int(plate.size.x / col_w)
+		for col: int in cols:
+			var x: float = plate.position.x + shift + float(col) * col_w
+			draw_line(Vector2(x, y), Vector2(x, y + row_h), InkPalette.ink_alpha(0.08), 1.0)
+	for index: int in int(plate.size.x * plate.size.y / 1100.0):
 		var point: Vector2 = plate.position + Vector2(
 			rng.randf() * plate.size.x, rng.randf() * plate.size.y)
 		draw_line(point, point + Vector2(rng.randf_range(-1.5, 1.5), -rng.randf_range(2.0, 5.0)),
-			Color(accent.r, accent.g, accent.b, 0.3), 1.2)
+			Color(accent.r, accent.g, accent.b, 0.28), 1.2)
 	for index: int in 14:
 		var point: Vector2 = plate.position + Vector2(
 			rng.randf() * plate.size.x, rng.randf() * plate.size.y)
 		draw_circle(point, rng.randf_range(1.0, 2.4), InkPalette.ink_alpha(0.12))
-	# 边缘墨线。
+	# 边缘墨线：台沿一道实线 + 内侧一道压暗，做出台子的厚度。
 	draw_line(plate.position, plate.position + Vector2(plate.size.x, 0.0),
-		InkPalette.ink_alpha(0.35), 2.0)
+		InkPalette.ink_alpha(0.45), 1.0)
 	draw_line(plate.position, plate.position + Vector2(0.0, plate.size.y),
-		InkPalette.ink_alpha(0.3), 2.0)
+		InkPalette.ink_alpha(0.4), 1.0)
 	draw_line(plate.position + Vector2(plate.size.x, 0.0), plate.end,
-		InkPalette.ink_alpha(0.3), 2.0)
+		InkPalette.ink_alpha(0.4), 1.0)
+	draw_rect(Rect2(plate.position + Vector2(1.0, 1.0), plate.size - Vector2(2.0, 2.0)),
+		InkPalette.ink_alpha(0.12), false, 1.0)
 	if ramp.size.x > 0.0:
 		_draw_ramp(ramp, accent)
 
 
 func _draw_ramp(ramp: Rect2, accent: Color) -> void:
-	draw_rect(ramp, Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35))
+	draw_rect(ramp, Color(InkPalette.PAPER_SHADE.r, InkPalette.PAPER_SHADE.g,
+		InkPalette.PAPER_SHADE.b, 0.75))
 	var steps: int = 5
 	for index: int in steps:
 		var t: float = float(index) / float(steps)
@@ -320,7 +338,7 @@ func _draw_ramp(ramp: Rect2, accent: Color) -> void:
 		var tread: Rect2 = Rect2(ramp.position.x + inset, y,
 			ramp.size.x - inset * 2.0, ramp.size.y / float(steps) * 0.55)
 		draw_rect(tread, Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b,
-			0.5 - 0.06 * float(index)))
+			0.85 - 0.08 * float(index)))
 		draw_line(Vector2(tread.position.x, tread.end.y), Vector2(tread.end.x, tread.end.y),
 			InkPalette.ink_alpha(0.3), 1.6)
 		draw_rect(Rect2(tread.position.x, tread.end.y, tread.size.x,

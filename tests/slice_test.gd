@@ -476,11 +476,12 @@ func _test_world_chunks() -> void:
 	var loaded: Array[String] = world.loaded_zone_ids()
 	loaded.sort()
 	_assert(loaded == ["qingqiu", "youdu"], "只加载当前区与相邻区", str(loaded))
-	_assert(world.get_node("YSortWorld/Player").position != Vector2.ZERO, "玩家按区域出生点落位")
+	_assert(world.get_node("WorldView/SubViewport/YSortWorld/Player").position != Vector2.ZERO,
+		"玩家按区域出生点落位")
 	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "青丘至少 2 个 NPC",
 		str(world.npc_ids_in_zone("qingqiu")))
 	# 跨区地表：每区一整块 1024×5120 的地面，NPC 在 y=1250-1500 也踩在地表上。
-	var tile: Node = world.get_node_or_null("Chunk_qingqiu/Tile_0_0")
+	var tile: Node = world.get_node_or_null("WorldView/SubViewport/Chunk_qingqiu/Tile_0_0")
 	_assert(tile != null, "青丘只平铺 1 块整区地表")
 	if tile != null:
 		var ground: Polygon2D = tile.get_node_or_null("Ground")
@@ -497,7 +498,19 @@ func _test_world_chunks() -> void:
 	_assert(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items"
 		and str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "keep",
 		"UI 随分辨率等比缩放（canvas_items + keep）")
-	_assert((world.get_node("YSortWorld") as Node2D).y_sort_enabled, "世界启用 y-sort")
+	# 1.4：世界在 320×180 子视口里渲染，整数 4× 铺满 1280×720。
+	var sub_view: SubViewport = world.get_node("WorldView/SubViewport")
+	var container: SubViewportContainer = world.get_node("WorldView")
+	_assert(sub_view.size == Vector2i(320, 180), "世界子视口 320×180", str(sub_view.size))
+	_assert(container.stretch and container.stretch_shrink == 4, "世界整数 4× 放大",
+		"%s/%s" % [str(container.stretch), str(container.stretch_shrink)])
+	_assert(container.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "世界视图最近邻采样")
+	var world_camera: Camera2D = world.get_node(
+		"WorldView/SubViewport/YSortWorld/Player/Camera2D")
+	_assert(is_equal_approx(world_camera.zoom.x, 1.0) and is_equal_approx(world_camera.zoom.y, 1.0),
+		"世界相机 1:1，不再二次缩放", str(world_camera.zoom))
+	_assert((world.get_node("WorldView/SubViewport/YSortWorld") as Node2D).y_sort_enabled,
+		"世界启用 y-sort")
 	var props: Array[Node] = world.props_in_sort_root()
 	_assert(props.size() >= 60, "青丘生成足量道具", str(props.size()))
 	var blocked_props: int = 0
@@ -511,7 +524,7 @@ func _test_world_chunks() -> void:
 	_assert(terrain != null, "青丘有地形节点")
 	if terrain != null:
 		var plateau: Rect2 = terrain.plateau_rects()[0]
-		var spawn_point: Vector2 = world.get_node("YSortWorld/Player").position
+		var spawn_point: Vector2 = world.get_node("WorldView/SubViewport/YSortWorld/Player").position
 		_assert(terrain.height_at(spawn_point) == ZoneTerrain.HEIGHT_GROUND, "出生点在平地")
 		_assert(terrain.height_at(plateau.get_center()) == ZoneTerrain.HEIGHT_PLATEAU,
 			"高台高度层为 2")
@@ -519,7 +532,7 @@ func _test_world_chunks() -> void:
 			"水面高度层为 0")
 		# 关掉世界自身的移动控制，手动驱动玩家验证碰撞与坡道。
 		world.set_physics_process(false)
-		var player: CharacterBody2D = world.get_node("YSortWorld/Player")
+		var player: CharacterBody2D = world.get_node("WorldView/SubViewport/YSortWorld/Player")
 		player.position = Vector2(plateau.position.x - 40.0, plateau.get_center().y)
 		for step: int in 40:
 			player.velocity = Vector2(150.0, 0.0)
@@ -555,7 +568,7 @@ func _test_world_chunks() -> void:
 					break
 		_assert(on_plateau >= 12, "高台上有房屋树石等布景", str(on_plateau))
 		# 主角外观：四方向行走各 6 帧，另有 4 帧待机与 3 帧战斗姿势。
-		var art: PlayerArt = world.get_node("YSortWorld/Player/Art")
+		var art: PlayerArt = world.get_node("WorldView/SubViewport/YSortWorld/Player/Art")
 		_assert(art.frame_count() == 6, "主角每方向 6 帧行走")
 		_assert(art.idle_frame_count() == 4, "主角待机 4 帧")
 		_assert(art.battle_frame_count() == 3, "主角战斗 3 帧")
@@ -571,7 +584,16 @@ func _test_world_chunks() -> void:
 		var anchor_raw: Array = SpriteBank.manifest().get("frame", {}).get("anchor", [])
 		_assert(anchor_raw.size() == 2 and is_equal_approx(float(anchor_raw[0]), SpriteBank.ANCHOR.x)
 			and is_equal_approx(float(anchor_raw[1]), SpriteBank.ANCHOR.y),
-			"序列帧清单脚底锚点统一为 (96,176)", str(anchor_raw))
+			"序列帧清单脚底锚点统一为 (16,44)", str(anchor_raw))
+		# 1.4：像素档 32×48、1:1 贴地、最近邻采样。
+		var player_tex: Texture2D = sheets.get_frame_texture("walk_down", 0)
+		_assert(player_tex.get_size() == Vector2(32.0, 48.0), "主角像素帧 32×48",
+			str(player_tex.get_size()))
+		var player_sprite: AnimatedSprite2D = art.sprite_node()
+		_assert(player_sprite.scale == Vector2.ONE, "主角像素 1:1 不再缩放",
+			str(player_sprite.scale))
+		_assert(player_sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+			"主角最近邻采样")
 		# NPC 12+ 个：各 2 帧待机 PNG。
 		var npc_missing: String = ""
 		for npc_id: String in DataRegistry.get_table("npc").keys():
@@ -627,6 +649,25 @@ func _test_world_chunks() -> void:
 			if SpriteBank.PROP_SHAPES.has(body.kind) and not body.has_sprite():
 				prop_sprite_missing += 1
 		_assert(prop_sprite_missing == 0, "房屋/树/石全部用 PNG 贴图", str(prop_sprite_missing))
+		# 1.4：道具也是 1:1 像素贴图 + 最近邻，贴图尺寸与 footprint 对得上。
+		var prop_bad: String = ""
+		for prop: Node in world.props_in_sort_root():
+			var body: WorldProp = prop
+			if not SpriteBank.PROP_SHAPES.has(body.kind) or not body.has_sprite():
+				continue
+			var prop_sprite: Sprite2D = body.get_node_or_null("Sprite")
+			if prop_sprite == null:
+				prop_bad = "缺贴图节点：" + body.kind
+				break
+			if prop_sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST \
+					or prop_sprite.scale != Vector2.ONE:
+				prop_bad = "%s 采样/缩放不对 %s" % [body.kind, str(prop_sprite.scale)]
+				break
+			if absf(prop_sprite.texture.get_width() - body.footprint.x) > 40.0:
+				prop_bad = "%s 贴图宽度 %s 与 footprint %s 差太多" % [body.kind,
+					str(prop_sprite.texture.get_width()), str(body.footprint.x)]
+				break
+		_assert(prop_bad.is_empty(), "道具像素贴图 1:1、最近邻、尺寸贴合 footprint", prop_bad)
 		art.set_state("left", true)
 		_assert(art.direction() == "left", "主角可切左向行走")
 		art.set_state("down", false)
@@ -726,7 +767,7 @@ func _test_world_chunks() -> void:
 	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
 	await get_tree().process_frame
 	_assert(world.current_zone_id() == "danxue", "区域切换生效", str(world.current_zone_id()))
-	var spawn: Vector2 = world.get_node("YSortWorld/Player").position
+	var spawn: Vector2 = world.get_node("WorldView/SubViewport/YSortWorld/Player").position
 	_assert(spawn.distance_to(Vector2(4300.0, 110.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
 	loaded = world.loaded_zone_ids()
 	loaded.sort()

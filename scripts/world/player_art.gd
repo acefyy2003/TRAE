@@ -1,8 +1,8 @@
 class_name PlayerArt
 extends Node2D
 ## 主角外观：白袍道士，3/4 斜俯视，脚底落在节点原点（y-sort 按脚下排序）。
-## 四方向行走各 4 帧，另有待机与战斗姿势；全部用绘制指令生成，无外部贴图。
-## 配色沿用项目水墨点色：白袍 + 石青腰带 + 朱砂符笔 + 墨线描边。
+## 1.4 起主体由 32×48 像素序列帧（AnimatedSprite2D + 最近邻）显示，下面保留程序化绘制作为缺图回退。
+## 四方向行走各 6 帧、待机 4 帧、战斗 3 帧；配色沿用项目水墨点色。
 
 const DIRS := ["down", "up", "left", "right"]
 ## 每个方向的行走帧数（1.3 起 6 帧，步子更连贯）。
@@ -136,11 +136,11 @@ func _apply_sprite() -> void:
 	_sprite.sprite_frames = frames
 	_sprite.centered = false
 	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
-	# 帧内脚底锚点对齐节点原点。锚点在贴图坐标系（384 帧即 192,352），
-	# 只乘一次 SPRITE_SCALE 换回世界像素，等于 -(96,176)；乘两次会多偏 (48,88)。
+	# 帧内脚底锚点对齐节点原点。像素档贴图 32×48、锚点 (16,44)，
+	# 只乘一次 SPRITE_SCALE（像素档为 1）；乘两次会多偏 (8,22)。
 	_sprite.position = -SpriteBank.anchor_in_texture(_first_frame_texture(frames)) \
 		* SpriteBank.SPRITE_SCALE
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 	_sync_anim()
 

@@ -66,7 +66,7 @@ func _apply_sprite() -> void:
 	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
 	# 帧内脚底锚点对齐节点原点，和程序化绘制的落点一致。
 	_sprite.position = -Vector2(info.get("anchor", Vector2.ZERO))
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 
 

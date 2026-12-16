@@ -74,14 +74,14 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 	var area: float = 1024.0
 
 	# 大块地貌晕染：草色 / 土色互相咬合，远看不出重复接缝。
-	for index: int in 10:
+	for index: int in 16:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var radius: float = rng.randf_range(90.0, 240.0)
 		var tint: Color = hill if index % 2 == 0 else accent
 		draw_circle(center, radius, Color(tint.r, tint.g, tint.b, rng.randf_range(0.02, 0.045)))
 
 	# 裸土斑：不规则多边形 + 细碎边缘，表现踩出来的空地。
-	for index: int in 5:
+	for index: int in 9:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var radius: float = rng.randf_range(40.0, 110.0)
 		var soil: PackedVector2Array = _wobbly_circle(center, radius, 14, 8.0, rng)
@@ -89,12 +89,12 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 			InkPalette.PAPER_DEEP.b, rng.randf_range(0.16, 0.28)))
 		draw_polyline(_closed(soil), InkPalette.ink_alpha(0.05), 1.0)
 
-	# 纸纤维颗粒与皴笔。
-	for index: int in 240:
+	# 纸纤维颗粒与皴笔（1.4 视野拉近后加密一档，避免地面空）。
+	for index: int in 620:
 		var point: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		draw_rect(Rect2(point, Vector2(1.0 + rng.randf() * 3.0, 1.0)),
-			InkPalette.ink_alpha(rng.randf_range(0.03, 0.09)))
-	for index: int in 34:
+			InkPalette.ink_alpha(rng.randf_range(0.06, 0.16)))
+	for index: int in 70:
 		var base: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var length: float = rng.randf_range(10.0, 24.0)
 		draw_line(base, base + Vector2(length, rng.randf_range(-2.0, 2.0)),
@@ -117,7 +117,7 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 		draw_circle(point, rng.randf_range(1.0, 2.2), InkPalette.ink_alpha(0.12))
 
 	# 草簇：短笔触成片，给地表加一层“绒毛”细节。
-	for index: int in 520:
+	for index: int in 1200:
 		var base: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var length: float = rng.randf_range(3.0, 7.0)
 		var sway: float = rng.randf_range(-2.0, 2.0)
@@ -131,7 +131,7 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 				Color(accent.r, accent.g, accent.b, 0.45))
 
 	# 砂砾：小石子给俯视镜头一个比例参照。
-	for index: int in 90:
+	for index: int in 200:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var radius: float = rng.randf_range(1.2, 3.4)
 		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.18, 0.4)))
@@ -144,14 +144,14 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 
 ## 区域地表点缀：花瓣、灰烬、霜点、火星，全部贴地。
 func _region_scatter(rng: RandomNumberGenerator, accent: Color, offset_y: float) -> void:
-	var count: int = 90
+	var count: int = 160
 	var radius_min: float = 1.0
 	var radius_max: float = 2.4
 	var tint: Color = Color(accent.r, accent.g, accent.b, 0.35)
 	match region:
 		"qingqiu":
 			tint = Color(0.86, 0.62, 0.66, 0.5)
-			count = 70
+			count = 130
 		"youdu":
 			tint = Color(0.32, 0.3, 0.34, 0.3)
 		"guixu":

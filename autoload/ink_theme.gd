@@ -132,6 +132,17 @@ func _make_paper_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(image)
 
 
+## 石青次级按钮：HUD / 列表里的次级操作换石青，与朱砂主操作区分开。
+func style_secondary(button: Button) -> void:
+	if button == null:
+		return
+	button.add_theme_stylebox_override("normal", _seal_box(InkPalette.AZURITE, false))
+	button.add_theme_stylebox_override("hover",
+		_seal_box(InkPalette.AZURITE.lightened(0.12), false))
+	button.add_theme_stylebox_override("pressed",
+		_seal_box(InkPalette.AZURITE.darkened(0.18), true))
+
+
 func _flat_box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
 	box.bg_color = bg

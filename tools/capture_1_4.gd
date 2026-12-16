@@ -1,0 +1,162 @@
+extends Node
+## 1.4 验收截图：在世界/战斗/各界面里摆固定机位，逐张存 PNG 到 docs/screenshots/1.4。
+## 运行（需要真实窗口，无头模式拿不到画面）：
+##   DISPLAY=:99 godot --path . res://tools/capture_1_4.tscn --resolution 1280x720
+## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
+
+const OUT := "res://docs/screenshots/1.4"
+const WORLD_SCENE := preload("res://scenes/world/world.tscn")
+const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
+
+var _world: Node2D
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	_apply_window()
+	await _capture_world()
+	await _capture_panels()
+	await _capture_battle()
+	await _capture_i18n()
+	print("1.4 截图完成")
+	get_tree().quit()
+
+
+## SHOT_SIZE=1920x1080 时把窗口改大，验证 1920 下世界按整数 6× 显示、UI 等比放大。
+func _apply_window() -> void:
+	var raw: String = OS.get_environment("SHOT_SIZE")
+	if raw.is_empty():
+		return
+	var parts: PackedStringArray = raw.split("x")
+	if parts.size() != 2:
+		return
+	get_window().size = Vector2i(int(parts[0]), int(parts[1]))
+
+
+func _capture_world() -> void:
+	GameState.reset_new_game()
+	# 队伍/图鉴要有内容才看得出风格：先招三只灵兽。
+	for species: String in ["creature.bifang", "creature.baize", "creature.lushu"]:
+		GameState.recruit(species, 6)
+	_world = WORLD_SCENE.instantiate()
+	add_child(_world)
+	await _frames(4)
+	await _shot("world_spawn")
+	# 遮挡：把角色挪到一棵松树后面，等遮挡渐变到半透明。
+	var tree: WorldProp = _first_prop(WorldProp.KIND_PINE)
+	if tree != null:
+		_player().position = tree.position + Vector2(0.0, -8.0)
+		for step: int in 20:
+			_world.call("_update_occlusion")
+			await get_tree().physics_frame
+		await _shot("world_occlusion_tree")
+	# 碰撞：贴着房屋正面推一下，角色停在墙外（数值由自检断言，这里留画面佐证）。
+	var house: WorldProp = _first_prop(WorldProp.KIND_HOUSE)
+	if house != null:
+		_world.set_physics_process(false)
+		_player().position = house.position + Vector2(0.0, 46.0)
+		await _frames(2)
+		for step: int in 40:
+			_player().velocity = Vector2(0.0, -120.0)
+			_player().move_and_slide()
+			await get_tree().physics_frame
+		await _shot("world_collision_house")
+		_world.set_physics_process(true)
+	# NPC 对话：找当前区第一个 NPC 直接开对话。
+	var npc_ids: Array[String] = _world.npc_ids_in_zone(_world.current_zone_id())
+	if not npc_ids.is_empty():
+		var npc_node: Node2D = _npc_node(npc_ids[0])
+		if npc_node != null:
+			_player().position = npc_node.position + Vector2(0.0, 26.0)
+			await _frames(2)
+			_world.interact_with_npc(npc_ids[0])
+			await _frames(3)
+			await _shot("world_dialogue")
+			# 关掉对话：直接发结束信号，界面自己会隐藏。
+			EventBus.dialogue_ended.emit("capture")
+			await _frames(2)
+
+
+func _capture_panels() -> void:
+	if _world == null:
+		return
+	_world.toggle_quest_log()
+	await _frames(3)
+	await _shot("panel_quest")
+	_world.toggle_quest_log()
+	await _frames(2)
+	_world.toggle_team()
+	await _frames(3)
+	await _shot("panel_team")
+	_world.toggle_team()
+	await _frames(2)
+	_world.enter_rogue()
+	await _frames(3)
+	await _shot("panel_rogue")
+	_world.get_node("HUD/RoguePanel").call("close_panel")
+	await _frames(2)
+
+
+func _capture_battle() -> void:
+	# 真机上战斗挂在 layer 10 的 CanvasLayer 上，并把 HUD 收起；这里照同样方式摆。
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	if _world != null:
+		_world.get_node("HUD/Root").visible = false
+	var battle: Control = BATTLE_SCENE.instantiate()
+	layer.add_child(battle)
+	await _frames(2)
+	battle.begin({
+		"members": [{"creature_id": "creature.bifang", "level": 6}],
+		"tier": "normal",
+	})
+	await _frames(4)
+	await _shot("battle")
+	layer.queue_free()
+	await _frames(2)
+	if _world != null:
+		_world.get_node("HUD/Root").visible = true
+
+
+func _capture_i18n() -> void:
+	if _world == null:
+		return
+	LocaleManager.set_locale("en")
+	await _frames(3)
+	await _shot("world_i18n_en")
+	LocaleManager.set_locale("zh")
+	await _frames(2)
+
+
+func _first_prop(kind: String) -> WorldProp:
+	for prop: Node in _world.props_in_sort_root():
+		var body: WorldProp = prop
+		if body.kind == kind:
+			return body
+	return null
+
+
+func _npc_node(npc_id: String) -> Node2D:
+	for entry: Dictionary in _world.get("_npc_nodes"):
+		if str(entry.get("id", "")) == npc_id:
+			return entry.get("node")
+	return null
+
+
+func _player() -> CharacterBody2D:
+	return _world.get_node("WorldView/SubViewport/YSortWorld/Player")
+
+
+func _frames(count: int) -> void:
+	for index: int in count:
+		await get_tree().process_frame
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	# 1280 是基准验收尺寸；1920 的图带后缀，避免覆盖。
+	var tag: String = "" if image.get_width() == 1280 else "_%d" % image.get_width()
+	image.save_png(ProjectSettings.globalize_path(OUT + "/" + name + tag + ".png"))
+	print("截图：%s%s %s" % [name, tag, str(image.get_size())])

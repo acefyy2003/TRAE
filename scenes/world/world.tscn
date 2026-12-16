@@ -9,29 +9,45 @@
 [ext_resource type="Script" path="res://scripts/world/player_art.gd" id="7_player_art"]
 
 [sub_resource type="RectangleShape2D" id="Rect_player"]
-size = Vector2(16, 16)
+size = Vector2(10, 8)
 
 [node name="World" type="Node2D"]
 script = ExtResource("1_world")
 
-[node name="YSortWorld" type="Node2D" parent="."]
+[node name="WorldView" type="SubViewportContainer" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+stretch_shrink = 4
+
+[node name="SubViewport" type="SubViewport" parent="WorldView"]
+handle_input_locally = false
+size = Vector2i(320, 180)
+render_target_update_mode = 4
+
+[node name="YSortWorld" type="Node2D" parent="WorldView/SubViewport"]
 y_sort_enabled = true
 
-[node name="Player" type="CharacterBody2D" parent="YSortWorld"]
+[node name="Player" type="CharacterBody2D" parent="WorldView/SubViewport/YSortWorld"]
 position = Vector2(300, 110)
 
-[node name="Art" type="Node2D" parent="YSortWorld/Player"]
+[node name="Art" type="Node2D" parent="WorldView/SubViewport/YSortWorld/Player"]
 script = ExtResource("7_player_art")
 
-[node name="Shape" type="CollisionShape2D" parent="YSortWorld/Player"]
+[node name="Shape" type="CollisionShape2D" parent="WorldView/SubViewport/YSortWorld/Player"]
+position = Vector2(0, -4)
 shape = SubResource("Rect_player")
 
-[node name="Camera2D" type="Camera2D" parent="YSortWorld/Player"]
-zoom = Vector2(2, 2)
+[node name="Camera2D" type="Camera2D" parent="WorldView/SubViewport/YSortWorld/Player"]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="Atmosphere" type="CanvasModulate" parent="."]
+[node name="Atmosphere" type="CanvasModulate" parent="WorldView/SubViewport"]
 
 [node name="WeatherFX" type="CanvasLayer" parent="."]
 script = ExtResource("6_weather")
@@ -45,6 +61,24 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+
+[node name="InfoPanel" type="Panel" parent="HUD/Root"]
+modulate = Color(1, 1, 1, 0.93)
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 560.0
+offset_bottom = 196.0
+mouse_filter = 2
+
+[node name="HintPanel" type="Panel" parent="HUD/Root"]
+modulate = Color(1, 1, 1, 0.93)
+layout_mode = 0
+offset_left = 12.0
+offset_top = 628.0
+offset_right = 1268.0
+offset_bottom = 708.0
 mouse_filter = 2
 
 [node name="Time" type="Label" parent="HUD/Root"]

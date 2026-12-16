@@ -54,6 +54,8 @@ const WALL_SHADE := Color("dbcfb5")
 
 var _frames: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## 输出根目录；派生脚本（1.4 正式资产烘焙）改成 res://assets/sprites/pixel。
+var out_dir: String = OUT
 
 
 func _ready() -> void:
@@ -153,7 +155,7 @@ func _blit(dst: Image, src: Image, x: int, y: int) -> void:
 
 
 func _save(img: Image, rel: String) -> void:
-	var path: String = OUT + "/" + rel
+	var path: String = out_dir + "/" + rel
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
 	img.save_png(ProjectSettings.globalize_path(path))
 
@@ -169,14 +171,14 @@ func _scaled(img: Image, factor: int) -> Image:
 func _build_character() -> void:
 	for dir: String in ["down", "up", "left", "right"]:
 		var walk: Array = []
-		for f: int in 4:
+		for f: int in 6:
 			walk.append(_char_frame(dir, "walk", f))
 		var idle: Array = []
-		for f: int in 2:
+		for f: int in 4:
 			idle.append(_char_frame(dir, "idle", f))
 		_frames[dir] = {"walk": walk, "idle": idle}
 	var battle: Array = []
-	for f: int in 2:
+	for f: int in 3:
 		battle.append(_char_frame("down", "battle", f))
 	_frames["battle"] = battle
 
@@ -192,14 +194,18 @@ func _char_frame(dir: String, mode: String, frame: int) -> Image:
 	var swing: int = 0
 	var hem: int = 0
 	if mode == "walk":
-		bob = [0, -1, 0, -1][frame]
-		step = [2, 0, -2, 0][frame]
-		swing = 1 if frame < 2 else -1
+		# 六帧循环：触地—过渡—经过—触地（另一脚）—过渡—经过。
+		bob = [0, -1, -1, 0, -1, -1][frame]
+		step = [2, 1, -1, -2, -1, 1][frame]
+		swing = [1, 1, 0, -1, -1, 0][frame]
 		hem = swing
 	elif mode == "idle":
-		bob = [0, -1][frame]
+		# 待机四帧只做呼吸与袖口轻摆，脚不动。
+		bob = [0, -1, 0, -1][frame]
+		swing = [0, 1, 0, -1][frame]
 	elif mode == "battle":
-		bob = [0, -1][frame]
+		bob = [0, -1, 0][frame]
+		swing = [0, 1, -1][frame]
 	match dir:
 		"up":
 			_char_back(img, bob, step, swing)
@@ -288,7 +294,9 @@ func _char_front(img: Image, bob: int, step: int, swing: int, hem: int,
 	_rect(img, 13, 16 + y, 7, 1, SKIN)
 	_px(img, 12, 14 + y, SKIN)
 	_px(img, 20, 14 + y, SKIN)
-	_rect(img, 18, 8 + y, 3, 7, SKIN_SHADE)
+	# 脸保持干净：去掉右脸整块暗面，只在太阳穴与下颌压一像素淡影。
+	_px(img, 20, 12 + y, SKIN_SHADE)
+	_px(img, 19, 16 + y, SKIN_SHADE)
 	# 眉眼：细长，眼白 + 2px 瞳 + 1px 高光。
 	for side: int in [-1, 1]:
 		var ex: int = 16 + side * 3 - 1
@@ -297,8 +305,8 @@ func _char_front(img: Image, bob: int, step: int, swing: int, hem: int,
 		_px(img, ex + 1, 11 + y, Color("fbf5e6"))
 		_hline(img, ex, ex + 2, 9 + y, INK)
 		_px(img, ex + 3, 9 + y, HAIR)
-	# 鼻、唇、耳。
-	_px(img, 16, 13 + y, SKIN_SHADE)
+	# 鼻影只深一档；唇一笔。
+	_px(img, 16, 13 + y, Color("dcb894"))
 	_hline(img, 15, 17, 15 + y, Color("a2604f"))
 	_px(img, 11, 12 + y, SKIN_SHADE)
 	_px(img, 21, 12 + y, SKIN_SHADE)
@@ -327,17 +335,21 @@ func _sleeve_front(img: Image, x: int, top: int, side: int, swing: int) -> void:
 	_px(img, x + shift + (2 if side > 0 else 1), top + 12, SKIN_SHADE)
 
 
-## 拂尘：竹柄 + 骨朵 + 白丝扇面（墨线由统一描边补）。
+## 拂尘：竹柄 + 骨朵 + 白毫扇面（成簇的扇形，内部两道分股线；墨线由统一描边补）。
 func _whisk_front(img: Image, hx: int, hy: int, tx: int, ty: int) -> void:
 	_line(img, hx, hy, tx, ty, BAMBOO)
 	_line(img, hx + 1, hy, tx + 1, ty, OCHRE_DEEP)
 	_px(img, tx, ty, GAMBOGE)
 	_px(img, tx + 1, ty, GAMBOGE)
-	for index: int in 6:
-		var ex: int = tx + 2 + int(index * 0.8)
-		var ey: int = ty - 6 + index * 2
-		_line(img, tx + 1, ty, ex, ey, WHISK)
-		_px(img, ex, ey, WHISK)
+	# 白毫：上宽下窄的一簇，读起来是“拂尘”而不是散点。
+	_ellipse(img, tx + 3, ty - 4, 4, 5, WHISK)
+	_ellipse(img, tx + 3, ty - 3, 3, 4, WHISK)
+	_px(img, tx + 3, ty - 1, ROBE_SHADE)
+	_px(img, tx + 6, ty - 6, ROBE_SHADE)
+	_line(img, tx + 1, ty - 1, tx + 7, ty - 7, ROBE_SHADE)
+	_line(img, tx + 1, ty - 3, tx + 5, ty - 9, ROBE_SHADE)
+	_px(img, tx + 3, ty - 9, WHISK)
+	_px(img, tx + 8, ty - 5, WHISK)
 
 
 ## 背面：整幅发与道冠，袍背中缝，腰带在背后打结。
@@ -399,8 +411,9 @@ func _char_side(img: Image, bob: int, step: int, swing: int, mode: String, frame
 	_ellipse(img, 16, 11 + y, 4, 6, SKIN)
 	_rect(img, 20, 10 + y, 2, 4, SKIN)
 	_px(img, 22, 12 + y, SKIN)
-	_px(img, 22, 13 + y, SKIN_SHADE)
-	_rect(img, 19, 9 + y, 2, 7, SKIN_SHADE)
+	_px(img, 22, 13 + y, Color("dcb894"))
+	# 侧脸只在耳前压一道窄影，不做整块暗面。
+	_rect(img, 19, 10 + y, 1, 5, SKIN_SHADE)
 	_rect(img, 18, 11 + y, 2, 2, Color("fbf5e6"))
 	_rect(img, 19, 11 + y, 1, 2, INK)
 	_hline(img, 18, 21, 9 + y, INK)
@@ -416,12 +429,8 @@ func _char_side(img: Image, bob: int, step: int, swing: int, mode: String, frame
 	_rect(img, 12, 0 + y, 6, 2, HAIR)
 	_hline(img, 12, 18, 1 + y, AZURITE)
 	_hline(img, 10, 20, 2 + y, GAMBOGE)
-	# 拂尘：柄在身前，丝向右上。
-	_line(img, 24, 32 + y, 27, 17 + y, BAMBOO)
-	_px(img, 27, 17 + y, GAMBOGE)
-	_line(img, 27, 17 + y, 30, 12 + y, WHISK)
-	_line(img, 27, 17 + y, 31, 15 + y, WHISK)
-	_line(img, 27, 17 + y, 30, 18 + y, WHISK)
+	# 拂尘：柄在身前，白毫向右上散开成扇。
+	_whisk_front(img, 24, 32 + y, 25, 18 + y)
 
 
 # ================================================================ 场景：水墨淡彩

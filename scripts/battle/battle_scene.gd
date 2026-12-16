@@ -73,11 +73,12 @@ func _ready() -> void:
 	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
 	_refresh_static_text()
-	# 战斗里也保留白袍道士：在玩家面板右侧立一个缩小版的自己，并切到战斗姿势。
+	# 战斗里也保留白袍道士：在玩家面板右侧立一个像素版的自己，并切到战斗姿势。
+	# 1.4 立绘是 32×48 像素帧，按 4× 放大，和世界里“1 像素 = 4 屏幕像素”的颗粒一致。
 	var portrait: PlayerArt = PlayerArt.new()
 	portrait.name = "PlayerPortrait"
-	portrait.position = Vector2(498.0, 132.0)
-	portrait.scale = Vector2(1.25, 1.25)
+	portrait.position = Vector2(430.0, 132.0)
+	portrait.scale = Vector2(4.0, 4.0)
 	$PlayerPanel.add_child(portrait)
 	portrait.set_state("down", false)
 	portrait.set_battle(true)

@@ -1,196 +1,275 @@
 {
   "creature": {
+    "creature.baize": [
+      "pixel/creature/baize_idle_0.png",
+      "pixel/creature/baize_idle_1.png"
+    ],
     "creature.bifang": [
-      "creature/bifang_idle_0.png",
-      "creature/bifang_idle_1.png"
+      "pixel/creature/bifang_idle_0.png",
+      "pixel/creature/bifang_idle_1.png"
+    ],
+    "creature.boyi": [
+      "pixel/creature/boyi_idle_0.png",
+      "pixel/creature/boyi_idle_1.png"
+    ],
+    "creature.chenghuang": [
+      "pixel/creature/chenghuang_idle_0.png",
+      "pixel/creature/chenghuang_idle_1.png"
+    ],
+    "creature.chiru": [
+      "pixel/creature/chiru_idle_0.png",
+      "pixel/creature/chiru_idle_1.png"
+    ],
+    "creature.fenghuang": [
+      "pixel/creature/fenghuang_idle_0.png",
+      "pixel/creature/fenghuang_idle_1.png"
     ],
     "creature.guanguan": [
-      "creature/guanguan_idle_0.png",
-      "creature/guanguan_idle_1.png"
+      "pixel/creature/guanguan_idle_0.png",
+      "pixel/creature/guanguan_idle_1.png"
     ],
     "creature.heluo": [
-      "creature/heluo_idle_0.png",
-      "creature/heluo_idle_1.png"
+      "pixel/creature/heluo_idle_0.png",
+      "pixel/creature/heluo_idle_1.png"
+    ],
+    "creature.jiao": [
+      "pixel/creature/jiao_idle_0.png",
+      "pixel/creature/jiao_idle_1.png"
+    ],
+    "creature.jiaoren": [
+      "pixel/creature/jiaoren_idle_0.png",
+      "pixel/creature/jiaoren_idle_1.png"
+    ],
+    "creature.jiuweihu": [
+      "pixel/creature/jiuweihu_idle_0.png",
+      "pixel/creature/jiuweihu_idle_1.png"
+    ],
+    "creature.kun": [
+      "pixel/creature/kun_idle_0.png",
+      "pixel/creature/kun_idle_1.png"
+    ],
+    "creature.lingyu": [
+      "pixel/creature/lingyu_idle_0.png",
+      "pixel/creature/lingyu_idle_1.png"
     ],
     "creature.lushu": [
-      "creature/lushu_idle_0.png",
-      "creature/lushu_idle_1.png"
+      "pixel/creature/lushu_idle_0.png",
+      "pixel/creature/lushu_idle_1.png"
+    ],
+    "creature.luwu": [
+      "pixel/creature/luwu_idle_0.png",
+      "pixel/creature/luwu_idle_1.png"
+    ],
+    "creature.qingluan": [
+      "pixel/creature/qingluan_idle_0.png",
+      "pixel/creature/qingluan_idle_1.png"
     ],
     "creature.qinyuan": [
-      "creature/qinyuan_idle_0.png",
-      "creature/qinyuan_idle_1.png"
+      "pixel/creature/qinyuan_idle_0.png",
+      "pixel/creature/qinyuan_idle_1.png"
+    ],
+    "creature.qiongqi": [
+      "pixel/creature/qiongqi_idle_0.png",
+      "pixel/creature/qiongqi_idle_1.png"
+    ],
+    "creature.qiongqi_king": [
+      "pixel/creature/qiongqi_king_idle_0.png",
+      "pixel/creature/qiongqi_king_idle_1.png"
+    ],
+    "creature.shangao": [
+      "pixel/creature/shangao_idle_0.png",
+      "pixel/creature/shangao_idle_1.png"
+    ],
+    "creature.taotie": [
+      "pixel/creature/taotie_idle_0.png",
+      "pixel/creature/taotie_idle_1.png"
+    ],
+    "creature.tiangou": [
+      "pixel/creature/tiangou_idle_0.png",
+      "pixel/creature/tiangou_idle_1.png"
     ],
     "creature.tulou": [
-      "creature/tulou_idle_0.png",
-      "creature/tulou_idle_1.png"
+      "pixel/creature/tulou_idle_0.png",
+      "pixel/creature/tulou_idle_1.png"
+    ],
+    "creature.wangxiang": [
+      "pixel/creature/wangxiang_idle_0.png",
+      "pixel/creature/wangxiang_idle_1.png"
     ],
     "creature.wenyao": [
-      "creature/wenyao_idle_0.png",
-      "creature/wenyao_idle_1.png"
+      "pixel/creature/wenyao_idle_0.png",
+      "pixel/creature/wenyao_idle_1.png"
     ],
     "creature.xuanfeng": [
-      "creature/xuanfeng_idle_0.png",
-      "creature/xuanfeng_idle_1.png"
+      "pixel/creature/xuanfeng_idle_0.png",
+      "pixel/creature/xuanfeng_idle_1.png"
+    ],
+    "creature.yingzhao": [
+      "pixel/creature/yingzhao_idle_0.png",
+      "pixel/creature/yingzhao_idle_1.png"
+    ],
+    "creature.yu": [
+      "pixel/creature/yu_idle_0.png",
+      "pixel/creature/yu_idle_1.png"
     ],
     "creature.zhen": [
-      "creature/zhen_idle_0.png",
-      "creature/zhen_idle_1.png"
+      "pixel/creature/zhen_idle_0.png",
+      "pixel/creature/zhen_idle_1.png"
     ],
     "creature.zhu": [
-      "creature/zhu_idle_0.png",
-      "creature/zhu_idle_1.png"
+      "pixel/creature/zhu_idle_0.png",
+      "pixel/creature/zhu_idle_1.png"
     ]
   },
   "frame": {
     "anchor": [
-      96.0,
-      176.0
+      16,
+      44
     ],
-    "h": 192,
-    "scale": 2,
-    "w": 192
+    "h": 48,
+    "w": 32
   },
   "npc": {
     "npc.danxue.flamekeeper": {
       "idle_down": [
-        "npc/danxue_flamekeeper/idle_0.png",
-        "npc/danxue_flamekeeper/idle_1.png"
+        "pixel/npc/wanderer_idle_0.png",
+        "pixel/npc/wanderer_idle_1.png"
       ]
     },
     "npc.danxue.priest": {
       "idle_down": [
-        "npc/danxue_priest/idle_0.png",
-        "npc/danxue_priest/idle_1.png"
+        "pixel/npc/quest_giver_idle_0.png",
+        "pixel/npc/quest_giver_idle_1.png"
       ]
     },
     "npc.dex.keeper": {
       "idle_down": [
-        "npc/dex_keeper/idle_0.png",
-        "npc/dex_keeper/idle_1.png"
+        "pixel/npc/dex_keeper_idle_0.png",
+        "pixel/npc/dex_keeper_idle_1.png"
       ]
     },
     "npc.guixu.ferryman": {
       "idle_down": [
-        "npc/guixu_ferryman/idle_0.png",
-        "npc/guixu_ferryman/idle_1.png"
+        "pixel/npc/quest_giver_idle_0.png",
+        "pixel/npc/quest_giver_idle_1.png"
       ]
     },
     "npc.guixu.pearlwright": {
       "idle_down": [
-        "npc/guixu_pearlwright/idle_0.png",
-        "npc/guixu_pearlwright/idle_1.png"
+        "pixel/npc/merchant_idle_0.png",
+        "pixel/npc/merchant_idle_1.png"
       ]
     },
     "npc.hermit": {
       "idle_down": [
-        "npc/hermit/idle_0.png",
-        "npc/hermit/idle_1.png"
+        "pixel/npc/quest_giver_idle_0.png",
+        "pixel/npc/quest_giver_idle_1.png"
       ]
     },
     "npc.kunlun.guard": {
       "idle_down": [
-        "npc/kunlun_guard/idle_0.png",
-        "npc/kunlun_guard/idle_1.png"
+        "pixel/npc/wanderer_idle_0.png",
+        "pixel/npc/wanderer_idle_1.png"
       ]
     },
     "npc.kunlun.smith": {
       "idle_down": [
-        "npc/kunlun_smith/idle_0.png",
-        "npc/kunlun_smith/idle_1.png"
+        "pixel/npc/merchant_idle_0.png",
+        "pixel/npc/merchant_idle_1.png"
       ]
     },
     "npc.qingqiu.child": {
       "idle_down": [
-        "npc/qingqiu_child/idle_0.png",
-        "npc/qingqiu_child/idle_1.png"
+        "pixel/npc/wanderer_idle_0.png",
+        "pixel/npc/wanderer_idle_1.png"
       ]
     },
     "npc.qingqiu.warden": {
       "idle_down": [
-        "npc/qingqiu_warden/idle_0.png",
-        "npc/qingqiu_warden/idle_1.png"
+        "pixel/npc/quest_giver_idle_0.png",
+        "pixel/npc/quest_giver_idle_1.png"
       ]
     },
     "npc.shop.qingqiu": {
       "idle_down": [
-        "npc/shop_qingqiu/idle_0.png",
-        "npc/shop_qingqiu/idle_1.png"
+        "pixel/npc/merchant_idle_0.png",
+        "pixel/npc/merchant_idle_1.png"
       ]
     },
     "npc.youdu.bonesmith": {
       "idle_down": [
-        "npc/youdu_bonesmith/idle_0.png",
-        "npc/youdu_bonesmith/idle_1.png"
+        "pixel/npc/merchant_idle_0.png",
+        "pixel/npc/merchant_idle_1.png"
       ]
     },
     "npc.youdu.shaman": {
       "idle_down": [
-        "npc/youdu_shaman/idle_0.png",
-        "npc/youdu_shaman/idle_1.png"
+        "pixel/npc/quest_giver_idle_0.png",
+        "pixel/npc/quest_giver_idle_1.png"
       ]
     }
   },
   "player": {
     "battle": [
-      "player/battle_0.png",
-      "player/battle_1.png",
-      "player/battle_2.png"
+      "pixel/player/battle_0.png",
+      "pixel/player/battle_1.png",
+      "pixel/player/battle_2.png"
     ],
     "idle_down": [
-      "player/idle_down_0.png",
-      "player/idle_down_1.png",
-      "player/idle_down_2.png",
-      "player/idle_down_3.png"
+      "pixel/player/idle_down_0.png",
+      "pixel/player/idle_down_1.png",
+      "pixel/player/idle_down_2.png",
+      "pixel/player/idle_down_3.png"
     ],
     "idle_left": [
-      "player/idle_left_0.png",
-      "player/idle_left_1.png",
-      "player/idle_left_2.png",
-      "player/idle_left_3.png"
+      "pixel/player/idle_left_0.png",
+      "pixel/player/idle_left_1.png",
+      "pixel/player/idle_left_2.png",
+      "pixel/player/idle_left_3.png"
     ],
     "idle_right": [
-      "player/idle_right_0.png",
-      "player/idle_right_1.png",
-      "player/idle_right_2.png",
-      "player/idle_right_3.png"
+      "pixel/player/idle_right_0.png",
+      "pixel/player/idle_right_1.png",
+      "pixel/player/idle_right_2.png",
+      "pixel/player/idle_right_3.png"
     ],
     "idle_up": [
-      "player/idle_up_0.png",
-      "player/idle_up_1.png",
-      "player/idle_up_2.png",
-      "player/idle_up_3.png"
+      "pixel/player/idle_up_0.png",
+      "pixel/player/idle_up_1.png",
+      "pixel/player/idle_up_2.png",
+      "pixel/player/idle_up_3.png"
     ],
     "walk_down": [
-      "player/walk_down_0.png",
-      "player/walk_down_1.png",
-      "player/walk_down_2.png",
-      "player/walk_down_3.png",
-      "player/walk_down_4.png",
-      "player/walk_down_5.png"
+      "pixel/player/walk_down_0.png",
+      "pixel/player/walk_down_1.png",
+      "pixel/player/walk_down_2.png",
+      "pixel/player/walk_down_3.png",
+      "pixel/player/walk_down_4.png",
+      "pixel/player/walk_down_5.png"
     ],
     "walk_left": [
-      "player/walk_left_0.png",
-      "player/walk_left_1.png",
-      "player/walk_left_2.png",
-      "player/walk_left_3.png",
-      "player/walk_left_4.png",
-      "player/walk_left_5.png"
+      "pixel/player/walk_left_0.png",
+      "pixel/player/walk_left_1.png",
+      "pixel/player/walk_left_2.png",
+      "pixel/player/walk_left_3.png",
+      "pixel/player/walk_left_4.png",
+      "pixel/player/walk_left_5.png"
     ],
     "walk_right": [
-      "player/walk_right_0.png",
-      "player/walk_right_1.png",
-      "player/walk_right_2.png",
-      "player/walk_right_3.png",
-      "player/walk_right_4.png",
-      "player/walk_right_5.png"
+      "pixel/player/walk_right_0.png",
+      "pixel/player/walk_right_1.png",
+      "pixel/player/walk_right_2.png",
+      "pixel/player/walk_right_3.png",
+      "pixel/player/walk_right_4.png",
+      "pixel/player/walk_right_5.png"
     ],
     "walk_up": [
-      "player/walk_up_0.png",
-      "player/walk_up_1.png",
-      "player/walk_up_2.png",
-      "player/walk_up_3.png",
-      "player/walk_up_4.png",
-      "player/walk_up_5.png"
+      "pixel/player/walk_up_0.png",
+      "pixel/player/walk_up_1.png",
+      "pixel/player/walk_up_2.png",
+      "pixel/player/walk_up_3.png",
+      "pixel/player/walk_up_4.png",
+      "pixel/player/walk_up_5.png"
     ]
   },
   "prop": {
@@ -198,163 +277,134 @@
       "broadleaf": [
         {
           "anchor": [
-            35.0,
-            71.0
+            23.0,
+            68.0
           ],
-          "file": "prop/danxue/broadleaf_0.png",
-          "size": [
-            72.0,
-            83.0
-          ]
+          "file": "pixel/prop/danxue/broadleaf_0.png"
         },
         {
           "anchor": [
-            35.5,
-            72.0
+            23.0,
+            68.0
           ],
-          "file": "prop/danxue/broadleaf_1.png",
-          "size": [
-            72.0,
-            84.0
-          ]
+          "file": "pixel/prop/danxue/broadleaf_1.png"
         },
         {
           "anchor": [
-            35.5,
-            78.0
+            23.0,
+            74.0
           ],
-          "file": "prop/danxue/broadleaf_2.png",
-          "size": [
-            69.0,
-            90.0
-          ]
+          "file": "pixel/prop/danxue/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/danxue/fence_0.png"
         }
       ],
       "house": [
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            82.0
           ],
-          "file": "prop/danxue/house_0.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/danxue/house_0.png"
         },
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            80.0
           ],
-          "file": "prop/danxue/house_1.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/danxue/house_1.png"
         },
         {
           "anchor": [
-            67.5,
-            109.0
+            63.0,
+            110.0
           ],
-          "file": "prop/danxue/house_2.png",
-          "size": [
-            135.0,
-            133.0
-          ]
+          "file": "pixel/prop/danxue/house_2.png"
         },
         {
           "anchor": [
-            77.5,
-            83.0
+            73.0,
+            82.0
           ],
-          "file": "prop/danxue/house_3.png",
-          "size": [
-            155.0,
-            111.5
-          ]
+          "file": "pixel/prop/danxue/house_3.png"
         }
       ],
       "pine": [
         {
           "anchor": [
-            19.0,
-            64.0
-          ],
-          "file": "prop/danxue/pine_0.png",
-          "size": [
-            42.0,
-            73.0
-          ]
-        },
-        {
-          "anchor": [
             22.0,
-            77.0
+            66.0
           ],
-          "file": "prop/danxue/pine_1.png",
-          "size": [
-            48.0,
-            87.5
-          ]
+          "file": "pixel/prop/danxue/pine_0.png"
         },
         {
           "anchor": [
-            22.5,
-            56.0
+            24.0,
+            78.0
           ],
-          "file": "prop/danxue/pine_2.png",
-          "size": [
-            49.0,
-            66.5
-          ]
+          "file": "pixel/prop/danxue/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/danxue/pine_2.png"
         }
       ],
       "rock": [
         {
           "anchor": [
-            11.0,
-            20.5
+            13.0,
+            24.0
           ],
-          "file": "prop/danxue/rock_0.png",
-          "size": [
-            22.0,
-            25.0
-          ]
+          "file": "pixel/prop/danxue/rock_0.png"
         },
         {
           "anchor": [
-            11.5,
-            9.5
-          ],
-          "file": "prop/danxue/rock_1.png",
-          "size": [
-            24.5,
+            15.0,
             14.0
-          ]
+          ],
+          "file": "pixel/prop/danxue/rock_1.png"
         },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/danxue/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/danxue/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/danxue/shrine_0.png"
+        }
+      ],
+      "shrub": [
         {
           "anchor": [
             12.0,
             20.0
           ],
-          "file": "prop/danxue/rock_2.png",
-          "size": [
-            28.0,
-            26.5
-          ]
-        },
-        {
-          "anchor": [
-            11.5,
-            19.5
-          ],
-          "file": "prop/danxue/rock_3.png",
-          "size": [
-            22.5,
-            24.0
-          ]
+          "file": "pixel/prop/danxue/shrub_0.png"
         }
       ]
     },
@@ -362,163 +412,134 @@
       "broadleaf": [
         {
           "anchor": [
-            35.0,
-            71.0
+            23.0,
+            68.0
           ],
-          "file": "prop/guixu/broadleaf_0.png",
-          "size": [
-            72.0,
-            83.0
-          ]
+          "file": "pixel/prop/guixu/broadleaf_0.png"
         },
         {
           "anchor": [
-            35.5,
-            72.0
+            23.0,
+            68.0
           ],
-          "file": "prop/guixu/broadleaf_1.png",
-          "size": [
-            72.0,
-            84.0
-          ]
+          "file": "pixel/prop/guixu/broadleaf_1.png"
         },
         {
           "anchor": [
-            35.5,
-            78.0
+            23.0,
+            74.0
           ],
-          "file": "prop/guixu/broadleaf_2.png",
-          "size": [
-            69.0,
-            90.0
-          ]
+          "file": "pixel/prop/guixu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/guixu/fence_0.png"
         }
       ],
       "house": [
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            82.0
           ],
-          "file": "prop/guixu/house_0.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/guixu/house_0.png"
         },
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            80.0
           ],
-          "file": "prop/guixu/house_1.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/guixu/house_1.png"
         },
         {
           "anchor": [
-            67.5,
-            109.0
+            63.0,
+            110.0
           ],
-          "file": "prop/guixu/house_2.png",
-          "size": [
-            135.0,
-            133.0
-          ]
+          "file": "pixel/prop/guixu/house_2.png"
         },
         {
           "anchor": [
-            77.5,
-            83.0
+            73.0,
+            82.0
           ],
-          "file": "prop/guixu/house_3.png",
-          "size": [
-            155.0,
-            111.5
-          ]
+          "file": "pixel/prop/guixu/house_3.png"
         }
       ],
       "pine": [
         {
           "anchor": [
-            19.0,
-            64.0
-          ],
-          "file": "prop/guixu/pine_0.png",
-          "size": [
-            42.0,
-            73.0
-          ]
-        },
-        {
-          "anchor": [
             22.0,
-            77.0
+            66.0
           ],
-          "file": "prop/guixu/pine_1.png",
-          "size": [
-            48.0,
-            87.5
-          ]
+          "file": "pixel/prop/guixu/pine_0.png"
         },
         {
           "anchor": [
-            22.5,
-            56.0
+            24.0,
+            78.0
           ],
-          "file": "prop/guixu/pine_2.png",
-          "size": [
-            49.0,
-            66.5
-          ]
+          "file": "pixel/prop/guixu/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/guixu/pine_2.png"
         }
       ],
       "rock": [
         {
           "anchor": [
-            11.0,
-            20.5
+            13.0,
+            24.0
           ],
-          "file": "prop/guixu/rock_0.png",
-          "size": [
-            22.0,
-            25.0
-          ]
+          "file": "pixel/prop/guixu/rock_0.png"
         },
         {
           "anchor": [
-            11.5,
-            9.5
-          ],
-          "file": "prop/guixu/rock_1.png",
-          "size": [
-            24.5,
+            15.0,
             14.0
-          ]
+          ],
+          "file": "pixel/prop/guixu/rock_1.png"
         },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/guixu/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/guixu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/guixu/shrine_0.png"
+        }
+      ],
+      "shrub": [
         {
           "anchor": [
             12.0,
             20.0
           ],
-          "file": "prop/guixu/rock_2.png",
-          "size": [
-            28.0,
-            26.5
-          ]
-        },
-        {
-          "anchor": [
-            11.5,
-            19.5
-          ],
-          "file": "prop/guixu/rock_3.png",
-          "size": [
-            22.5,
-            24.0
-          ]
+          "file": "pixel/prop/guixu/shrub_0.png"
         }
       ]
     },
@@ -526,163 +547,134 @@
       "broadleaf": [
         {
           "anchor": [
-            35.0,
-            71.0
+            23.0,
+            68.0
           ],
-          "file": "prop/kunlun/broadleaf_0.png",
-          "size": [
-            72.0,
-            83.0
-          ]
+          "file": "pixel/prop/kunlun/broadleaf_0.png"
         },
         {
           "anchor": [
-            35.5,
-            72.0
+            23.0,
+            68.0
           ],
-          "file": "prop/kunlun/broadleaf_1.png",
-          "size": [
-            72.0,
-            84.0
-          ]
+          "file": "pixel/prop/kunlun/broadleaf_1.png"
         },
         {
           "anchor": [
-            35.5,
-            78.0
+            23.0,
+            74.0
           ],
-          "file": "prop/kunlun/broadleaf_2.png",
-          "size": [
-            69.0,
-            90.0
-          ]
+          "file": "pixel/prop/kunlun/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/kunlun/fence_0.png"
         }
       ],
       "house": [
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            82.0
           ],
-          "file": "prop/kunlun/house_0.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/kunlun/house_0.png"
         },
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            80.0
           ],
-          "file": "prop/kunlun/house_1.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/kunlun/house_1.png"
         },
         {
           "anchor": [
-            67.5,
-            109.0
+            63.0,
+            110.0
           ],
-          "file": "prop/kunlun/house_2.png",
-          "size": [
-            135.0,
-            133.0
-          ]
+          "file": "pixel/prop/kunlun/house_2.png"
         },
         {
           "anchor": [
-            77.5,
-            83.0
+            73.0,
+            82.0
           ],
-          "file": "prop/kunlun/house_3.png",
-          "size": [
-            155.0,
-            111.5
-          ]
+          "file": "pixel/prop/kunlun/house_3.png"
         }
       ],
       "pine": [
         {
           "anchor": [
-            19.0,
-            64.0
-          ],
-          "file": "prop/kunlun/pine_0.png",
-          "size": [
-            42.0,
-            73.0
-          ]
-        },
-        {
-          "anchor": [
             22.0,
-            77.0
+            66.0
           ],
-          "file": "prop/kunlun/pine_1.png",
-          "size": [
-            48.0,
-            87.5
-          ]
+          "file": "pixel/prop/kunlun/pine_0.png"
         },
         {
           "anchor": [
-            22.5,
-            56.0
+            24.0,
+            78.0
           ],
-          "file": "prop/kunlun/pine_2.png",
-          "size": [
-            49.0,
-            66.5
-          ]
+          "file": "pixel/prop/kunlun/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/kunlun/pine_2.png"
         }
       ],
       "rock": [
         {
           "anchor": [
-            11.0,
-            20.5
+            13.0,
+            24.0
           ],
-          "file": "prop/kunlun/rock_0.png",
-          "size": [
-            22.0,
-            25.0
-          ]
+          "file": "pixel/prop/kunlun/rock_0.png"
         },
         {
           "anchor": [
-            11.5,
-            9.5
-          ],
-          "file": "prop/kunlun/rock_1.png",
-          "size": [
-            24.5,
+            15.0,
             14.0
-          ]
+          ],
+          "file": "pixel/prop/kunlun/rock_1.png"
         },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/kunlun/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/kunlun/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/kunlun/shrine_0.png"
+        }
+      ],
+      "shrub": [
         {
           "anchor": [
             12.0,
             20.0
           ],
-          "file": "prop/kunlun/rock_2.png",
-          "size": [
-            28.0,
-            26.5
-          ]
-        },
-        {
-          "anchor": [
-            11.5,
-            19.5
-          ],
-          "file": "prop/kunlun/rock_3.png",
-          "size": [
-            22.5,
-            24.0
-          ]
+          "file": "pixel/prop/kunlun/shrub_0.png"
         }
       ]
     },
@@ -690,163 +682,269 @@
       "broadleaf": [
         {
           "anchor": [
-            35.0,
-            71.0
+            23.0,
+            68.0
           ],
-          "file": "prop/qingqiu/broadleaf_0.png",
-          "size": [
-            72.0,
-            83.0
-          ]
+          "file": "pixel/prop/qingqiu/broadleaf_0.png"
         },
         {
           "anchor": [
-            35.5,
-            72.0
+            23.0,
+            68.0
           ],
-          "file": "prop/qingqiu/broadleaf_1.png",
-          "size": [
-            72.0,
-            84.0
-          ]
+          "file": "pixel/prop/qingqiu/broadleaf_1.png"
         },
         {
           "anchor": [
-            35.5,
-            78.0
+            23.0,
+            74.0
           ],
-          "file": "prop/qingqiu/broadleaf_2.png",
-          "size": [
-            69.0,
-            90.0
-          ]
+          "file": "pixel/prop/qingqiu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/qingqiu/fence_0.png"
         }
       ],
       "house": [
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            82.0
           ],
-          "file": "prop/qingqiu/house_0.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/qingqiu/house_0.png"
         },
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            80.0
           ],
-          "file": "prop/qingqiu/house_1.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/qingqiu/house_1.png"
         },
         {
           "anchor": [
-            67.5,
-            109.0
+            63.0,
+            110.0
           ],
-          "file": "prop/qingqiu/house_2.png",
-          "size": [
-            135.0,
-            133.0
-          ]
+          "file": "pixel/prop/qingqiu/house_2.png"
         },
         {
           "anchor": [
-            77.5,
-            83.0
+            73.0,
+            82.0
           ],
-          "file": "prop/qingqiu/house_3.png",
-          "size": [
-            155.0,
-            111.5
-          ]
+          "file": "pixel/prop/qingqiu/house_3.png"
         }
       ],
       "pine": [
         {
           "anchor": [
-            19.0,
-            64.0
-          ],
-          "file": "prop/qingqiu/pine_0.png",
-          "size": [
-            42.0,
-            73.0
-          ]
-        },
-        {
-          "anchor": [
             22.0,
-            77.0
+            66.0
           ],
-          "file": "prop/qingqiu/pine_1.png",
-          "size": [
-            48.0,
-            87.5
-          ]
+          "file": "pixel/prop/qingqiu/pine_0.png"
         },
         {
           "anchor": [
-            22.5,
-            56.0
+            24.0,
+            78.0
           ],
-          "file": "prop/qingqiu/pine_2.png",
-          "size": [
-            49.0,
-            66.5
-          ]
+          "file": "pixel/prop/qingqiu/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/qingqiu/pine_2.png"
         }
       ],
       "rock": [
         {
           "anchor": [
-            11.0,
-            20.5
+            13.0,
+            24.0
           ],
-          "file": "prop/qingqiu/rock_0.png",
-          "size": [
-            22.0,
-            25.0
-          ]
+          "file": "pixel/prop/qingqiu/rock_0.png"
         },
         {
           "anchor": [
-            11.5,
-            9.5
-          ],
-          "file": "prop/qingqiu/rock_1.png",
-          "size": [
-            24.5,
+            15.0,
             14.0
-          ]
+          ],
+          "file": "pixel/prop/qingqiu/rock_1.png"
         },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/qingqiu/shrine_0.png"
+        }
+      ],
+      "shrub": [
         {
           "anchor": [
             12.0,
             20.0
           ],
-          "file": "prop/qingqiu/rock_2.png",
-          "size": [
-            28.0,
-            26.5
-          ]
+          "file": "pixel/prop/qingqiu/shrub_0.png"
+        }
+      ]
+    },
+    "shanhai": {
+      "broadleaf": [
+        {
+          "anchor": [
+            23.0,
+            68.0
+          ],
+          "file": "pixel/prop/shanhai/broadleaf_0.png"
         },
         {
           "anchor": [
-            11.5,
-            19.5
+            23.0,
+            68.0
           ],
-          "file": "prop/qingqiu/rock_3.png",
-          "size": [
-            22.5,
+          "file": "pixel/prop/shanhai/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            74.0
+          ],
+          "file": "pixel/prop/shanhai/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/shanhai/fence_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            63.0,
+            82.0
+          ],
+          "file": "pixel/prop/shanhai/house_0.png"
+        },
+        {
+          "anchor": [
+            63.0,
+            80.0
+          ],
+          "file": "pixel/prop/shanhai/house_1.png"
+        },
+        {
+          "anchor": [
+            63.0,
+            110.0
+          ],
+          "file": "pixel/prop/shanhai/house_2.png"
+        },
+        {
+          "anchor": [
+            73.0,
+            82.0
+          ],
+          "file": "pixel/prop/shanhai/house_3.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            22.0,
+            66.0
+          ],
+          "file": "pixel/prop/shanhai/pine_0.png"
+        },
+        {
+          "anchor": [
+            24.0,
+            78.0
+          ],
+          "file": "pixel/prop/shanhai/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/shanhai/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            13.0,
             24.0
-          ]
+          ],
+          "file": "pixel/prop/shanhai/rock_0.png"
+        },
+        {
+          "anchor": [
+            15.0,
+            14.0
+          ],
+          "file": "pixel/prop/shanhai/rock_1.png"
+        },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/shanhai/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/shanhai/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/shanhai/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "pixel/prop/shanhai/shrub_0.png"
         }
       ]
     },
@@ -854,166 +952,136 @@
       "broadleaf": [
         {
           "anchor": [
-            35.0,
-            71.0
+            23.0,
+            68.0
           ],
-          "file": "prop/youdu/broadleaf_0.png",
-          "size": [
-            72.0,
-            83.0
-          ]
+          "file": "pixel/prop/youdu/broadleaf_0.png"
         },
         {
           "anchor": [
-            35.5,
-            72.0
+            23.0,
+            68.0
           ],
-          "file": "prop/youdu/broadleaf_1.png",
-          "size": [
-            72.0,
-            84.0
-          ]
+          "file": "pixel/prop/youdu/broadleaf_1.png"
         },
         {
           "anchor": [
-            35.5,
-            78.0
+            23.0,
+            74.0
           ],
-          "file": "prop/youdu/broadleaf_2.png",
-          "size": [
-            69.0,
-            90.0
-          ]
+          "file": "pixel/prop/youdu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            53.0,
+            26.0
+          ],
+          "file": "pixel/prop/youdu/fence_0.png"
         }
       ],
       "house": [
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            82.0
           ],
-          "file": "prop/youdu/house_0.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/youdu/house_0.png"
         },
         {
           "anchor": [
-            67.5,
-            83.0
+            63.0,
+            80.0
           ],
-          "file": "prop/youdu/house_1.png",
-          "size": [
-            135.0,
-            107.0
-          ]
+          "file": "pixel/prop/youdu/house_1.png"
         },
         {
           "anchor": [
-            67.5,
-            109.0
+            63.0,
+            110.0
           ],
-          "file": "prop/youdu/house_2.png",
-          "size": [
-            135.0,
-            133.0
-          ]
+          "file": "pixel/prop/youdu/house_2.png"
         },
         {
           "anchor": [
-            77.5,
-            83.0
+            73.0,
+            82.0
           ],
-          "file": "prop/youdu/house_3.png",
-          "size": [
-            155.0,
-            111.5
-          ]
+          "file": "pixel/prop/youdu/house_3.png"
         }
       ],
       "pine": [
         {
           "anchor": [
-            19.0,
-            64.0
-          ],
-          "file": "prop/youdu/pine_0.png",
-          "size": [
-            42.0,
-            73.0
-          ]
-        },
-        {
-          "anchor": [
             22.0,
-            77.0
+            66.0
           ],
-          "file": "prop/youdu/pine_1.png",
-          "size": [
-            48.0,
-            87.5
-          ]
+          "file": "pixel/prop/youdu/pine_0.png"
         },
         {
           "anchor": [
-            22.5,
-            56.0
+            24.0,
+            78.0
           ],
-          "file": "prop/youdu/pine_2.png",
-          "size": [
-            49.0,
-            66.5
-          ]
+          "file": "pixel/prop/youdu/pine_1.png"
+        },
+        {
+          "anchor": [
+            23.0,
+            62.0
+          ],
+          "file": "pixel/prop/youdu/pine_2.png"
         }
       ],
       "rock": [
         {
           "anchor": [
-            11.0,
-            20.5
+            13.0,
+            24.0
           ],
-          "file": "prop/youdu/rock_0.png",
-          "size": [
-            22.0,
-            25.0
-          ]
+          "file": "pixel/prop/youdu/rock_0.png"
         },
         {
           "anchor": [
-            11.5,
-            9.5
-          ],
-          "file": "prop/youdu/rock_1.png",
-          "size": [
-            24.5,
+            15.0,
             14.0
-          ]
+          ],
+          "file": "pixel/prop/youdu/rock_1.png"
         },
+        {
+          "anchor": [
+            20.0,
+            26.0
+          ],
+          "file": "pixel/prop/youdu/rock_2.png"
+        },
+        {
+          "anchor": [
+            13.0,
+            24.0
+          ],
+          "file": "pixel/prop/youdu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            23.0,
+            58.0
+          ],
+          "file": "pixel/prop/youdu/shrine_0.png"
+        }
+      ],
+      "shrub": [
         {
           "anchor": [
             12.0,
             20.0
           ],
-          "file": "prop/youdu/rock_2.png",
-          "size": [
-            28.0,
-            26.5
-          ]
-        },
-        {
-          "anchor": [
-            11.5,
-            19.5
-          ],
-          "file": "prop/youdu/rock_3.png",
-          "size": [
-            22.5,
-            24.0
-          ]
+          "file": "pixel/prop/youdu/shrub_0.png"
         }
       ]
     }
-  },
-  "version": 1
+  }
 }

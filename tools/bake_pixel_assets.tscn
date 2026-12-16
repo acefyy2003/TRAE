@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/bake_pixel_assets.gd" id="1_pixel_assets"]
+
+[node name="BakePixelAssets" type="Node2D"]
+script = ExtResource("1_pixel_assets")

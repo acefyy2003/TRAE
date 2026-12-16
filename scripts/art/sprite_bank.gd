@@ -1,24 +1,43 @@
 class_name SpriteBank
 extends RefCounted
-## 1.3 PNG 序列帧资源库：从 assets/sprites/manifest.json 读取清单，
+## 像素序列帧资源库：从 assets/sprites/manifest.json 读取清单，
 ## 把烘焙好的 PNG 转成 ImageTexture / SpriteFrames，供主角、NPC、道具、灵兽使用。
+## 1.4 起清单指向 assets/sprites/pixel：1× 像素贴图、最近邻采样、32×48 帧。
 ## 目录与命名固定，手绘图按同名覆盖即可生效，不需要改代码。
 ## 清单缺失或单张图缺失时返回 null / 空字典，调用方回退到程序化绘制。
 
-## 单帧逻辑尺寸与脚底锚点（1x 世界像素）。
-const FRAME := 192
-const ANCHOR := Vector2(96.0, 176.0)
-## 2× 烘焙图在世界里的缩小系数：贴图 384px -> 192 世界像素。
-const SPRITE_SCALE := 0.5
+## 单帧逻辑尺寸与脚底锚点（1× 世界像素）。1.4 起全部切到像素档：32×48，锚点 (16,44)。
+const FRAME := 32
+const FRAME_H := 48
+const ANCHOR := Vector2(16.0, 44.0)
+## 像素档贴图与世界像素 1:1，不再缩放。
+const SPRITE_SCALE := 1.0
+
+
+## 清单里的帧尺寸；缺清单时回落到常量。
+static func frame_size() -> Vector2:
+	var frame: Dictionary = manifest().get("frame", {})
+	return Vector2(float(frame.get("w", FRAME)), float(frame.get("h", FRAME_H)))
+
+
+## 清单里的脚底锚点；缺清单时回落到常量。
+static func anchor() -> Vector2:
+	var raw: Array = manifest().get("frame", {}).get("anchor", [ANCHOR.x, ANCHOR.y])
+	if raw.size() < 2:
+		return ANCHOR
+	return Vector2(float(raw[0]), float(raw[1]))
 
 
 ## 帧内脚底锚点在贴图坐标系里的位置。
-## ANCHOR 记的是 1x 逻辑坐标，贴图可能是 2x（384）也可能是像素版的 1x（32×48），
-## 按当前贴图尺寸等比换算，避免锚点被缩放系数重复放大。
+## 锚点记的是 1× 逻辑坐标，像素档贴图就是 1×（32×48），老 2× 烘焙图（384）按比例换算，
+## 两者都用帧尺寸做比例，避免锚点被缩放系数重复放大。
 static func anchor_in_texture(tex: Texture2D) -> Vector2:
 	if tex == null:
-		return ANCHOR
-	var ratio: Vector2 = Vector2(ANCHOR.x / float(FRAME), ANCHOR.y / float(FRAME))
+		return anchor()
+	var frame: Vector2 = frame_size()
+	if frame.x <= 0.0 or frame.y <= 0.0:
+		return anchor()
+	var ratio: Vector2 = Vector2(anchor().x / frame.x, anchor().y / frame.y)
 	return Vector2(float(tex.get_width()), float(tex.get_height())) * ratio
 
 ## 行走 / 待机 / 战斗的播放速度（帧/秒）。
@@ -33,8 +52,11 @@ const ROLE_COLORS := {
 	"wanderer": Color("5c7a58"),
 	"boss_gate": Color("b23a2b"),
 }
-## 道具贴图覆盖的种类与变体数量。
-const PROP_SHAPES := {"house": 4, "pine": 3, "broadleaf": 3, "rock": 4}
+## 道具贴图覆盖的种类与变体数量（1.4 起围栏/灌木/山神龛也走像素贴图）。
+const PROP_SHAPES := {
+	"house": 4, "pine": 3, "broadleaf": 3, "rock": 4,
+	"fence": 1, "shrub": 1, "shrine": 1,
+}
 
 static var _manifest: Dictionary = {}
 static var _loaded: bool = false
@@ -58,11 +80,6 @@ static func manifest() -> Dictionary:
 
 static func has_assets() -> bool:
 	return not manifest().is_empty()
-
-
-## 单帧逻辑尺寸（清单优先）。
-static func frame_size() -> int:
-	return int(manifest().get("frame", {}).get("w", FRAME))
 
 
 ## 清单里的路径相对 assets/sprites；也接受完整 res:// 路径。
