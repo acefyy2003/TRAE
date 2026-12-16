@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "locale": "zh",
   "meta": {
     "slot": 1,
@@ -16,7 +16,8 @@
       "creature.qiongqi": { "seen": true, "caught": false, "count": 0 }
     },
     "quests": { "quest.first_bind": "s1" },
-    "flags": { "met_hermit": true }
+    "flags": { "met_hermit": true },
+    "roster": { "creature.bifang": { "lv": 5, "exp": 12 } }
   },
   "world": { "day": 2, "minute": 812.5, "weather": "rain" },
   "run": {

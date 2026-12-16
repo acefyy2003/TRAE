@@ -1,0 +1,114 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
+
+[sub_resource type="RectangleShape2D" id="Rect_player"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="Rect_h"]
+size = Vector2(640, 8)
+
+[sub_resource type="RectangleShape2D" id="Rect_v"]
+size = Vector2(8, 360)
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="Ground" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 640, 0, 640, 360, 0, 360)
+color = Color(0.2, 0.22, 0.17, 1)
+
+[node name="Grass1" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(70, 80, 260, 80, 260, 190, 70, 190)
+color = Color(0.27, 0.42, 0.23, 1)
+
+[node name="Grass2" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(360, 190, 570, 190, 570, 310, 360, 310)
+color = Color(0.27, 0.42, 0.23, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(320, 4)
+shape = SubResource("Rect_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(320, 356)
+shape = SubResource("Rect_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(4, 180)
+shape = SubResource("Rect_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(636, 180)
+shape = SubResource("Rect_v")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(256, 256)
+
+[node name="Body" type="Polygon2D" parent="Player"]
+polygon = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+color = Color(0.86, 0.8, 0.62, 1)
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+shape = SubResource("Rect_player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Time" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 320.0
+offset_bottom = 28.0
+text = "time"
+
+[node name="Weather" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 28.0
+offset_right = 320.0
+offset_bottom = 48.0
+text = "weather"
+
+[node name="Dex" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 48.0
+offset_right = 320.0
+offset_bottom = 68.0
+text = "dex"
+
+[node name="Hint" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 330.0
+offset_right = 520.0
+offset_bottom = 350.0
+text = "hint"
+
+[node name="Save" type="Button" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 534.0
+offset_top = 8.0
+offset_right = 628.0
+offset_bottom = 36.0
+text = "save"
+
+[node name="Menu" type="Button" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 534.0
+offset_top = 42.0
+offset_right = 628.0
+offset_bottom = 70.0
+text = "menu"

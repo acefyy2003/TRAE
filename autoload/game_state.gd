@@ -2,6 +2,9 @@ extends Node
 ## 局外状态（长期存档内容）：队伍、仓库、图鉴、符、货币、剧情进度。
 ## 局内肉鸽产生的临时状态不要写到这里，见 RunContext。
 
+## 经验曲线与结算规则放在 rules/，状态层只负责读写。
+const CombatRules = preload("res://rules/combat_rules.gd")
+
 var slot: int = 0
 var play_time: float = 0.0
 var map_id: String = ""
@@ -14,6 +17,7 @@ var currency: int = 0
 var dex: Dictionary = {}                # creature_id -> {seen,caught,count}
 var quests: Dictionary = {}             # quest_id -> stage_id
 var flags: Dictionary = {}              # 任意剧情标记
+var roster: Dictionary = {}             # creature_id -> {lv, exp}：队伍成员的成长状态
 
 
 func reset_new_game() -> void:
@@ -29,6 +33,7 @@ func reset_new_game() -> void:
 	dex = {}
 	quests = {}
 	flags = {}
+	roster = {}
 
 
 func mark_seen(creature_id: String) -> void:
@@ -43,6 +48,39 @@ func mark_caught(creature_id: String) -> void:
 	record["caught"] = true
 	record["count"] = int(record.get("count", 0)) + 1
 	dex[creature_id] = record
+
+
+## 队伍成员的成长状态：不存在时按给定等级初始化。
+func ensure_roster(creature_id: String, level: int = 5) -> Dictionary:
+	var record: Dictionary = roster.get(creature_id, {})
+	if record.is_empty():
+		record = {"lv": maxi(1, level), "exp": 0}
+		roster[creature_id] = record
+	return record
+
+
+func creature_level(creature_id: String) -> int:
+	return int(ensure_roster(creature_id).get("lv", 5))
+
+
+## 加经验并逐级升级，返回 {level, exp, level_up, gained}。
+func add_exp(creature_id: String, amount: int) -> Dictionary:
+	var record: Dictionary = ensure_roster(creature_id)
+	var gained: int = maxi(0, amount)
+	record["exp"] = int(record.get("exp", 0)) + gained
+	var old_level: int = int(record.get("lv", 5))
+	var guard: int = 0
+	while int(record.get("exp", 0)) >= CombatRules.exp_to_next(int(record.get("lv", 5))) and guard < 99:
+		record["exp"] = int(record["exp"]) - CombatRules.exp_to_next(int(record["lv"]))
+		record["lv"] = int(record["lv"]) + 1
+		guard += 1
+	roster[creature_id] = record
+	return {
+		"level": int(record.get("lv", 5)),
+		"exp": int(record.get("exp", 0)),
+		"level_up": int(record.get("lv", 5)) > old_level,
+		"gained": gained,
+	}
 
 
 func add_talisman(talisman_id: String, amount: int = 1) -> void:
@@ -71,6 +109,7 @@ func to_dict() -> Dictionary:
 		"dex": dex,
 		"quests": quests,
 		"flags": flags,
+		"roster": roster,
 	}
 
 
@@ -88,3 +127,4 @@ func from_dict(data: Dictionary) -> void:
 	dex = data.get("dex", {})
 	quests = data.get("quests", {})
 	flags = data.get("flags", {})
+	roster = data.get("roster", {})

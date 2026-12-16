@@ -5,7 +5,7 @@ extends Node
 const SAVE_ROOT := "user://saves"
 const META_FILE := "meta.json"
 const RUN_FILE := "run.json"
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
 
 
 func _ready() -> void:
@@ -75,11 +75,19 @@ func has_save(slot: int) -> bool:
 
 ## 结构迁移入口：按 schema_version 逐级升，返回最新结构。
 func _migrate(payload: Dictionary) -> Dictionary:
-	var version: int = int(payload.get("schema_version", 0))
-	# 目前只有 v1；后续加版本时在这里串接 v1 -> v2 -> v3 的转换。
+	var data: Dictionary = payload.duplicate(true)
+	var version: int = int(data.get("schema_version", 0))
+	if version < 2:
+		# v1 -> v2：新增 meta.roster（队伍成员的等级/经验），老档补空表后按默认等级起步。
+		var meta: Dictionary = data.get("meta", {})
+		if not meta.has("roster"):
+			meta["roster"] = {}
+		data["meta"] = meta
+		data["schema_version"] = 2
+		version = 2
 	if version > SCHEMA_VERSION:
 		push_warning("存档版本 %d 高于引擎支持的 %d，可能读取不完整" % [version, SCHEMA_VERSION])
-	return payload
+	return data
 
 
 func _write(path: String, payload: Dictionary) -> bool:

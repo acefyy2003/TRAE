@@ -49,3 +49,69 @@ ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
 dlg.first_bind_s1,画符讲究一笔不散、气脉相连。先缚一只毕方给我看看。,A talisman lives in one unbroken stroke. Bind a Bifang and show me.
 dlg.first_bind_s2,符成而不散，你已入门。往赤崖去吧，那里有更凶的东西。,"Your talisman holds. You have begun. Go to the Red Cliff, where fiercer things wait."
+ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
+ui.menu.subtitle,国风水墨 · 画符捕灵（垂直切片）,Ink-wash spirit taming (vertical slice)
+ui.menu.new_game,新游戏,New Game
+ui.menu.continue,继续游戏,Continue
+ui.menu.language,语言：{name},Language: {name}
+ui.menu.language_zh,中文,Chinese
+ui.menu.language_en,English,English
+ui.menu.hint,WASD/方向键移动，走进草丛遇敌；战斗中画符捕捉。,Move with WASD / arrows; step into grass to meet creatures; draw talismans to capture.
+ui.world.hint,WASD/方向键移动，走进草丛会随机遇敌,Move with WASD / arrows. Grass triggers random encounters.
+ui.world.save,存档,Save
+ui.world.saved,已存档,Saved
+ui.world.menu,主菜单,Main Menu
+ui.dex.progress,图鉴：已见 {seen} 种，已捕 {caught} 种,Dex: {seen} seen / {caught} caught
+ui.battle.command,战斗指令,Commands
+ui.battle.attack,攻击,Attack
+ui.battle.skill,技能,Skill
+ui.battle.back,返回,Back
+ui.battle.spirit_cost,灵力,SP
+ui.battle.no_status,无状态,No status
+ui.battle.no_talisman,没有符纸,No talismans
+ui.talisman.title,画符,Draw Talisman
+ui.talisman.hint,按住鼠标左键沿灰色引导线描画，松开一笔再画下一笔。,Hold the left mouse button and trace the grey guide lines. Release to end each stroke.
+ui.talisman.hint_simple,简易模式：不用描画，点“结符”直接结算。,Simple mode: skip tracing and press Finish.
+ui.talisman.info,已画 {drawn}/{expected} 笔 · 剩余 {time}s,Strokes {drawn}/{expected} · {time}s left
+ui.talisman.info_simple,简易模式：直接结符,Simple mode: press Finish
+ui.talisman.result,覆盖率 {coverage}% · 笔顺 {order}% · 符品 {quality}%,Coverage {coverage}% · Stroke order {order}% · Quality {quality}%
+ui.talisman.clear,重画,Clear
+ui.talisman.submit,结符,Finish
+ui.result.win,战斗胜利,Victory
+ui.result.captured,画符成功,Captured
+ui.result.fled,已脱离,Escaped
+ui.result.lose,战斗失败,Defeated
+ui.result.caught,成功收服 {name}。,You captured {name}.
+ui.result.sent_to_box,队伍已满，{name} 送入背包。,Party is full; {name} was sent to the box.
+ui.result.exp,获得经验 {exp}。,Gained {exp} EXP.
+ui.result.level_up,升到 Lv.{lv}！,Reached Lv.{lv}!
+ui.result.continue,继续,Continue
+weather.clear,晴,Clear
+weather.rain,雨,Rain
+weather.fog,雾,Fog
+weather.storm,暴风雨,Storm
+weather.snow,雪,Snow
+log.battle_start,{enemy}（Lv.{lv}）挡住了去路。,{enemy} (Lv.{lv}) blocks your way.
+log.turn_player,—— 轮到你行动 ——,-- Your turn --
+log.turn_enemy,—— {actor} 行动 ——,-- {actor} acts --
+log.player_attack,{actor} 挥出一击。,{actor} strikes.
+log.use_skill,{actor} 施展「{skill}」（灵力 -{cost}）。,{actor} uses {skill} (SP -{cost}).
+log.enemy_skill,{actor} 施展「{skill}」。,{actor} uses {skill}.
+log.enemy_attack,{actor} 发起攻击。,{actor} attacks.
+log.damage,{actor} 对 {target} 造成 {dmg} 点伤害。,{actor} hits {target} for {dmg}.
+log.miss,{actor} 的攻击被 {target} 躲开了。,{target} dodges {actor}'s attack.
+log.element_strong,属性克制，效果拔群！,Element advantage! It is super effective.
+log.element_weak,属性受制，效果不佳。,Element disadvantage. It is not very effective.
+log.status_added,{target} 陷入「{status}」。,{target} is afflicted by {status}.
+log.status_tick,{target} 因「{status}」损失 {dmg} 点气血。,{target} loses {dmg} HP to {status}.
+log.spirit_low,{actor} 灵力不足。,{actor} lacks spirit.
+log.no_talisman,没有可用的符纸。,No talismans available.
+log.draw_fail,笔迹散乱，符纸自燃，{target} 挣脱了。,The strokes scatter and the talisman burns; {target} breaks free.
+log.draw_quality,画符：覆盖率 {coverage}% · 笔顺 {order}% · 符品 {quality}%,Talisman: coverage {coverage}% · stroke order {order}% · quality {quality}%
+log.capture_attempt,{target} 的捕获率：{pct}%,Capture chance for {target}: {pct}%
+log.capture_success,符成！{target} 被收服了。,The talisman holds! {target} is captured.
+log.capture_fail,符纸碎裂，{target} 挣脱了。,The talisman tears; {target} breaks free.
+log.flee_success,你带着同伴退走了。,You retreat with your companion.
+log.flee_fail,没能脱身。,You fail to escape.
+log.enemy_down,{target} 倒下了。,{target} is defeated.
+log.player_down,{actor} 失去意识……,{actor} blacks out...

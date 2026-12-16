@@ -10,10 +10,12 @@
   "talisman": {
     "shape_weight": 0.8,
     "stroke_order_weight": 0.2,
-    "simple_mode_score": 0.9
+    "simple_mode_score": 0.9,
+    "quality_min": 0.5,
+    "quality_max": 1.5
   },
   "damage": {
-    "level_scale": 0.03,
+    "level_scale": 0.1,
     "random_range": [0.85, 1.0]
   },
   "growth": {
@@ -21,6 +23,8 @@
     "exp_base": 20
   },
   "element": {
-    "default_mult": 1.0
+    "default_mult": 1.0,
+    "advantage": 1.5,
+    "disadvantage": 0.75
   }
 }

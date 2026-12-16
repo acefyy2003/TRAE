@@ -6,7 +6,7 @@ config_version=5
 
 config/name="山海驯灵"
 config/description="国风水墨像素风 2D 单机抓宠游戏（山海经题材）。"
-run/main_scene="res://scenes/boot/boot.tscn"
+run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

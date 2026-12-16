@@ -1,0 +1,65 @@
+extends Control
+## 主菜单：新游戏 / 继续 / 中英切换。新游戏只初始化切片需要的最小状态。
+
+const WORLD_SCENE := "res://scenes/world/world.tscn"
+const START_SLOT := 1
+const STARTER_CREATURE := "creature.bifang"
+const STARTER_LEVEL := 5
+
+@onready var _title: Label = $Center/Panel/Margin/VBox/Title
+@onready var _subtitle: Label = $Center/Panel/Margin/VBox/Subtitle
+@onready var _new_game_button: Button = $Center/Panel/Margin/VBox/NewGame
+@onready var _continue_button: Button = $Center/Panel/Margin/VBox/Continue
+@onready var _language_button: Button = $Center/Panel/Margin/VBox/Language
+@onready var _hint: Label = $Center/Panel/Margin/VBox/Hint
+
+
+func _ready() -> void:
+	_new_game_button.pressed.connect(_on_new_game)
+	_continue_button.pressed.connect(_on_continue)
+	_language_button.pressed.connect(_on_language)
+	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_text())
+	_refresh_text()
+
+
+func _refresh_text() -> void:
+	_title.text = tr("app.title")
+	_subtitle.text = tr("ui.menu.subtitle")
+	_new_game_button.text = tr("ui.menu.new_game")
+	_continue_button.text = tr("ui.menu.continue")
+	_continue_button.disabled = not SaveManager.has_save(START_SLOT)
+	_language_button.text = tr("ui.menu.language").format({
+		"name": tr("ui.menu.language_zh") if LocaleManager.current_locale() == "zh" else tr("ui.menu.language_en"),
+	})
+	_hint.text = tr("ui.menu.hint")
+
+
+func _on_new_game() -> void:
+	GameState.reset_new_game()
+	GameState.slot = START_SLOT
+	GameState.map_id = "map.kunlun"
+	GameState.player_pos = Vector2(256.0, 256.0)
+	GameState.party.clear()
+	GameState.party.append(STARTER_CREATURE)
+	GameState.ensure_roster(STARTER_CREATURE, STARTER_LEVEL)
+	GameState.add_talisman("talisman.bind", 5)
+	GameState.add_talisman("talisman.seal", 2)
+	SaveManager.save_meta()
+	_enter_world()
+
+
+func _on_continue() -> void:
+	if not SaveManager.load_meta(START_SLOT):
+		return
+	if GameState.party.is_empty():
+		_on_new_game()
+		return
+	_enter_world()
+
+
+func _on_language() -> void:
+	LocaleManager.toggle()
+
+
+func _enter_world() -> void:
+	get_tree().change_scene_to_file(WORLD_SCENE)

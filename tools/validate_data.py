@@ -514,10 +514,10 @@ def check_save_sample(i18n_keys) -> None:
     for key in ("schema_version", "meta", "world"):
         if key not in payload:
             error(f"save.example.json: 缺少 {key}")
-    if payload.get("schema_version") != 1:
-        error("save.example.json: schema_version 当前应为 1")
+    if payload.get("schema_version") != 2:
+        error("save.example.json: schema_version 当前应为 2")
     meta = payload.get("meta", {})
-    for key in ("slot", "party", "box", "talismans", "dex", "quests", "flags"):
+    for key in ("slot", "party", "box", "talismans", "dex", "quests", "flags", "roster"):
         if key not in meta:
             error(f"save.example.json.meta: 缺少 {key}")
     world = payload.get("world", {})
@@ -624,7 +624,7 @@ def main() -> int:
         if key not in i18n:
             error(f"i18n: 数据里引用了不存在的 key {key}")
     unused = set(i18n) - used_keys
-    code_keys = {key for key in i18n if key.startswith(("app.", "ui."))}
+    code_keys = {key for key in i18n if key.startswith(("app.", "ui.", "log.", "weather."))}
     if unused - code_keys:
         warn(f"i18n: {len(unused - code_keys)} 个 key 未被数据引用（可能只用于代码）")
 

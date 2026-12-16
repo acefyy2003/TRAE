@@ -81,8 +81,10 @@
 |---|---|---|
 | `id` / `name_key` | string | `element.*` |
 | `strong` | object | 我克谁：`{"earth": 1.5}` |
-| `weak` | object | 谁克我：`{"metal": 0.5}`（作为受击方倍率） |
+| `weak` | object | 谁克我：`{"metal": 0.5}`（作为受击方倍率，当前仅展示用） |
 | `color` | string | 十六进制色，UI 与特效统一取用 |
+
+**战斗克制判定**：只读 `strong`。攻击方属性出现在防守方 `strong` 表里 → `1.5`；反之防守方克攻击方 → `balance.element.disadvantage`（`0.75`）；其余 `balance.element.default_mult`（`1.0`）。这样倍率始终由数据里的克制关系驱动，不会出现两份互相矛盾的数值。
 
 ## 4. 状态 `data/statuses/`
 
@@ -137,7 +139,9 @@
 }
 ```
 
-**画符判定（约定，实现在 `rules/`）**：玩家轨迹按 `resample_points` 重采样后与模板比形状相似度得 `shape_score`；按笔序错位程度得 `stroke_score`；两者按 `scoring` 权重加权，超过 `1 - tolerance` 视为成功。简易模式直接取 `balance.talisman.simple_mode_score`，不读笔迹。
+**画符判定（约定，实现在 `rules/talisman_scoring.gd`）**：玩家轨迹按 `resample_points` 重采样后与模板比形状相似度得 `shape_score`；按笔序错位程度得 `stroke_score`；两者按 `scoring` 权重加权得 `total`（同时作为 `quality`），覆盖率 `coverage` 单独统计，超过 `1 - tolerance` 视为成功。简易模式直接取 `balance.talisman.simple_mode_score`，不读笔迹。
+
+符品系数 = `capture_mult × element_bonus × lerp(quality_min, quality_max, quality)`，其中 `quality_min/max` 取自 `balance.talisman`。
 
 ## 6. 关卡（爬塔）`data/levels/`
 
@@ -211,10 +215,12 @@
 | 段 | 说明 |
 |---|---|
 | `capture` | 捕获公式参数：血量系数上下限、异常与天气加成、概率钳制区间 |
-| `talisman` | 画符：形状/笔顺权重、简易模式得分 |
+| `talisman` | 画符：形状/笔顺权重、简易模式得分、符品系数上下限 |
 | `damage` | 伤害：等级系数、随机浮动区间 |
 | `growth` | 经验曲线类型与基数 |
-| `element` | 属性倍率默认值 |
+| `element` | 属性倍率：默认值、克制 `advantage`、被克 `disadvantage` |
+
+捕获率 = 基础捕获率 `1 - capture.base / 255` × 血量系数（满血取 `hp_factor_min`，残血逼近 `hp_factor_max`）× 状态系数（`1 + status_bonus × 状态数`）× 符品系数，最后钳制在 `clamp_min..clamp_max`。
 
 ---
 
@@ -224,12 +230,12 @@
 
 | 文件 | 内容 | 生命周期 |
 |---|---|---|
-| `meta.json` | 局外长期状态（队伍、图鉴、符、任务、旗标）+ 世界时间 + 语言 | 长期 |
+| `meta.json` | 局外长期状态（队伍、图鉴、符、任务、旗标、队伍成长 `roster`）+ 世界时间 + 语言 | 长期 |
 | `run.json` | 局内肉鸽状态（种子、层数、遗物、修饰器） | 可中途退出续玩，通关或失败即删 |
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "locale": "zh",
   "meta": {
     "slot": 1,
@@ -243,7 +249,8 @@
     "currency": 120,
     "dex": { "creature.bifang": { "seen": true, "caught": true, "count": 2 } },
     "quests": { "quest.first_bind": "s1" },
-    "flags": { "met_hermit": true }
+    "flags": { "met_hermit": true },
+    "roster": { "creature.bifang": { "lv": 5, "exp": 12 } }
   },
   "world": { "day": 2, "minute": 812.5, "weather": "rain" },
   "run": {
@@ -261,6 +268,7 @@
 
 - 存档只存**状态**，不存静态配置；生物、技能等一律存 id。
 - 任何结构改动都要把 `schema_version` 加 1，并在 `save_manager.gd::_migrate` 里补一级迁移函数。
+- `meta.roster` 是 v2 新增：`creature_id -> {lv, exp}`，记录队伍成员的等级与经验；v1 老档迁移时补空表，读取时按默认等级起步。
 - 完整样例见 `data/samples/save.example.json`（校验器会检查它的结构）。
 
 ## 12. i18n `data/i18n/strings.csv`

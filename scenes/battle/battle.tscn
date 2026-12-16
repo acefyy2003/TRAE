@@ -1,0 +1,237 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/battle/battle_scene.gd" id="1_battle"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.11, 0.1, 0.09, 1)
+
+[node name="LogPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 312.0
+offset_bottom = 166.0
+
+[node name="Margin" type="MarginContainer" parent="LogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Log" type="RichTextLabel" parent="LogPanel/Margin"]
+layout_mode = 2
+scroll_following = true
+bbcode_enabled = false
+
+[node name="EnemyPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 328.0
+offset_top = 16.0
+offset_right = 624.0
+offset_bottom = 126.0
+
+[node name="VBox" type="VBoxContainer" parent="EnemyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="EnemyPanel/VBox"]
+layout_mode = 2
+text = "enemy"
+
+[node name="Hp" type="ProgressBar" parent="EnemyPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="Status" type="Label" parent="EnemyPanel/VBox"]
+layout_mode = 2
+text = "-"
+
+[node name="PlayerPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 176.0
+offset_right = 312.0
+offset_bottom = 344.0
+
+[node name="VBox" type="VBoxContainer" parent="PlayerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Name" type="Label" parent="PlayerPanel/VBox"]
+layout_mode = 2
+text = "player"
+
+[node name="Hp" type="ProgressBar" parent="PlayerPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="Spirit" type="ProgressBar" parent="PlayerPanel/VBox"]
+layout_mode = 2
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="Status" type="Label" parent="PlayerPanel/VBox"]
+layout_mode = 2
+text = "-"
+
+[node name="Talismans" type="Label" parent="PlayerPanel/VBox"]
+layout_mode = 2
+text = "-"
+
+[node name="CommandPanel" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 328.0
+offset_top = 136.0
+offset_right = 624.0
+offset_bottom = 344.0
+
+[node name="Margin" type="MarginContainer" parent="CommandPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="CommandPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="CommandPanel/Margin/VBox"]
+layout_mode = 2
+text = "command"
+
+[node name="Grid" type="GridContainer" parent="CommandPanel/Margin/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="AttackButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
+custom_minimum_size = Vector2(136, 40)
+layout_mode = 2
+text = "attack"
+
+[node name="SkillButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
+custom_minimum_size = Vector2(136, 40)
+layout_mode = 2
+text = "skill"
+
+[node name="CaptureButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
+custom_minimum_size = Vector2(136, 40)
+layout_mode = 2
+text = "capture"
+
+[node name="FleeButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
+custom_minimum_size = Vector2(136, 40)
+layout_mode = 2
+text = "flee"
+
+[node name="SkillPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 328.0
+offset_top = 136.0
+offset_right = 624.0
+offset_bottom = 344.0
+
+[node name="Margin" type="MarginContainer" parent="SkillPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="SkillPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="SkillPanel/Margin/VBox"]
+layout_mode = 2
+text = "skill"
+
+[node name="List" type="VBoxContainer" parent="SkillPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Back" type="Button" parent="SkillPanel/Margin/VBox"]
+layout_mode = 2
+text = "back"
+
+[node name="TalismanPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 328.0
+offset_top = 136.0
+offset_right = 624.0
+offset_bottom = 344.0
+
+[node name="Margin" type="MarginContainer" parent="TalismanPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="TalismanPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="TalismanPanel/Margin/VBox"]
+layout_mode = 2
+text = "capture"
+
+[node name="List" type="VBoxContainer" parent="TalismanPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Back" type="Button" parent="TalismanPanel/Margin/VBox"]
+layout_mode = 2
+text = "back"
+
+[node name="ResultPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 160.0
+offset_top = 100.0
+offset_right = 480.0
+offset_bottom = 268.0
+
+[node name="Margin" type="MarginContainer" parent="ResultPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="ResultPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="ResultPanel/Margin/VBox"]
+layout_mode = 2
+text = "result"
+
+[node name="Detail" type="Label" parent="ResultPanel/Margin/VBox"]
+layout_mode = 2
+autowrap_mode = 3
+text = "..."
+
+[node name="Continue" type="Button" parent="ResultPanel/Margin/VBox"]
+layout_mode = 2
+text = "continue"
