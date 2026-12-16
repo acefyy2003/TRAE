@@ -1,0 +1,14 @@
+{
+  "id": "ai.aggressive",
+  "name_key": "ai.aggressive.name",
+  "knowledge": "full",
+  "noise": 0.15,
+  "weights": {
+    "lethal": 40,
+    "damage": 30,
+    "element_advantage": 20,
+    "status": 10,
+    "self_preserve": 5,
+    "resource_save": 5
+  }
+}

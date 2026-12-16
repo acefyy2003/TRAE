@@ -1,0 +1,22 @@
+{
+  "id": "creature.bifang",
+  "name_key": "creature.bifang.name",
+  "desc_key": "creature.bifang.desc",
+  "elements": ["wood"],
+  "rarity": 2,
+  "stats": { "hp": 54, "atk": 44, "def": 40, "spd": 66, "spirit": 52 },
+  "growth": { "hp": 5.0, "atk": 3.8, "def": 3.2, "spd": 4.8, "spirit": 3.6 },
+  "skill_pool": [
+    { "id": "skill.vine_snare", "lv": 1 },
+    { "id": "skill.wind_howl", "lv": 6 }
+  ],
+  "capture": {
+    "base": 55,
+    "prefer_talisman": ["talisman.bind"],
+    "prefer_weather": ["fog"]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": ["forest", "day"],
+  "body_size": 1
+}

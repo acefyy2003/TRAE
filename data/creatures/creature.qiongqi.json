@@ -1,0 +1,24 @@
+{
+  "id": "creature.qiongqi",
+  "name_key": "creature.qiongqi.name",
+  "desc_key": "creature.qiongqi.desc",
+  "elements": ["fire"],
+  "rarity": 3,
+  "stats": { "hp": 62, "atk": 58, "def": 46, "spd": 57, "spirit": 42 },
+  "growth": { "hp": 6.2, "atk": 4.8, "def": 3.4, "spd": 3.6, "spirit": 2.8 },
+  "skill_pool": [
+    { "id": "skill.flame_breath", "lv": 1 },
+    { "id": "skill.wind_howl", "lv": 8 }
+  ],
+  "capture": {
+    "base": 32,
+    "prefer_talisman": ["talisman.bind"],
+    "prefer_weather": ["rain"]
+  },
+  "evolution": [
+    { "to": "creature.qiongqi_king", "lv": 18, "cutscene": "evo.fire_1" }
+  ],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": ["mountain", "night"],
+  "body_size": 2
+}

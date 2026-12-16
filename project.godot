@@ -1,0 +1,47 @@
+; Engine configuration file.
+; 引擎锁定版本：Godot 4.7.2（见 docs/version.md），未经确认不要升级。
+config_version=5
+
+[application]
+
+config/name="山海驯灵"
+config/description="国风水墨像素风 2D 单机抓宠游戏（山海经题材）。"
+run/main_scene="res://scenes/boot/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+EventBus="*res://autoload/event_bus.gd"
+DataRegistry="*res://autoload/data_registry.gd"
+LocaleManager="*res://autoload/locale_manager.gd"
+GameState="*res://autoload/game_state.gd"
+RunContext="*res://autoload/run_context.gd"
+WorldClock="*res://autoload/world_clock.gd"
+SaveManager="*res://autoload/save_manager.gd"
+AudioManager="*res://autoload/audio_manager.gd"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+
+[gui]
+
+theme/custom_font="res://assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/i18n/strings.zh.translation", "res://data/i18n/strings.en.translation")
+locale/fallback="zh"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true

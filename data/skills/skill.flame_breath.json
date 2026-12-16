@@ -1,0 +1,16 @@
+{
+  "id": "skill.flame_breath",
+  "name_key": "skill.flame_breath.name",
+  "desc_key": "skill.flame_breath.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 45,
+  "accuracy": 95,
+  "cost": { "spirit": 4 },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    { "type": "status", "id": "status.burn", "chance": 25, "turns": 2 }
+  ],
+  "fx": "fx.flame_breath"
+}

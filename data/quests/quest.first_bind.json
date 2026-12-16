@@ -1,0 +1,24 @@
+{
+  "id": "quest.first_bind",
+  "name_key": "quest.first_bind.name",
+  "desc_key": "quest.first_bind.desc",
+  "giver": "npc.hermit",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objective": { "type": "capture", "creature": "creature.bifang", "count": 1 },
+      "dialogue_key": "dlg.first_bind_s1",
+      "next": "s2"
+    },
+    {
+      "id": "s2",
+      "objective": { "type": "talk", "npc": "npc.hermit" },
+      "dialogue_key": "dlg.first_bind_s2",
+      "next": ""
+    }
+  ],
+  "rewards": [
+    { "type": "talisman", "id": "talisman.bind", "n": 3 }
+  ]
+}

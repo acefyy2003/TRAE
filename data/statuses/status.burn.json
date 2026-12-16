@@ -1,0 +1,11 @@
+{
+  "id": "status.burn",
+  "name_key": "status.burn.name",
+  "stack_max": 3,
+  "tick": "turn_end",
+  "modifiers": [
+    { "stat": "hp", "mode": "percent", "value": -6 }
+  ],
+  "dispel": ["cleanse"],
+  "element": "fire"
+}

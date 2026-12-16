@@ -1,0 +1,19 @@
+{
+  "id": "level.floor_01",
+  "name_key": "level.floor_01.name",
+  "floor": 1,
+  "map": "map.kunlun",
+  "encounter": "enc.kunlun_outer",
+  "waves": [
+    { "creature": "creature.bifang", "level": 3, "count": 2 }
+  ],
+  "boss": "",
+  "reward_pool": [
+    { "type": "talisman", "id": "talisman.bind", "weight": 70 },
+    { "type": "talisman", "id": "talisman.seal", "weight": 30 }
+  ],
+  "modifiers": [],
+  "next": ["level.floor_02"],
+  "weather_pool": { "clear": 70, "rain": 30 },
+  "time_range": [360, 1260]
+}

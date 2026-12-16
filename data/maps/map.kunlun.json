@@ -1,0 +1,16 @@
+{
+  "id": "map.kunlun",
+  "name_key": "map.kunlun.name",
+  "chunk_size": 512,
+  "bounds": [0, 0, 2048, 2048],
+  "chunks": [
+    "res://scenes/world/kunlun/chunk_0_0.tscn",
+    "res://scenes/world/kunlun/chunk_1_0.tscn"
+  ],
+  "player_spawn": [256, 256],
+  "encounter_table": "enc.kunlun_outer",
+  "weather_table": { "clear": 60, "rain": 30, "fog": 10 },
+  "day_length_sec": 1200,
+  "music": "",
+  "quest_hooks": ["quest.first_bind"]
+}

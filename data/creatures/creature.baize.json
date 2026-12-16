@@ -1,0 +1,22 @@
+{
+  "id": "creature.baize",
+  "name_key": "creature.baize.name",
+  "desc_key": "creature.baize.desc",
+  "elements": ["earth"],
+  "rarity": 3,
+  "stats": { "hp": 78, "atk": 40, "def": 62, "spd": 38, "spirit": 70 },
+  "growth": { "hp": 7.2, "atk": 3.0, "def": 5.2, "spd": 2.6, "spirit": 4.6 },
+  "skill_pool": [
+    { "id": "skill.stone_shell", "lv": 1 },
+    { "id": "skill.vine_snare", "lv": 10 }
+  ],
+  "capture": {
+    "base": 28,
+    "prefer_talisman": ["talisman.seal"],
+    "prefer_weather": ["clear"]
+  },
+  "evolution": [],
+  "ai_profile": "ai.tactician",
+  "spawn_tags": ["plain", "day"],
+  "body_size": 2
+}

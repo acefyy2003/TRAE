@@ -1,0 +1,13 @@
+{
+  "id": "talisman.seal",
+  "name_key": "talisman.seal.name",
+  "desc_key": "talisman.seal.desc",
+  "grade": 3,
+  "pattern": "pattern.seal_01",
+  "capture_mult": 1.5,
+  "element_bonus": { "fire": 1.2, "metal": 1.2 },
+  "consume": true,
+  "on_fail": { "aggro": 35 },
+  "scoring": { "shape": 0.75, "stroke_order": 0.25 },
+  "allow_simple_mode": true
+}

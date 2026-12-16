@@ -1,0 +1,14 @@
+{
+  "id": "ai.tactician",
+  "name_key": "ai.tactician.name",
+  "knowledge": "partial",
+  "noise": 0.05,
+  "weights": {
+    "lethal": 35,
+    "damage": 25,
+    "element_advantage": 25,
+    "status": 20,
+    "self_preserve": 20,
+    "resource_save": 15
+  }
+}

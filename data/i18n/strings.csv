@@ -1,0 +1,51 @@
+keys,zh,en
+app.title,山海驯灵,Shanhai Taming
+ui.common.confirm,确定,Confirm
+ui.common.cancel,取消,Cancel
+ui.common.back,返回,Back
+ui.common.close,关闭,Close
+ui.hud.time,时辰,Time
+ui.hud.weather,天象,Weather
+ui.battle.capture,画符,Draw Talisman
+ui.battle.flee,遁走,Flee
+ui.talisman.simple_mode,简易画符,Simple Trace
+creature.qiongqi.name,穷奇,Qiongqi
+creature.qiongqi.desc,昆仑北麓的凶兽，专食忠信之人，性烈如火。,A fierce beast of Kunlun's northern slope that feeds on the loyal and burns with rage.
+creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
+creature.qiongqi_king.desc,穷奇成年后的模样，翼生赤焰，一声长嗥可裂山石。,The grown form of Qiongqi, its wings wreathed in flame and its howl able to split rock.
+creature.bifang.name,毕方,Bifang
+creature.bifang.desc,一足赤纹的灾火之鸟，所至之处常伴野火。,A one-legged bird of ill omen whose passing leaves wildfire behind.
+creature.baize.name,白泽,Baize
+creature.baize.desc,通晓万物之名，性情沉稳，善以土石自护。,Knows the names of all things, steady in temper and shielded by earth.
+element.metal.name,金,Metal
+element.wood.name,木,Wood
+element.earth.name,土,Earth
+element.water.name,水,Water
+element.fire.name,火,Fire
+skill.flame_breath.name,焚风吐息,Blazing Breath
+skill.flame_breath.desc,喷出灼热气息，有概率使目标灼烧。,Exhales searing breath with a chance to burn the target.
+skill.vine_snare.name,缠藤,Vine Snare
+skill.vine_snare.desc,以灵藤束缚目标，降低其速度。,Binds the target with spirit vines and slows it.
+skill.stone_shell.name,磐石护体,Stone Shell
+skill.stone_shell.desc,聚土成甲，短时间大幅提升防御。,Gathers earth into armor and greatly raises defense for a time.
+skill.wind_howl.name,木魅长啸,Woodland Howl
+skill.wind_howl.desc,以灵木啸声冲击全体敌人。,A howl of living wood that strikes all enemies.
+status.burn.name,灼烧,Burn
+status.entangle.name,缠绕,Entangled
+status.shield.name,护体,Shielded
+talisman.bind.name,缚灵符,Binding Talisman
+talisman.bind.desc,最低阶的缚灵符，画符成功可拘住寻常灵兽。,The humblest binding talisman; a well-drawn one can hold common spirits.
+talisman.seal.name,镇灵符,Sealing Talisman
+talisman.seal.desc,以四方镇印为图，威力更强，失败则触怒灵兽。,A stronger talisman drawn as the four-cornered seal; failure angers the spirit.
+pattern.bind_01.name,缚字纹,Binding Sigil
+pattern.seal_01.name,镇字纹,Sealing Sigil
+level.floor_01.name,昆仑·山麓,Kunlun Foothills
+level.floor_02.name,昆仑·赤崖,Kunlun Red Cliff
+map.kunlun.name,昆仑,Kunlun
+enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
+quest.first_bind.name,初缚,A First Binding
+quest.first_bind.desc,隐者要你亲手画符拘住一只毕方。,The hermit asks you to bind a Bifang with your own hand-drawn talisman.
+ai.aggressive.name,凶悍,Ferocious
+ai.tactician.name,善谋,Cunning
+dlg.first_bind_s1,画符讲究一笔不散、气脉相连。先缚一只毕方给我看看。,A talisman lives in one unbroken stroke. Bind a Bifang and show me.
+dlg.first_bind_s2,符成而不散，你已入门。往赤崖去吧，那里有更凶的东西。,"Your talisman holds. You have begun. Go to the Red Cliff, where fiercer things wait."

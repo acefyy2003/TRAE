@@ -1,0 +1,26 @@
+{
+  "id": "enc.kunlun_outer",
+  "name_key": "enc.kunlun_outer.name",
+  "zones": [
+    {
+      "id": "z1_forest",
+      "creatures": [
+        { "id": "creature.bifang", "w": 60 },
+        { "id": "creature.baize", "w": 40 }
+      ],
+      "level": [3, 6],
+      "time": ["dawn", "day", "dusk"],
+      "weather": ["clear", "fog"]
+    },
+    {
+      "id": "z2_ridge",
+      "creatures": [
+        { "id": "creature.qiongqi", "w": 80 },
+        { "id": "creature.bifang", "w": 20 }
+      ],
+      "level": [5, 9],
+      "time": ["dusk", "night"],
+      "weather": ["rain", "fog"]
+    }
+  ]
+}
