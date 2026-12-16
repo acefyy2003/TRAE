@@ -1087,6 +1087,7 @@ ui.world.hint,WASD/方向键移动 · E 交谈/传送 · J 任务日志 · 草�
 ui.world.save,存档,Save
 ui.world.saved,已存档,Saved
 ui.world.menu,主菜单,Main Menu
+ui.creature.form_locked,未解锁 · 满级后显露完整形态,Locked - reach max level to reveal the true form
 ui.dex.progress,图鉴：已见 {seen} 种，已捕 {caught} 种,Dex: {seen} seen / {caught} caught
 ui.battle.command,战斗指令,Commands
 ui.battle.attack,攻击,Attack

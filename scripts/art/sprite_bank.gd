@@ -130,17 +130,29 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 	return frames
 
 
-## 灵兽：2 帧待机立绘。
-static func creature_frames(species_id: String) -> SpriteFrames:
-	if _creature_frames.has(species_id):
-		return _creature_frames[species_id]
-	var files: Array = manifest().get("creature", {}).get(species_id, [])
+## 灵兽：2 帧待机立绘。1.12 起按形态取图：
+## form="full" 走 manifest 的 creature（人形完整形态），form="q" 走 creature_q（Q 版幼体）。
+## 缺 Q 版贴图时回落到完整形态，老存档与老资源都不会白屏。
+static func creature_frames(species_id: String, form: String = "full") -> SpriteFrames:
+	var key: String = "%s|%s" % [species_id, form]
+	if _creature_frames.has(key):
+		return _creature_frames[key]
+	var table: Dictionary = manifest()
+	var files: Array = table.get("creature_q" if form == "q" else "creature", {}) \
+		.get(species_id, [])
+	if files.is_empty() and form == "q":
+		files = table.get("creature", {}).get(species_id, [])
 	var data: Dictionary = {}
 	if not files.is_empty():
 		data = {"idle": files}
 	var frames: SpriteFrames = _build_frames(data) if not data.is_empty() else null
-	_creature_frames[species_id] = frames
+	_creature_frames[key] = frames
 	return frames
+
+
+## 1.12：按等级取形态的便捷入口（世界明雷只传 0，永远 Q 版）。
+static func creature_frames_for(species_id: String, level: int) -> SpriteFrames:
+	return creature_frames(species_id, CreatureForms.form_for(species_id, level))
 
 
 ## 道具：返回 {texture, anchor, size}（1x 世界像素），缺图返回空字典。
