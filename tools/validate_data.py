@@ -39,6 +39,9 @@ KINDS = {
     "weather": "weather",
     "time": "time",
     "passive": "passives",
+    "boss_phase": "bosses",
+    "evolution_cutscene": "cutscenes",
+    "npc": "npcs",
 }
 
 ## id 前缀约定：人类可读优先，不强制等同种类名。
@@ -63,6 +66,9 @@ ID_PREFIXES = {
     "weather": "weather.",
     "time": "time.",
     "passive": "passive.",
+    "boss_phase": "boss_phase.",
+    "evolution_cutscene": "cutscene.",
+    "npc": "npc.",
 }
 
 PHASES = {"dawn", "day", "dusk", "night"}
@@ -83,6 +89,9 @@ FORCE_TARGETS = {"", "self", "random_enemy", "random_ally", "lowest_hp_ally"}
 PASSIVE_TRIGGERS = {"battle_start", "turn_start", "turn_end", "on_hit", "on_faint", "on_capture"}
 REWARD_TYPES = {"talisman", "item", "currency", "exp", "sigil", "unlock", "flag"}
 REWARD_SCOPES = {"party", "all", "instance"}
+PHASE_ENTRY_TYPES = {"hp_ratio_below", "hp_ratio_above", "turn_reached", "always"}
+CUTSCENE_STEPS = {"fade", "sprite_swap", "text", "shake", "flash", "sfx", "bgm", "wait", "hold"}
+NPC_ROLES = {"quest_giver", "merchant", "wanderer", "boss_gate", "dex_keeper"}
 ACTION_TYPES = {
     "start_quest",
     "set_flag",
@@ -169,7 +178,7 @@ def check_elements(table: dict[str, dict], elements: dict[str, dict]) -> None:
         need(entry, "color", str, ctx)
 
 
-def check_creatures(table, elements, skills, talismans, ai_profiles, passives) -> None:
+def check_creatures(table, elements, skills, talismans, ai_profiles, passives, cutscenes) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
@@ -223,6 +232,12 @@ def check_creatures(table, elements, skills, talismans, ai_profiles, passives) -
                 error(f"{ctx}.evolution: 不存在的进化目标 {step.get('to')}")
             if not isinstance(step.get("lv"), int):
                 error(f"{ctx}.evolution: lv 必须是整数")
+            cutscene_id = step.get("cutscene", "")
+            if cutscene_id:
+                if cutscenes and cutscene_id not in cutscenes:
+                    error(f"{ctx}.evolution: 不存在的进化演出 {cutscene_id}")
+                elif not cutscenes:
+                    warn(f"{ctx}.evolution: 进化演出 {cutscene_id} 尚未定义")
         if entry.get("ai_profile") not in ai_profiles:
             error(f"{ctx}.ai_profile: 不存在的 AI 配置 {entry.get('ai_profile')}")
 
@@ -969,6 +984,146 @@ def check_dialogues(table, quests, talismans, maps, i18n_keys) -> None:
                     check_action(action, quests, talismans, maps, i18n_keys, f"{node_ctx}.choices[{index}].action")
 
 
+
+def check_boss_phases(table, creatures, skills, i18n_keys) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        if entry.get("boss") not in creatures:
+            error(f"{ctx}.boss: 不存在的生物 {entry.get('boss')}")
+        phases = need(entry, "phases", list, ctx) or []
+        if len(phases) < 1:
+            error(f"{ctx}.phases: 至少一个阶段")
+        seen_indices: set[int] = set()
+        for position, phase in enumerate(phases):
+            phase_ctx = f"{ctx}.phases[{position}]"
+            if not isinstance(phase, dict):
+                error(f"{phase_ctx}: 必须是对象")
+                continue
+            index = need(phase, "index", int, phase_ctx)
+            if index is not None:
+                if index < 1:
+                    error(f"{phase_ctx}.index: 必须 >= 1")
+                if index in seen_indices:
+                    error(f"{phase_ctx}.index: 阶段号重复 {index}")
+                seen_indices.add(index)
+            entry_when = need(phase, "enter_when", dict, phase_ctx)
+            if entry_when:
+                entry_type = entry_when.get("type")
+                if entry_type not in PHASE_ENTRY_TYPES:
+                    error(f"{phase_ctx}.enter_when.type: 应为 {sorted(PHASE_ENTRY_TYPES)}")
+                value = entry_when.get("value", 0)
+                if entry_type == "hp_ratio_below" and not (isinstance(value, (int, float)) and 0 < value <= 1):
+                    error(f"{phase_ctx}.enter_when.value: 血量比例应为 (0, 1]")
+                if entry_type == "turn_reached" and not (isinstance(value, int) and value >= 1):
+                    error(f"{phase_ctx}.enter_when.value: 回合数应为 >=1 的整数")
+            axis = need(phase, "skill_axis", list, phase_ctx) or []
+            for step in axis:
+                if not isinstance(step, dict):
+                    error(f"{phase_ctx}.skill_axis: 每项必须是对象")
+                    continue
+                turn = step.get("turn")
+                if not isinstance(turn, int) or turn < 1:
+                    error(f"{phase_ctx}.skill_axis.turn: 应为 >=1 的整数")
+                if step.get("skill") not in skills:
+                    error(f"{phase_ctx}.skill_axis.skill: 不存在的技能 {step.get('skill')}")
+            pool = opt(phase, "skill_pool", list, [])
+            for option in pool:
+                if not isinstance(option, dict):
+                    error(f"{phase_ctx}.skill_pool: 每项必须是对象")
+                    continue
+                if option.get("id") not in skills:
+                    error(f"{phase_ctx}.skill_pool: 不存在的技能 {option.get('id')}")
+                weight = option.get("weight")
+                if not isinstance(weight, (int, float)) or weight <= 0:
+                    error(f"{phase_ctx}.skill_pool.weight: 必须大于 0")
+            if not axis and not pool:
+                error(f"{phase_ctx}: skill_axis 与 skill_pool 至少要有一个")
+            text_key = phase.get("text_key", "")
+            if text_key and text_key not in i18n_keys:
+                error(f"{phase_ctx}.text_key: i18n 中不存在 {text_key}")
+            transition = opt(phase, "transition", dict, {})
+            if transition:
+                target = transition.get("to")
+                if not isinstance(target, int):
+                    error(f"{phase_ctx}.transition.to: 必须是阶段号")
+                elif target not in {p.get("index") for p in phases if isinstance(p, dict)}:
+                    error(f"{phase_ctx}.transition.to: 不存在的阶段 {target}")
+                if transition.get("on") not in PHASE_ENTRY_TYPES:
+                    error(f"{phase_ctx}.transition.on: 应为 {sorted(PHASE_ENTRY_TYPES)}")
+
+
+def check_cutscenes(table, creatures, i18n_keys) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        if entry.get("from") not in creatures:
+            error(f"{ctx}.from: 不存在的生物 {entry.get('from')}")
+        if entry.get("to") not in creatures:
+            error(f"{ctx}.to: 不存在的生物 {entry.get('to')}")
+        timeline = need(entry, "timeline", list, ctx) or []
+        if not timeline:
+            error(f"{ctx}.timeline: 至少一个步骤")
+        total = need(entry, "total_duration", (int, float), ctx)
+        if total is not None and total <= 0:
+            error(f"{ctx}.total_duration: 必须大于 0")
+        last_at: float = -1.0
+        for position, step in enumerate(timeline):
+            step_ctx = f"{ctx}.timeline[{position}]"
+            if not isinstance(step, dict):
+                error(f"{step_ctx}: 必须是对象")
+                continue
+            at = need(step, "at", (int, float), step_ctx)
+            if at is not None:
+                if at < 0:
+                    error(f"{step_ctx}.at: 不能为负")
+                if at < last_at:
+                    error(f"{step_ctx}.at: 时间轴必须递增（{at} < {last_at}）")
+                last_at = at
+                if isinstance(total, (int, float)) and at > total:
+                    error(f"{step_ctx}.at: 超过 total_duration {total}")
+            step_type = step.get("type")
+            if step_type not in CUTSCENE_STEPS:
+                error(f"{step_ctx}.type: 应为 {sorted(CUTSCENE_STEPS)}")
+            if step_type == "text" and step.get("text_key") not in i18n_keys:
+                error(f"{step_ctx}.text_key: i18n 中不存在 {step.get('text_key')}")
+            if step_type in {"fade", "wait", "hold", "shake", "flash"}:
+                duration = step.get("duration")
+                if not isinstance(duration, (int, float)) or duration < 0:
+                    error(f"{step_ctx}.duration: 必须是非负数字")
+        if not isinstance(entry.get("skippable", True), bool):
+            error(f"{ctx}.skippable: 必须是布尔值")
+
+
+def check_npcs(table, maps, dialogues, quests) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        if entry.get("role") not in NPC_ROLES:
+            error(f"{ctx}.role: 应为 {sorted(NPC_ROLES)}")
+        need(entry, "zone", str, ctx)
+        placements = need(entry, "placements", list, ctx) or []
+        if not placements:
+            error(f"{ctx}.placements: 至少一个放置点")
+        for position, placement in enumerate(placements):
+            place_ctx = f"{ctx}.placements[{position}]"
+            if not isinstance(placement, dict):
+                error(f"{place_ctx}: 必须是对象")
+                continue
+            if placement.get("map") not in maps:
+                error(f"{place_ctx}.map: 不存在的地图 {placement.get('map')}")
+            coords = placement.get("pos", [])
+            if len(coords) != 2 or not all(isinstance(v, (int, float)) for v in coords):
+                error(f"{place_ctx}.pos: 应为 [x, y]")
+            if not isinstance(placement.get("facing", "down"), str):
+                error(f"{place_ctx}.facing: 必须是字符串")
+        dialogue_id = entry.get("dialogue", "")
+        if dialogue_id and dialogue_id not in dialogues:
+            error(f"{ctx}.dialogue: 不存在的对话 {dialogue_id}")
+        for quest_id in opt(entry, "quest_hooks", list, []):
+            if quest_id not in quests:
+                error(f"{ctx}.quest_hooks: 不存在的任务 {quest_id}")
+
 def check_weathers(table) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
@@ -1171,6 +1326,7 @@ def main() -> int:
         tables["talisman"],
         tables["ai_profile"],
         tables["passive"],
+        tables["evolution_cutscene"],
     )
     check_skills(tables["skill"], tables["element"], tables["status"])
     check_statuses(tables["status"], tables["element"])
@@ -1217,6 +1373,12 @@ def main() -> int:
         tables["sigil"],
         tables["talisman"],
     )
+    for empty_kind in ("boss_phase", "evolution_cutscene", "npc"):
+        if not tables[empty_kind]:
+            warn(f"{empty_kind}: 内容尚未填充（schema 与校验已就绪）")
+    check_boss_phases(tables["boss_phase"], tables["creature"], tables["skill"], i18n)
+    check_cutscenes(tables["evolution_cutscene"], tables["creature"], i18n)
+    check_npcs(tables["npc"], tables["map"], tables["dialogue"], tables["quest"])
     check_weathers(tables["weather"])
     check_time_tables(tables["time"])
     check_balance()

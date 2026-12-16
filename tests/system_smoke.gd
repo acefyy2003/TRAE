@@ -160,6 +160,45 @@ func _check_weather_time() -> void:
 	_check("weather.encounter_mult", is_equal_approx(WorldClock.encounter_multiplier(), 0.9), str(WorldClock.encounter_multiplier()))
 
 
+func _check_v3_1_fields() -> void:
+	# 状态 / 被动 flags
+	var entangle: Dictionary = DataRegistry.get_status("status.entangle")
+	var entangle_flags: Dictionary = entangle.get("flags", {})
+	_check("flags.status_skip_turn", bool(entangle_flags.get("skip_turn", false)) == true, str(entangle_flags))
+	var stone_ward: Dictionary = DataRegistry.get_passive("passive.stone_ward")
+	var ward_flags: Dictionary = stone_ward.get("flags", {})
+	var ward_reflect: Dictionary = ward_flags.get("reflect", {})
+	_check("flags.passive_reflect", is_equal_approx(float(ward_reflect.get("ratio", 0)), 0.2), str(ward_reflect))
+	var rage: Dictionary = DataRegistry.get_passive("passive.berserk_rage")
+	_check("flags.passive_force_target", str(rage.get("flags", {}).get("force_target", "")) == "random_enemy")
+
+	# 命中 / 暴击 / 抗性
+	var flame: Dictionary = DataRegistry.get_skill("skill.flame_breath")
+	var crit: Dictionary = flame.get("crit", {})
+	_check("combat.skill_crit", int(crit.get("chance", 0)) == 8 and is_equal_approx(float(crit.get("mult", 0)), 1.6), str(crit))
+	var baize: Dictionary = DataRegistry.get_creature("creature.baize")
+	var resist: Dictionary = baize.get("defense", {}).get("resist", {})
+	_check("combat.creature_resist", is_equal_approx(float(resist.get("physical", 0)), 0.15), str(resist))
+	var combat_rules: Dictionary = DataRegistry.balance_section("combat")
+	_check("combat.balance", combat_rules.has("crit_mult_default") and combat_rules.has("resist_cap"))
+
+	# 任务奖励：exp / unlock
+	var target: String = GameState.party[0]
+	var exp_before: int = int(GameState.instance(target).get("level", 1)) * 10000 + int(GameState.instance(target).get("exp", 0))
+	QuestManager._apply_reward({"type": "exp", "id": "", "n": 120, "scope": "party"})
+	var exp_after: int = int(GameState.instance(target).get("level", 1)) * 10000 + int(GameState.instance(target).get("exp", 0))
+	_check("reward.exp", exp_after > exp_before)
+	QuestManager._apply_reward({"type": "unlock", "id": "unlock.weather_forecast", "n": 1})
+	_check("reward.unlock", bool(GameState.flags.get("unlocks", {}).get("unlock.weather_forecast", false)))
+
+	# 对话节点动作
+	var currency_before: int = GameState.currency
+	var started: Dictionary = DialogueRunner.start("dialogue.dex_baize")
+	_check("dialogue.node_actions", bool(started.get("ok", false)) and GameState.currency == currency_before + 20, str(GameState.currency - currency_before))
+	_check("dialogue.node_flag", bool(GameState.flags.get("dex_baize_reported", false)))
+	DialogueRunner.end()
+
+
 func _check_save_round_trip() -> void:
 	GameState.slot = 77
 	GameState.map_id = "map.kunlun"

@@ -26,6 +26,9 @@ const COLLECTIONS := {
 	"weather": "weather",
 	"time": "time",
 	"passive": "passives",
+	"boss_phase": "bosses",
+	"evolution_cutscene": "cutscenes",
+	"npc": "npcs",
 }
 
 ## id 前缀约定（与校验器保持一致）。
@@ -50,6 +53,9 @@ const ID_PREFIXES := {
 	"weather": "weather.",
 	"time": "time.",
 	"passive": "passive.",
+	"boss_phase": "boss_phase.",
+	"evolution_cutscene": "cutscene.",
+	"npc": "npc.",
 }
 
 var _tables: Dictionary = {}
@@ -236,6 +242,18 @@ func get_time_table(id: String) -> Dictionary:
 
 func get_passive(id: String) -> Dictionary:
 	return get_entry("passive", id)
+
+
+func get_boss_phase(id: String) -> Dictionary:
+	return get_entry("boss_phase", id)
+
+
+func get_cutscene(id: String) -> Dictionary:
+	return get_entry("evolution_cutscene", id)
+
+
+func get_npc(id: String) -> Dictionary:
+	return get_entry("npc", id)
 
 
 ## 按 id 前缀猜种类，供奖励池等“混合类型 id”使用。
