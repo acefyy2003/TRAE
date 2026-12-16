@@ -18,10 +18,11 @@ const INK_END := 0.9
 const ZOOM_AMOUNT := 0.15
 
 ## 草丛抖动幅度（像素）与次数。
-const SWAY_AMPLITUDE := 3.0
+## 1.6：世界坐标 ×2，抖动与跳跃幅度同步。
+const SWAY_AMPLITUDE := 6.0
 const SWAY_TIMES := 3.0
 ## 灵兽起跳高度（像素）。
-const JUMP_HEIGHT := 14.0
+const JUMP_HEIGHT := 28.0
 
 var _running: bool = false
 var _elapsed: float = 0.0
@@ -200,14 +201,14 @@ func _draw() -> void:
 		if local <= 0.0:
 			continue
 		var fade: float = 1.0 - local
-		var radius: float = 6.0 + 44.0 * local
-		draw_arc(_origin, radius, 0.0, TAU, 24,
-			Color(InkPalette.INK.r, InkPalette.INK.g, InkPalette.INK.b, fade * 0.78), 2.4)
+		var radius: float = 12.0 + 88.0 * local
+		draw_arc(_origin, radius, 0.0, TAU, 32,
+			Color(InkPalette.INK.r, InkPalette.INK.g, InkPalette.INK.b, fade * 0.78), 3.0)
 	# 落地后的墨点飞溅。
 	if progress > 0.25:
 		for index: int in 6:
 			var angle: float = TAU * float(index) / 6.0 + 0.4
-			var distance: float = 8.0 + 26.0 * progress
+			var distance: float = 16.0 + 52.0 * progress
 			draw_circle(_origin + Vector2(cos(angle), sin(angle) * 0.6) * distance,
-				1.2 + 1.2 * (1.0 - progress),
+				2.4 + 2.4 * (1.0 - progress),
 				InkPalette.ink_alpha(0.45 * (1.0 - progress)))

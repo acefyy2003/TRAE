@@ -28,10 +28,10 @@ const WATER_RECT := [150, 760, 200, 150]
 ## 这些区域的水面是熔浆（丹穴），只影响配色。
 const HAZARD_REGIONS := ["danxue"]
 
-## 碰撞体厚度：崖壁用薄墙，水面用整块多边形。
-const WALL_THICKNESS := 6.0
-## 南侧挡土墙的立面高度（1.4 视野拉近后收一半，避免压满屏）。
-const FACE_HEIGHT := 16
+## 碰撞体厚度：崖壁用薄墙，水面用整块多边形。1.6：世界坐标 ×2，厚度同步。
+const WALL_THICKNESS := 12.0
+## 南侧挡土墙的立面高度。
+const FACE_HEIGHT := 32
 ## 水面椭圆的分段数。
 const WATER_STEPS := 28
 
@@ -68,24 +68,25 @@ func setup(region_id: String, zone_size: Vector2) -> void:
 ## 区域对应的整组高台偏移，未知区域不偏移。
 func _region_shift(region_id: String) -> Vector2:
 	var raw: Array = REGION_SHIFTS.get(region_id.trim_prefix("zone."), [0, 0])
-	return Vector2(float(raw[0]), float(raw[1]))
+	return WorldScale.v(Vector2(float(raw[0]), float(raw[1])))
 
 
 func _clamp_position(point: Vector2, zone_size: Vector2) -> Vector2:
 	return Vector2(
-		clampf(point.x, 24.0, maxf(zone_size.x - 24.0, 24.0)),
-		clampf(point.y, 24.0, maxf(zone_size.y - 24.0, 24.0)),
+		clampf(point.x, 48.0, maxf(zone_size.x - 48.0, 48.0)),
+		clampf(point.y, 48.0, maxf(zone_size.y - 48.0, 48.0)),
 	)
 
 
 func _rect_from(raw: Array, zone_size: Vector2) -> Rect2:
 	if raw.size() < 4:
 		return Rect2()
-	var rect: Rect2 = Rect2(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]))
-	var max_x: float = maxf(zone_size.x - 24.0, 1.0)
-	var max_y: float = maxf(zone_size.y - 24.0, 1.0)
-	rect.position.x = clampf(rect.position.x, 24.0, max_x)
-	rect.position.y = clampf(rect.position.y, 24.0, max_y)
+	# 布局表是 1× 设计坐标，运行时整体放大到世界坐标。
+	var rect: Rect2 = WorldScale.r(Rect2(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3])))
+	var max_x: float = maxf(zone_size.x - 48.0, 1.0)
+	var max_y: float = maxf(zone_size.y - 48.0, 1.0)
+	rect.position.x = clampf(rect.position.x, 48.0, max_x)
+	rect.position.y = clampf(rect.position.y, 48.0, max_y)
 	return rect
 
 
@@ -122,9 +123,9 @@ func water_rect() -> Rect2:
 func blocked_rects() -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	if _water.size.x > 0.0:
-		result.append(Rect2(to_global(_water.position), _water.size).grow(10.0))
+		result.append(Rect2(to_global(_water.position), _water.size).grow(20.0))
 	for ramp: Rect2 in _ramps:
-		result.append(Rect2(to_global(ramp.position), ramp.size).grow(8.0))
+		result.append(Rect2(to_global(ramp.position), ramp.size).grow(16.0))
 	return result
 
 
@@ -136,8 +137,8 @@ func walk_corridors() -> Array[Rect2]:
 		var ramp: Rect2 = _ramps[index]
 		if ramp.size.x <= 0.0:
 			continue
-		result.append(Rect2(to_global(Vector2(ramp.position.x - 20.0, plateau.position.y)),
-			Vector2(ramp.size.x + 40.0, plateau.size.y + ramp.size.y)))
+		result.append(Rect2(to_global(Vector2(ramp.position.x - 40.0, plateau.position.y)),
+			Vector2(ramp.size.x + 80.0, plateau.size.y + ramp.size.y)))
 	return result
 
 
@@ -277,14 +278,14 @@ func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 		for row: int in 2:
 			var y: float = plate.end.y + face_height * float(row + 1) / 3.0
 			draw_line(Vector2(span.x, y), Vector2(span.y, y), InkPalette.ink_alpha(0.22), 1.2)
-		var blocks: int = int((span.y - span.x) / 22.0)
+		var blocks: int = int((span.y - span.x) / 44.0)
 		for index: int in blocks:
-			var x: float = span.x + 11.0 + float(index) * 22.0
+			var x: float = span.x + 22.0 + float(index) * 44.0
 			var y: float = plate.end.y + face_height * (0.5 if index % 2 == 0 else 0.05)
 			draw_line(Vector2(x, y), Vector2(x, y + face_height / 3.0),
 				InkPalette.ink_alpha(0.16), 1.0)
-		for index: int in int((span.y - span.x) / 9.0):
-			var x: float = span.x + 4.0 + float(index) * 9.0
+		for index: int in int((span.y - span.x) / 18.0):
+			var x: float = span.x + 8.0 + float(index) * 18.0
 			draw_line(Vector2(x, plate.end.y + 3.0),
 				Vector2(x + rng.randf_range(-1.5, 1.5), plate.end.y + face_height - 2.0),
 				InkPalette.ink_alpha(rng.randf_range(0.06, 0.14)), 1.0)
@@ -293,8 +294,8 @@ func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 			InkPalette.ink_alpha(0.2))
 	# 台面：石铺地，横缝 + 错缝竖缝，读到“砌起来的平台”。
 	draw_rect(plate, top_color)
-	var row_h: float = 8.0
-	var col_w: float = 24.0
+	var row_h: float = 16.0
+	var col_w: float = 48.0
 	var paving_rows: int = int(plate.size.y / row_h)
 	for row: int in paving_rows:
 		# 隔行留白，避免整块台面被网格铺满，读起来像石板而不是瓷砖。
@@ -337,7 +338,7 @@ func _draw_ramp(ramp: Rect2, accent: Color) -> void:
 	for index: int in steps:
 		var t: float = float(index) / float(steps)
 		var y: float = ramp.position.y + ramp.size.y * t
-		var inset: float = 5.0 * t
+		var inset: float = 10.0 * t
 		var tread: Rect2 = Rect2(ramp.position.x + inset, y,
 			ramp.size.x - inset * 2.0, ramp.size.y / float(steps) * 0.55)
 		draw_rect(tread, Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b,

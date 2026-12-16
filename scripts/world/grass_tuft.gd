@@ -6,7 +6,8 @@ extends Node2D
 
 ## 碰撞/遇敌判定用的贴地矩形（相对原点），比草叶视觉范围小一点，
 ## 玩家脚底真正踩到草丛里才算数。
-const FOOT_SIZE := Vector2(16.0, 12.0)
+## 1.6：世界坐标 ×2，草丛判定框同步放大。
+const FOOT_SIZE := Vector2(32.0, 24.0)
 
 var region: String = "qingqiu"
 ## 程序化绘制的随机种子，保证同一株草每次重绘一致。
@@ -37,24 +38,24 @@ func _draw() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value + 4603
 	# 贴地墨影：让草丛“压”在地面上，而不是浮着。
-	draw_colored_polygon(_ellipse(Vector2(0.0, 0.0), Vector2(7.0, 2.6), 14),
+	draw_colored_polygon(_ellipse(Vector2(0.0, 0.0), Vector2(14.0, 5.2), 18),
 		InkPalette.ink_alpha(0.1))
 	# 3~5 笔草叶：中间高、两侧低，叶尖往外撇。
 	var blades: int = rng.randi_range(3, 5)
 	var blade_color: Color = hill.lerp(accent, 0.5)
 	for index: int in blades:
 		var t: float = float(index) / float(maxi(1, blades - 1)) - 0.5
-		var base: Vector2 = Vector2(t * 9.0 + rng.randf_range(-1.0, 1.0), rng.randf_range(-0.6, 0.4))
-		var height: float = rng.randf_range(6.0, 11.0) * (1.0 - absf(t) * 0.35)
-		var tip: Vector2 = base + Vector2(t * 5.0 + rng.randf_range(-1.6, 1.6), -height)
-		draw_line(base, tip, blade_color, 1.4)
+		var base: Vector2 = Vector2(t * 18.0 + rng.randf_range(-2.0, 2.0), rng.randf_range(-1.2, 0.8))
+		var height: float = rng.randf_range(12.0, 22.0) * (1.0 - absf(t) * 0.35)
+		var tip: Vector2 = base + Vector2(t * 10.0 + rng.randf_range(-3.2, 3.2), -height)
+		draw_line(base, tip, blade_color, 2.0)
 		# 靠左的草叶压一道深墨，读得出是草叶不是竖线。
-		draw_line(base + Vector2(-0.6, 0.0), tip + Vector2(-0.6, 0.8),
-			InkPalette.ink_alpha(0.26), 1.0)
+		draw_line(base + Vector2(-1.2, 0.0), tip + Vector2(-1.2, 1.6),
+			InkPalette.ink_alpha(0.26), 1.4)
 	# 两三点草尖，增加像素颗粒感。
 	for index: int in 2:
-		var point: Vector2 = Vector2(rng.randf_range(-5.0, 5.0), -rng.randf_range(2.0, 5.0))
-		draw_rect(Rect2(point, Vector2(1.0, 1.0)), Color(accent.r, accent.g, accent.b, 0.7))
+		var point: Vector2 = Vector2(rng.randf_range(-10.0, 10.0), -rng.randf_range(4.0, 10.0))
+		draw_rect(Rect2(point, Vector2(2.0, 2.0)), Color(accent.r, accent.g, accent.b, 0.7))
 
 
 func _ellipse(center: Vector2, radius: Vector2, steps: int) -> PackedVector2Array:

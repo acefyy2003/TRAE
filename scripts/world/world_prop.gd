@@ -89,50 +89,50 @@ func visual_rect() -> Rect2:
 func _build_shape() -> void:
 	match kind:
 		KIND_PINE:
-			var crown: float = (30.0 + variant * 12.0) * (1.15 if shape == 1 else 1.0)
-			var trunk_h: float = 14.0 + variant * 6.0
-			footprint = Vector2(22.0, 12.0) * (0.85 + variant * 0.3)
+			var crown: float = (60.0 + variant * 24.0) * (1.15 if shape == 1 else 1.0)
+			var trunk_h: float = 28.0 + variant * 12.0
+			footprint = Vector2(44.0, 24.0) * (0.85 + variant * 0.3)
 			_add_circle(footprint.x * 0.28)
 			visual_size = Vector2(crown * 1.05, trunk_h + crown * 1.32)
 			visual_offset = Vector2(-crown * 0.52, -visual_size.y)
 		KIND_BROADLEAF:
-			var crown: float = 30.0 + variant * 12.0
-			var trunk_h: float = (20.0 + variant * 8.0) * (1.3 if shape == 2 else 1.0)
-			footprint = Vector2(22.0, 12.0) * (0.85 + variant * 0.3)
+			var crown: float = 60.0 + variant * 24.0
+			var trunk_h: float = (40.0 + variant * 16.0) * (1.3 if shape == 2 else 1.0)
+			footprint = Vector2(44.0, 24.0) * (0.85 + variant * 0.3)
 			_add_circle(footprint.x * 0.28)
 			visual_size = Vector2(crown * 1.15, trunk_h + crown * 1.15)
 			visual_offset = Vector2(-crown * 0.58, -visual_size.y)
 		KIND_ROCK:
-			footprint = Vector2(20.0, 12.0) * (0.7 + variant * 0.8)
-			var rock_h: float = 6.0 if shape == 1 else 10.0 + variant * 10.0
+			footprint = Vector2(40.0, 24.0) * (0.7 + variant * 0.8)
+			var rock_h: float = 12.0 if shape == 1 else 20.0 + variant * 20.0
 			_add_rect(footprint, Vector2(0.0, -footprint.y * 0.2))
-			visual_size = Vector2(footprint.x * (1.7 if shape == 2 else 1.1), rock_h + 6.0)
+			visual_size = Vector2(footprint.x * (1.7 if shape == 2 else 1.1), rock_h + 12.0)
 			visual_offset = Vector2(-visual_size.x * 0.5, -visual_size.y)
 		KIND_HOUSE:
-			footprint = Vector2(112.0, 44.0) * (0.9 + variant * 0.2)
+			footprint = Vector2(224.0, 88.0) * (0.9 + variant * 0.2)
 			if shape == 3:
 				footprint.x *= 1.18
 			_add_rect(footprint, Vector2(0.0, -footprint.y * 0.35))
-			var house_h: float = (40.0 + variant * 8.0) + (30.0 + variant * 8.0) + 14.0
+			var house_h: float = (80.0 + variant * 16.0) + (60.0 + variant * 16.0) + 28.0
 			if shape == 2:
-				house_h += 26.0
-			visual_size = Vector2(footprint.x + 26.0, house_h)
+				house_h += 52.0
+			visual_size = Vector2(footprint.x + 52.0, house_h)
 			visual_offset = Vector2(-visual_size.x * 0.5, -house_h)
 		KIND_FENCE:
-			var length: float = 76.0 + variant * 44.0
-			footprint = Vector2(length if horizontal else 8.0, 8.0 if horizontal else length)
+			var length: float = 152.0 + variant * 88.0
+			footprint = Vector2(length if horizontal else 16.0, 16.0 if horizontal else length)
 			_add_rect(footprint, Vector2.ZERO)
-			visual_size = Vector2(length + 8.0, 24.0)
-			visual_offset = Vector2(-visual_size.x * 0.5, -24.0)
+			visual_size = Vector2(length + 16.0, 48.0)
+			visual_offset = Vector2(-visual_size.x * 0.5, -48.0)
 		KIND_SHRINE:
-			footprint = Vector2(34.0, 18.0)
-			_add_rect(footprint, Vector2(0.0, -4.0))
-			visual_size = Vector2(46.0, 56.0)
-			visual_offset = Vector2(-23.0, -56.0)
+			footprint = Vector2(68.0, 36.0)
+			_add_rect(footprint, Vector2(0.0, -8.0))
+			visual_size = Vector2(92.0, 112.0)
+			visual_offset = Vector2(-46.0, -112.0)
 		_:
-			footprint = Vector2(16.0, 8.0) * (0.7 + variant * 0.6)
-			visual_size = Vector2(24.0, 18.0)
-			visual_offset = Vector2(-12.0, -18.0)
+			footprint = Vector2(32.0, 16.0) * (0.7 + variant * 0.6)
+			visual_size = Vector2(48.0, 36.0)
+			visual_offset = Vector2(-24.0, -36.0)
 
 
 func _add_circle(radius: float) -> void:

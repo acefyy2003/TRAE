@@ -6,39 +6,40 @@ extends "res://tools/bake_pixel_sample_v2.gd"
 
 const PIXEL_OUT := "res://assets/sprites/pixel"
 const MANIFEST_PATH := "res://assets/sprites/manifest.json"
-## 1× 逻辑帧与脚底锚点（世界像素），1.5 不变。
-const FRAME_W := 32
-const FRAME_H := 48
-const ANCHOR_X := 16
-const ANCHOR_Y := 44
+## 1.6：帧尺寸改成 40×64 的成年比例（约 5.9 头身），脚底锚点 (20,60)。
+const FRAME_W := 40
+const FRAME_H := 64
+const ANCHOR_X := 20
+const ANCHOR_Y := 60
+const HeroArt = preload("res://tools/art_hero.gd")
+const PropArt = preload("res://tools/art_props.gd")
 ## 道具贴图尺寸（与 world_prop 的 footprint / visual_size 对齐，脚底在底边中心）。
+## 1.6：全部按 2 倍重画，门洞做到 60px 高，和小人 52px 的身高配得上。
 const PROP_SIZES := {
-	"house": [Vector2i(126, 82), Vector2i(126, 80), Vector2i(126, 110), Vector2i(146, 82)],
-	"pine": [Vector2i(44, 66), Vector2i(48, 78), Vector2i(46, 62)],
-	"broadleaf": [Vector2i(46, 68), Vector2i(46, 68), Vector2i(46, 74)],
-	"rock": [Vector2i(26, 24), Vector2i(30, 14), Vector2i(40, 26), Vector2i(26, 24)],
-	"fence": [Vector2i(106, 26)],
-	"shrub": [Vector2i(24, 20)],
-	"shrine": [Vector2i(46, 58)],
+	"house": [Vector2i(252, 164), Vector2i(252, 160), Vector2i(252, 220), Vector2i(292, 164)],
+	"pine": [Vector2i(88, 132), Vector2i(96, 156), Vector2i(92, 124)],
+	"broadleaf": [Vector2i(92, 136), Vector2i(92, 136), Vector2i(92, 148)],
+	"rock": [Vector2i(52, 48), Vector2i(60, 28), Vector2i(80, 52), Vector2i(52, 48)],
+	"fence": [Vector2i(212, 52)],
+	"shrub": [Vector2i(48, 40)],
+	"shrine": [Vector2i(92, 116)],
 }
 ## 区域列表：五区 + 山海通用兜底，Each 一套配色道具。
 const REGIONS := ["qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai"]
 
 # ---------------------------------------------------------------- 小人比例
-## 帧仍是 32×48，但人物本体只占 y=19（道冠）到 y=45（靴底），约 24px 高：
-## 站在 82px 高的房屋门前，只到门高（26px）的一半左右：17~18px 高（含描边）。
-const CROWN_ROW := 30
-const HEAD_ROW := 31
-const FACE_ROW := 32
-const SHLD_ROW := 37
-const BELT_ROW := 39
-const HEM_ROW := 43
-const BOOT_ROW := 44
+## 1.6：主角改用 tools/art_hero.gd 的 40×64 成年比例画法（约 5.9 头身），
+## 本体 y=8（发顶）到 y=60（靴底）约 52px，站在 60px 高的门洞前正好略低。
+var _hero: Node2D = null
+## 2× 道具画法（tools/art_props.gd），只负责画，描边统一走 _prop_image。
+var _props: Node2D = null
 
 
 func _ready() -> void:
 	out_dir = PIXEL_OUT
 	_rng.seed = 20260118
+	_hero = HeroArt.new()
+	_props = PropArt.new()
 	var npcs: Dictionary = _read_table("res://data/npcs")
 	var creatures: Dictionary = _read_table("res://data/creatures")
 	_build_character()
@@ -53,10 +54,21 @@ func _ready() -> void:
 	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.5 像素资产烘焙完成：主角 26 帧(实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张 / 灵兽 %d 只 / 地表 %d 区"
-		% [player_h, npc_manifest.size(), npc_h, _prop_count(prop_manifest),
-			creature_manifest.size(), tile_manifest.size()])
+	print("1.6 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
+		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
+			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
 	get_tree().quit()
+
+
+## 主角一共烘了多少帧（四方向 × (6 行走 + 4 待机) + 3 战斗）。
+func _frame_total() -> int:
+	var total: int = 0
+	for dir: String in _frames:
+		if dir == "battle":
+			total += (_frames[dir] as Array).size()
+			continue
+		total += (_frames[dir]["walk"] as Array).size() + (_frames[dir]["idle"] as Array).size()
+	return total
 
 
 ## 量一帧里不透明像素的行跨度，用来核对“人到底多高”（含描边）。
@@ -94,9 +106,6 @@ func _read_table(dir_path: String) -> Dictionary:
 		table[str(data.get("id", file_name))] = data
 	return table
 
-
-# ================================================================ 主角
-
 func _save_characters() -> void:
 	for dir: String in ["down", "up", "left", "right"]:
 		var walk: Array = _frames[dir]["walk"]
@@ -111,275 +120,13 @@ func _save_characters() -> void:
 
 
 ## 六帧行走：触地帧摆最大、过渡帧回中；待机只做 1px 呼吸与袖口轻摆。
+## 主角一帧：交给 art_hero 的 40×64 成年比例画法，四方向行走/待机 + 战斗姿势。
 func _char_frame(dir: String, mode: String, frame: int) -> Image:
-	# 侧视只画“朝右”一版（_side_head 的鼻尖在右侧），朝左靠镜像，
-	# 别把 left/right 接反，否则按键方向和人物朝向会拧着。
-	if dir == "left":
-		var mirrored: Image = _char_frame("right", mode, frame)
-		mirrored.flip_x()
-		return mirrored
-	var img: Image = _new_image(FRAME_W, FRAME_H)
-	var bob: int = 0
-	var step: int = 0
-	var swing: int = 0
-	match mode:
-		"walk":
-			bob = [0, -1, 0, 0, -1, 0][frame]
-			step = [2, 1, 0, -2, -1, 0][frame]
-			swing = [1, 1, 0, -1, -1, 0][frame]
-		"idle":
-			bob = [0, -1, 0, 0][frame]
-			swing = [0, 1, 0, -1][frame]
-		"battle":
-			bob = [0, -1, 0][frame]
-			swing = [0, 1, -1][frame]
-	match dir:
-		"up":
-			_char_back(img, bob, step, swing)
-		"right":
-			_char_side(img, bob, step, swing, mode, frame)
-		_:
-			_char_front(img, bob, step, swing, 0, mode, frame)
+	var img: Image = _hero.frame(dir, mode, frame)
 	_outline(img, INK)
 	return img
 
 
-## 袍身横向半宽：肩 3（6px）→ 腰 2（4px）→ 摆 3，18px 小人也要读得出收腰散摆。
-func _body_half(row: int) -> int:
-	if row <= SHLD_ROW:
-		return 3
-	if row <= BELT_ROW + 1:
-		return 2
-	return 3
-
-
-func _char_front(img: Image, bob: int, step: int, swing: int, hem: int,
-		mode: String, frame: int) -> void:
-	var arm: int = [0, -4, -4][frame] if mode == "battle" else 0
-	_figure_front(img, bob, step, swing, arm, frame, {})
-
-
-## 正面小人：袍身 + 交领 + 腰带 + 双袖（以肩为轴摆）+ 头 + 靴。
-## face 为空时画主角本人；NPC 传入五套脸之一。
-func _figure_front(img: Image, y: int, step: int, swing: int, arm: int,
-		frame: int, face: Dictionary) -> void:
-	var skin: Color = face.get("skin", SKIN)
-	var shade: Color = face.get("shade", SKIN_SHADE)
-	# 后摆：深一档，走动时随摆斜甩。
-	_rect(img, 13 + swing, HEM_ROW - 1 + y, 6, 2, ROBE_DEEP)
-	# 袍身逐行收放。
-	for row: int in range(SHLD_ROW, HEM_ROW + 1):
-		var half: int = _body_half(row)
-		_rect(img, 16 - half, row + y, half * 2, 1, ROBE)
-	# 右侧背光：贴边一列暗、隔行一处中调。
-	for row: int in range(SHLD_ROW + 1, HEM_ROW + 1):
-		var half: int = _body_half(row)
-		_px(img, 16 + half - 1, row + y, ROBE_SHADE)
-		if row % 2 == 0:
-			_px(img, 16 + half - 2, row + y, ROBE_MID)
-	# 衣褶：一道顺摆势的浅褶 + 中缝一针。
-	_line(img, 14, 41 + y, 13 + swing, HEM_ROW + y, ROBE_SHADE)
-	_px(img, 16, HEM_ROW + y, ROBE_SHADE)
-	# 交领：V 字石青领缘，两行收进腰带。
-	_px(img, 14, SHLD_ROW + y, AZURITE)
-	_px(img, 15, SHLD_ROW + 1 + y, AZURITE)
-	_px(img, 17, SHLD_ROW + y, AZURITE)
-	_px(img, 16, SHLD_ROW + 1 + y, AZURITE)
-	# 腰带：石青 2px + 朱砂结。
-	_rect(img, 14, BELT_ROW + y, 4, 2, AZURITE)
-	_hline(img, 14, 17, BELT_ROW + 1 + y, AZURITE_DEEP)
-	_px(img, 16, BELT_ROW + y, CINNABAR)
-	# 双袖：肩点固定、袖口前后 ±1px；内缘留 1px 墨线缝。
-	_sleeve(img, 10, SHLD_ROW, -1, swing, arm, ROBE, skin, shade)
-	_sleeve(img, 19, SHLD_ROW, 1, -swing, arm, ROBE, skin, shade)
-	# 颈与头。
-	_rect(img, 15, SHLD_ROW + y, 2, 1, shade)
-	_head_front(img, y, face)
-	# 靴：接触帧前后各错 1px。
-	var boot: int = clampi(step, -1, 1)
-	_rect(img, 13 - boot, BOOT_ROW + y, 2, 2, BOOT)
-	_rect(img, 17 + boot, BOOT_ROW + y, 2, 2, BOOT)
-
-
-## 一只窄袖：2px 袖管 + 1px 内缘墨线缝 + 1px 指尖；shift 前后摆、lift 抬臂（战斗）。
-func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
-		tone: Color, skin: Color, shade: Color) -> void:
-	var sx: int = x + shift
-	var sy: int = top + lift
-	_rect(img, sx, sy, 3, 6, tone)
-	# 内缘墨线缝：袖与袍之间一道 1px 墨线，读成两只手臂而不是一块白。
-	_vline(img, sx + (2 if side < 0 else 0), sy, sy + 4, INK_MID)
-	_hline(img, sx, sx + 2, sy + 5, ROBE_SHADE)
-	# 指尖 1px，不做方块手。
-	_px(img, sx + (0 if side < 0 else 2), sy + 6, skin)
-
-
-## 正面头：五官全部 1px 起笔——额发只压一行、眼是上眼线 + 墨瞳、鼻子与唇线各一笔。
-## 脸型宽度 / 眉眼 / 胡须 / 头饰由 face 决定，主角用默认（道冠）。
-func _head_front(img: Image, y: int, face: Dictionary) -> void:
-	var fw: int = int(face.get("w", 6))
-	var left: int = 16 - int(floor(float(fw) * 0.5))
-	var skin: Color = face.get("skin", SKIN)
-	var shade: Color = face.get("shade", SKIN_SHADE)
-	var hair: Color = face.get("hair", HAIR)
-	var hat: String = str(face.get("hat", "crown"))
-	# 脸：额头到眼下 4 行，下巴再收窄一行。
-	_rect(img, left, FACE_ROW + y, fw, 4, skin)
-	_rect(img, left + 1, FACE_ROW + 4 + y, fw - 2, 1, skin)
-	# 鬓角与额发同在一行，别落到眉毛那一行，否则眉眼和头发糊成一块。
-	_px(img, left - 1, HEAD_ROW + y, hair)
-	_px(img, left + fw, HEAD_ROW + y, hair)
-	if hat == "bald":
-		_rect(img, left - 1, CROWN_ROW + y, fw + 2, 2, skin)
-		_px(img, left + 1, CROWN_ROW + 1 + y, shade)
-		_px(img, left + fw - 2, CROWN_ROW + 1 + y, shade)
-	else:
-		_rect(img, left, HEAD_ROW + y, fw, 1, hair)
-	# 眉眼：眉毛一行，眼睛上眼线一行 + 墨瞳一行（都不超过 2px 高），鼻梁留 2px。
-	var ex0: int = left + 1
-	var ex1: int = left + fw - 2
-	match str(face.get("brow", "thin")):
-		"thick":
-			_hline(img, ex0 - 1, ex0 + 1, FACE_ROW + y, hair)
-			_hline(img, ex1 - 1, ex1 + 1, FACE_ROW + y, hair)
-		"white_long":
-			_hline(img, left - 1, ex0 + 1, FACE_ROW + y, WHISK)
-			_hline(img, ex1 - 1, left + fw, FACE_ROW + y, WHISK)
-		_:
-			_hline(img, ex0 - 1, ex0, FACE_ROW + y, hair)
-			_hline(img, ex1, ex1 + 1, FACE_ROW + y, hair)
-	match str(face.get("eye", "narrow")):
-		"round":
-			_px(img, ex0, FACE_ROW + 1 + y, InkPalette.PAPER)
-			_px(img, ex1, FACE_ROW + 1 + y, InkPalette.PAPER)
-			_px(img, ex0, FACE_ROW + 2 + y, INK)
-			_px(img, ex1, FACE_ROW + 2 + y, INK)
-		"squint":
-			_px(img, ex0, FACE_ROW + 2 + y, INK)
-			_px(img, ex1, FACE_ROW + 2 + y, INK)
-		_:
-			# 眼只占 1 行，与眉毛之间留 1 行皮肤，读得出“眉—眼”两层。
-			_px(img, ex0, FACE_ROW + 2 + y, INK)
-			_px(img, ex1, FACE_ROW + 2 + y, INK)
-	# 鼻影一笔、唇线一笔：只比肤色深一档，不用朱红点嘴。
-	_px(img, 16, FACE_ROW + 3 + y, shade)
-	_hline(img, 15, 16, FACE_ROW + 4 + y, shade)
-	# 胡须。
-	match str(face.get("beard", "none")):
-		"short":
-			_hline(img, 15, 16, FACE_ROW + 5 + y, hair)
-		"long":
-			_rect(img, 15, FACE_ROW + 5 + y, 2, 3, WHISK)
-			_px(img, 14, FACE_ROW + 5 + y, WHISK)
-			_px(img, 17, FACE_ROW + 5 + y, WHISK)
-		"full":
-			_px(img, left, FACE_ROW + 4 + y, hair)
-			_px(img, left + fw - 1, FACE_ROW + 4 + y, hair)
-			_hline(img, 14, 17, FACE_ROW + 5 + y, hair)
-			_hline(img, 15, 16, FACE_ROW + 6 + y, hair)
-		"goatee":
-			_px(img, 14, FACE_ROW + 4 + y, hair)
-			_px(img, 17, FACE_ROW + 4 + y, hair)
-			_px(img, 16, FACE_ROW + 5 + y, hair)
-	# 头饰：发髻 / 道冠 / 头巾 / 斗笠 / 秃顶。
-	match hat:
-		"crown":
-			_rect(img, 15, CROWN_ROW + y, 3, 1, AZURITE)
-			_px(img, 16, HEAD_ROW + y, GAMBOGE)
-		"bun":
-			_rect(img, 15, CROWN_ROW + y, 3, 1, hair)
-			_px(img, 16, CROWN_ROW + y, HAIR_LIGHT)
-		"wrap":
-			# 头巾用麻布本色，不随袍色走，否则会和斗笠混起来。
-			var linen: Color = Color("b9a483")
-			_rect(img, left - 2, CROWN_ROW + y, fw + 4, 1, linen)
-			_hline(img, left - 2, left + fw + 1, HEAD_ROW + y, linen.lerp(INK, 0.3))
-			_px(img, left - 3, HEAD_ROW + y, linen.lerp(INK, 0.2))
-		"straw":
-			_rect(img, 14, CROWN_ROW + y, 5, 1, OCHRE_LIGHT)
-			_hline(img, 10, 21, HEAD_ROW + y, OCHRE)
-			_hline(img, 11, 20, HEAD_ROW + y, OCHRE_DEEP)
-			_px(img, 9, HEAD_ROW + y, OCHRE_DEEP)
-			_px(img, 22, HEAD_ROW + y, OCHRE_DEEP)
-		"bald":
-			pass
-
-
-## 背面：整幅墨发 + 道冠 + 背中缝 + 腰带后结。
-func _char_back(img: Image, bob: int, step: int, swing: int) -> void:
-	var y: int = bob
-	_rect(img, 13, HEM_ROW - 1 + y, 6, 2, ROBE_DEEP)
-	for row: int in range(SHLD_ROW, HEM_ROW + 1):
-		var half: int = _body_half(row)
-		_rect(img, 16 - half, row + y, half * 2, 1, ROBE_MID)
-	_rect(img, 16, SHLD_ROW + 1 + y, 1, 5, ROBE_SHADE)
-	# 背后腰带打结。
-	_rect(img, 14, BELT_ROW + y, 4, 2, AZURITE)
-	_hline(img, 14, 17, BELT_ROW + 1 + y, AZURITE_DEEP)
-	_px(img, 16, BELT_ROW + y, AZURITE_DEEP)
-	_sleeve(img, 10, SHLD_ROW, -1, -swing, 0, ROBE_MID, SKIN_SHADE, SKIN_SHADE)
-	_sleeve(img, 19, SHLD_ROW, 1, swing, 0, ROBE_MID, SKIN_SHADE, SKIN_SHADE)
-	_rect(img, 15, SHLD_ROW + y, 2, 1, SKIN_SHADE)
-	# 后脑整片墨发 + 道冠。
-	_rect(img, 13, HEAD_ROW + y, 6, 5, HAIR)
-	_px(img, 15, HEAD_ROW + 2 + y, HAIR_LIGHT)
-	_rect(img, 15, CROWN_ROW + y, 3, 1, AZURITE)
-	_px(img, 16, HEAD_ROW + y, GAMBOGE)
-	var boot: int = clampi(step, -1, 1)
-	_rect(img, 13 - boot, BOOT_ROW + y, 2, 2, BOOT)
-	_rect(img, 17 + boot, BOOT_ROW + y, 2, 2, BOOT)
-
-
-## 侧面（默认朝右）：脸宽 4px，鼻梁与下巴用 1px 折线，只画一只 1px 眼。
-func _char_side(img: Image, bob: int, step: int, swing: int, mode: String, frame: int) -> void:
-	var y: int = bob
-	_rect(img, 13 + swing, HEM_ROW - 1 + y, 5, 2, ROBE_DEEP)
-	for row: int in range(SHLD_ROW, HEM_ROW + 1):
-		var half: int = maxi(2, _body_half(row) - 1)
-		_rect(img, 16 - half, row + y, half * 2 - 1, 1, ROBE)
-	for row: int in range(SHLD_ROW + 1, HEM_ROW + 1):
-		_px(img, 16 - maxi(2, _body_half(row) - 1), row + y, ROBE_SHADE)
-	_line(img, 15, 41 + y, 15 + swing, HEM_ROW + y, ROBE_MID)
-	_rect(img, 14, BELT_ROW + y, 4, 2, AZURITE)
-	_hline(img, 14, 17, BELT_ROW + 1 + y, AZURITE_DEEP)
-	_px(img, 16, BELT_ROW + y, CINNABAR)
-	# 远侧袖压暗、近侧袖在前，前后各摆 ±1px。
-	_sleeve(img, 11, SHLD_ROW, -1, -swing, 0, ROBE_SHADE, SKIN_SHADE, SKIN_SHADE)
-	_sleeve(img, 17, SHLD_ROW, 1, swing, 0, ROBE, SKIN, SKIN_SHADE)
-	_rect(img, 15, SHLD_ROW + y, 2, 1, SKIN_SHADE)
-	_side_head(img, y)
-	var boot: int = clampi(step, -1, 1)
-	_rect(img, 13 - boot, BOOT_ROW + y, 2, 2, BOOT)
-	_rect(img, 17 + boot, BOOT_ROW + y, 2, 2, BOOT)
-
-
-## 侧脸：后脑用墨发包住，脸只 4px 宽；额角—鼻尖—下巴是一条 1px 折线。
-func _side_head(img: Image, y: int) -> void:
-	# 后脑与鬓发。
-	_rect(img, 12, HEAD_ROW + y, 4, 5, HAIR)
-	_px(img, 14, HEAD_ROW + 2 + y, HAIR_LIGHT)
-	# 侧脸皮肉：4px 宽，额头到眼下，下巴再收 1px。
-	_rect(img, 16, FACE_ROW + y, 3, 4, SKIN)
-	_rect(img, 16, FACE_ROW + 4 + y, 2, 1, SKIN)
-	# 折线：额角 → 鼻梁 → 鼻尖（凸 1px）→ 鼻底 → 下颌，全程连着皮肉不断开。
-	_px(img, 19, FACE_ROW + y, SKIN)
-	_px(img, 19, FACE_ROW + 1 + y, SKIN)
-	_px(img, 19, FACE_ROW + 2 + y, SKIN)
-	_px(img, 20, FACE_ROW + 2 + y, SKIN)
-	_px(img, 19, FACE_ROW + 3 + y, SKIN_SHADE)
-	_px(img, 18, FACE_ROW + 4 + y, SKIN_SHADE)
-	# 单眼 1px + 一道眉，不点脏点。
-	_px(img, 17, FACE_ROW + 1 + y, INK)
-	_px(img, 17, FACE_ROW + y, HAIR)
-	# 道冠：石青一道 + 藤黄一点。
-	_rect(img, 14, CROWN_ROW + y, 3, 1, AZURITE)
-	_px(img, 15, HEAD_ROW + y, GAMBOGE)
-
-
-# ================================================================ NPC：五套脸
-
-## 13 个 NPC 稳定映射到 5 套脸（不随机、不按哈希漂移）：方脸/窄脸青年/圆脸老者/
-## 宽脸武人/窄脸瘦吏。袍色仍由 ROLE_COLORS 的职责色重新上色。
 const NPC_FACES := {
 	"npc.qingqiu.warden": 0,
 	"npc.kunlun.guard": 0,
@@ -447,11 +194,9 @@ func _face_index(npc_id: String) -> int:
 	return absi(hash(npc_id)) % NPC_FACE_SETS.size()
 
 
+## NPC 待机帧：同一套 40×64 身体，只换脸型 / 眉眼 / 胡须 / 头饰。
 func _npc_frame(face: Dictionary, frame: int) -> Image:
-	var img: Image = _new_image(FRAME_W, FRAME_H)
-	var bob: int = [0, -1][frame]
-	_figure_front(img, bob, 0, 0, 0, frame, face)
-	return img
+	return _hero.frame("down", "idle", frame, face)
 
 
 ## 把白袍像素按职责色重新上色：白袍 -> 职责色，腰带保持石青，肤色与墨线不动。
@@ -499,22 +244,8 @@ func _save_props() -> Dictionary:
 
 
 func _prop_image(kind: String, shape: int, region: String, size: Vector2i) -> Image:
-	var img: Image = _new_image(size.x, size.y)
-	match kind:
-		"house":
-			_house_pixels(img, shape, region)
-		"pine":
-			_pine_pixels(img, shape, region)
-		"broadleaf":
-			_broadleaf_pixels(img, shape, region)
-		"rock":
-			_rock_pixels(img, shape, region)
-		"fence":
-			_fence_pixels(img, region)
-		"shrub":
-			_shrub_pixels(img, region)
-		"shrine":
-			_shrine_pixels(img, region)
+	# 1.6：2× 重画交给 tools/art_props.gd，这里只补统一的 1px 墨线描边。
+	var img: Image = _props.prop_image(kind, shape, region, size)
 	_outline(img, INK)
 	return img
 
@@ -547,429 +278,6 @@ func _region_set(region: String) -> Dictionary:
 	}
 
 
-## 房屋：台基 + 白墙木柱 + 瓦顶（瓦垄、正脊、鸱尾）+ 门窗；茅草屋换草顶土墙，祠堂换石墙双门。
-func _house_pixels(img: Image, shape: int, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var wide: int = w - 14
-	var left: int = 7
-	var roof_h: int = 30 if shape != 1 else 26
-	if shape == 3:
-		roof_h = 26
-	var base_h: int = 5
-	var wall_top: int = roof_h + 1
-	var wall_h: int = h - roof_h - base_h - 2
-	var wall_bottom: int = wall_top + wall_h - 1
-	# 台基：两级石阶，最下一级压深，做出贴地的厚度。
-	_rect(img, left - 5, wall_bottom + 1, wide + 10, base_h, cs.stone_light)
-	_hline(img, left - 5, left + wide + 4, wall_bottom + 1, cs.stone)
-	_hline(img, left - 5, left + wide + 4, wall_bottom + base_h, cs.stone_dark)
-	_hline(img, left - 2, left + wide + 1, wall_bottom + 3, cs.stone_dark)
-	# 墙体。
-	var wall_color: Color = cs.wall if shape != 1 else cs.wall_shade
-	if shape == 3:
-		wall_color = cs.stone_light
-	_rect(img, left, wall_top, wide, wall_h, wall_color)
-	# 墙面纸纹：极淡的横向纤维点，避免大色块死板。
-	for index: int in int(wide * wall_h / 26.0):
-		var fx: int = left + _rng.randi_range(1, wide - 2)
-		var fy: int = wall_top + _rng.randi_range(1, wall_h - 2)
-		_px(img, fx, fy, cs.wall_light if index % 3 else cs.wall_shade)
-	# 木柱：四角 + 中间两根，柱上带木纹。
-	for cx: int in [left, left + wide - 3, left + wide / 2 - 1]:
-		_rect(img, cx, wall_top, 3, wall_h, cs.wood)
-		_vline(img, cx, wall_top, wall_bottom, cs.wood_dark)
-		for index: int in int(wall_h / 4.0):
-			_px(img, cx + 2, wall_top + 2 + index * 4, cs.wood_dark)
-	# 上枋与裙板：木构层次。
-	_rect(img, left, wall_top, wide, 2, cs.wood_dark)
-	_rect(img, left, wall_bottom - 6, wide, 6, cs.wood)
-	_hline(img, left, left + wide - 1, wall_bottom - 6, cs.wood_dark)
-	for index: int in int(wide / 5.0):
-		_px(img, left + 2 + index * 5, wall_bottom - 4, cs.wood_dark)
-		_px(img, left + 3 + index * 5, wall_bottom - 2, cs.wood_dark)
-	# 门：双扇或单扇，赭石门框 + 石青门帘 + 藤黄门环。
-	var door_w: int = 22 if shape == 3 else 16
-	var door_h: int = 26 if shape != 2 else 24
-	var door_x: int = left + (wide - door_w) / 2
-	var door_y: int = wall_bottom - door_h
-	_rect(img, door_x - 1, door_y - 1, door_w + 2, door_h + 1, cs.wood_dark)
-	_rect(img, door_x, door_y, door_w, door_h, cs.wood)
-	for index: int in int(door_h / 5.0):
-		_px(img, door_x + door_w / 2, door_y + 2 + index * 5, cs.wood_dark)
-	if shape == 3:
-		_vline(img, door_x + door_w / 2, door_y, door_y + door_h - 1, cs.wood_dark)
-	_rect(img, door_x + 1, door_y + 1, door_w - 2, 5, cs.accent)
-	_px(img, door_x + door_w - 4, door_y + door_h - 7, GAMBOGE)
-	_px(img, door_x + 3, door_y + door_h - 7, GAMBOGE)
-	# 窗：白纸 + 墨格；两层楼多一排。
-	var rows: int = 2 if shape == 2 else 1
-	for row: int in rows:
-		var wy: int = wall_top + 5 + row * 16
-		for side: int in [-1, 1]:
-			var wx: int = left + wide / 2 + side * (wide / 4) - 7
-			_rect(img, wx, wy, 14, 12, cs.wood_dark)
-			_rect(img, wx + 1, wy + 1, 12, 10, Color("faf3e0"))
-			_vline(img, wx + 6, wy + 1, wy + 10, cs.wood_dark)
-			_hline(img, wx + 1, wx + 12, wy + 5, cs.wood_dark)
-	# 屋顶：逐行收分，瓦垄 + 檐口 + 正脊鸱尾；茅草屋改草束，祠堂改石瓦。
-	for row: int in roof_h:
-		var inset: int = int(round(float(row) * 0.42))
-		var y: int = row
-		var run_left: int = left - 5 + inset
-		var run_right: int = left + wide + 4 - inset
-		var tone: Color = cs.roof
-		if shape == 1:
-			tone = cs.wood.lerp(cs.wall_shade, 0.45)
-			if row % 3 == 0:
-				tone = tone.lerp(INK, 0.12)
-			if row % 3 == 1:
-				tone = tone.lightened(0.1)
-		_rect(img, run_left, y, run_right - run_left + 1, 1, tone)
-		if shape != 1 and row % 5 == 0 and row > 1:
-			_hline(img, run_left, run_right, y, cs.roof_dark)
-		if shape != 1 and row % 5 == 3:
-			_hline(img, run_left, run_right, y, cs.roof_light)
-	# 瓦垄竖缝：屋顶上等距的墨色短线。
-	if shape != 1:
-		var tiles: int = 12
-		for index: int in tiles:
-			var t: float = (float(index) + 0.5) / float(tiles)
-			var top_x: int = int(round(lerpf(float(left - 5 + roof_h * 0.42), float(left + wide + 4 - roof_h * 0.42), t)))
-			var bottom_x: int = int(round(lerpf(float(left - 5), float(left + wide + 4), t)))
-			_line(img, top_x, 2, bottom_x, roof_h - 1, cs.roof_dark)
-	# 正脊 + 鸱尾。
-	_rect(img, left - 5, 0, wide + 10, 2, cs.roof_dark)
-	_px(img, left - 6, 0, INK_MID)
-	_px(img, left - 6, 1, cs.roof_dark)
-	_px(img, left + wide + 5, 0, INK_MID)
-	_px(img, left + wide + 5, 1, cs.roof_dark)
-	# 檐下阴影：屋顶压在墙上的一道暗线。
-	_rect(img, left - 4, roof_h, wide + 8, 1, cs.roof_dark)
-	_hline(img, left - 4, left + wide + 3, roof_h - 1, cs.roof_dark)
-	# 祠堂门前一对石灯。
-	if shape == 3:
-		for side: int in [-1, 1]:
-			var lx: int = left + wide / 2 + side * (door_w / 2 + 12) - 2
-			_rect(img, lx, wall_bottom - 10, 5, 10, cs.stone_light)
-			_rect(img, lx - 1, wall_bottom - 15, 7, 5, cs.stone)
-			_px(img, lx + 2, wall_bottom - 13, Color("f0c95a"))
-
-
-## 松：墨干 + 三层针团，针叶用短笔向外挑，越往上越收。
-func _pine_pixels(img: Image, shape: int, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var cx: int = w / 2
-	var trunk_h: int = 10 if shape == 2 else 14
-	var trunk_top: int = h - trunk_h - 1
-	_rect(img, cx - 2, trunk_top, 4, trunk_h + 1, cs.wood)
-	_vline(img, cx - 2, trunk_top, h - 1, cs.wood_dark)
-	_px(img, cx + 1, trunk_top + 3, cs.wood_dark)
-	var tiers: int = 3
-	var top: int = 8 if shape == 1 else 6
-	var bottom: int = trunk_top
-	var tier_h: int = maxi(6, (bottom - top) / tiers)
-	for tier: int in tiers:
-		var tier_bottom: int = bottom - tier * (tier_h - 2)
-		var tier_top: int = maxi(1, tier_bottom - tier_h)
-		var half_max: int = int(round(float(w) * (0.5 - 0.11 * float(tier)) - 1.0))
-		for y: int in range(tier_top, tier_bottom + 1):
-			var t: float = float(y - tier_top) / maxf(1.0, float(tier_bottom - tier_top))
-			var half: int = int(round(lerpf(1.0, float(half_max), t)))
-			var tone: Color = cs.leaf
-			if y > tier_bottom - 2:
-				tone = cs.leaf_dark
-			_rect(img, cx - half, y, half * 2 + 1, 1, tone)
-			# 受光面：左上更亮，右下更暗。
-			_px(img, cx - half + 1, y, cs.leaf_light)
-			_px(img, cx + half - 1, y, cs.leaf_dark)
-		# 针叶短笔：沿层底挑出细针，留出空气感。
-		for index: int in half_max:
-			var nx: int = cx - half_max + index * 2
-			if (nx + tier) % 3 == 0:
-				_px(img, nx, tier_bottom, cs.leaf_dark)
-				_px(img, nx, tier_bottom + 1, cs.leaf_dark)
-	if shape == 2:
-		# 圆冠松：顶上再压一团，冠更厚。
-		_ellipse(img, cx, top + 4, w / 2 - 6, 6, cs.leaf)
-		_ellipse(img, cx - 2, top + 3, w / 2 - 9, 4, cs.leaf_light)
-
-
-## 阔叶：墨干 + 三团叶冠 + 点叶，留白透光；桃树多花点，柳树垂枝。
-func _broadleaf_pixels(img: Image, shape: int, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var cx: int = w / 2
-	var trunk_h: int = 18 if shape == 2 else 14
-	var trunk_top: int = h - trunk_h - 1
-	_rect(img, cx - 2, trunk_top, 4, trunk_h + 1, cs.wood)
-	_vline(img, cx - 2, trunk_top, h - 1, cs.wood_dark)
-	_line(img, cx, trunk_top + 2, cx - 5, trunk_top - 4, cs.wood_dark)
-	_line(img, cx, trunk_top + 3, cx + 5, trunk_top - 3, cs.wood_dark)
-	var cy: int = maxi(10, trunk_top - 12)
-	var radius_x: int = w / 2 - 3
-	# 三团叠冠：下宽上窄，避免扁圆“荷叶”感。
-	_ellipse(img, cx, cy + 4, radius_x, 8, cs.leaf)
-	_ellipse(img, cx - 4, cy - 1, radius_x - 4, 8, cs.leaf)
-	_ellipse(img, cx + 4, cy - 2, radius_x - 5, 7, cs.leaf)
-	_ellipse(img, cx, cy - 8, radius_x - 8, 5, cs.leaf_light)
-	_ellipse(img, cx + 6, cy + 2, radius_x - 8, 4, cs.leaf_dark)
-	# 点叶与留白：稀疏点出叶簇，空处透出纸底。
-	for index: int in 40:
-		var lx: int = cx + _rng.randi_range(-radius_x + 1, radius_x - 1)
-		var ly: int = cy + _rng.randi_range(-8, 8)
-		match index % 5:
-			0:
-				_px(img, lx, ly, cs.leaf_dark)
-			1:
-				_px(img, lx, ly, cs.leaf_light)
-			2:
-				_px(img, lx, ly, cs.leaf)
-			3:
-				if _px_solid(img, lx, ly):
-					img.set_pixel(lx, ly, Color(0, 0, 0, 0))
-			_:
-				_px(img, lx, ly, cs.leaf_dark)
-	if shape == 1:
-		# 桃树：纸白与朱砂点花。
-		for index: int in 26:
-			var fx: int = cx + _rng.randi_range(-radius_x + 1, radius_x - 1)
-			var fy: int = cy + _rng.randi_range(-9, 9)
-			if _px_solid(img, fx, fy):
-				_px(img, fx, fy, Color("e8c2c6") if index % 3 else Color("d08a8f"))
-	if shape == 2:
-		# 柳树：叶冠下缘垂细枝。
-		for index: int in 9:
-			var lx: int = cx - radius_x + 2 + index * 4
-			var length: int = 5 + (index % 3) * 2
-			_vline(img, lx, cy + 6, cy + 6 + length, cs.leaf_dark)
-
-
-## 山石四型：圆润卵石 / 扁平石台 / 碎石堆 / 峻峭立石，
-## 颜色分别偏 纸灰 / 赭石 / 墨灰 / 石青灰，挪到场景里一眼能分开。
-func _rock_pixels(img: Image, shape: int, region: String) -> void:
-	match shape:
-		0:
-			_pebble_pixels(img, region)
-		1:
-			_slab_pixels(img, region)
-		2:
-			_rubble_pixels(img, region)
-		_:
-			_crag_pixels(img, region)
-
-
-## 圆润卵石：灰白主石 + 两颗错开的小石 + 墨点，最矮最圆的一型。
-func _pebble_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var ground: int = img.get_height() - 1
-	var base: Color = Color("d2cdbd").lerp(cs.stone_light, 0.4)
-	var light: Color = base.lightened(0.18)
-	var dark: Color = base.lerp(INK, 0.4)
-	_ellipse(img, 14, ground - 7, 8, 5, base)
-	_ellipse(img, 13, ground - 8, 6, 3, light)
-	_ellipse(img, 22, ground - 4, 4, 3, base.lerp(dark, 0.22))
-	_ellipse(img, 5, ground - 3, 4, 2, base.lerp(dark, 0.32))
-	# 石面墨点：苔点与磕痕，别让大色块死板。
-	_px(img, 10, ground - 9, dark)
-	_px(img, 15, ground - 10, dark)
-	_px(img, 16, ground - 6, dark)
-	_px(img, 22, ground - 5, dark)
-	_px(img, 5, ground - 4, dark)
-	_hline(img, 6, 17, ground, dark)
-	_hline(img, 19, 25, ground, dark)
-
-
-## 扁平石台：宽扁石台，台面受光、立面横向层理、四角崩口，赭石色但不能读成木箱。
-func _slab_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var ground: int = img.get_height() - 1
-	var base: Color = OCHRE.lerp(cs.stone, 0.55)
-	var light: Color = OCHRE_LIGHT.lerp(cs.stone_light, 0.45)
-	var dark: Color = OCHRE_DEEP.lerp(INK, 0.1)
-	# 台面：中间宽、两头收，边缘参差。
-	for row: int in range(3, 9):
-		var inset: int = [5, 3, 2, 2, 2, 3][row - 3]
-		_rect(img, 1 + inset, row, w - 2 - inset * 2, 1, light if row < 6 else base)
-	# 立面：层理两行 + 底沿压深。
-	for row: int in range(9, ground + 1):
-		var inset: int = 1 if row > ground - 2 else 2
-		_rect(img, inset, row, w - inset * 2, 1, base)
-	_hline(img, 2, w - 3, 9, base.lerp(light, 0.65))
-	_hline(img, 2, w - 3, 10, dark)
-	_hline(img, 3, w - 4, 12, dark.lerp(base, 0.45))
-	_hline(img, 2, w - 3, ground, dark)
-	# 崩口：四角各敲掉一二像素。
-	img.set_pixel(2, 4, Color(0, 0, 0, 0))
-	img.set_pixel(3, 3, Color(0, 0, 0, 0))
-	img.set_pixel(w - 3, 5, Color(0, 0, 0, 0))
-	img.set_pixel(w - 4, 4, Color(0, 0, 0, 0))
-	img.set_pixel(1, ground - 1, Color(0, 0, 0, 0))
-	img.set_pixel(w - 2, ground, Color(0, 0, 0, 0))
-	# 石面颗粒 + 一道竖向石缝（两块并排的台子）。
-	for index: int in 5:
-		_px(img, 5 + index * 5, 6 + (index % 2) * 3, cs.stone_dark)
-	_vline(img, 17, 10, 12, dark)
-
-
-## 碎石堆：三到四块小石叠放，墨灰色，轮廓一高一低。
-func _rubble_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var ground: int = img.get_height() - 1
-	var base: Color = Color("8d8676").lerp(cs.stone, 0.5)
-	var light: Color = base.lightened(0.16)
-	var dark: Color = base.lerp(INK, 0.45)
-	_ellipse(img, 12, ground - 8, 8, 7, base)
-	_ellipse(img, 11, ground - 10, 5, 4, light)
-	_ellipse(img, 27, ground - 6, 7, 5, base.lerp(dark, 0.18))
-	_ellipse(img, 26, ground - 7, 4, 3, light)
-	_ellipse(img, 21, ground - 16, 5, 4, base)
-	_ellipse(img, 20, ground - 17, 3, 2, light)
-	_ellipse(img, 6, ground - 3, 4, 2, base.lerp(dark, 0.3))
-	# 石缝：块与块之间压深，叠放关系才清楚。
-	_line(img, 5, ground - 6, 18, ground - 12, dark)
-	_line(img, 17, ground - 4, 24, ground - 12, dark)
-	_hline(img, 2, 18, ground, dark)
-	_hline(img, 22, 36, ground, dark)
-	for index: int in 5:
-		_px(img, 8 + index * 4, ground - 3 - (index % 2) * 3, dark)
-
-
-## 峻峭立石：瘦高、上尖、竖向皴线，石青灰，是天际线上最“立”的一型。
-func _crag_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var ground: int = img.get_height() - 1
-	var base: Color = Color("7f8b8d").lerp(cs.stone, 0.4)
-	var light: Color = base.lightened(0.18)
-	var dark: Color = base.lerp(INK, 0.46)
-	# 底宽 13、顶收 1px，右肩错开一像素，避免左右对称的“塔”。
-	for row: int in range(1, ground + 1):
-		var t: float = float(row - 1) / float(maxi(1, ground - 1))
-		var half: int = int(round(lerpf(0.0, 6.0, pow(t, 0.62))))
-		var cx: int = 13 + (1 if row > 12 else 0)
-		_rect(img, cx - half, row, half * 2 + 1, 1, base)
-		if row < ground - 2:
-			_px(img, cx - half, row, light)
-			_px(img, cx + half, row, dark)
-	# 皴：竖向短笔顺石势分叉。
-	_vline(img, 12, 7, ground - 3, dark)
-	_vline(img, 15, 9, ground - 5, dark)
-	_line(img, 10, 12, 8, ground - 2, dark)
-	_line(img, 17, 10, 18, ground - 4, dark)
-	_px(img, 12, 2, light)
-	_px(img, 13, 3, light)
-	_hline(img, 6, 20, ground, dark)
-
-
-## 木栏：立柱 + 两道横木条 + 木纹；横向木条要压住立柱，结构才读得出。
-func _fence_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var post_h: int = h - 4
-	# 横木条：上下各一道，木纹用短横点。
-	for rail_y: int in [h - 20, h - 11]:
-		_rect(img, 1, rail_y, w - 2, 3, cs.wood)
-		_hline(img, 1, w - 2, rail_y, cs.wood_dark)
-		_hline(img, 1, w - 2, rail_y + 2, cs.wood_dark)
-		for index: int in int(w / 7.0):
-			_px(img, 3 + index * 7, rail_y + 1, cs.wood_dark)
-	# 立柱：柱头压深、柱身木纹、柱脚接地。
-	var posts: int = 7
-	for index: int in posts:
-		var x: int = 2 + index * ((w - 5) / (posts - 1))
-		_rect(img, x, h - 2 - post_h, 3, post_h + 1, cs.wood)
-		_vline(img, x, h - 2 - post_h, h - 1, cs.wood_dark)
-		_rect(img, x - 1, h - 2 - post_h, 5, 1, cs.wood_dark)
-		_px(img, x + 2, h - 8, cs.wood_dark)
-		_px(img, x + 2, h - 14, cs.wood_dark)
-	_hline(img, 1, w - 2, h - 1, cs.wood_dark)
-
-
-## 灌木：露枝 + 三团叶簇 + 朱砂果实，明确轮廓，和树冠、草簇区分开。
-func _shrub_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var ground: int = img.get_height() - 1
-	var leaf: Color = cs.leaf
-	var light: Color = cs.leaf_light
-	var dark: Color = cs.leaf_dark
-	# 先画露出的枝：一根主干分两杈。
-	_vline(img, 12, ground - 1, 10, cs.wood_dark)
-	_line(img, 12, 13, 8, 9, cs.wood_dark)
-	_line(img, 12, 13, 16, 9, cs.wood_dark)
-	# 三团叶簇：下侧大、上侧小，边缘留缺口感。
-	_ellipse(img, 8, 12, 5, 4, leaf)
-	_ellipse(img, 16, 12, 5, 4, leaf)
-	_ellipse(img, 12, 7, 5, 4, leaf)
-	_ellipse(img, 7, 11, 3, 2, light)
-	_ellipse(img, 15, 11, 3, 2, light)
-	_ellipse(img, 12, 6, 3, 2, light)
-	_px(img, 18, 13, dark)
-	_px(img, 5, 13, dark)
-	_px(img, 12, 10, dark)
-	# 朱砂果实，给“路边可采”的暗示。
-	_px(img, 10, 13, CINNABAR)
-	_px(img, 17, 9, CINNABAR)
-	_px(img, 6, 10, CINNABAR)
-	_hline(img, 4, 20, ground, dark)
-	_px(img, 9, ground - 1, dark)
-
-
-## 山神龛：石台基 + 石凿龛身 + 木额枋 + 朱砂门 + 小瓦顶，石与木的材质对比要显眼。
-func _shrine_pixels(img: Image, region: String) -> void:
-	var cs: Dictionary = _region_set(region)
-	var w: int = img.get_width()
-	var h: int = img.get_height()
-	var cx: int = w / 2
-	var ground: int = h - 1
-	# 台基：两级石座 + 层理 + 石缝。
-	_rect(img, cx - 15, ground - 8, 31, 7, cs.stone_light)
-	_hline(img, cx - 15, cx + 15, ground - 8, cs.stone)
-	_hline(img, cx - 15, cx + 15, ground - 5, cs.stone_dark)
-	_hline(img, cx - 15, cx + 15, ground, cs.stone_dark)
-	_rect(img, cx - 12, ground - 13, 25, 5, cs.stone)
-	_hline(img, cx - 12, cx + 12, ground - 13, cs.stone_light)
-	for index: int in 4:
-		_px(img, cx - 10 + index * 6, ground - 3, cs.stone_dark)
-	# 龛身：石墙 + 凿痕点。
-	_rect(img, cx - 9, ground - 34, 19, 21, cs.stone_light)
-	_hline(img, cx - 9, cx + 9, ground - 34, cs.stone)
-	for index: int in 7:
-		_px(img, cx - 8 + index * 3, ground - 30 + (index % 3) * 4, cs.stone_dark)
-	# 木额枋：压在石墙上的一道木梁，工艺味立刻出来。
-	_rect(img, cx - 11, ground - 37, 23, 4, cs.wood)
-	_hline(img, cx - 11, cx + 11, ground - 37, cs.wood_dark)
-	for index: int in 5:
-		_px(img, cx - 9 + index * 5, ground - 35, cs.wood_dark)
-	# 龛内暗室 + 朱砂神位。
-	_rect(img, cx - 6, ground - 31, 13, 15, INK_SOFT)
-	_rect(img, cx - 4, ground - 27, 9, 11, InkPalette.VERMILION)
-	_hline(img, cx - 4, cx + 4, ground - 27, CINNABAR.lerp(INK, 0.25))
-	_px(img, cx - 3, ground - 20, GAMBOGE)
-	_px(img, cx + 3, ground - 20, GAMBOGE)
-	# 小瓦顶：逐行收分 + 檐口 + 正脊起翘。
-	for row: int in 8:
-		var inset: int = int(round(float(row) * 1.1))
-		_rect(img, cx - 14 + inset, ground - 45 + row, 29 - inset * 2, 1, cs.roof)
-		if row % 3 == 2:
-			_hline(img, cx - 14 + inset, cx + 14 - inset, ground - 45 + row, cs.roof_dark)
-	_rect(img, cx - 15, ground - 45, 31, 2, cs.roof_dark)
-	_px(img, cx - 16, ground - 46, cs.roof_dark)
-	_px(img, cx - 16, ground - 45, cs.roof_dark)
-	_px(img, cx + 16, ground - 46, cs.roof_dark)
-	_px(img, cx + 16, ground - 45, cs.roof_dark)
-	_hline(img, cx - 14, cx + 14, ground - 37, cs.roof_dark)
-	# 香炉与香火。
-	_rect(img, cx - 3, ground - 16, 7, 3, cs.wood_dark)
-	_px(img, cx - 1, ground - 17, CINNABAR)
-	_px(img, cx + 1, ground - 18, Color("d8d3c6"))
-
-
 func _px_solid(img: Image, x: int, y: int) -> bool:
 	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
 		return false
@@ -981,7 +289,7 @@ func _px_solid(img: Image, x: int, y: int) -> bool:
 ## 地表/水面/高台烘成可平铺的像素 tile（先做青丘一块），
 ## 运行时用 draw_texture_rect(..., tile=true) 平铺，比逐块程序化绘制省绘制命令。
 ## tile 四边图案按取模绘制，保证上下左右接缝对得上。1.5 保持不变。
-const TILE := 32
+const TILE := 64
 
 
 func _save_tiles() -> Dictionary:
@@ -1062,7 +370,7 @@ func _tile_image(region: String, kind: String) -> Image:
 # ================================================================ 灵兽
 
 ## 立绘画布统一 112×88：体型靠“占画布的比例”拉开，小兽留白多、巨兽几乎顶满。
-const CREATURE_CANVAS := Vector2i(112, 88)
+const CREATURE_CANVAS := Vector2i(224, 176)
 ## 形态 + 特征表（feature-driven）：form 决定骨架，feat 决定辨识点，scale 微调体型。
 ## 依据 data/creatures/*.json 的 name_key / desc 逐条落实《山海经》标志特征。
 const CREATURE_SPECS := {
@@ -1117,7 +425,8 @@ func _save_creatures(creatures: Dictionary) -> Dictionary:
 		var size_id: int = clampi(int(data.get("body_size", 1)), 1, 3)
 		var spec: Dictionary = CREATURE_SPECS.get(species_id,
 			{"form": "beast", "feat": [], "scale": 1.0})
-		var factor: float = [0.70, 0.85, 1.0][size_id - 1] * float(spec.get("scale", 1.0))
+		# 1.6：世界坐标与视口都放大 2 倍，灵兽立绘同步 2 倍，别在小人面前缩成一只小虫。
+		var factor: float = [0.70, 0.85, 1.0][size_id - 1] * float(spec.get("scale", 1.0)) * 2.0
 		var files: Array = []
 		for frame: int in 2:
 			var img: Image = _creature_image(elements, spec, factor, frame)
@@ -1166,8 +475,8 @@ func _creature_image(elements: Array, spec: Dictionary, f: float, frame: int) ->
 
 ## 眼：纸白眼白 + 墨瞳。
 func _eye(img: Image, x: int, y: int) -> void:
-	_rect(img, x, y, 2, 2, InkPalette.PAPER)
-	_px(img, x, y, INK)
+	_rect(img, x, y, 3, 3, InkPalette.PAPER)
+	_rect(img, x, y + 1, 2, 2, INK)
 
 
 ## 一对羽翼：肩背向上扇开的叶片状翼，羽分四带、翼尖压深，第二帧抬 1px。
@@ -1239,10 +548,8 @@ func _shell(img: Image, cx: int, cy: int, rx: int, ry: int, body: Color,
 
 ## 獠牙：吻下两点白牙。
 func _fangs(img: Image, x: int, y: int, tone: Color) -> void:
-	_px(img, x, y, tone)
-	_px(img, x + 2, y, tone)
-	_px(img, x, y + 1, tone)
-	_px(img, x + 2, y + 1, tone)
+	_rect(img, x, y, 2, 2, tone)
+	_rect(img, x + 4, y, 2, 2, tone)
 
 
 ## 角：单根弯角（牛角）。

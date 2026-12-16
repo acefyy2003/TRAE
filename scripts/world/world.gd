@@ -5,23 +5,43 @@ extends Node2D
 const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 
 const DEFAULT_MAP := "map.shanhai"
-## 1.4：世界在 320×180 逻辑分辨率里跑（再整数 4× 到 1280×720），
-## 视野比 640×360 时代近一倍，移动速度与交互距离同步收一半，手感保持一致。
-const PLAYER_SPEED := 46.0
+## 1.6：世界在 640×360 逻辑分辨率里跑（1280 下整数 2×、1920 下 3×），
+## 世界坐标整体 ×2，速度与交互距离同步放大，手感与世界比例保持一致。
+const PLAYER_SPEED := 92.0
 ## 每走这么多像素在草丛里掷一次遇敌。
-const ROLL_DISTANCE := 16.0
+const ROLL_DISTANCE := 32.0
 const ENCOUNTER_CHANCE := 0.22
 ## NPC / 传送点的交互距离。
-const INTERACT_RANGE := 34.0
-## 明雷（地图上可见的野生灵兽）：每区数量、靠近触发距离与游荡半径。
-const WILD_MIN := 2
-const WILD_MAX := 4
-const WILD_PROXIMITY := 20.0
+const INTERACT_RANGE := 68.0
+## 明雷靠近触发距离。
+const WILD_PROXIMITY := 40.0
+## 明雷随机刷新：同屏上限 / 全场上限 / 检查间隔 / 冷却 / 离开视野多久回收。
+const WILD_VISIBLE_MAX := 4
+const WILD_TOTAL_MAX := 16
+const WILD_SPAWN_INTERVAL := 0.5
+const WILD_SPAWN_COOLDOWN := 2.5
+const WILD_RECYCLE_SECONDS := 8.0
+## 刷新点离玩家的最小距离（世界像素）。
+const WILD_MIN_PLAYER_DISTANCE := 200.0
+## 落点类型权重：草丛 > 水边 > 空地。
+const WILD_GRASS_CHANCE := 0.78
+const WILD_SIDE_CHANCE := 0.55
+const WILD_OPEN_CHANCE := 0.18
+## 活跃区在相机视野外扩多少像素。
+const WILD_ACTIVE_GROW := 64.0
+## 栖息偏好：落点类型 -> 匹配的 spawn_tags（乘 2.2），外区标签压到 0.6。
+const WILD_PREFERRED_TAGS := {
+	"grass": ["forest", "plain"],
+	"side": ["sea", "cave"],
+	"open": ["plain", "mountain"],
+}
+const REGION_TAGS := ["qingqiu", "youdu", "guixu", "kunlun", "danxue"]
+
 ## 世界四边墙的厚度。
-const WALL_THICKNESS := 8.0
+const WALL_THICKNESS := 16.0
 ## 相机相对主角的竖直偏移：人物缩到约 22px 后视野稍微抬高，
 ## 让角色不贴在屏幕下沿，多看到一点前方（负数是往上抬视野）。
-const CAMERA_Y_OFFSET := -12.0
+const CAMERA_Y_OFFSET := -24.0
 ## 昼夜与天气的基础色调，叠加后写入 CanvasModulate。
 const PHASE_TINTS := {
 	"dawn": Color(1.0, 0.87, 0.8),
@@ -39,7 +59,7 @@ const WEATHER_TINTS := {
 ## 调试用天气轮换（仅 debug 构建），方便本地验收表现层。
 const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
 ## 传送点距区域右边界的距离。
-const PORTAL_MARGIN := 40.0
+const PORTAL_MARGIN := 80.0
 ## 占位 NPC 按职责用统一水墨点色区分（1.3 起配色与烘焙贴图共用一份）。
 const ROLE_COLORS := SpriteBank.ROLE_COLORS
 
@@ -97,6 +117,12 @@ var _wild_creatures: Array[WorldCreature] = []
 var _hidden_wild: Array[WorldCreature] = []
 ## 玩家靠近的那只明雷（交互按钮与 E 键用）。
 var _near_wild: WorldCreature = null
+## 明雷刷新节拍与冷却（秒）。
+var _wild_spawn_timer: float = 0.0
+var _wild_spawn_cooldown: float = 0.0
+## 明雷离开活跃区的累计时长（秒），超过 WILD_RECYCLE_SECONDS 回收。
+var _wild_away: Dictionary = {}
+
 var _portal_node: Node2D
 var _rogue_entry_node: Node2D
 var _near_npc_id: String = ""
@@ -207,16 +233,16 @@ func _map_data() -> Dictionary:
 func _resolve_world_size() -> Vector2:
 	var bounds: Array = _map.get("bounds", [])
 	if bounds.size() >= 4:
-		return Vector2(float(bounds[2]), float(bounds[3]))
+		return WorldScale.v(Vector2(float(bounds[2]), float(bounds[3])))
 	if _zones.is_empty():
-		return Vector2(640.0, 360.0)
+		return WorldScale.v(Vector2(640.0, 360.0))
 	var max_x: float = 0.0
 	var max_y: float = 0.0
 	for zone: Dictionary in _zones:
 		var rect: Rect2 = _zone_rect(zone)
 		max_x = maxf(max_x, rect.position.x + rect.size.x)
 		max_y = maxf(max_y, rect.position.y + rect.size.y)
-	return Vector2(max_x, max_y)
+	return WorldScale.v(Vector2(max_x, max_y))
 
 
 ## 出生点：存档里的坐标优先，否则用地图 player_spawn。
@@ -224,7 +250,8 @@ func _resolve_spawn() -> Vector2:
 	var spawn: Vector2 = GameState.player_pos
 	if spawn == Vector2.ZERO:
 		var raw: Array = _map.get("player_spawn", [256, 256])
-		spawn = Vector2(float(raw[0]), float(raw[1]))
+		# 数据表是 1× 设计坐标，进世界前放大。
+		spawn = WorldScale.v(Vector2(float(raw[0]), float(raw[1])))
 	return Vector2(
 		clampf(spawn.x, 16.0, maxf(16.0, _world_size.x - 16.0)),
 		clampf(spawn.y, 16.0, maxf(16.0, _world_size.y - 16.0)),
@@ -235,7 +262,7 @@ func _zone_rect(zone: Dictionary) -> Rect2:
 	var raw: Array = zone.get("bounds", [0, 0, 0, 0])
 	if raw.size() < 4:
 		return Rect2()
-	return Rect2(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]))
+	return WorldScale.r(Rect2(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3])))
 
 
 func _zone_index(zone_id: String) -> int:
@@ -343,6 +370,7 @@ func _physics_process(delta: float) -> void:
 	# 明雷：靠近或撞上直接进战斗，不再走草丛判定。
 	if _check_wild_contact():
 		return
+	_update_wild_spawning(delta)
 	if direction == Vector2.ZERO:
 		return
 
@@ -522,7 +550,7 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 
 	var houses: Array[Vector2] = []
 	for index: int in 3:
-		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 70.0)
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 140.0)
 		if point == Vector2.INF:
 			continue
 		var house: WorldProp = _make_prop("house", zone_id, rng.randf(), true, rng.randi_range(0, 3))
@@ -535,36 +563,36 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		# 围栏摆在屋前两侧，不要压在墙上。
 		for side: int in 2:
 			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), true)
-			var spread: float = 104.0
-			var offset: Vector2 = Vector2(spread * (1.0 if side == 0 else -1.0), 26.0)
+			var spread: float = 208.0
+			var offset: Vector2 = Vector2(spread * (1.0 if side == 0 else -1.0), 52.0)
 			fence.position = houses[index] + offset
-			fence.position.x = clampf(fence.position.x, rect.position.x + 40.0, rect.end.x - 40.0)
-			fence.position.y = clampf(fence.position.y, rect.position.y + 40.0, rect.end.y - 40.0)
+			fence.position.x = clampf(fence.position.x, rect.position.x + 80.0, rect.end.x - 80.0)
+			fence.position.y = clampf(fence.position.y, rect.position.y + 80.0, rect.end.y - 80.0)
 			placed.append(Rect2(fence.position - fence.footprint * 0.6, fence.footprint * 1.2))
 			nodes.append(fence)
 
 	# 1.4：视野拉近到 320×180 后，同屏道具变少，密度相应提高一档。
 	for index: int in 260:
-		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 26.0)
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 52.0)
 		if point == Vector2.INF:
 			continue
 		var kind: String = "pine" if rng.randf() < 0.55 else "broadleaf"
 		var tree: WorldProp = _make_prop(kind, zone_id, rng.randf(), true, rng.randi_range(0, 2))
 		tree.position = point
-		placed.append(Rect2(point - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
+		placed.append(Rect2(point - Vector2(36.0, 36.0), Vector2(72.0, 72.0)))
 		nodes.append(tree)
 
 	for index: int in 150:
-		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 18.0)
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 36.0)
 		if point == Vector2.INF:
 			continue
 		var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true, rng.randi_range(0, 3))
 		rock.position = point
-		placed.append(Rect2(point - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
+		placed.append(Rect2(point - Vector2(24.0, 24.0), Vector2(48.0, 48.0)))
 		nodes.append(rock)
 
 	for index: int in 360:
-		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 10.0)
+		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 20.0)
 		if point == Vector2.INF:
 			continue
 		var shrub: WorldProp = _make_prop("shrub", zone_id, rng.randf(), true)
@@ -591,7 +619,7 @@ func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNum
 		placed.append(Rect2(house_pos - house.footprint * 0.6, house.footprint * 1.2))
 		for side: int in 2:
 			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), true)
-			fence.position = house_pos + Vector2(96.0 * (1.0 if side == 0 else -1.0), 26.0)
+			fence.position = house_pos + Vector2(192.0 * (1.0 if side == 0 else -1.0), 52.0)
 			nodes.append(fence)
 			placed.append(Rect2(fence.position - fence.footprint * 0.6, fence.footprint * 1.2))
 		# 树、石、灌木按台面比例撒在四周。
@@ -603,12 +631,12 @@ func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNum
 				zone_id, rng.randf(), true, rng.randi_range(0, 2))
 			tree.position = plateau.position + plateau.size * spot
 			nodes.append(tree)
-			placed.append(Rect2(tree.position - Vector2(18.0, 18.0), Vector2(36.0, 36.0)))
+			placed.append(Rect2(tree.position - Vector2(36.0, 36.0), Vector2(72.0, 72.0)))
 		for spot: Vector2 in [Vector2(0.62, 0.62), Vector2(0.34, 0.86)]:
 			var rock: WorldProp = _make_prop("rock", zone_id, rng.randf(), true, rng.randi_range(0, 3))
 			rock.position = plateau.position + plateau.size * spot
 			nodes.append(rock)
-			placed.append(Rect2(rock.position - Vector2(12.0, 12.0), Vector2(24.0, 24.0)))
+			placed.append(Rect2(rock.position - Vector2(24.0, 24.0), Vector2(48.0, 48.0)))
 		for spot: Vector2 in [Vector2(0.44, 0.14), Vector2(0.72, 0.48), Vector2(0.2, 0.5)]:
 			var shrub: WorldProp = _make_prop("shrub", zone_id, rng.randf(), true)
 			shrub.position = plateau.position + plateau.size * spot
@@ -617,7 +645,7 @@ func _build_plateau_scenes(terrain: ZoneTerrain, zone_id: String, rng: RandomNum
 		var shrine: WorldProp = _make_prop("shrine", zone_id, rng.randf(), true)
 		shrine.position = plateau.position + plateau.size * Vector2(0.78, 0.66)
 		nodes.append(shrine)
-		placed.append(Rect2(shrine.position - Vector2(20.0, 20.0), Vector2(40.0, 40.0)))
+		placed.append(Rect2(shrine.position - Vector2(40.0, 40.0), Vector2(80.0, 80.0)))
 		index += 1
 
 
@@ -635,8 +663,8 @@ func _find_prop_spot(rng: RandomNumberGenerator, rect: Rect2, reserved: Array[Re
 		placed: Array[Rect2], clearance: float) -> Vector2:
 	for attempt: int in 24:
 		var point: Vector2 = Vector2(
-			rect.position.x + rng.randf_range(48.0, maxf(56.0, rect.size.x - 48.0)),
-			rect.position.y + rng.randf_range(48.0, maxf(56.0, rect.size.y - 48.0)),
+			rect.position.x + rng.randf_range(96.0, maxf(112.0, rect.size.x - 96.0)),
+			rect.position.y + rng.randf_range(96.0, maxf(112.0, rect.size.y - 96.0)),
 		)
 		if not _spot_free(point, reserved, placed, clearance):
 			continue
@@ -660,8 +688,8 @@ func _spot_free(point: Vector2, reserved: Array[Rect2], placed: Array[Rect2],
 func _reserved_rects(zone: Dictionary, rect: Rect2) -> Array[Rect2]:
 	var reserved: Array[Rect2] = []
 	var spawn: Array = zone.get("spawn", [rect.position.x + 48.0, rect.position.y + 48.0])
-	reserved.append(_square(Vector2(float(spawn[0]), float(spawn[1])), 90.0))
-	reserved.append(_square(Vector2(rect.end.x - PORTAL_MARGIN, rect.position.y + 512.0), 70.0))
+	reserved.append(_square(WorldScale.v(Vector2(float(spawn[0]), float(spawn[1]))), 180.0))
+	reserved.append(_square(Vector2(rect.end.x - PORTAL_MARGIN, rect.position.y + 1024.0), 140.0))
 	reserved.append(_square(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 512.0), 70.0))
 	var npc_table: Dictionary = DataRegistry.get_table("npc")
 	var zone_id: String = str(zone.get("id", ""))
@@ -673,7 +701,7 @@ func _reserved_rects(zone: Dictionary, rect: Rect2) -> Array[Rect2]:
 		if placement.is_empty():
 			continue
 		var raw: Array = placement.get("pos", [0, 0])
-		reserved.append(_square(Vector2(float(raw[0]), float(raw[1])), 70.0))
+		reserved.append(_square(WorldScale.v(Vector2(float(raw[0]), float(raw[1]))), 140.0))
 	return reserved
 
 
@@ -745,17 +773,17 @@ func _rebuild_grass_tufts() -> void:
 ## 水面 / 坡道 / 高台台面上的格子直接跳过，保证每株草的矩形都落在可走的草地上。
 func _scatter_grass_tufts(zone_id: String, block_rect: Rect2, blocked: Array[Rect2],
 		plateaus: Array[Rect2], rng: RandomNumberGenerator) -> void:
-	var step: float = rng.randf_range(24.0, 32.0)
+	var step: float = rng.randf_range(48.0, 64.0)
 	var cells: Array[Vector2] = []
 	var rows: int = maxi(1, int(block_rect.size.y / step))
 	var cols: int = maxi(1, int(block_rect.size.x / step))
 	for row: int in rows:
 		for col: int in cols:
 			var point: Vector2 = block_rect.position + Vector2(
-				(col + 0.5) * block_rect.size.x / float(cols) + rng.randf_range(-5.0, 5.0),
-				(row + 0.5) * block_rect.size.y / float(rows) + rng.randf_range(-4.0, 4.0),
+				(col + 0.5) * block_rect.size.x / float(cols) + rng.randf_range(-10.0, 10.0),
+				(row + 0.5) * block_rect.size.y / float(rows) + rng.randf_range(-8.0, 8.0),
 			)
-			if not block_rect.grow(-6.0).has_point(point):
+			if not block_rect.grow(-12.0).has_point(point):
 				continue
 			var probe: Rect2 = Rect2(point + Vector2(-GrassTuft.FOOT_SIZE.x * 0.5, -GrassTuft.FOOT_SIZE.y),
 				GrassTuft.FOOT_SIZE)
@@ -779,7 +807,7 @@ func _scatter_grass_tufts(zone_id: String, block_rect: Rect2, blocked: Array[Rec
 		var temp: Vector2 = cells[index]
 		cells[index] = cells[swap]
 		cells[swap] = temp
-	var count: int = mini(cells.size(), rng.randi_range(4, 9))
+	var count: int = mini(cells.size(), rng.randi_range(3, 6))
 	for index: int in count:
 		var tuft: GrassTuft = GrassTuft.new()
 		tuft.setup(zone_id, rng.randi())
@@ -825,44 +853,251 @@ func is_in_grass() -> bool:
 	return _in_grass
 
 
-## 每区在草丛边摆 2~4 只可见灵兽（明雷），物种按该区遇敌表抽，落点在草丛附近的地面上。
+## 明雷不绑固定点：按相机范围随机刷，草丛概率最高、水边次之、空地最低，
+## 有同屏上限、全场上限、冷却与“离玩家多远才刷”，离开视野一段时间后回收。
 func _rebuild_wild_creatures() -> void:
 	_free_all_wild_creatures()
 	_near_wild = null
-	for zone_id: String in _loaded_zones:
-		var index: int = _zone_index(zone_id)
-		if index < 0:
+	_wild_away.clear()
+	_wild_spawn_timer = WILD_SPAWN_INTERVAL
+	_wild_spawn_cooldown = WILD_SPAWN_COOLDOWN
+	# 进区先铺一批：走同一条随机刷新路径，不读任何固定点表。
+	var guard: int = 0
+	while _wild_creatures.size() < WILD_VISIBLE_MAX and guard < WILD_VISIBLE_MAX * 6:
+		guard += 1
+		_spawn_wild_near_player()
+
+
+## 每帧推进刷新节拍：回收离视野太久的、补足同屏数量。
+func _update_wild_spawning(delta: float) -> void:
+	if _in_battle or _input_locked:
+		return
+	_wild_spawn_cooldown = maxf(0.0, _wild_spawn_cooldown - delta)
+	_recycle_far_wilds(delta)
+	_wild_spawn_timer -= delta
+	if _wild_spawn_timer > 0.0:
+		return
+	_wild_spawn_timer = WILD_SPAWN_INTERVAL
+	if _wild_spawn_cooldown > 0.0:
+		return
+	if _wild_creatures.size() >= WILD_TOTAL_MAX:
+		return
+	if _active_wild_count() >= WILD_VISIBLE_MAX:
+		return
+	if _spawn_wild_near_player():
+		_wild_spawn_cooldown = WILD_SPAWN_COOLDOWN
+
+
+## 自检用：明雷刷新的全部预算参数。
+func wild_budget() -> Dictionary:
+	return {
+		"visible_max": WILD_VISIBLE_MAX,
+		"total_max": WILD_TOTAL_MAX,
+		"interval": WILD_SPAWN_INTERVAL,
+		"cooldown": WILD_SPAWN_COOLDOWN,
+		"recycle": WILD_RECYCLE_SECONDS,
+		"min_distance": WILD_MIN_PLAYER_DISTANCE,
+		"grass": WILD_GRASS_CHANCE,
+		"side": WILD_SIDE_CHANCE,
+		"open": WILD_OPEN_CHANCE,
+	}
+
+
+## 相机可见范围（外扩 WILD_ACTIVE_GROW）：明雷只在这个范围里刷、也在这里活动。
+func wild_active_rect() -> Rect2:
+	var view_size: Vector2 = Vector2(_sub_viewport.size)
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		view_size = Vector2(640.0, 360.0)
+	var center: Vector2 = _player.global_position + Vector2(0.0, CAMERA_Y_OFFSET)
+	return Rect2(center - view_size * 0.5, view_size).grow(WILD_ACTIVE_GROW)
+
+
+func _active_wild_count() -> int:
+	var rect: Rect2 = wild_active_rect()
+	var count: int = 0
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild) and rect.has_point(wild.position):
+			count += 1
+	return count
+
+
+## 离活跃区太久的明雷回收掉，腾出预算给新区域刷新。
+func _recycle_far_wilds(delta: float) -> void:
+	var rect: Rect2 = wild_active_rect()
+	var stale: Array[WorldCreature] = []
+	for wild: WorldCreature in _wild_creatures:
+		if not is_instance_valid(wild):
 			continue
-		var zone: Dictionary = _zones[index]
-		var profile: Dictionary = _encounter_profile_for(zone)
-		var species_pool: Array = profile.get("species", [])
-		if species_pool.is_empty():
+		if rect.grow(96.0).has_point(wild.position):
+			_wild_away.erase(wild)
 			continue
-		var level_range: Array = profile.get("level", [3, 8])
-		var tuft_points: Array[Vector2] = _grass_points_in_zone(zone_id)
-		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-		rng.seed = hash(zone_id) + 20260901
-		var count: int = rng.randi_range(WILD_MIN, WILD_MAX)
-		for index_wild: int in count:
-			var home: Vector2 = _wild_home_point(zone, tuft_points, rng)
-			if home == Vector2.INF:
+		var away: float = float(_wild_away.get(wild, 0.0)) + delta
+		_wild_away[wild] = away
+		if away >= WILD_RECYCLE_SECONDS:
+			stale.append(wild)
+	for wild: WorldCreature in stale:
+		_wild_away.erase(wild)
+		_wild_creatures.erase(wild)
+		if is_instance_valid(wild):
+			wild.queue_free()
+
+
+## 在活跃区里挑一个落点刷一只明雷。落点类型按概率抽：草丛 / 水边 / 空地。
+func _spawn_wild_near_player() -> bool:
+	var rect: Rect2 = wild_active_rect()
+	var zone_id: String = _current_zone_id
+	if zone_id.is_empty():
+		return false
+	var zone_index: int = _zone_index(zone_id)
+	if zone_index < 0:
+		return false
+	var zone: Dictionary = _zones[zone_index]
+	var zone_rect: Rect2 = _zone_rect(zone)
+	var kind: String = _roll_wild_spot_kind()
+	for attempt: int in 18:
+		var point: Vector2 = _wild_candidate_point(kind, rect, zone_rect)
+		if point == Vector2.INF:
+			kind = _roll_wild_spot_kind()
+			continue
+		if point.distance_to(_player.position) < WILD_MIN_PLAYER_DISTANCE:
+			continue
+		if _wild_point_blocked(point):
+			continue
+		var species: String = _wild_species_for(zone_id, kind)
+		if species.is_empty():
+			return false
+		var level_range: Array = _encounter_profile_for(zone).get("level", [3, 8])
+		var min_level: int = int(level_range[0]) if level_range.size() > 0 else 3
+		var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
+		var wild: WorldCreature = WorldCreature.new()
+		wild.setup(species, _rng.randi_range(min_level, maxi(min_level, max_level)),
+			point, _rng.randi())
+		_sort_root.add_child(wild)
+		_wild_creatures.append(wild)
+		return true
+	return false
+
+
+## 落点类型抽签：按 WILD_GRASS_CHANCE / WILD_SIDE_CHANCE / WILD_OPEN_CHANCE 的相对权重，
+## 草丛约 52%%、水边约 36%%、空地约 12%%。
+func _roll_wild_spot_kind() -> String:
+	var total: float = WILD_GRASS_CHANCE + WILD_SIDE_CHANCE + WILD_OPEN_CHANCE
+	var roll: float = _rng.randf() * total
+	if roll < WILD_GRASS_CHANCE:
+		return "grass"
+	if roll < WILD_GRASS_CHANCE + WILD_SIDE_CHANCE:
+		return "side"
+	return "open"
+
+
+## 按类型找候选落点；找不到返回 Vector2.INF。
+func _wild_candidate_point(kind: String, rect: Rect2, zone_rect: Rect2) -> Vector2:
+	if kind == "grass":
+		var points: Array[Vector2] = _grass_points_in_zone(_current_zone_id)
+		if points.is_empty():
+			return Vector2.INF
+		for attempt: int in 8:
+			var base: Vector2 = points[_rng.randi_range(0, points.size() - 1)]
+			var point: Vector2 = base + Vector2(_rng.randf_range(-40.0, 40.0),
+				_rng.randf_range(-30.0, 30.0))
+			if rect.has_point(point) and zone_rect.grow(-48.0).has_point(point):
+				return point
+		return Vector2.INF
+	if kind == "side":
+		var water: Rect2 = Rect2()
+		var terrain: Variant = _terrains.get(_current_zone_id)
+		if terrain != null:
+			water = terrain.water_rect()
+		if water.size.x <= 0.0:
+			return Vector2.INF
+		var angle: float = _rng.randf() * TAU
+		var point: Vector2 = water.get_center() + Vector2(cos(angle), sin(angle)) \
+			* (water.size * 0.5 + Vector2(_rng.randf_range(28.0, 72.0), _rng.randf_range(24.0, 56.0)))
+		if rect.has_point(point) and zone_rect.grow(-48.0).has_point(point):
+			return point
+		return Vector2.INF
+	# 空地：活跃区里随机一点，只要站得住。
+	var open: Vector2 = Vector2(
+		_rng.randf_range(rect.position.x, rect.end.x),
+		_rng.randf_range(rect.position.y, rect.end.y),
+	)
+	if zone_rect.grow(-48.0).has_point(open):
+		return open
+	return Vector2.INF
+
+
+## 落点校验：必须在该区平地、不和别的明雷/道具挤在一起。
+func _wild_point_blocked(point: Vector2) -> bool:
+	var terrain: Variant = _terrains.get(_current_zone_id)
+	if terrain != null and terrain.height_at(point) != ZoneTerrain.HEIGHT_GROUND:
+		return true
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild) and wild.position.distance_to(point) < 64.0:
+			return true
+	var props: Variant = _zone_props.get(_current_zone_id)
+	if props != null:
+		for node: Node in props:
+			var prop: WorldProp = node
+			if not is_instance_valid(prop):
 				continue
-			var species: String = str(species_pool[rng.randi_range(0, species_pool.size() - 1)])
-			var min_level: int = int(level_range[0]) if level_range.size() > 0 else 3
-			var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
-			var wild: WorldCreature = WorldCreature.new()
-			wild.setup(species, rng.randi_range(min_level, maxi(min_level, max_level)),
-				home, rng.randi())
-			_sort_root.add_child(wild)
-			_wild_creatures.append(wild)
+			if prop.visual_rect().grow(16.0).has_point(point):
+				return true
+	return false
 
 
-## 该区遇敌表里的物种清单与等级区间（明雷抽物种用）。
+## 按“该区遇敌权重 × 栖息标签偏好”抽物种；匹配落点类型的 spawn_tags 权重翻倍。
+func _wild_species_for(zone_id: String, kind: String) -> String:
+	var zone_index: int = _zone_index(zone_id)
+	if zone_index < 0:
+		return ""
+	var profile: Dictionary = _encounter_profile_for(_zones[zone_index])
+	var weights: Dictionary = profile.get("weights", {})
+	if weights.is_empty():
+		return ""
+	var total: float = 0.0
+	var table: Dictionary = {}
+	for species: String in weights:
+		var weight: float = _wild_species_weight(species, kind, zone_id) * float(weights[species])
+		if weight <= 0.0:
+			continue
+		table[species] = weight
+		total += weight
+	if total <= 0.0:
+		return ""
+	var roll: float = _rng.randf() * total
+	for species: String in table:
+		roll -= float(table[species])
+		if roll <= 0.0:
+			return species
+	return str(table.keys()[table.size() - 1])
+
+
+## 单只物种的栖息权重：落点类型的标签翻倍，本区标签加成、外区标签压低。
+func _wild_species_weight(species: String, kind: String, zone_id: String) -> float:
+	var data: Dictionary = DataRegistry.get_creature(species)
+	if data.is_empty():
+		return 0.0
+	var tags: Array = data.get("spawn_tags", [])
+	var preferred: Array = WILD_PREFERRED_TAGS.get(kind, [])
+	var factor: float = 1.0
+	for tag: Variant in tags:
+		var tag_name: String = str(tag)
+		if preferred.has(tag_name):
+			factor *= 2.2
+		if tag_name == zone_id:
+			factor *= 1.4
+		elif REGION_TAGS.has(tag_name):
+			factor *= 0.6
+	return factor
+
+
+## 该区遇敌表里的物种清单、等级区间与权重（明雷抽物种用）。
 func _encounter_profile_for(zone: Dictionary) -> Dictionary:
 	var table_id: String = str(_map.get("encounter_table", "enc.kunlun_outer"))
 	var table: Dictionary = DataRegistry.get_encounter(table_id)
 	var prefix: String = str(zone.get("encounter", ""))
 	var species: Array[String] = []
+	var weights: Dictionary = {}
 	var levels: Array = [3, 8]
 	for entry: Variant in table.get("zones", []):
 		if typeof(entry) != TYPE_DICTIONARY:
@@ -876,12 +1111,14 @@ func _encounter_profile_for(zone: Dictionary) -> Dictionary:
 			if typeof(slot) != TYPE_DICTIONARY:
 				continue
 			var species_id: String = str((slot as Dictionary).get("id", ""))
-			if species_id.is_empty() or species.has(species_id):
+			if species_id.is_empty():
 				continue
 			if DataRegistry.get_creature(species_id).is_empty():
 				continue
-			species.append(species_id)
-	return {"species": species, "level": levels}
+			weights[species_id] = int((slot as Dictionary).get("w", 10))
+			if not species.has(species_id):
+				species.append(species_id)
+	return {"species": species, "level": levels, "weights": weights}
 
 
 func _grass_points_in_zone(zone_id: String) -> Array[Vector2]:
@@ -892,29 +1129,12 @@ func _grass_points_in_zone(zone_id: String) -> Array[Vector2]:
 	return points
 
 
-## 明雷落点：草丛中心附近偏移一点，必须落在该区平地（不在水面/坡道/高台上）。
-func _wild_home_point(zone: Dictionary, tuft_points: Array[Vector2],
-		rng: RandomNumberGenerator) -> Vector2:
-	if tuft_points.is_empty():
-		return Vector2.INF
-	var rect: Rect2 = _zone_rect(zone)
-	var terrain: Variant = _terrains.get(str(zone.get("id", "")))
-	for attempt: int in 24:
-		var base: Vector2 = tuft_points[rng.randi_range(0, tuft_points.size() - 1)]
-		var point: Vector2 = base + Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(-22.0, 22.0))
-		if not rect.grow(-24.0).has_point(point):
-			continue
-		if terrain != null and terrain.height_at(point) != ZoneTerrain.HEIGHT_GROUND:
-			continue
-		return point
-	return Vector2.INF
-
-
 func _free_all_wild_creatures() -> void:
 	for wild: WorldCreature in _wild_creatures:
 		if is_instance_valid(wild):
 			wild.queue_free()
 	_wild_creatures.clear()
+	_wild_away.clear()
 
 
 ## 自检/交互用：当前加载区里的明雷。
@@ -977,12 +1197,12 @@ func _check_wild_contact() -> bool:
 
 ## 玩家脚底碰撞框（和 CollisionShape2D 的胶囊一致）。
 func _player_body_rect() -> Rect2:
-	return Rect2(_player.position + Vector2(-4.0, -12.0), Vector2(8.0, 12.0))
+	return Rect2(_player.position + Vector2(-5.0, -16.0), Vector2(10.0, 16.0))
 
 
 ## 遮挡判定用的身高框：约 22px 的人物，脚底在节点原点，向上 24、向下留 2。
 func _player_occlusion_rect() -> Rect2:
-	return Rect2(_player.position + Vector2(-6.0, -24.0), Vector2(12.0, 26.0))
+	return Rect2(_player.position + Vector2(-9.0, -34.0), Vector2(18.0, 38.0))
 
 
 ## 自检用：主角碰撞胶囊的尺寸与中心（与 22px 身高相称）。
@@ -1045,7 +1265,7 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	var npc_id: String = str(npc.get("id", ""))
 	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "").replace(".", "_")
 	var raw: Array = placement.get("pos", [0, 0])
-	npc_node.position = Vector2(float(raw[0]), float(raw[1])) - origin
+	npc_node.position = WorldScale.v(Vector2(float(raw[0]), float(raw[1]))) - origin
 	npc_node.add_to_group("npc")
 	npc_node.set_meta("npc_id", npc_id)
 
@@ -1109,18 +1329,18 @@ func _update_portal() -> void:
 	_portal_node.name = "Portal"
 	_portal_node.position = Vector2(
 		rect.position.x + rect.size.x - PORTAL_MARGIN,
-		rect.position.y + 512.0,
+		rect.position.y + 1024.0,
 	)
 	_world_root.add_child(_portal_node)
 	var pad: Polygon2D = Polygon2D.new()
 	pad.polygon = PackedVector2Array([
-		Vector2(-12.0, -12.0), Vector2(12.0, -12.0), Vector2(12.0, 12.0), Vector2(-12.0, 12.0),
+		Vector2(-24.0, -24.0), Vector2(24.0, -24.0), Vector2(24.0, 24.0), Vector2(-24.0, 24.0),
 	])
 	pad.color = Color(0.92, 0.84, 0.44, 0.9)
 	_portal_node.add_child(pad)
 	var label: Label = Label.new()
 	label.text = ">>"
-	label.position = Vector2(-12.0, -22.0)
+	label.position = Vector2(-24.0, -44.0)
 	label.add_theme_font_size_override("font_size", 12)
 	_portal_node.add_child(label)
 
@@ -1143,14 +1363,14 @@ func _update_rogue_entry() -> void:
 	_world_root.add_child(_rogue_entry_node)
 	var gate: Polygon2D = Polygon2D.new()
 	gate.polygon = PackedVector2Array([
-		Vector2(0.0, -14.0), Vector2(13.0, 0.0), Vector2(0.0, 14.0), Vector2(-13.0, 0.0),
+		Vector2(0.0, -28.0), Vector2(26.0, 0.0), Vector2(0.0, 28.0), Vector2(-26.0, 0.0),
 	])
 	gate.color = Color(0.56, 0.38, 0.76, 0.95)
 	_rogue_entry_node.add_child(gate)
 	var label: Label = Label.new()
 	label.text = tr("ui.world.rogue")
-	label.position = Vector2(-40.0, -34.0)
-	label.size = Vector2(80.0, 16.0)
+	label.position = Vector2(-60.0, -64.0)
+	label.size = Vector2(120.0, 24.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 12)
 	_rogue_entry_node.add_child(label)
@@ -1188,7 +1408,7 @@ func travel_to_zone(zone_id: String) -> bool:
 	if index < 0:
 		return false
 	var raw: Array = _zones[index].get("spawn", [16, 16])
-	_player.position = Vector2(float(raw[0]), float(raw[1]))
+	_player.position = WorldScale.v(Vector2(float(raw[0]), float(raw[1])))
 	GameState.player_pos = _player.position
 	_distance_since_roll = 0.0
 	_update_zone(true)
@@ -1399,7 +1619,7 @@ func _update_interaction_hint() -> void:
 func _player_screen_position() -> Vector2:
 	var view_size: Vector2 = Vector2(_sub_viewport.size)
 	if view_size.x <= 0.0 or view_size.y <= 0.0:
-		view_size = Vector2(320.0, 180.0)
+		view_size = Vector2(640.0, 360.0)
 	var factor: Vector2 = _world_view.size / view_size
 	var center: Vector2 = _camera.get_screen_center_position()
 	return _world_view.position + (_player.position - center + view_size * 0.5) * factor

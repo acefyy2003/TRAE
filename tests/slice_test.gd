@@ -502,8 +502,8 @@ func _test_world_chunks() -> void:
 	# 1.4：世界在 320×180 子视口里渲染，整数 4× 铺满 1280×720。
 	var sub_view: SubViewport = world.get_node("WorldView/SubViewport")
 	var container: SubViewportContainer = world.get_node("WorldView")
-	_assert(sub_view.size == Vector2i(320, 180), "世界子视口 320×180", str(sub_view.size))
-	_assert(container.stretch and container.stretch_shrink == 4, "世界整数 4× 放大",
+	_assert(sub_view.size == Vector2i(640, 360), "世界子视口 640×360", str(sub_view.size))
+	_assert(container.stretch and container.stretch_shrink == 2, "世界整数 2× 放大",
 		"%s/%s" % [str(container.stretch), str(container.stretch_shrink)])
 	_assert(container.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "世界视图最近邻采样")
 	var world_camera: Camera2D = world.get_node(
@@ -585,10 +585,10 @@ func _test_world_chunks() -> void:
 		var anchor_raw: Array = SpriteBank.manifest().get("frame", {}).get("anchor", [])
 		_assert(anchor_raw.size() == 2 and is_equal_approx(float(anchor_raw[0]), SpriteBank.ANCHOR.x)
 			and is_equal_approx(float(anchor_raw[1]), SpriteBank.ANCHOR.y),
-			"序列帧清单脚底锚点统一为 (16,44)", str(anchor_raw))
+			"序列帧清单脚底锚点统一为 (20,60)", str(anchor_raw))
 		# 1.4：像素档 32×48、1:1 贴地、最近邻采样。
 		var player_tex: Texture2D = sheets.get_frame_texture("walk_down", 0)
-		_assert(player_tex.get_size() == Vector2(32.0, 48.0), "主角像素帧 32×48",
+		_assert(player_tex.get_size() == Vector2(40.0, 64.0), "主角像素帧 40×64",
 			str(player_tex.get_size()))
 		var player_sprite: AnimatedSprite2D = art.sprite_node()
 		_assert(player_sprite.scale == Vector2.ONE, "主角像素 1:1 不再缩放",
@@ -664,7 +664,7 @@ func _test_world_chunks() -> void:
 					or prop_sprite.scale != Vector2.ONE:
 				prop_bad = "%s 采样/缩放不对 %s" % [body.kind, str(prop_sprite.scale)]
 				break
-			if absf(prop_sprite.texture.get_width() - body.footprint.x) > 40.0:
+			if absf(prop_sprite.texture.get_width() - body.footprint.x) > 80.0:
 				prop_bad = "%s 贴图宽度 %s 与 footprint %s 差太多" % [body.kind,
 					str(prop_sprite.texture.get_width()), str(body.footprint.x)]
 				break
@@ -785,7 +785,7 @@ func _test_world_chunks() -> void:
 	await get_tree().process_frame
 	_assert(world.current_zone_id() == "danxue", "区域切换生效", str(world.current_zone_id()))
 	var spawn: Vector2 = world.get_node("WorldView/SubViewport/YSortWorld/Player").position
-	_assert(spawn.distance_to(Vector2(4300.0, 110.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
+	_assert(spawn.distance_to(Vector2(8600.0, 220.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
 	loaded = world.loaded_zone_ids()
 	loaded.sort()
 	_assert(loaded == ["danxue", "kunlun"], "远处 chunk 已卸载", str(loaded))
@@ -812,20 +812,20 @@ func _test_world_play() -> void:
 	# --- 1) 主角缩小后的碰撞体、相机与遮挡框 ---
 	var collision: Dictionary = world.call("player_collision_info")
 	_assert(not collision.is_empty()
-		and is_equal_approx(float(collision.get("radius", 0.0)), 4.0)
-		and is_equal_approx(float(collision.get("height", 0.0)), 12.0),
-		"主角碰撞胶囊半径 4 / 高 12", str(collision))
+		and is_equal_approx(float(collision.get("radius", 0.0)), 5.0)
+		and is_equal_approx(float(collision.get("height", 0.0)), 16.0),
+		"主角碰撞胶囊半径 5 / 高 16", str(collision))
 	var shape_offset: Vector2 = collision.get("offset", Vector2.ZERO)
-	_assert(absf(shape_offset.y + 6.0) < 0.01, "碰撞胶囊脚底贴节点原点", str(shape_offset))
+	_assert(absf(shape_offset.y + 8.0) < 0.01, "碰撞胶囊脚底贴节点原点", str(shape_offset))
 	var camera: Dictionary = world.call("camera_info")
 	var camera_offset: float = float(camera.get("offset_y", 0.0))
-	_assert(camera_offset <= -10.0 and camera_offset >= -14.0,
-		"相机上抬 10~14px，角色不贴屏幕下沿", str(camera_offset))
+	_assert(camera_offset <= -20.0 and camera_offset >= -28.0,
+		"相机上抬 20~28px，角色不贴屏幕下沿", str(camera_offset))
 	_assert(bool(camera.get("smoothing", false)), "相机保持平滑跟随")
 	var body: Rect2 = world.call("_player_occlusion_rect")
-	_assert(body.size == Vector2(12.0, 26.0)
-		and is_equal_approx(body.position.y, player.position.y - 24.0),
-		"遮挡判定框按 22px 身高收窄", str(body))
+	_assert(body.size == Vector2(18.0, 38.0)
+		and is_equal_approx(body.position.y, player.position.y - 34.0),
+		"遮挡判定框按 38px 身高收窄", str(body))
 	# 缩小后仍不穿墙：从围栏左侧往里推，被挡住。
 	var fence: WorldProp = null
 	for prop: Node in world.props_in_sort_root():
@@ -833,9 +833,9 @@ func _test_world_play() -> void:
 			fence = prop
 			break
 	if fence != null:
-		player.position = fence.position + Vector2(-70.0, 0.0)
+		player.position = fence.position + Vector2(-140.0, 0.0)
 		for step: int in 30:
-			player.velocity = Vector2(160.0, 0.0)
+			player.velocity = Vector2(320.0, 0.0)
 			player.move_and_slide()
 			await get_tree().physics_frame
 		_assert(player.position.x < fence.position.x, "缩小后的碰撞体仍会被围栏挡住",
@@ -881,7 +881,9 @@ func _test_world_play() -> void:
 
 	# --- 3) 明雷：物种、y-sort、立绘、靠近拿目标、撞上请求战斗 ---
 	var wilds: Array = world.call("wild_creatures")
-	_assert(wilds.size() >= 2 and wilds.size() <= 8, "明雷灵兽每区 2~4 只", str(wilds.size()))
+	var budget: Dictionary = world.call("wild_budget")
+	_assert(wilds.size() >= 1 and wilds.size() <= int(budget.get("visible_max", 4)),
+		"明雷按相机预算刷新、同屏不超过上限", str(wilds.size()))
 	var wild_bad: String = ""
 	var idle_ok: bool = false
 	for node: Node in wilds:
@@ -900,6 +902,54 @@ func _test_world_play() -> void:
 			idle_ok = true
 	_assert(wild_bad.is_empty(), "明雷物种来自 data/creatures、挂在 y-sort、2 帧待机", wild_bad)
 	_assert(idle_ok, "至少一只明雷用上像素立绘")
+
+	# --- 1.6 明雷随机刷新：相机预算 / 最小距离 / 落点概率 / 栖息权重 / 回收 ---
+	var spawn_rect: Rect2 = world.call("wild_active_rect")
+	_assert(spawn_rect.size.x > 640.0 and spawn_rect.size.y > 360.0,
+		"刷新活跃区按相机视野外扩", str(spawn_rect.size))
+	var min_distance: float = float(budget.get("min_distance", 200.0))
+	var near_bad: String = ""
+	for node: Node in wilds:
+		var spawned: WorldCreature = node
+		var gap: float = spawned.position.distance_to(player.position)
+		if gap < min_distance - 0.5:
+			near_bad = "%s 只有 %.1fpx" % [spawned.creature_id, gap]
+	_assert(near_bad.is_empty(), "明雷刷新点离玩家不小于最小距离", near_bad)
+	_assert(float(budget.get("interval", 0.0)) > 0.0 and float(budget.get("cooldown", 0.0)) > 0.0,
+		"明雷刷新有节拍与冷却", str(budget))
+	var kind_counts: Dictionary = {"grass": 0, "side": 0, "open": 0}
+	for index: int in 300:
+		var kind: String = str(world.call("_roll_wild_spot_kind"))
+		kind_counts[kind] = int(kind_counts.get(kind, 0)) + 1
+	_assert(int(kind_counts["grass"]) > int(kind_counts["open"]) * 2,
+		"草丛落点概率明显高于空地", str(kind_counts))
+	var sea_weight: float = float(world.call("_wild_species_weight", "creature.kun", "side", "zone.guixu"))
+	var open_weight: float = float(world.call("_wild_species_weight", "creature.kun", "open", "zone.guixu"))
+	_assert(sea_weight > open_weight, "栖息标签生效：水边物种在水边权重更高",
+		"%.2f vs %.2f" % [sea_weight, open_weight])
+	var zones: Array = world.get("_zones")
+	var profile: Dictionary = world.call("_encounter_profile_for", zones[0])
+	var picked: String = str(world.call("_wild_species_for", str(zones[0].get("id", "")), "grass"))
+	_assert((profile.get("species", []) as Array).has(picked), "抽样物种属于该区遇敌表", picked)
+	# 冷却期内不新增：把冷却拉长、节拍归零后推进一帧。
+	var cooldown_before: int = (world.call("wild_creatures") as Array).size()
+	world.set("_wild_spawn_cooldown", 9.0)
+	world.set("_wild_spawn_timer", 0.0)
+	world.call("_update_wild_spawning", 1.0)
+	_assert((world.call("wild_creatures") as Array).size() == cooldown_before,
+		"刷新冷却期内不新增明雷")
+	# 离开视野太久的明雷会被回收。
+	# 先把现有明雷拉回玩家附近，避免这一轮回收把正常明雷一起清掉。
+	var real_wilds: Array = world.get("_wild_creatures")
+	for index: int in real_wilds.size():
+		(real_wilds[index] as WorldCreature).position = player.position \
+			+ Vector2(60.0 * float(index + 1), 0.0)
+	var extra: WorldCreature = WorldCreature.new()
+	extra.setup("creature.kun", 3, player.position + Vector2(4000.0, 4000.0), 7)
+	world.get_node("WorldView/SubViewport/YSortWorld").add_child(extra)
+	(world.get("_wild_creatures") as Array).append(extra)
+	world.call("_recycle_far_wilds", float(budget.get("recycle", 8.0)) + 1.0)
+	_assert(extra.is_queued_for_deletion(), "离开视野太久的明雷被回收")
 	var target: WorldCreature = wilds[0]
 	player.position = target.position + Vector2(0.0, -30.0)
 	_assert(target.occludes(player.position.y), "明雷 y 大于玩家时参与 y-sort 排在前面")

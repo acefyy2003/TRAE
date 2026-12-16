@@ -45,21 +45,21 @@ func _blit(dst: Image, src: Image, x: int, y: int, factor: int) -> void:
 
 func _player_sheet() -> void:
 	var factor: int = 6
-	var cell: int = 32 * factor + 4
+	var cell: int = 40 * factor + 4
 	var rows: int = 4
 	var cols: int = 6
-	var sheet: Image = _blank(cols * cell + 4, rows * (48 * factor + 4) + 4)
+	var sheet: Image = _blank(cols * cell + 4, rows * (64 * factor + 4) + 4)
 	for row: int in rows:
 		var dir: String = ["down", "up", "left", "right"][row]
 		for col: int in cols:
 			var img: Image = _load("player/walk_%s_%d.png" % [dir, col % 6])
-			_blit(sheet, img, 4 + col * cell, 4 + row * (48 * factor + 4), factor)
-	var idle_sheet: Image = _blank(4 * cell + 4, 2 * (48 * factor + 4) + 4)
+			_blit(sheet, img, 4 + col * cell, 4 + row * (64 * factor + 4), factor)
+	var idle_sheet: Image = _blank(4 * cell + 4, 2 * (64 * factor + 4) + 4)
 	for col: int in 4:
 		_blit(idle_sheet, _load("player/idle_down_%d.png" % col), 4 + col * cell, 4, factor)
 	for col: int in 3:
 		_blit(idle_sheet, _load("player/battle_%d.png" % col),
-			4 + col * cell, 4 + 48 * factor + 4, factor)
+			4 + col * cell, 4 + 64 * factor + 4, factor)
 	_save(sheet, "player_walk_x6.png")
 	_save(idle_sheet, "player_idle_battle_x6.png")
 
@@ -92,11 +92,11 @@ func _prop_sheet(region: String) -> void:
 func _npc_sheet() -> void:
 	var factor: int = 5
 	var roles: Array = ["quest_giver", "merchant", "dex_keeper", "wanderer", "boss_gate"]
-	var sheet: Image = _blank(roles.size() * (32 * factor + 6) + 6, 2 * (48 * factor + 6) + 6)
+	var sheet: Image = _blank(roles.size() * (40 * factor + 6) + 6, 2 * (64 * factor + 6) + 6)
 	for index: int in roles.size():
 		for frame: int in 2:
 			_blit(sheet, _load("npc/%s_idle_%d.png" % [roles[index], frame]),
-				6 + index * (32 * factor + 6), 6 + frame * (48 * factor + 6), factor)
+				6 + index * (40 * factor + 6), 6 + frame * (64 * factor + 6), factor)
 	_save(sheet, "npcs_x5.png")
 
 
@@ -112,7 +112,7 @@ func _beast_sheet() -> void:
 	files.sort()
 	var cols: int = 6
 	var cell_w: int = 60 * factor
-	var cell_h: int = 48 * factor
+	var cell_h: int = 64 * factor
 	var rows: int = int(ceil(float(files.size()) / float(cols)))
 	var sheet: Image = _blank(cols * cell_w + 6, rows * cell_h + 6)
 	for index: int in files.size():

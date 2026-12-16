@@ -2,14 +2,14 @@ class_name SpriteBank
 extends RefCounted
 ## 像素序列帧资源库：从 assets/sprites/manifest.json 读取清单，
 ## 把烘焙好的 PNG 转成 ImageTexture / SpriteFrames，供主角、NPC、道具、灵兽使用。
-## 1.4 起清单指向 assets/sprites/pixel：1× 像素贴图、最近邻采样、32×48 帧。
+## 1.6 起清单指向 assets/sprites/pixel：1× 像素贴图、最近邻采样、40×64 帧。
 ## 目录与命名固定，手绘图按同名覆盖即可生效，不需要改代码。
 ## 清单缺失或单张图缺失时返回 null / 空字典，调用方回退到程序化绘制。
 
-## 单帧逻辑尺寸与脚底锚点（1× 世界像素）。1.4 起全部切到像素档：32×48，锚点 (16,44)。
-const FRAME := 32
-const FRAME_H := 48
-const ANCHOR := Vector2(16.0, 44.0)
+## 单帧逻辑尺寸与脚底锚点（1× 世界像素）。1.6 起成年比例：40×64，锚点 (20,60)。
+const FRAME := 40
+const FRAME_H := 64
+const ANCHOR := Vector2(20.0, 60.0)
 ## 像素档贴图与世界像素 1:1，不再缩放。
 const SPRITE_SCALE := 1.0
 

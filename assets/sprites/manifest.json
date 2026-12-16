@@ -123,11 +123,11 @@
   },
   "frame": {
     "anchor": [
-      16,
-      44
+      20,
+      60
     ],
-    "h": 48,
-    "w": 32
+    "h": 64,
+    "w": 40
   },
   "npc": {
     "npc.danxue.flamekeeper": {
@@ -277,22 +277,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/danxue/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/danxue/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/danxue/broadleaf_2.png"
         }
@@ -300,8 +300,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/danxue/fence_0.png"
         }
@@ -309,29 +309,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/danxue/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/danxue/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/danxue/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/danxue/house_3.png"
         }
@@ -339,22 +339,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/danxue/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/danxue/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/danxue/pine_2.png"
         }
@@ -362,29 +362,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/danxue/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/danxue/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/danxue/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/danxue/rock_3.png"
         }
@@ -392,8 +392,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/danxue/shrine_0.png"
         }
@@ -401,8 +401,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/danxue/shrub_0.png"
         }
@@ -412,22 +412,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/guixu/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/guixu/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/guixu/broadleaf_2.png"
         }
@@ -435,8 +435,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/guixu/fence_0.png"
         }
@@ -444,29 +444,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/guixu/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/guixu/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/guixu/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/guixu/house_3.png"
         }
@@ -474,22 +474,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/guixu/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/guixu/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/guixu/pine_2.png"
         }
@@ -497,29 +497,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/guixu/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/guixu/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/guixu/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/guixu/rock_3.png"
         }
@@ -527,8 +527,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/guixu/shrine_0.png"
         }
@@ -536,8 +536,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/guixu/shrub_0.png"
         }
@@ -547,22 +547,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/kunlun/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/kunlun/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/kunlun/broadleaf_2.png"
         }
@@ -570,8 +570,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/kunlun/fence_0.png"
         }
@@ -579,29 +579,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/kunlun/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/kunlun/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/kunlun/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/kunlun/house_3.png"
         }
@@ -609,22 +609,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/kunlun/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/kunlun/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/kunlun/pine_2.png"
         }
@@ -632,29 +632,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/kunlun/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/kunlun/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/kunlun/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/kunlun/rock_3.png"
         }
@@ -662,8 +662,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/kunlun/shrine_0.png"
         }
@@ -671,8 +671,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/kunlun/shrub_0.png"
         }
@@ -682,22 +682,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/qingqiu/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/qingqiu/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/qingqiu/broadleaf_2.png"
         }
@@ -705,8 +705,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/qingqiu/fence_0.png"
         }
@@ -714,29 +714,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/qingqiu/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/qingqiu/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/qingqiu/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/qingqiu/house_3.png"
         }
@@ -744,22 +744,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/qingqiu/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/qingqiu/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/qingqiu/pine_2.png"
         }
@@ -767,29 +767,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/qingqiu/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/qingqiu/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/qingqiu/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/qingqiu/rock_3.png"
         }
@@ -797,8 +797,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/qingqiu/shrine_0.png"
         }
@@ -806,8 +806,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/qingqiu/shrub_0.png"
         }
@@ -817,22 +817,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/shanhai/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/shanhai/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/shanhai/broadleaf_2.png"
         }
@@ -840,8 +840,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/shanhai/fence_0.png"
         }
@@ -849,29 +849,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/shanhai/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/shanhai/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/shanhai/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/shanhai/house_3.png"
         }
@@ -879,22 +879,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/shanhai/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/shanhai/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/shanhai/pine_2.png"
         }
@@ -902,29 +902,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/shanhai/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/shanhai/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/shanhai/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/shanhai/rock_3.png"
         }
@@ -932,8 +932,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/shanhai/shrine_0.png"
         }
@@ -941,8 +941,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/shanhai/shrub_0.png"
         }
@@ -952,22 +952,22 @@
       "broadleaf": [
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/youdu/broadleaf_0.png"
         },
         {
           "anchor": [
-            23.0,
-            68.0
+            46.0,
+            136.0
           ],
           "file": "pixel/prop/youdu/broadleaf_1.png"
         },
         {
           "anchor": [
-            23.0,
-            74.0
+            46.0,
+            148.0
           ],
           "file": "pixel/prop/youdu/broadleaf_2.png"
         }
@@ -975,8 +975,8 @@
       "fence": [
         {
           "anchor": [
-            53.0,
-            26.0
+            106.0,
+            52.0
           ],
           "file": "pixel/prop/youdu/fence_0.png"
         }
@@ -984,29 +984,29 @@
       "house": [
         {
           "anchor": [
-            63.0,
-            82.0
+            126.0,
+            164.0
           ],
           "file": "pixel/prop/youdu/house_0.png"
         },
         {
           "anchor": [
-            63.0,
-            80.0
+            126.0,
+            160.0
           ],
           "file": "pixel/prop/youdu/house_1.png"
         },
         {
           "anchor": [
-            63.0,
-            110.0
+            126.0,
+            220.0
           ],
           "file": "pixel/prop/youdu/house_2.png"
         },
         {
           "anchor": [
-            73.0,
-            82.0
+            146.0,
+            164.0
           ],
           "file": "pixel/prop/youdu/house_3.png"
         }
@@ -1014,22 +1014,22 @@
       "pine": [
         {
           "anchor": [
-            22.0,
-            66.0
+            44.0,
+            132.0
           ],
           "file": "pixel/prop/youdu/pine_0.png"
         },
         {
           "anchor": [
-            24.0,
-            78.0
+            48.0,
+            156.0
           ],
           "file": "pixel/prop/youdu/pine_1.png"
         },
         {
           "anchor": [
-            23.0,
-            62.0
+            46.0,
+            124.0
           ],
           "file": "pixel/prop/youdu/pine_2.png"
         }
@@ -1037,29 +1037,29 @@
       "rock": [
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/youdu/rock_0.png"
         },
         {
           "anchor": [
-            15.0,
-            14.0
+            30.0,
+            28.0
           ],
           "file": "pixel/prop/youdu/rock_1.png"
         },
         {
           "anchor": [
-            20.0,
-            26.0
+            40.0,
+            52.0
           ],
           "file": "pixel/prop/youdu/rock_2.png"
         },
         {
           "anchor": [
-            13.0,
-            24.0
+            26.0,
+            48.0
           ],
           "file": "pixel/prop/youdu/rock_3.png"
         }
@@ -1067,8 +1067,8 @@
       "shrine": [
         {
           "anchor": [
-            23.0,
-            58.0
+            46.0,
+            116.0
           ],
           "file": "pixel/prop/youdu/shrine_0.png"
         }
@@ -1076,8 +1076,8 @@
       "shrub": [
         {
           "anchor": [
-            12.0,
-            20.0
+            24.0,
+            40.0
           ],
           "file": "pixel/prop/youdu/shrub_0.png"
         }
