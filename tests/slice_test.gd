@@ -45,6 +45,7 @@ func _run() -> void:
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
 	await _test_world_chunks()
+	await _test_world_play()
 	await _test_quest_loop()
 	_test_rogue_flow()
 	await _test_team_ui()
@@ -779,6 +780,217 @@ func _test_world_chunks() -> void:
 	await get_tree().process_frame
 
 
+## 1.5 世界玩法四条：主角身高/相机、小草丛遇敌、明雷、遇敌演出、交互按钮。
+func _test_world_play() -> void:
+	_prepare_save(8)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	# 关掉世界自身的移动控制，手动摆位验证碰撞与玩法。
+	world.set_physics_process(false)
+	var player: CharacterBody2D = world.get_node("WorldView/SubViewport/YSortWorld/Player")
+	var sort_root: Node2D = world.get_node("WorldView/SubViewport/YSortWorld")
+
+	# --- 1) 主角缩小后的碰撞体、相机与遮挡框 ---
+	var collision: Dictionary = world.call("player_collision_info")
+	_assert(not collision.is_empty()
+		and is_equal_approx(float(collision.get("radius", 0.0)), 4.0)
+		and is_equal_approx(float(collision.get("height", 0.0)), 12.0),
+		"主角碰撞胶囊半径 4 / 高 12", str(collision))
+	var shape_offset: Vector2 = collision.get("offset", Vector2.ZERO)
+	_assert(absf(shape_offset.y + 6.0) < 0.01, "碰撞胶囊脚底贴节点原点", str(shape_offset))
+	var camera: Dictionary = world.call("camera_info")
+	var camera_offset: float = float(camera.get("offset_y", 0.0))
+	_assert(camera_offset <= -10.0 and camera_offset >= -14.0,
+		"相机上抬 10~14px，角色不贴屏幕下沿", str(camera_offset))
+	_assert(bool(camera.get("smoothing", false)), "相机保持平滑跟随")
+	var body: Rect2 = world.call("_player_occlusion_rect")
+	_assert(body.size == Vector2(12.0, 26.0)
+		and is_equal_approx(body.position.y, player.position.y - 24.0),
+		"遮挡判定框按 22px 身高收窄", str(body))
+	# 缩小后仍不穿墙：从围栏左侧往里推，被挡住。
+	var fence: WorldProp = null
+	for prop: Node in world.props_in_sort_root():
+		if (prop as WorldProp).kind == WorldProp.KIND_FENCE:
+			fence = prop
+			break
+	if fence != null:
+		player.position = fence.position + Vector2(-70.0, 0.0)
+		for step: int in 30:
+			player.velocity = Vector2(160.0, 0.0)
+			player.move_and_slide()
+			await get_tree().physics_frame
+		_assert(player.position.x < fence.position.x, "缩小后的碰撞体仍会被围栏挡住",
+			"%s / %s" % [str(player.position), str(fence.position)])
+
+	# --- 2) 小草丛：数量、独立节点、不压水面/坡道/高台、单株判定 ---
+	var blocks: int = int(world.call("grass_block_count"))
+	var tufts: int = int(world.call("grass_tuft_count"))
+	_assert(blocks >= 2, "草地块至少 2 块", str(blocks))
+	_assert(tufts > blocks, "小草丛数量多于大草块", "%d > %d" % [tufts, blocks])
+	var tuft_nodes: int = 0
+	for child: Node in sort_root.get_children():
+		if child is GrassTuft:
+			tuft_nodes += 1
+	_assert(tuft_nodes == tufts, "每个小草丛都是独立节点", "%d/%d" % [tuft_nodes, tufts])
+	var tuft_bad: String = ""
+	var tuft_entries: Array = world.get("_grass_tufts")
+	for entry: Dictionary in tuft_entries:
+		var tuft_rect: Rect2 = entry.get("rect")
+		var zone_terrain: ZoneTerrain = world.terrain_for(str(entry.get("zone", "")))
+		if zone_terrain == null:
+			continue
+		for blocked_rect: Rect2 in zone_terrain.blocked_rects():
+			if tuft_rect.intersects(blocked_rect):
+				tuft_bad = "压到水面/坡道 %s" % str(tuft_rect)
+		for plateau: Rect2 in zone_terrain.plateau_rects():
+			if tuft_rect.intersects(plateau):
+				tuft_bad = "压到高台 %s" % str(tuft_rect)
+	_assert(tuft_bad.is_empty(), "小草丛不压水面/坡道/高台", tuft_bad)
+	var first_rect: Rect2 = (tuft_entries[0] as Dictionary).get("rect")
+	_assert(bool(world.call("in_grass_at", first_rect.get_center())), "走进某一丛小草判为在草丛内",
+		str(first_rect))
+	_assert(not bool(world.call("in_grass_at", Vector2(400.0, 470.0))),
+		"走在大草块之间的空隙不算草丛")
+	# HUD 能看出当前是否在草丛内。
+	var status: Label = world.get_node("HUD/Root/Status")
+	world.set("_in_grass", true)
+	world.call("_update_status")
+	_assert(not status.text.is_empty(), "HUD 显示当前在草丛内", status.text)
+	world.set("_in_grass", false)
+	world.call("_update_status")
+	_assert(status.text.is_empty(), "离开草丛后 HUD 指示消失", status.text)
+
+	# --- 3) 明雷：物种、y-sort、立绘、靠近拿目标、撞上请求战斗 ---
+	var wilds: Array = world.call("wild_creatures")
+	_assert(wilds.size() >= 2 and wilds.size() <= 8, "明雷灵兽每区 2~4 只", str(wilds.size()))
+	var wild_bad: String = ""
+	var idle_ok: bool = false
+	for node: Node in wilds:
+		var wild: WorldCreature = node
+		if DataRegistry.get_creature(wild.creature_id).is_empty():
+			wild_bad = "物种不在 data/creatures：" + wild.creature_id
+			break
+		if wild.get_parent() != sort_root or not sort_root.y_sort_enabled:
+			wild_bad = "明雷没挂在 y-sort 容器：" + wild.creature_id
+			break
+		if wild.has_sprite():
+			var wild_sprite: AnimatedSprite2D = wild.get_node("Sprite")
+			if wild_sprite.sprite_frames.get_frame_count("idle") != 2:
+				wild_bad = "待机不是 2 帧：" + wild.creature_id
+				break
+			idle_ok = true
+	_assert(wild_bad.is_empty(), "明雷物种来自 data/creatures、挂在 y-sort、2 帧待机", wild_bad)
+	_assert(idle_ok, "至少一只明雷用上像素立绘")
+	var target: WorldCreature = wilds[0]
+	player.position = target.position + Vector2(0.0, -30.0)
+	_assert(target.occludes(player.position.y), "明雷 y 大于玩家时参与 y-sort 排在前面")
+	player.position = target.position + Vector2(14.0, 0.0)
+	world.call("_update_nearest_interactable")
+	var near_wild: WorldCreature = world.call("nearby_wild_creature")
+	_assert(near_wild == target, "靠近明雷能拿到遇敌目标",
+		str(near_wild.creature_id if near_wild != null else ""))
+	var wild_entry: Dictionary = world.call("wild_encounter_entry", target)
+	var wild_members: Array = wild_entry.get("members", [])
+	_assert(wild_members.size() == 1
+		and str(wild_members[0].get("creature_id", "")) == target.creature_id
+		and int(wild_members[0].get("level", 0)) > 0, "明雷遇敌条目带物种与等级", str(wild_entry))
+	world.call("set_battle_autostart", false)
+	var requests_before: int = int(world.call("encounter_requests"))
+	player.position = target.position
+	var touched: bool = bool(world.call("_check_wild_contact"))
+	_assert(touched and int(world.call("encounter_requests")) == requests_before + 1,
+		"撞上明雷直接请求一场战斗（不走草丛判定）")
+	_assert(bool(world.call("input_locked")), "遇敌演出期间锁住玩家输入")
+	_assert(bool(world.call("is_transition_playing")), "进战斗前先播遇敌演出")
+
+	# --- 4) 遇敌短演出：镜头轻推、跳出、墨圈压暗、可推进/可跳过 ---
+	_assert(EncounterCutscene.DURATION >= 0.8 and EncounterCutscene.DURATION <= 1.2,
+		"遇敌演出时长 0.8~1.2 秒", str(EncounterCutscene.DURATION))
+	var cutscene: EncounterCutscene = world.call("encounter_cutscene")
+	if cutscene != null:
+		cutscene.advance(0.05)
+		_assert(cutscene.current_zoom() > 1.0, "演出中镜头轻推（zoom > 1）",
+			str(cutscene.current_zoom()))
+		cutscene.advance(0.2)
+		_assert(cutscene.current_hop() > 0.0, "灵兽跳出（离开地面）", str(cutscene.current_hop()))
+		cutscene.advance(0.2)
+		_assert(cutscene.current_dim() > 0.0, "水墨扩散时画面轻微压暗", str(cutscene.current_dim()))
+	else:
+		_assert(false, "明雷遇敌应生成演出节点")
+	var opened_before: int = int(world.call("battles_opened"))
+	_assert(bool(world.call("test_finish_encounter_cutscene")), "演出可按帧推进到结束")
+	_assert(int(world.call("battles_opened")) == opened_before + 1, "演出结束后请求开战斗")
+	_assert(not bool(world.call("input_locked")) and world.call("encounter_cutscene") == null,
+		"演出结束后解锁输入并释放演出节点")
+	var camera_after: Dictionary = world.call("camera_info")
+	_assert(is_equal_approx((camera_after.get("zoom", Vector2.ONE) as Vector2).x, 1.0),
+		"演出结束镜头 zoom 回到 1", str(camera_after.get("zoom")))
+	# 草丛遇敌：先抖草再跳出，演出可跳过。
+	player.position = first_rect.get_center()
+	world.call("_start_encounter")
+	var grass_cutscene: EncounterCutscene = world.call("encounter_cutscene")
+	var sway: Node2D = null
+	if grass_cutscene != null:
+		sway = grass_cutscene.get("_grass")
+	if sway != null:
+		var sway_home: Vector2 = sway.position
+		grass_cutscene.advance(0.06)
+		_assert(sway.position != sway_home, "草丛遇敌先左右抖动 2~3 下",
+			str(sway.position - sway_home))
+		world.call("skip_transition")
+		_assert(not bool(world.call("is_transition_playing")), "遇敌演出可以跳过")
+		_assert(sway.position == sway_home, "跳过后草丛回到原位")
+	else:
+		_assert(false, "草丛遇敌应抖动能找到的草丛")
+
+	# --- 5) 去掉底部提示条，改主角右侧 E 交互按钮 ---
+	_assert(world.get_node_or_null("HUD/Root/Hint") == null
+		and world.get_node_or_null("HUD/Root/HintPanel") == null, "底部提示条节点已删除")
+	var prompt: InteractPrompt = world.call("interact_prompt")
+	_assert(prompt != null and not prompt.is_prompt_visible(), "初始状态交互按钮隐藏")
+	var npc_id: String = ""
+	var npc_node: Node2D = null
+	for entry: Dictionary in world.get("_npc_nodes"):
+		if str(entry.get("id", "")) == "npc.hermit":
+			npc_id = str(entry.get("id"))
+			npc_node = entry.get("node")
+			break
+	_assert(npc_node != null, "青丘能取到隐者节点")
+	if npc_node != null:
+		player.position = npc_node.position + Vector2(0.0, 10.0)
+		world.call("_update_nearest_interactable")
+		world.call("_update_interaction_hint")
+		_assert(prompt.is_prompt_visible() and prompt.button_text().contains("E"),
+			"靠近 NPC 弹出写 E 的交互按钮", prompt.button_text())
+		_assert(prompt.hint_text() == str(world.call("_npc_name", npc_id)),
+			"交互按钮带对象名字提示", prompt.hint_text())
+		var screen_pos: Vector2 = world.call("_player_screen_position")
+		var prompt_center: Vector2 = prompt.position + prompt.size * 0.5
+		_assert(prompt_center.x > screen_pos.x and prompt_center.y < screen_pos.y,
+			"交互按钮在主角右侧略上方", "%s / %s" % [str(prompt_center), str(screen_pos)])
+		for frame: int in 14:
+			await get_tree().process_frame
+		_assert(prompt.prompt_alpha() > 0.5, "交互按钮有淡入/缩放动画",
+			str(prompt.prompt_alpha()))
+		player.position = npc_node.position + Vector2(400.0, 0.0)
+		world.call("_update_nearest_interactable")
+		world.call("_update_interaction_hint")
+		_assert(not prompt.is_prompt_visible(), "离开范围后交互按钮隐藏")
+		# 点按钮等同按 E：打开与隐者的对话。
+		player.position = npc_node.position + Vector2(0.0, 10.0)
+		world.call("_update_nearest_interactable")
+		world.call("_update_interaction_hint")
+		prompt.press()
+		_assert(DialogueRunner.is_running(), "点击交互按钮会调用交互")
+		DialogueRunner.end()
+		await get_tree().process_frame
+	world.queue_free()
+	await get_tree().process_frame
+
+
 ## 样例任务 first_bind 的完整闭环：接任务 → 捕获 → 回禀交付 → 奖励到账。
 func _test_quest_loop() -> void:
 	_prepare_save(7)
@@ -959,10 +1171,16 @@ func _test_battle_ui() -> void:
 	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
 	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
 	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")
-	# 1.3：状态列裁切，不压血条。
-	var status_cell: Label = enemy_row.get_child(3)
-	_assert(status_cell.clip_text and status_cell.size.x <= enemy_row.size.x,
-		"战斗状态列裁切不压血条", "%s/%s" % [str(status_cell.size.x), str(enemy_row.size.x)])
+	# 1.4.1：名字/状态占一行、血条独占下一行，状态再长也压不到血条。
+	var status_cell: Label = enemy_row.find_child("Status", true, false)
+	var hp_bar: ProgressBar = enemy_row.find_child("HpBar", true, false)
+	_assert(status_cell != null and hp_bar != null, "战斗行有状态列与血条")
+	if status_cell != null and hp_bar != null:
+		_assert(status_cell.clip_text and status_cell.text_overrun_behavior
+			== TextServer.OVERRUN_TRIM_ELLIPSIS, "战斗状态列裁切加省略号")
+		_assert(not status_cell.get_global_rect().intersects(hp_bar.get_global_rect()),
+			"战斗状态文字不压血条", "%s vs %s" % [str(status_cell.get_global_rect()),
+				str(hp_bar.get_global_rect())])
 
 	var attack_button: Button = battle.get_node("CommandPanel/Margin/VBox/Grid/AttackButton")
 	var log_label: RichTextLabel = battle.get_node("LogPanel/Margin/Log")

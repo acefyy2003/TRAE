@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
@@ -7,9 +7,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/team_panel.tscn" id="5_team"]
 [ext_resource type="Script" path="res://scripts/world/weather_fx.gd" id="6_weather"]
 [ext_resource type="Script" path="res://scripts/world/player_art.gd" id="7_player_art"]
+[ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="8_prompt"]
 
-[sub_resource type="RectangleShape2D" id="Rect_player"]
-size = Vector2(10, 8)
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 4.0
+height = 12.0
 
 [node name="World" type="Node2D"]
 script = ExtResource("1_world")
@@ -40,10 +42,11 @@ position = Vector2(300, 110)
 script = ExtResource("7_player_art")
 
 [node name="Shape" type="CollisionShape2D" parent="WorldView/SubViewport/YSortWorld/Player"]
-position = Vector2(0, -4)
-shape = SubResource("Rect_player")
+position = Vector2(0, -6)
+shape = SubResource("Capsule_player")
 
 [node name="Camera2D" type="Camera2D" parent="WorldView/SubViewport/YSortWorld/Player"]
+position = Vector2(0, -12)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
@@ -70,15 +73,6 @@ offset_left = 12.0
 offset_top = 8.0
 offset_right = 560.0
 offset_bottom = 196.0
-mouse_filter = 2
-
-[node name="HintPanel" type="Panel" parent="HUD/Root"]
-modulate = Color(1, 1, 1, 0.93)
-layout_mode = 0
-offset_left = 12.0
-offset_top = 628.0
-offset_right = 1268.0
-offset_bottom = 708.0
 mouse_filter = 2
 
 [node name="Time" type="Label" parent="HUD/Root"]
@@ -121,14 +115,19 @@ offset_right = 840
 offset_bottom = 216
 text = "tracker"
 
-[node name="Hint" type="Label" parent="HUD/Root"]
+[node name="Status" type="Label" parent="HUD/Root"]
 layout_mode = 0
 offset_left = 24
-offset_top = 640
-offset_right = 1256
-offset_bottom = 696
-text = "hint"
-autowrap_mode = 3
+offset_top = 222
+offset_right = 520
+offset_bottom = 250
+text = ""
+
+[node name="InteractPrompt" type="Control" parent="HUD/Root"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("8_prompt")
 
 [node name="Save" type="Button" parent="HUD/Root"]
 layout_mode = 0

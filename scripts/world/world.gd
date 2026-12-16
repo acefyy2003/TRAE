@@ -13,8 +13,15 @@ const ROLL_DISTANCE := 16.0
 const ENCOUNTER_CHANCE := 0.22
 ## NPC / 传送点的交互距离。
 const INTERACT_RANGE := 34.0
+## 明雷（地图上可见的野生灵兽）：每区数量、靠近触发距离与游荡半径。
+const WILD_MIN := 2
+const WILD_MAX := 4
+const WILD_PROXIMITY := 20.0
 ## 世界四边墙的厚度。
 const WALL_THICKNESS := 8.0
+## 相机相对主角的竖直偏移：人物缩到约 22px 后视野稍微抬高，
+## 让角色不贴在屏幕下沿，多看到一点前方（负数是往上抬视野）。
+const CAMERA_Y_OFFSET := -12.0
 ## 昼夜与天气的基础色调，叠加后写入 CanvasModulate。
 const PHASE_TINTS := {
 	"dawn": Color(1.0, 0.87, 0.8),
@@ -43,6 +50,8 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 ## 世界视图根：地形、区块、墙、传送点都挂在这里，保证和玩家在同一个 SubViewport（同一物理空间）。
 @onready var _world_root: Node = $WorldView/SubViewport
 @onready var _world_view: SubViewportContainer = $WorldView
+## 世界渲染用的子视口（320×180，整数 4× 放大）。
+@onready var _sub_viewport: SubViewport = $WorldView/SubViewport
 ## 主角外观：白袍道士，四方向行走动画。
 @onready var _player_art: PlayerArt = $WorldView/SubViewport/YSortWorld/Player/Art
 @onready var _time_label: Label = $HUD/Root/Time
@@ -50,7 +59,8 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _region_label: Label = $HUD/Root/Region
 @onready var _dex_label: Label = $HUD/Root/Dex
 @onready var _tracker_label: Label = $HUD/Root/Tracker
-@onready var _hint_label: Label = $HUD/Root/Hint
+@onready var _status_label: Label = $HUD/Root/Status
+@onready var _interact_prompt: InteractPrompt = $HUD/Root/InteractPrompt
 @onready var _save_button: Button = $HUD/Root/Save
 @onready var _menu_button: Button = $HUD/Root/Menu
 @onready var _quest_button: Button = $HUD/Root/Quest
@@ -77,8 +87,14 @@ var _zone_props: Dictionary = {}
 var _player_height: int = 1
 ## 当前已加载区域里的 NPC：{id, node, data}。
 var _npc_nodes: Array[Dictionary] = []
-## 已加载 chunk 里的草丛世界矩形（按占位场景的 Grass 色块实时收集）。
-var _grass_rects: Array[Rect2] = []
+## 已加载 chunk 里的草地块（chunk 里的 Grass 色块，只作为撒小草丛的范围参考）。
+var _grass_blocks: Array[Rect2] = []
+## 一片草地按网格撒出来的小草丛：{rect, node, zone}，遇敌判定只认这些单株矩形。
+var _grass_tufts: Array[Dictionary] = []
+## 当前加载区里的明雷灵兽（y-sort 容器的直接子节点）。
+var _wild_creatures: Array[WorldCreature] = []
+## 玩家靠近的那只明雷（交互按钮与 E 键用）。
+var _near_wild: WorldCreature = null
 var _portal_node: Node2D
 var _rogue_entry_node: Node2D
 var _near_npc_id: String = ""
@@ -86,8 +102,20 @@ var _near_portal: bool = false
 var _near_rogue: bool = false
 var _in_grass: bool = false
 var _distance_since_roll: float = 0.0
+## HUD 状态条上的临时提示（例如“已存档”）剩余显示时间。
+var _status_toast: String = ""
+var _status_toast_left: float = 0.0
 var _in_battle: bool = false
 var _battle_layer: CanvasLayer
+## 遇敌演出节点（每次遇敌新建，播完释放）。
+var _cutscene: EncounterCutscene = null
+## 演出期间锁住玩家输入（移动 / E 交互 / 草丛判定全部暂停）。
+var _input_locked: bool = false
+## 自检用：关掉后只记录“战斗被请求”，不真的实例化战斗界面。
+var _battle_autostart: bool = true
+var _battle_open_calls: int = 0
+## 每次遇敌请求的条目（自检断言用）。
+var _encounter_requests: Array[Dictionary] = []
 var _e_was_down: bool = false
 var _j_was_down: bool = false
 var _t_was_down: bool = false
@@ -106,6 +134,8 @@ func _ready() -> void:
 	_menu_button.pressed.connect(_back_to_menu)
 	_quest_button.pressed.connect(toggle_quest_log)
 	_team_button.pressed.connect(toggle_team)
+	# 鼠标点交互按钮等同按 E。
+	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
 	# HUD 四个入口是次级操作，统一用石青，和朱砂主按钮区分。
 	for button: Button in [_save_button, _menu_button, _quest_button, _team_button]:
 		InkTheme.style_secondary(button)
@@ -133,6 +163,7 @@ func _ready() -> void:
 	_refresh_text()
 	_refresh_hud()
 	_refresh_atmosphere()
+	_update_status()
 	AudioManager.play_bgm("region")
 
 
@@ -233,6 +264,9 @@ func _setup_camera_limits() -> void:
 	_camera.limit_top = 0
 	_camera.limit_right = int(_world_size.x)
 	_camera.limit_bottom = int(_world_size.y)
+	# 人物缩到约 22px 高后，相机整体上抬一点，角色不会贴住屏幕下沿。
+	_camera.position = Vector2(0.0, CAMERA_Y_OFFSET)
+	_camera.zoom = Vector2.ONE
 	_camera.position_smoothing_enabled = true
 	_camera.position_smoothing_speed = 8.0
 	_camera.make_current()
@@ -281,14 +315,14 @@ func _physics_process(delta: float) -> void:
 		or _rogue_panel.is_open() or _team_panel.is_open():
 		_player.velocity = Vector2.ZERO
 		return
-	if e_pressed and not _interact_locked and not _near_npc_id.is_empty():
-		interact_with_npc(_near_npc_id)
+	# 遇敌演出期间锁住玩家输入，只推进演出本身。
+	if _input_locked:
+		_player.velocity = Vector2.ZERO
+		if _cutscene != null and is_instance_valid(_cutscene):
+			_cutscene.advance(delta)
+		_update_status()
 		return
-	if e_pressed and not _interact_locked and _near_rogue:
-		enter_rogue()
-		return
-	if e_pressed and not _interact_locked and _near_portal:
-		_travel_next_zone()
+	if e_pressed and not _interact_locked and activate_interaction():
 		return
 
 	var direction: Vector2 = _read_direction()
@@ -301,19 +335,42 @@ func _physics_process(delta: float) -> void:
 	GameState.player_pos = _player.position
 	_update_nearest_interactable()
 	_update_interaction_hint()
+	# 草丛状态每帧都刷（站着不动也要在 HUD 上看出来在不在草里）。
+	_in_grass = _in_grass_at(_player.position)
+	_update_status()
+	# 明雷：靠近或撞上直接进战斗，不再走草丛判定。
+	if _check_wild_contact():
+		return
 	if direction == Vector2.ZERO:
 		return
 
-	if not _in_grass_at(_player.position):
-		_in_grass = false
+	if not _in_grass:
 		_distance_since_roll = 0.0
 		return
-	_in_grass = true
 	_distance_since_roll += PLAYER_SPEED * delta
 	if _distance_since_roll >= ROLL_DISTANCE:
 		_distance_since_roll = 0.0
 		if _rng.randf() < ENCOUNTER_CHANCE:
 			_start_encounter()
+
+
+## HUD 状态条：左边示“草丛中”，右边给存档一类的临时提示。
+func _update_status() -> void:
+	if _status_toast_left > 0.0:
+		_status_toast_left = maxf(0.0, _status_toast_left - get_physics_process_delta_time())
+	elif not _status_toast.is_empty():
+		_status_toast = ""
+	var parts: Array[String] = []
+	if _in_grass:
+		parts.append(_inline_text("草丛中", "In grass"))
+	if not _status_toast.is_empty():
+		parts.append(_status_toast)
+	_status_label.text = " · ".join(parts)
+
+
+## 少量就地文案：strings.csv 不在本次改动范围内，这里按当前语言给最小提示。
+func _inline_text(zh: String, en: String) -> String:
+	return zh if LocaleManager.current_locale().begins_with("zh") else en
 
 
 func _read_direction() -> Vector2:
@@ -330,8 +387,8 @@ func _read_direction() -> Vector2:
 
 
 func _in_grass_at(position: Vector2) -> bool:
-	for rect: Rect2 in _grass_rects:
-		if rect.has_point(position):
+	for tuft: Dictionary in _grass_tufts:
+		if (tuft.get("rect") as Rect2).has_point(position):
 			return true
 	return false
 
@@ -393,7 +450,8 @@ func _stream_zones(zone_id: String) -> void:
 		if not _loaded_zones.has(wanted_id):
 			_load_zone(_zones[_zone_index(wanted_id)])
 	_rebuild_npc_index()
-	_rebuild_grass_rects()
+	_rebuild_grass_tufts()
+	_rebuild_wild_creatures()
 
 
 func _load_zone(zone: Dictionary) -> void:
@@ -654,20 +712,296 @@ func _polygon_rect(points: PackedVector2Array) -> Rect2:
 	return Rect2(min_point, max_point - min_point)
 
 
-## 收集当前已加载 chunk 里的草丛矩形（世界坐标），遇敌判定只认这些区域。
-func _rebuild_grass_rects() -> void:
-	_grass_rects.clear()
+## 收集当前已加载 chunk 里的草地块（世界坐标），再在每块里按网格撒独立小草丛。
+## 遇敌只判定单个小草丛的贴地矩形（走路踩到哪一丛才算进草丛），不再用整块大矩形。
+func _rebuild_grass_tufts() -> void:
+	_free_all_grass_tufts()
+	_grass_blocks.clear()
 	for zone_id: String in _loaded_zones:
 		var holder: Node2D = _loaded_zones[zone_id]
+		var terrain: Variant = _terrains.get(zone_id)
+		var blocked: Array[Rect2] = []
+		var plateaus: Array[Rect2] = []
+		if terrain != null:
+			blocked = terrain.blocked_rects()
+			plateaus = terrain.plateau_rects()
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(zone_id) + 20260715
 		for tile: Node in holder.get_children():
 			if not (tile is Node2D) or not str(tile.name).begins_with("Tile"):
 				continue
 			for child: Node in tile.get_children():
 				if not (child is Polygon2D) or not str(child.name).begins_with("Grass"):
 					continue
-				var local_rect: Rect2 = _polygon_rect((child as Polygon2D).polygon)
-				local_rect.position += (child as Polygon2D).global_position
-				_grass_rects.append(local_rect)
+				var block_rect: Rect2 = _polygon_rect((child as Polygon2D).polygon)
+				block_rect.position += (child as Polygon2D).global_position
+				_grass_blocks.append(block_rect)
+				_scatter_grass_tufts(zone_id, block_rect, blocked, plateaus, rng)
+
+
+## 在一块草地里按 24~32px 网格撒 4~9 株小草丛，带随机抖动。
+## 水面 / 坡道 / 高台台面上的格子直接跳过，保证每株草的矩形都落在可走的草地上。
+func _scatter_grass_tufts(zone_id: String, block_rect: Rect2, blocked: Array[Rect2],
+		plateaus: Array[Rect2], rng: RandomNumberGenerator) -> void:
+	var step: float = rng.randf_range(24.0, 32.0)
+	var cells: Array[Vector2] = []
+	var rows: int = maxi(1, int(block_rect.size.y / step))
+	var cols: int = maxi(1, int(block_rect.size.x / step))
+	for row: int in rows:
+		for col: int in cols:
+			var point: Vector2 = block_rect.position + Vector2(
+				(col + 0.5) * block_rect.size.x / float(cols) + rng.randf_range(-5.0, 5.0),
+				(row + 0.5) * block_rect.size.y / float(rows) + rng.randf_range(-4.0, 4.0),
+			)
+			if not block_rect.grow(-6.0).has_point(point):
+				continue
+			var probe: Rect2 = Rect2(point + Vector2(-GrassTuft.FOOT_SIZE.x * 0.5, -GrassTuft.FOOT_SIZE.y),
+				GrassTuft.FOOT_SIZE)
+			var fits: bool = true
+			for rect: Rect2 in blocked:
+				if rect.intersects(probe):
+					fits = false
+					break
+			if fits:
+				for rect: Rect2 in plateaus:
+					if rect.intersects(probe):
+						fits = false
+						break
+			if fits:
+				cells.append(point)
+	if cells.is_empty():
+		return
+	# 打乱格子后取 4~9 个，草与草之间留出空隙（大草块里也不是处处都遇敌）。
+	for index: int in range(cells.size() - 1, 0, -1):
+		var swap: int = rng.randi_range(0, index)
+		var temp: Vector2 = cells[index]
+		cells[index] = cells[swap]
+		cells[swap] = temp
+	var count: int = mini(cells.size(), rng.randi_range(4, 9))
+	for index: int in count:
+		var tuft: GrassTuft = GrassTuft.new()
+		tuft.setup(zone_id, rng.randi())
+		tuft.position = cells[index]
+		_sort_root.add_child(tuft)
+		_grass_tufts.append({
+			"rect": tuft.footprint_rect(),
+			"node": tuft,
+			"zone": zone_id,
+		})
+
+
+func _free_all_grass_tufts() -> void:
+	for tuft: Dictionary in _grass_tufts:
+		var node: Variant = tuft.get("node")
+		if node != null and is_instance_valid(node):
+			(node as Node).queue_free()
+	_grass_tufts.clear()
+
+
+## 自检用：草地块数量 / 小草丛数量 / 各小草丛的判定矩形。
+func grass_block_count() -> int:
+	return _grass_blocks.size()
+
+
+func grass_tuft_count() -> int:
+	return _grass_tufts.size()
+
+
+func grass_tuft_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for tuft: Dictionary in _grass_tufts:
+		result.append(tuft.get("rect"))
+	return result
+
+
+## 当前是否站在某一丛小草里（HUD 草丛指示与自检共用）。
+func in_grass_at(position: Vector2) -> bool:
+	return _in_grass_at(position)
+
+
+func is_in_grass() -> bool:
+	return _in_grass
+
+
+## 每区在草丛边摆 2~4 只可见灵兽（明雷），物种按该区遇敌表抽，落点在草丛附近的地面上。
+func _rebuild_wild_creatures() -> void:
+	_free_all_wild_creatures()
+	_near_wild = null
+	for zone_id: String in _loaded_zones:
+		var index: int = _zone_index(zone_id)
+		if index < 0:
+			continue
+		var zone: Dictionary = _zones[index]
+		var profile: Dictionary = _encounter_profile_for(zone)
+		var species_pool: Array = profile.get("species", [])
+		if species_pool.is_empty():
+			continue
+		var level_range: Array = profile.get("level", [3, 8])
+		var tuft_points: Array[Vector2] = _grass_points_in_zone(zone_id)
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = hash(zone_id) + 20260901
+		var count: int = rng.randi_range(WILD_MIN, WILD_MAX)
+		for index_wild: int in count:
+			var home: Vector2 = _wild_home_point(zone, tuft_points, rng)
+			if home == Vector2.INF:
+				continue
+			var species: String = str(species_pool[rng.randi_range(0, species_pool.size() - 1)])
+			var min_level: int = int(level_range[0]) if level_range.size() > 0 else 3
+			var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
+			var wild: WorldCreature = WorldCreature.new()
+			wild.setup(species, rng.randi_range(min_level, maxi(min_level, max_level)),
+				home, rng.randi())
+			_sort_root.add_child(wild)
+			_wild_creatures.append(wild)
+
+
+## 该区遇敌表里的物种清单与等级区间（明雷抽物种用）。
+func _encounter_profile_for(zone: Dictionary) -> Dictionary:
+	var table_id: String = str(_map.get("encounter_table", "enc.kunlun_outer"))
+	var table: Dictionary = DataRegistry.get_encounter(table_id)
+	var prefix: String = str(zone.get("encounter", ""))
+	var species: Array[String] = []
+	var levels: Array = [3, 8]
+	for entry: Variant in table.get("zones", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var zone_entry: Dictionary = entry
+		if not prefix.is_empty() and not str(zone_entry.get("id", "")).begins_with(prefix + "."):
+			continue
+		if levels.size() < 2:
+			levels = zone_entry.get("level", levels)
+		for slot: Variant in zone_entry.get("creatures", []):
+			if typeof(slot) != TYPE_DICTIONARY:
+				continue
+			var species_id: String = str((slot as Dictionary).get("id", ""))
+			if species_id.is_empty() or species.has(species_id):
+				continue
+			if DataRegistry.get_creature(species_id).is_empty():
+				continue
+			species.append(species_id)
+	return {"species": species, "level": levels}
+
+
+func _grass_points_in_zone(zone_id: String) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for tuft: Dictionary in _grass_tufts:
+		if str(tuft.get("zone", "")) == zone_id:
+			points.append((tuft.get("rect") as Rect2).get_center())
+	return points
+
+
+## 明雷落点：草丛中心附近偏移一点，必须落在该区平地（不在水面/坡道/高台上）。
+func _wild_home_point(zone: Dictionary, tuft_points: Array[Vector2],
+		rng: RandomNumberGenerator) -> Vector2:
+	if tuft_points.is_empty():
+		return Vector2.INF
+	var rect: Rect2 = _zone_rect(zone)
+	var terrain: Variant = _terrains.get(str(zone.get("id", "")))
+	for attempt: int in 24:
+		var base: Vector2 = tuft_points[rng.randi_range(0, tuft_points.size() - 1)]
+		var point: Vector2 = base + Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(-22.0, 22.0))
+		if not rect.grow(-24.0).has_point(point):
+			continue
+		if terrain != null and terrain.height_at(point) != ZoneTerrain.HEIGHT_GROUND:
+			continue
+		return point
+	return Vector2.INF
+
+
+func _free_all_wild_creatures() -> void:
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild):
+			wild.queue_free()
+	_wild_creatures.clear()
+
+
+## 自检/交互用：当前加载区里的明雷。
+func wild_creatures() -> Array[WorldCreature]:
+	return _wild_creatures.duplicate()
+
+
+func wild_creature_ids() -> Array[String]:
+	var result: Array[String] = []
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild):
+			result.append(wild.creature_id)
+	return result
+
+
+## 玩家附近的明雷（靠近提示 / E 键触发都走这里）。
+func nearby_wild_creature(range_px: float = INTERACT_RANGE) -> WorldCreature:
+	var best: WorldCreature = null
+	var best_distance: float = range_px
+	for wild: WorldCreature in _wild_creatures:
+		if not is_instance_valid(wild):
+			continue
+		var distance: float = wild.distance_to_point(_player.position)
+		if distance <= best_distance:
+			best_distance = distance
+			best = wild
+	return best
+
+
+## 撞上明雷时的遇敌条目（单只，等级取明雷自身等级）。
+func wild_encounter_entry(wild: WorldCreature) -> Dictionary:
+	if wild == null or not is_instance_valid(wild):
+		return {}
+	return {
+		"members": [{"creature_id": wild.creature_id, "level": wild.level}],
+		"tier": "normal",
+		"source": "wild",
+	}
+
+
+## 靠近或撞到明雷：直接进战斗，不再掷草丛判定。
+func _check_wild_contact() -> bool:
+	for wild: WorldCreature in _wild_creatures:
+		if not is_instance_valid(wild):
+			continue
+		var touching: bool = wild.contact_rect().intersects(_player_body_rect()) \
+			or wild.distance_to_point(_player.position) <= WILD_PROXIMITY
+		if not touching:
+			continue
+		var entry: Dictionary = wild_encounter_entry(wild)
+		_wild_creatures.erase(wild)
+		wild.queue_free()
+		_near_wild = null
+		_start_encounter(entry)
+		return true
+	return false
+
+
+## 玩家脚底碰撞框（和 CollisionShape2D 的胶囊一致）。
+func _player_body_rect() -> Rect2:
+	return Rect2(_player.position + Vector2(-4.0, -12.0), Vector2(8.0, 12.0))
+
+
+## 遮挡判定用的身高框：约 22px 的人物，脚底在节点原点，向上 24、向下留 2。
+func _player_occlusion_rect() -> Rect2:
+	return Rect2(_player.position + Vector2(-6.0, -24.0), Vector2(12.0, 26.0))
+
+
+## 自检用：主角碰撞胶囊的尺寸与中心（与 22px 身高相称）。
+func player_collision_info() -> Dictionary:
+	var shape_node: CollisionShape2D = _player.get_node_or_null("Shape")
+	if shape_node == null or not (shape_node.shape is CapsuleShape2D):
+		return {}
+	var capsule: CapsuleShape2D = shape_node.shape
+	return {
+		"radius": capsule.radius,
+		"height": capsule.height,
+		"offset": shape_node.position,
+	}
+
+
+## 自检用：相机竖直偏移与平滑参数。
+func camera_info() -> Dictionary:
+	return {
+		"offset_y": _camera.position.y,
+		"smoothing": _camera.position_smoothing_enabled,
+		"speed": _camera.position_smoothing_speed,
+		"zoom": _camera.zoom,
+	}
 
 
 func _unload_zone(zone_id: String) -> void:
@@ -722,7 +1056,8 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
-	label.position = Vector2(-48.0, -66.0)
+	# 人物只有约 22px 高，名字标签贴着头顶放，别浮在半空。
+	label.position = Vector2(-48.0, -36.0)
 	label.size = Vector2(96.0, 14.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 12)
@@ -731,7 +1066,7 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
 		marker.text = "!"
-		marker.position = Vector2(-4.0, -84.0)
+		marker.position = Vector2(-4.0, -50.0)
 		marker.add_theme_font_size_override("font_size", 14)
 		npc_node.add_child(marker)
 	return npc_node
@@ -781,7 +1116,7 @@ func _update_portal() -> void:
 	_portal_node.add_child(pad)
 	var label: Label = Label.new()
 	label.text = ">>"
-	label.position = Vector2(-12.0, -34.0)
+	label.position = Vector2(-12.0, -22.0)
 	label.add_theme_font_size_override("font_size", 12)
 	_portal_node.add_child(label)
 
@@ -810,7 +1145,7 @@ func _update_rogue_entry() -> void:
 	_rogue_entry_node.add_child(gate)
 	var label: Label = Label.new()
 	label.text = tr("ui.world.rogue")
-	label.position = Vector2(-40.0, -46.0)
+	label.position = Vector2(-40.0, -34.0)
 	label.size = Vector2(80.0, 16.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 12)
@@ -906,7 +1241,8 @@ func _update_occlusion() -> void:
 		lift = 1.26
 	elif WorldClock.phase == "dusk":
 		lift = 1.12
-	var body: Rect2 = Rect2(_player.position + Vector2(-9.0, -42.0), Vector2(18.0, 44.0))
+	# 主角约 22px 高（帧仍 32×48）：遮挡判定框按新身高收窄，脚下仍对齐节点原点。
+	var body: Rect2 = _player_occlusion_rect()
 	for child: Node in _sort_root.get_children():
 		if not (child is WorldProp):
 			continue
@@ -1026,28 +1362,81 @@ func _update_nearest_interactable() -> void:
 	_near_rogue = false
 	if _rogue_entry_node != null:
 		_near_rogue = _player.position.distance_to(_rogue_entry_node.global_position) <= INTERACT_RANGE
+	_near_wild = nearby_wild_creature()
 
 
+## 交互提示：靠近可交互对象时，在主角右侧弹出 E 按钮 + 短名字；离开范围就收起来。
+## 底部那条长提示条已经删掉，这里只留一个跟随主角的小按钮。
 func _update_interaction_hint() -> void:
-	if _dialogue_box.is_open() or _quest_log.is_open() or _team_panel.is_open() \
-		or _rogue_panel.is_open():
-		_hint_label.text = ""
+	if _in_battle or _input_locked or _dialogue_box.is_open() or _quest_log.is_open() \
+		or _team_panel.is_open() or _rogue_panel.is_open():
+		_interact_prompt.hide_prompt()
 		return
+	var hint: String = ""
 	if not _near_npc_id.is_empty():
-		_hint_label.text = tr("ui.world.talk").format({"name": _npc_name(_near_npc_id)})
-		return
-	if _near_rogue:
-		_hint_label.text = tr("ui.world.enter_rogue")
-		return
-	if _near_portal:
+		hint = _npc_name(_near_npc_id)
+	elif _near_wild != null:
+		hint = _creature_name(_near_wild.creature_id)
+	elif _near_rogue:
+		hint = tr("ui.world.rogue")
+	elif _near_portal:
 		var index: int = _zone_index(_current_zone_id)
 		if index >= 0:
 			var next_zone: Dictionary = _zones[(index + 1) % _zones.size()]
-			_hint_label.text = tr("ui.world.portal").format({
-				"zone": tr(str(next_zone.get("name_key", ""))),
-			})
-			return
-	_hint_label.text = tr("ui.world.hint")
+			hint = tr(str(next_zone.get("name_key", "")))
+	if hint.is_empty():
+		_interact_prompt.hide_prompt()
+		return
+	_interact_prompt.show_prompt(hint, _player_screen_position() + Vector2(30.0, -54.0))
+
+
+## 主角在 HUD 画布里的屏幕坐标：SubViewport 是 320×180 再整数 4× 铺满，
+## 所以世界坐标差值要乘上容器与子视口的比例。
+func _player_screen_position() -> Vector2:
+	var view_size: Vector2 = Vector2(_sub_viewport.size)
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		view_size = Vector2(320.0, 180.0)
+	var factor: Vector2 = _world_view.size / view_size
+	var center: Vector2 = _camera.get_screen_center_position()
+	return _world_view.position + (_player.position - center + view_size * 0.5) * factor
+
+
+## 交互入口：E 键与鼠标点交互按钮都走这里。
+func activate_interaction() -> bool:
+	if _input_locked or _in_battle:
+		return false
+	if not _near_npc_id.is_empty():
+		return interact_with_npc(_near_npc_id)
+	if _near_wild != null:
+		var wild_entry: Dictionary = wild_encounter_entry(_near_wild)
+		if wild_entry.is_empty():
+			return false
+		var wild: WorldCreature = _near_wild
+		_wild_creatures.erase(wild)
+		_near_wild = null
+		wild.queue_free()
+		_start_encounter(wild_entry)
+		return true
+	if _near_rogue:
+		return enter_rogue()
+	if _near_portal:
+		_travel_next_zone()
+		return true
+	return false
+
+
+## 自检用：交互按钮节点 / 当前靠近的 NPC。
+func interact_prompt() -> InteractPrompt:
+	return _interact_prompt
+
+
+func near_npc_id() -> String:
+	return _near_npc_id
+
+
+## 鼠标点击交互按钮：走和 E 键同一套交互逻辑。
+func _on_interact_prompt_pressed() -> void:
+	activate_interaction()
 
 
 func _npc_name(npc_id: String) -> String:
@@ -1055,6 +1444,14 @@ func _npc_name(npc_id: String) -> String:
 	if npc.is_empty():
 		return npc_id
 	return tr(str(npc.get("name_key", npc_id)))
+
+
+## 灵兽显示名（明雷交互提示用）。
+func _creature_name(creature_id: String) -> String:
+	var creature: Dictionary = DataRegistry.get_creature(creature_id)
+	if creature.is_empty():
+		return creature_id
+	return tr(str(creature.get("name_key", creature_id)))
 
 
 func toggle_quest_log() -> void:
@@ -1069,9 +1466,66 @@ func _sync_hud_visibility() -> void:
 	root.visible = not (modal_open or _in_battle)
 
 
-func _start_encounter() -> void:
-	var entry: Dictionary = _roll_encounter()
-	if entry.is_empty():
+func _start_encounter(entry: Dictionary = {}) -> void:
+	if _in_battle or _input_locked:
+		return
+	# 明雷会直接给条目；草丛遇敌没给就按区域表抽。
+	var resolved: Dictionary = entry if not entry.is_empty() else _roll_encounter()
+	if resolved.is_empty():
+		return
+	_encounter_requests.append(resolved)
+	GameState.player_pos = _player.position
+	_distance_since_roll = 0.0
+	# 先播 ~1 秒遇敌演出，演出结束才切战斗。
+	_play_encounter_cutscene(resolved)
+
+
+## 遇敌演出：草丛左右抖 2~3 下 → 灵兽跳出 → 水墨扩散 + 压暗 → 镜头轻推。
+## 演出期间锁住玩家输入（_input_locked），结束后由 _on_cutscene_finished 切战斗。
+func _play_encounter_cutscene(entry: Dictionary) -> void:
+	_input_locked = true
+	_player.velocity = Vector2.ZERO
+	# 演出一开始就收起交互按钮（演出期间不接受交互）。
+	_update_interaction_hint()
+	var grass: Node2D = _grass_tuft_near(_player.position)
+	var creature_id: String = ""
+	var members: Array = entry.get("members", [])
+	if not members.is_empty() and typeof(members[0]) == TYPE_DICTIONARY:
+		creature_id = str((members[0] as Dictionary).get("creature_id", ""))
+	_cutscene = EncounterCutscene.new()
+	_cutscene.name = "EncounterCutscene"
+	_world_root.add_child(_cutscene)
+	_cutscene.finished.connect(_on_cutscene_finished.bind(entry), CONNECT_ONE_SHOT)
+	_cutscene.play(_camera, grass, creature_id, _player.position + Vector2(0.0, -10.0))
+
+
+## 找玩家脚边最近的一丛草（演出时抖动用），没有就返回 null。
+func _grass_tuft_near(point: Vector2, reach: float = 20.0) -> Node2D:
+	var best: Node2D = null
+	var best_distance: float = reach
+	for tuft: Dictionary in _grass_tufts:
+		var node: Variant = tuft.get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var distance: float = (node as Node2D).global_position.distance_to(point)
+		if distance <= best_distance:
+			best_distance = distance
+			best = node
+	return best
+
+
+func _on_cutscene_finished(entry: Dictionary) -> void:
+	if _cutscene != null and is_instance_valid(_cutscene):
+		_cutscene.queue_free()
+	_cutscene = null
+	_input_locked = false
+	_open_battle(entry)
+
+
+## 真正打开战斗界面。自检可以关掉自动开战，只统计“战斗被请求”次数。
+func _open_battle(entry: Dictionary) -> void:
+	_battle_open_calls += 1
+	if not _battle_autostart:
 		return
 	# 记录已开战次数：首只保底与“连败补偿”都靠它判定。
 	GameState.flags["battle_count"] = int(GameState.flags.get("battle_count", 0)) + 1
@@ -1095,11 +1549,65 @@ func _start_encounter() -> void:
 	})
 
 
+## 自检用：按 0.1 秒一步把当前演出推到结束，返回是否真的推进过。
+## 不会自己开战斗界面（配合 set_battle_autostart(false) 使用）。
+func test_finish_encounter_cutscene() -> bool:
+	var played: bool = false
+	var guard: int = 0
+	while _cutscene != null and is_instance_valid(_cutscene) and _cutscene.is_playing() and guard < 200:
+		played = true
+		_cutscene.advance(0.1)
+		guard += 1
+	return played
+
+
+## 按帧推进遇敌演出（world 的 _physics_process 与自检共用）。
+func advance_cutscene(delta: float) -> void:
+	if _cutscene != null and is_instance_valid(_cutscene):
+		_cutscene.advance(delta)
+
+
+## 跳过遇敌演出，立刻结算切战斗。
+func skip_transition() -> void:
+	if _cutscene != null and is_instance_valid(_cutscene):
+		_cutscene.skip()
+
+
+## 演出/战斗切换期间是否锁着玩家输入。
+func input_locked() -> bool:
+	return _input_locked
+
+
+func is_transition_playing() -> bool:
+	return _cutscene != null and is_instance_valid(_cutscene) and _cutscene.is_playing()
+
+
+## 自检用：当前演出节点（没有则为 null）。
+func encounter_cutscene() -> EncounterCutscene:
+	return _cutscene if _cutscene != null and is_instance_valid(_cutscene) else null
+
+
+func encounter_requests() -> int:
+	return _encounter_requests.size()
+
+
+func battles_opened() -> int:
+	return _battle_open_calls
+
+
+## 自检用：关掉自动开战，只验证“战斗被请求”。
+func set_battle_autostart(enabled: bool) -> void:
+	_battle_autostart = enabled
+
+
 func _on_battle_closed() -> void:
 	if _battle_layer != null:
 		_battle_layer.queue_free()
 		_battle_layer = null
 	_in_battle = false
+	_input_locked = false
+	_cutscene = null
+	_camera.zoom = Vector2.ONE
 	$HUD.visible = true
 	AudioManager.play_bgm("rogue" if _rogue_panel.is_open() else "region")
 	_distance_since_roll = 0.0
@@ -1199,7 +1707,9 @@ func _roll_member(pool: Array, level_range: Array) -> Dictionary:
 
 func _save_game() -> void:
 	if SaveManager.save_meta():
-		_hint_label.text = tr("ui.world.saved")
+		_status_toast = tr("ui.world.saved")
+		_status_toast_left = 2.0
+		_update_status()
 
 
 func _back_to_menu() -> void:
@@ -1214,7 +1724,6 @@ func _refresh_text(_locale: String = "") -> void:
 	_menu_button.text = tr("ui.world.menu")
 	_quest_button.text = tr("ui.world.quest_log")
 	_team_button.text = tr("ui.world.team")
-	_hint_label.text = tr("ui.world.hint")
 	_refresh_hud()
 
 

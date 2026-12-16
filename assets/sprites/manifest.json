@@ -132,14 +132,14 @@
   "npc": {
     "npc.danxue.flamekeeper": {
       "idle_down": [
-        "pixel/npc/wanderer_idle_0.png",
-        "pixel/npc/wanderer_idle_1.png"
+        "pixel/npc/danxue_flamekeeper_idle_0.png",
+        "pixel/npc/danxue_flamekeeper_idle_1.png"
       ]
     },
     "npc.danxue.priest": {
       "idle_down": [
-        "pixel/npc/quest_giver_idle_0.png",
-        "pixel/npc/quest_giver_idle_1.png"
+        "pixel/npc/danxue_priest_idle_0.png",
+        "pixel/npc/danxue_priest_idle_1.png"
       ]
     },
     "npc.dex.keeper": {
@@ -150,62 +150,62 @@
     },
     "npc.guixu.ferryman": {
       "idle_down": [
-        "pixel/npc/quest_giver_idle_0.png",
-        "pixel/npc/quest_giver_idle_1.png"
+        "pixel/npc/guixu_ferryman_idle_0.png",
+        "pixel/npc/guixu_ferryman_idle_1.png"
       ]
     },
     "npc.guixu.pearlwright": {
       "idle_down": [
-        "pixel/npc/merchant_idle_0.png",
-        "pixel/npc/merchant_idle_1.png"
+        "pixel/npc/guixu_pearlwright_idle_0.png",
+        "pixel/npc/guixu_pearlwright_idle_1.png"
       ]
     },
     "npc.hermit": {
       "idle_down": [
-        "pixel/npc/quest_giver_idle_0.png",
-        "pixel/npc/quest_giver_idle_1.png"
+        "pixel/npc/hermit_idle_0.png",
+        "pixel/npc/hermit_idle_1.png"
       ]
     },
     "npc.kunlun.guard": {
       "idle_down": [
-        "pixel/npc/wanderer_idle_0.png",
-        "pixel/npc/wanderer_idle_1.png"
+        "pixel/npc/kunlun_guard_idle_0.png",
+        "pixel/npc/kunlun_guard_idle_1.png"
       ]
     },
     "npc.kunlun.smith": {
       "idle_down": [
-        "pixel/npc/merchant_idle_0.png",
-        "pixel/npc/merchant_idle_1.png"
+        "pixel/npc/kunlun_smith_idle_0.png",
+        "pixel/npc/kunlun_smith_idle_1.png"
       ]
     },
     "npc.qingqiu.child": {
       "idle_down": [
-        "pixel/npc/wanderer_idle_0.png",
-        "pixel/npc/wanderer_idle_1.png"
+        "pixel/npc/qingqiu_child_idle_0.png",
+        "pixel/npc/qingqiu_child_idle_1.png"
       ]
     },
     "npc.qingqiu.warden": {
       "idle_down": [
-        "pixel/npc/quest_giver_idle_0.png",
-        "pixel/npc/quest_giver_idle_1.png"
+        "pixel/npc/qingqiu_warden_idle_0.png",
+        "pixel/npc/qingqiu_warden_idle_1.png"
       ]
     },
     "npc.shop.qingqiu": {
       "idle_down": [
-        "pixel/npc/merchant_idle_0.png",
-        "pixel/npc/merchant_idle_1.png"
+        "pixel/npc/shop_qingqiu_idle_0.png",
+        "pixel/npc/shop_qingqiu_idle_1.png"
       ]
     },
     "npc.youdu.bonesmith": {
       "idle_down": [
-        "pixel/npc/merchant_idle_0.png",
-        "pixel/npc/merchant_idle_1.png"
+        "pixel/npc/youdu_bonesmith_idle_0.png",
+        "pixel/npc/youdu_bonesmith_idle_1.png"
       ]
     },
     "npc.youdu.shaman": {
       "idle_down": [
-        "pixel/npc/quest_giver_idle_0.png",
-        "pixel/npc/quest_giver_idle_1.png"
+        "pixel/npc/youdu_shaman_idle_0.png",
+        "pixel/npc/youdu_shaman_idle_1.png"
       ]
     }
   },
@@ -1081,6 +1081,19 @@
           ],
           "file": "pixel/prop/youdu/shrub_0.png"
         }
+      ]
+    }
+  },
+  "tile": {
+    "qingqiu": {
+      "ground": [
+        "pixel/terrain/qingqiu_ground.png"
+      ],
+      "plateau": [
+        "pixel/terrain/qingqiu_plateau.png"
+      ],
+      "water": [
+        "pixel/terrain/qingqiu_water.png"
       ]
     }
   }

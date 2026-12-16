@@ -80,16 +80,17 @@ func _draw_band(row: int, accent: Color, hill: Color, ground: Color) -> void:
 	var area: float = 1024.0
 
 	# 大块地貌晕染：草色 / 土色互相咬合，远看不出重复接缝。
-	for index: int in 16:
+	# 1.5：视野收到 320×180，半径按新尺度收一半，否则整屏只有几块大色斑。
+	for index: int in 22:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		var radius: float = rng.randf_range(90.0, 240.0)
+		var radius: float = rng.randf_range(48.0, 120.0)
 		var tint: Color = hill if index % 2 == 0 else accent
 		draw_circle(center, radius, Color(tint.r, tint.g, tint.b, rng.randf_range(0.02, 0.045)))
 
 	# 裸土斑：不规则多边形 + 细碎边缘，表现踩出来的空地。
-	for index: int in 9:
+	for index: int in 18:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		var radius: float = rng.randf_range(40.0, 110.0)
+		var radius: float = rng.randf_range(14.0, 44.0)
 		var soil: PackedVector2Array = _wobbly_circle(center, radius, 14, 8.0, rng)
 		draw_colored_polygon(soil, Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
 			InkPalette.PAPER_DEEP.b, rng.randf_range(0.16, 0.28)))
