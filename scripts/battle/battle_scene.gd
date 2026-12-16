@@ -74,12 +74,14 @@ func _ready() -> void:
 	_result_panel.visible = false
 	_refresh_static_text()
 	# 战斗里也保留白袍道士：在玩家面板右侧立一个像素版的自己，并切到战斗姿势。
-	# 1.4 立绘是 32×48 像素帧，按 4× 放大，和世界里“1 像素 = 4 屏幕像素”的颗粒一致。
+	# 1.5.2：缩到 2×（64×96），整幅立在“我方队伍”面板内的右侧留白带里，
+	# 不再向上越过面板顶边、跨在战斗日志与队伍面板的交界上。
 	var portrait: PlayerArt = PlayerArt.new()
 	portrait.name = "PlayerPortrait"
-	# 1.5.1：站到“战斗日志”和“我方队伍”两块面板之间的空档里，绝不压血条与状态列。
-	portrait.position = Vector2(120.0, -12.0)
-	portrait.scale = Vector2(3.0, 3.0)
+	# 脚底原点 (524, 208)：贴图向左 32px、向上 88px，落在面板 x 524~588、y 476~572。
+	# PlayerPanel/Margin 的 margin_right = 92 把队伍行收在 x ≤ 508，留出 16px 间距。
+	portrait.position = Vector2(524.0, 208.0)
+	portrait.scale = Vector2(2.0, 2.0)
 	$PlayerPanel.add_child(portrait)
 	portrait.set_state("down", false)
 	portrait.set_battle(true)

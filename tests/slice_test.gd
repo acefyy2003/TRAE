@@ -671,6 +671,22 @@ func _test_world_chunks() -> void:
 		_assert(prop_bad.is_empty(), "道具像素贴图 1:1、最近邻、尺寸贴合 footprint", prop_bad)
 		art.set_state("left", true)
 		_assert(art.direction() == "left", "主角可切左向行走")
+		# 1.5.2 回归：向左走必须走 left 分支，且 walk_left 就是 walk_right 的水平镜像，
+		# 防止烘焙脚本里 left/right 的命名再被接反。
+		world.call("_update_player_art", Vector2.LEFT)
+		_assert(art.direction() == "left", "向左走朝向 left", art.direction())
+		_assert(art.sprite_node().animation == "walk_left", "向左走播 walk_left 帧",
+			art.sprite_node().animation)
+		var left_png: Image = Image.new()
+		var right_png: Image = Image.new()
+		var pngs_ok: bool = left_png.load(ProjectSettings.globalize_path(
+			"res://assets/sprites/pixel/player/walk_left_0.png")) == OK \
+			and right_png.load(ProjectSettings.globalize_path(
+			"res://assets/sprites/pixel/player/walk_right_0.png")) == OK
+		right_png.flip_x()
+		_assert(pngs_ok and left_png.get_data() == right_png.get_data(),
+			"walk_left 是 walk_right 的水平镜像")
+		world.call("_update_player_art", Vector2.ZERO)
 		art.set_state("down", false)
 		art.set_battle(true)
 		_assert(art.direction() == "down", "主角可切战斗姿势前的朝向")
@@ -905,6 +921,15 @@ func _test_world_play() -> void:
 		"撞上明雷直接请求一场战斗（不走草丛判定）")
 	_assert(bool(world.call("input_locked")), "遇敌演出期间锁住玩家输入")
 	_assert(bool(world.call("is_transition_playing")), "进战斗前先播遇敌演出")
+	# 1.5.2 回归：演出期间把场上同种明雷临时收起来，别同屏两只一模一样的灵兽。
+	var same_species_visible: int = 0
+	var same_detail: String = ""
+	for node: Node in world.call("wild_creatures"):
+		var same: WorldCreature = node
+		if same.creature_id == target.creature_id and same.visible:
+			same_species_visible += 1
+			same_detail += same.name + " "
+	_assert(same_species_visible == 0, "遇敌演出期间同种明雷全部隐藏", same_detail)
 
 	# --- 4) 遇敌短演出：镜头轻推、跳出、墨圈压暗、可推进/可跳过 ---
 	_assert(EncounterCutscene.DURATION >= 0.8 and EncounterCutscene.DURATION <= 1.2,
@@ -925,6 +950,15 @@ func _test_world_play() -> void:
 	_assert(int(world.call("battles_opened")) == opened_before + 1, "演出结束后请求开战斗")
 	_assert(not bool(world.call("input_locked")) and world.call("encounter_cutscene") == null,
 		"演出结束后解锁输入并释放演出节点")
+	# 演出结束把藏起来的同种明雷放回场上，别把明雷永久吞掉。
+	var hidden_left: Array = world.get("_hidden_wild")
+	var restore_bad: String = ""
+	for node: Node in world.call("wild_creatures"):
+		var restored: WorldCreature = node
+		if restored.creature_id == target.creature_id and not restored.visible:
+			restore_bad = restored.name
+	_assert(hidden_left.is_empty() and restore_bad.is_empty(), "演出结束后同种明雷恢复显示",
+		"待恢复 %d 只 / 仍隐藏 %s" % [hidden_left.size(), restore_bad])
 	var camera_after: Dictionary = world.call("camera_info")
 	_assert(is_equal_approx((camera_after.get("zoom", Vector2.ONE) as Vector2).x, 1.0),
 		"演出结束镜头 zoom 回到 1", str(camera_after.get("zoom")))
@@ -1168,6 +1202,24 @@ func _test_battle_ui() -> void:
 	var portrait_sprite: AnimatedSprite2D = portrait.sprite_node()
 	_assert(portrait_sprite != null
 		and portrait_sprite.sprite_frames.get_frame_count("battle") == 3, "战斗立绘用 3 帧 PNG")
+	# 1.5.2：立绘缩到 2×，整幅立在队伍面板右侧留白带内，不跨日志/队伍面板交界、不压血条。
+	_assert(portrait.scale == Vector2(2.0, 2.0), "战斗立绘 2× 缩放", str(portrait.scale))
+	var portrait_rect: Rect2 = Rect2(
+		portrait.global_position - SpriteBank.ANCHOR * SpriteBank.SPRITE_SCALE * portrait.scale,
+		portrait_sprite.sprite_frames.get_frame_texture("battle", 0).get_size() * portrait.scale)
+	var team_rect: Rect2 = (battle.get_node("PlayerPanel") as Control).get_global_rect()
+	var log_rect: Rect2 = (battle.get_node("LogPanel") as Control).get_global_rect()
+	_assert(team_rect.encloses(portrait_rect), "战斗立绘整幅落在队伍面板内",
+		"%s 不在 %s" % [str(portrait_rect), str(team_rect)])
+	_assert(not log_rect.intersects(portrait_rect), "战斗立绘不跨到战斗日志面板",
+		"%s vs %s" % [str(portrait_rect), str(log_rect)])
+	var portrait_overlap: String = ""
+	for row: Node in battle.get_node("PlayerPanel/Margin/VBox/Team").get_children():
+		for cell_name: String in ["Status", "HpBar"]:
+			var cell: Control = (row as Node).find_child(cell_name, true, false)
+			if cell != null and portrait_rect.intersects(cell.get_global_rect()):
+				portrait_overlap = "%s %s" % [cell_name, str(cell.get_global_rect())]
+	_assert(portrait_overlap.is_empty(), "战斗立绘不压队伍血条与状态列", portrait_overlap)
 	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
 	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
 	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")

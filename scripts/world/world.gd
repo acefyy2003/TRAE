@@ -966,6 +966,8 @@ func _check_wild_contact() -> bool:
 			continue
 		var entry: Dictionary = wild_encounter_entry(wild)
 		_wild_creatures.erase(wild)
+		# 先立刻藏起来再排队释放：释放要等这一帧结束，别让它在演出头一帧还露个影。
+		wild.visible = false
 		wild.queue_free()
 		_near_wild = null
 		_start_encounter(entry)
