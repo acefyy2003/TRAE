@@ -95,3 +95,12 @@
 - **存档面板停表**：`SaveSlotsPanel` 新增 `panel_closed` 信号；世界在打开存档面板（Esc 菜单「存档」或 `_open_save_panel`）时置 `WorldClock.paused = true`，面板期间时间完全不推进（原来面板开着 8 秒会走 9 游戏分钟）；关面板后只在没有暂停菜单时恢复走表，读档换场景前也显式解开暂停，避免暂停态被带进新场景。
 - **顶部条描边加粗**：时间与区域名的 `outline_size` 2 → **4**（2 逻辑像素墨色），亮路面 / 雾天背景上不再发淡；仍不加底板、不加阴影层，天气像素图标维持原样。
 - 验收截图：`docs/screenshots/1.9.2/`（1280 与 1920 两套）。
+
+## 1.10 左上角信息、自然区域边界与身高微调
+
+- **时间与天气移到左上角**：`HUD/Root/TopBar` 收成左上角一簇（锚左上、16px 边距，`HH:MM` + 28px 天气像素图标，间距 10），区域名拆成独立的 `HUD/Root/Region`（锚 0.5、横向居中，字号 24），两者都不加底板、不加阴影，文字维持 4px 墨边。
+- **区域边界折线 + 噪声**：新增 `scripts/world/zone_boundary.gd`（`ZoneBoundary`），以 32 世界像素为步长取 1D 值噪声（固定种子 `11020170`，振幅 ±40），相邻样本线性插值成折线；`boundary_x(k, y)` / `offset_at` / `band_weight` / `zone_id_at` 都从同一条曲线取数。`_zone_at_global()` 改为「先按曲线判定、带外回退 Rect2」，旧的矩形仍负责 chunk 流式加载、世界尺寸与传送点，**旧存档坐标与任务 reach 判定不变**。
+- **96px 过渡带运行时混合**：新增 `scripts/world/zone_blend_layer.gd`（`ZoneBlendLayer`，`z_index = -5`，压在地形 -6 之上、道具 0 之下），在曲线两侧各 48px 内按 8px 网格逐格渗对侧区域地表色（`InkPalette.region_colors` 的 ground/hill/accent，透明度 0.16~0.30，概率上限 0.55，靠曲线密、到带边归零）；`_build_boundary_blend_props()` 在带内按权重混种对侧区的松/阔叶/石/灌木，并复用 `_reserved_rects`、`blocked_rects`、`walk_corridors` 避开水面与坡道。层与混种道具随区域卸载一起释放。
+- **去掉区块竖边墨线**：`scripts/art/ink_chunk.gd` 原来给每个 chunk 画一整圈 1px 墨线，相邻区之间会留下贯穿全高的硬缝；1.10 只保留上下两条世界外沿线，左右竖线交给过渡带处理。
+- **主角/NPC 身高微调**：`tools/art_hero.gd` 行位改成集中常量（`CROWN_ROW 8 / HEAD_TOP 10 / SHOULDER_ROW 21 / WAIST_ROW 33 / HEM_ROW 52 / BOOT_ROW 53 / FEET_ROW 60`），身体墨迹 56 → **52px**、靴子 9 → **7 行**，头仍 9px、袖长/手宽/披风/配色不动；四方向 walk 6 / idle 4 / battle 3 帧脚底行逐帧一致。NPC 复用同一画法，同步到 52px（含冠的主角实测 54px）。
+- 验收截图：`docs/screenshots/1.10/`（1280 与 1920 两套 + 左上角 HUD、交界西/东/正中三张专项图）。

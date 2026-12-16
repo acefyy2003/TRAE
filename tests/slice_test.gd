@@ -61,6 +61,7 @@ func _run() -> void:
 	await _test_blocker_fixes()
 	await _test_hud_1_9()
 	await _test_hud_1_9_1()
+	await _test_world_boundary_1_10()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -1809,16 +1810,25 @@ func _test_hud_1_9() -> void:
 		"day=%d %s" % [WorldClock.day, WorldClock.clock_text()])
 	WorldClock.set_time(3, 1020.0)
 
-	# 顶部横向条：三项、无底板、无图鉴行、不带“第 X 天”与“区域：”前缀。
+	# 1.10：时间与天气收在左上角一簇，区域名单独顶部横向居中，都不加底板。
 	world.call("_refresh_hud")
 	var top_bar: HBoxContainer = world.get_node("HUD/Root/TopBar")
 	var time_label: Label = top_bar.get_node("Time")
 	var weather_icon: Control = top_bar.get_node("Weather")
-	var region_label: Label = top_bar.get_node("Region")
+	var region_label: Label = world.get_node("HUD/Root/Region")
 	_assert(time_label.text == "17:00" and time_label.text == WorldClock.clock_text(),
 		"顶部条时间只认 WorldClock，与 play_time 无关", time_label.text)
 	_assert(not time_label.text.contains("第"), "顶部条不再显示天数", time_label.text)
-	_assert(top_bar.get_child_count() == 3, "顶部条只有三项", str(top_bar.get_child_count()))
+	_assert(top_bar.get_child_count() == 2, "左上角只放时间与天气", str(top_bar.get_child_count()))
+	_assert(is_equal_approx(top_bar.offset_left, 16.0)
+		and is_equal_approx(top_bar.offset_top, 10.0)
+		and top_bar.alignment == BoxContainer.ALIGNMENT_BEGIN
+		and not top_bar.has_node("Region"), "时间与天气挪到左上角",
+		"%s,%s align=%d" % [str(top_bar.offset_left), str(top_bar.offset_top), top_bar.alignment])
+	_assert(is_equal_approx(region_label.anchor_left, 0.5)
+		and is_equal_approx(region_label.anchor_right, 0.5)
+		and region_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER,
+		"区域名仍在顶部横向居中", str(region_label.anchor_left))
 	WorldClock.set_weather("rain")
 	world.call("_refresh_hud")
 	# 1.9.1：天气位不再是文字，换成按天气切换的像素图标控件。
@@ -1830,9 +1840,10 @@ func _test_hud_1_9() -> void:
 		and not region_label.text.begins_with("Region"), "区域名不带前缀", region_label.text)
 	_assert(world.get_node_or_null("HUD/Root/Dex") == null
 		and world.get_node_or_null("HUD/Root/InfoPanel") == null, "图鉴行与纸纹底板已删除")
-	_assert(time_label.get_theme_constant("outline_size") > 0, "顶部条文字带描边")
+	_assert(time_label.get_theme_constant("outline_size") > 0
+		and region_label.get_theme_constant("outline_size") > 0, "顶部文字带描边")
 
-	# 右上只剩任务 / 队伍，顺次上移不留空槽，且顶部条不压按钮。
+	# 右上只剩任务 / 队伍，顺次上移不留空槽，且区域名不压按钮。
 	_assert(world.get_node_or_null("HUD/Root/Save") == null
 		and world.get_node_or_null("HUD/Root/Menu") == null, "右上不再有存档 / 主菜单按钮")
 	var quest_button: Button = world.get_node("HUD/Root/Quest")
@@ -1840,9 +1851,9 @@ func _test_hud_1_9() -> void:
 	_assert(is_equal_approx(quest_button.offset_top, 16.0)
 		and is_equal_approx(team_button.offset_top, 84.0), "任务 / 队伍按钮顺次上移",
 		"%s / %s" % [str(quest_button.offset_top), str(team_button.offset_top)])
-	_assert(top_bar.position.x + top_bar.size.x < quest_button.offset_left,
-		"顶部条不压右侧按钮",
-		"%s < %s" % [str(top_bar.position.x + top_bar.size.x), str(quest_button.offset_left)])
+	_assert(region_label.position.x + region_label.size.x < quest_button.offset_left,
+		"区域名不压右侧按钮",
+		"%s < %s" % [str(region_label.position.x + region_label.size.x), str(quest_button.offset_left)])
 
 	# Esc 功能菜单：继续 / 存档 / 回主菜单三项。
 	var menu: Control = world.get_node("HUD/PauseMenu")
@@ -1930,7 +1941,7 @@ func _test_hud_1_9_1() -> void:
 	var top_bar: HBoxContainer = world.get_node("HUD/Root/TopBar")
 	var time_label: Label = top_bar.get_node("Time")
 	var weather_icon: Control = top_bar.get_node("Weather")
-	var region_label: Label = top_bar.get_node("Region")
+	var region_label: Label = world.get_node("HUD/Root/Region")
 
 	# ① 天气图标：控件、28px、最近邻、无文字。
 	_assert(not (weather_icon is Label) and weather_icon.has_method("set_kind")
@@ -2008,6 +2019,143 @@ func _test_hud_1_9_1() -> void:
 	WorldClock.set_weather(old_weather)
 	world.queue_free()
 	await get_tree().process_frame
+
+
+## 1.10：区域边界自然化（折线 + 噪声边界、96px 过渡带、运行时地表渗色与植被混种）。
+func _test_world_boundary_1_10() -> void:
+	# ① 边界函数：名义直线仍在 1024*(k+1)，偏移落在 ±40，步长内线性插值、连续。
+	var bases: Array[float] = []
+	for index: int in 4:
+		bases.append(ZoneBoundary.boundary_base_x(index))
+	_assert(is_equal_approx(bases[0], 2048.0) and is_equal_approx(bases[3], 8192.0),
+		"边界名义直线对应 1024*(k+1) 的设计坐标", str(bases))
+	var amplitude_ok: bool = true
+	var step_ok: bool = true
+	var spread: float = 0.0
+	for index: int in 4:
+		for step: int in 40:
+			var probe_y: float = 64.0 + float(step) * 251.0
+			var offset: float = ZoneBoundary.offset_at(index, probe_y)
+			spread = maxf(spread, absf(offset))
+			if absf(offset) > ZoneBoundary.AMPLITUDE + 0.001:
+				amplitude_ok = false
+			# 8px 内线性插值最多变 8/32 * 2*振幅；整整一个采样步长最多变 2*振幅。
+			var fine: float = absf(ZoneBoundary.offset_at(index, probe_y + 8.0) - offset)
+			var coarse: float = absf(
+				ZoneBoundary.offset_at(index, probe_y + ZoneBoundary.SAMPLE_STEP) - offset)
+			if fine > ZoneBoundary.SAMPLE_STEP * 0.625 + 0.001 \
+				or coarse > ZoneBoundary.AMPLITUDE * 2.0 + 0.001:
+				step_ok = false
+	_assert(amplitude_ok, "边界噪声偏移落在 ±40 世界像素内", str(spread))
+	_assert(spread >= 30.0, "边界噪声确实有起伏，不是贴着名义直线", str(spread))
+	_assert(step_ok, "相邻采样点之间线性插值，步长内变化连续")
+	_assert(is_equal_approx(ZoneBoundary.offset_at(0, 1234.0), ZoneBoundary.offset_at(0, 1234.0))
+		and is_equal_approx(ZoneBoundary.boundary_x(2, 777.0),
+			ZoneBoundary.boundary_base_x(2) + ZoneBoundary.offset_at(2, 777.0)),
+		"边界函数确定性、boundary_x = 名义直线 + 偏移")
+
+	_prepare_save(9)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+
+	# ② 带两侧分别判定为相邻两个区域，带中心按离曲线更近的一侧，重复调用稳定。
+	var probe_line: float = 3000.0
+	var curve: float = ZoneBoundary.boundary_x(0, probe_line)
+	_assert(world.zone_at(Vector2(curve - 40.0, probe_line)) == "qingqiu",
+		"过渡带西侧判定为青丘", world.zone_at(Vector2(curve - 40.0, probe_line)))
+	_assert(world.zone_at(Vector2(curve + 40.0, probe_line)) == "youdu",
+		"过渡带东侧判定为幽都", world.zone_at(Vector2(curve + 40.0, probe_line)))
+	var center_zone: String = world.zone_at(Vector2(curve, probe_line))
+	_assert(world.zone_at(Vector2(curve - 2.0, probe_line)) == "qingqiu"
+		and world.zone_at(Vector2(curve + 2.0, probe_line)) == "youdu"
+		and (center_zone == "qingqiu" or center_zone == "youdu")
+		and center_zone == world.zone_at(Vector2(curve, probe_line)),
+		"带中心按离曲线更近的一侧归区，判定稳定不抖动", center_zone)
+	_assert(world.zone_at(Vector2(curve - 2.0, probe_line))
+		== world.zone_at(Vector2(curve - 2.0, probe_line)), "同一坐标判定稳定、不抖动")
+	var youdu_probe: Dictionary = {"id": "youdu"}
+	var near_weight: float = ZoneBoundary.band_weight(Vector2(curve - 4.0, probe_line), youdu_probe)
+	var edge_weight: float = ZoneBoundary.band_weight(Vector2(curve - 44.0, probe_line), youdu_probe)
+	var far_weight: float = ZoneBoundary.band_weight(Vector2(curve - 120.0, probe_line), youdu_probe)
+	_assert(near_weight > edge_weight and edge_weight > 0.0 and is_zero_approx(far_weight),
+		"带权重随离曲线的距离衰减，带外归零",
+		"%f / %f / %f" % [near_weight, edge_weight, far_weight])
+
+	# ③ 带内混合：地形渗色层与对侧植被都只在 96px 带内出现。
+	var layers: Dictionary = world.boundary_blend_layers()
+	_assert(layers.has("qingqiu") and layers.has("youdu"), "相邻两区都有过渡带地表层",
+		str(layers.keys()))
+	var terrain: ZoneTerrain = world.terrain_for("qingqiu")
+	var layer: ZoneBlendLayer = layers.get("qingqiu")
+	var layer_z: String = str(layer.z_index) if layer != null else "-"
+	var terrain_z: String = str(terrain.z_index) if terrain != null else "-"
+	_assert(layer != null and terrain != null and layer.z_index > terrain.z_index
+		and layer.z_index < 0, "地表层压在地形之上、道具之下",
+		"%s / %s" % [layer_z, terrain_z])
+	if layer != null:
+		_assert(layer.speck_count() > 0 and layer.neighbor_ids() == ["youdu"],
+			"地形混合层带内确有渗色（对侧幽都配色）",
+			"%d / %s" % [layer.speck_count(), str(layer.neighbor_ids())])
+		var outside: int = 0
+		var alpha_ok: bool = true
+		for rect: Rect2 in layer.speck_rects():
+			if _distance_to_any_boundary(rect.get_center()) > ZoneBoundary.BAND_HALF + 1.0:
+				outside += 1
+		for color: Color in layer.speck_colors():
+			if color.a < ZoneBlendLayer.ALPHA_MIN - 0.001 \
+				or color.a > ZoneBlendLayer.ALPHA_MAX + 0.001:
+				alpha_ok = false
+		_assert(outside == 0, "地表渗色点全部画在过渡带内", str(outside))
+		_assert(alpha_ok, "渗色点透明度在 0.25~0.45")
+
+	var blend_props: Array = world.boundary_blend_props()
+	_assert(blend_props.size() >= 5, "过渡带里混种了对侧风格植被", str(blend_props.size()))
+	var props_outside: int = 0
+	var regions: Dictionary = {}
+	for node: Node in blend_props:
+		var prop: WorldProp = node as WorldProp
+		regions[prop.region] = true
+		if _distance_to_any_boundary(prop.position) > ZoneBoundary.BAND_HALF + 1.0:
+			props_outside += 1
+	_assert(props_outside == 0, "混种植被全部落在过渡带内", str(props_outside))
+	_assert(regions.size() >= 2, "混种植被来自两个区域（树种不再一刀切）", str(regions.keys()))
+	# 带外（区域中部）不渗色：对侧权重为 0，也没有任何色点盖过去。
+	var inner: Vector2 = Vector2(bases[0] - 900.0, probe_line)
+	_assert(is_zero_approx(ZoneBoundary.band_weight(inner, youdu_probe))
+		and is_zero_approx(ZoneBoundary.band_weight(inner, {"id": "qingqiu"}) - 1.0),
+		"区域中部对侧权重为 0、本区权重为 1")
+	if layer != null:
+		var covered: int = 0
+		for rect: Rect2 in layer.speck_rects():
+			if rect.has_point(inner):
+				covered += 1
+		_assert(covered == 0, "带外没有渗色点", str(covered))
+
+	# ④ 名义直线上取 20 个 y：多数判定已不按旧矩形切分，说明分界不再是直竖线。
+	var straight_differ: int = 0
+	var straight_total: int = 20
+	for step: int in straight_total:
+		var sample_y: float = 256.0 + float(step) * 480.0
+		# 旧矩形切分：x=2048 正好是青丘右边缘（Rect2 不含右边界），一律归幽都。
+		if world.zone_at(Vector2(bases[0], sample_y)) != "youdu":
+			straight_differ += 1
+	_assert(straight_differ >= 12, "名义直线上 20 个采样点里至少 12 个不再按旧矩形切分",
+		"%d/20" % straight_differ)
+
+	world.queue_free()
+	await get_tree().process_frame
+
+
+## 到最近一条区域边界曲线的水平距离（自检用）。
+func _distance_to_any_boundary(point: Vector2) -> float:
+	var best: float = INF
+	for index: int in 4:
+		best = minf(best, absf(point.x - ZoneBoundary.boundary_x(index, point.y)))
+	return best
 
 
 func _prereq_closure(quest_id: String) -> Array:

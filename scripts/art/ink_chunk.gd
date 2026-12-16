@@ -68,8 +68,12 @@ func _draw() -> void:
 		var scaled: Rect2 = Rect2(patch.position / scale_factor, patch.size / scale_factor)
 		_grass_field(scaled, accent, patch_rng)
 
-	# 区块边界墨线。
-	draw_rect(Rect2(0, 0, 1024, rows * 1024), InkPalette.ink_alpha(0.12), false, 1.0)
+	# 区块边界墨线：1.10 起只留上下两条（世界外沿），左右竖线会在相邻区域之间
+	# 留下一条贯穿全高的硬缝，和「自然交错边界」冲突，交给运行时的 ZoneBlendLayer 处理。
+	var edge_ink: Color = InkPalette.ink_alpha(0.12)
+	var design_height_px: float = rows * 1024.0
+	draw_line(Vector2(0.0, 0.0), Vector2(1024.0, 0.0), edge_ink, 1.0)
+	draw_line(Vector2(0.0, design_height_px), Vector2(1024.0, design_height_px), edge_ink, 1.0)
 
 
 ## 每 1024 高画一条地表带：俯视下只有色斑、土路、草簇与砂砾，没有任何立面。

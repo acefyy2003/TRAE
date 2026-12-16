@@ -2,33 +2,43 @@ extends "res://tools/bake_pixel_sample_v2.gd"
 ## 1.8：40×64 成年比例像素小人（约 6 头身），四方向行走 6 帧 / 待机 4 帧 / 战斗 3 帧。
 ## 由 tools/bake_pixel_assets.gd 调用；只负责把图形画进 Image，描边由调用方统一加。
 ## 画法仍是 1× 像素网格逐点绘制：硬边、无抗锯齿、有限水墨色板。
-## 行高基准（脚底在第 60 行，帧内留 4 行给影子/贴地）：
-##   冠顶 4 / 发顶 6 / 眉 8 / 眼 10 / 嘴 12 / 下巴 14 / 颈 15 / 肩 17 / 腰 30 / 腰带 31 / 摆 50 / 靴 51
-## 头（发顶 6 到下巴 14）9px、本体墨迹 4→59 共 56px、连描边实测 58px，约 6.2 头身；衣摆与腿都拉长，不再是 Q 版大头。
+## 行高基准（脚底仍在第 60 行，帧内留 4 行给影子/贴地）：
+##   冠顶 8 / 发顶 10 / 眉 12 / 眼 14 / 嘴 16 / 下巴 18 / 颈 19 / 肩 21 / 腰 33 / 腰带 34 / 摆 52 / 靴 53
+## 头（发顶 10 到下巴 18）9px、本体墨迹 8→59 共 52px、连描边实测 54px，约 5.8 头身；衣摆与腿都拉长，不再是 Q 版大头。
 ## 1.8：摆上提到 50、靴筒 51..59（裤脚压深 1 行），袖管 11→13 行、手 2→3px；
 ##   侧发改成「后脑发团 3px + 髻 + 双层发（外层墨/内层浅一档）+ 鬓角」，额角/耳/后颈都由头发盖住，
 ##   立领上提到颈下、袖口压深收住手腕，整体少露肤。
 ## 1.9：袖管 13→16 行（四方向同步，手落到 34..37，比 1.8 再长 3px）；
 ##   侧视手臂从 x=21（贴前胸/下巴那侧）挪到 x=18，压在躯干中线 20 上，手不再探到脸前；
 ##   侧面披风只从袍身后露出 3~5px（原来 5~8px），摆幅收到 0/−3/+2/0/+3/−2，下摆甩角收小。
+## 1.10：整幅只缩短不改形象——头仍 9px 不缩，躯干去掉 2 行、靴筒去掉 3 行，整体下移 4 行；
+##   靴区 53..59 共 7 行（裤脚 53 / 靴筒 54..58 / 靴底墨线 59），脚底锚点 (20,60) 不变。
+##   所有行位集中在下面的常量区，绘制函数只引用常量 + 相对偏移，别再散落手写行号。
 
 const W := 40
 const H := 64
 const ANCHOR := Vector2i(20, 60)
 
-const CROWN_ROW := 4
-const HEAD_TOP := 6
-const BROW_ROW := 8
-const EYE_ROW := 10
-const MOUTH_ROW := 12
-const HEAD_BOTTOM := 14
-const NECK_ROW := 15
-const SHOULDER_ROW := 17
-const WAIST_ROW := 30
-const BELT_ROW := 31
-const HEM_ROW := 50
-const BOOT_ROW := 50
+const CROWN_ROW := 8
+const HEAD_TOP := 10
+const BROW_ROW := 12
+const EYE_ROW := 14
+const MOUTH_ROW := 16
+const HEAD_BOTTOM := 18
+const NECK_ROW := 19
+const SHOULDER_ROW := 21
+const WAIST_ROW := 33
+const BELT_ROW := 34
+const HEM_ROW := 52
+const BOOT_ROW := 53
 const FEET_ROW := 60
+
+## 派生基准：身体墨迹首/末行、身体高（烘焙量测的对照值就是 BODY_H=52px）
+## 与靴区行数（裤脚 1 + 靴筒 + 脚背 2 + 靴底墨线 1 = 7）。
+const BODY_TOP := CROWN_ROW
+const BODY_BOTTOM := FEET_ROW - 1
+const BODY_H := BODY_BOTTOM - BODY_TOP + 1
+const BOOT_H := FEET_ROW - BOOT_ROW
 
 ## 袖管行数（含 1 行深袖口）与手的像素高：1.8 是 13 行，1.9 再加长 3 行到 16 行。
 const SLEEVE_H := 16
@@ -120,15 +130,17 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_sleeve(img, 18, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
-	# 靴：靴筒 4px + 脚背前伸（后脚压暗），靴筒 51..56、脚背 57..58、靴底墨线 59；
+	# 靴：裤脚 1 行 + 靴筒 + 脚背（前伸 2 行）+ 靴底墨线，靴区共 BOOT_H（7）行；
+	# 靴筒落在 54..58、脚背压在靴筒末 2 行、靴底墨线 59；
 	# 两腿之间恒定留 3px 缝（描边吃掉 1px，中间那 1px 才是背景，腿不会糊成一块）。
 	var gait: int = clampi(step, -1, 1)
-	var sole: int = FEET_ROW - 1
+	var sole: int = BODY_BOTTOM
+	var shaft: int = BOOT_H - 4
 	var toe: int = 6 if gait > 0 else (4 if gait < 0 else 5)
 	_rect(img, 13, BOOT_ROW + y, 4, 1, ROBE_DEEP)
 	_rect(img, 20, BOOT_ROW + y, 4, 1, ROBE_DEEP)
-	_rect(img, 13, BOOT_ROW + 1 + y, 4, FEET_ROW - BOOT_ROW - 4, BOOT.darkened(0.25))
-	_rect(img, 20, BOOT_ROW + 1 + y, 4, FEET_ROW - BOOT_ROW - 4, BOOT)
+	_rect(img, 13, BOOT_ROW + 1 + y, 4, shaft, BOOT.darkened(0.25))
+	_rect(img, 20, BOOT_ROW + 1 + y, 4, shaft, BOOT)
 	# 脚背：往前伸 1~3px，靴子明显比旧版长。
 	_rect(img, 13, sole - 2 + y, 4, 2, BOOT.darkened(0.25))
 	_rect(img, 20, sole - 2 + y, toe, 2, BOOT)
@@ -249,8 +261,8 @@ func _robe(img: Image, y: int, swing: int, back: bool) -> void:
 		_px(img, 20 + half - 1 + shift, row + y, ROBE_SHADE)
 		if row % 3 == 0:
 			_px(img, 20 + half - 2 + shift, row + y, ROBE_MID)
-	# 衣褶：顺摆势的浅褶线，前襟一道中缝。
-	for row: int in range(SHOULDER_ROW + 6, HEM_ROW, 4):
+	# 衣褶：顺摆势的浅褶线，前襟一道中缝。末笔 3 行长的褶线不能画出下摆（否则会漏到靴区）。
+	for row: int in range(SHOULDER_ROW + 6, HEM_ROW - 3, 4):
 		var half: int = _half_width(row)
 		_line(img, 20 - half + 3, row + y, 20 - half + 2, row + 3 + y, ROBE_SHADE)
 		if not back:
@@ -323,17 +335,17 @@ func _neck(img: Image, y: int, face: Dictionary) -> void:
 	_hline(img, 17, 22, NECK_ROW + 1 + y, AZURITE_DEEP)
 
 
-## 靴：裤脚压深 1 行 + 靴筒 8 行 + 靴底墨线，衣摆到脚底共 10px 长腿；两靴之间留 1px 缝。
+## 靴：裤脚压深 1 行 + 靴筒 + 靴底墨线，靴区共 BOOT_H（7）行；两靴之间留 1px 缝。
 func _boots(img: Image, y: int, step: int) -> void:
 	var boot: int = clampi(step, -1, 1)
-	var tall: int = FEET_ROW - BOOT_ROW - 1
+	var shaft: int = BOOT_H - 2
 	# 裤脚：与衣摆同色压深一档，读成“腿长了”而不是“靴子变高了”。
 	_rect(img, 15 - boot, BOOT_ROW + y, 5, 1, ROBE_DEEP)
 	_rect(img, 21 + boot, BOOT_ROW + y, 5, 1, ROBE_DEEP)
-	_rect(img, 15 - boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
-	_rect(img, 21 + boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
-	_hline(img, 15 - boot, 19 - boot, FEET_ROW - 1 + y, INK)
-	_hline(img, 21 + boot, 25 + boot, FEET_ROW - 1 + y, INK)
+	_rect(img, 15 - boot, BOOT_ROW + 1 + y, 5, shaft, BOOT)
+	_rect(img, 21 + boot, BOOT_ROW + 1 + y, 5, shaft, BOOT)
+	_hline(img, 15 - boot, 19 - boot, BODY_BOTTOM + y, INK)
+	_hline(img, 21 + boot, 25 + boot, BODY_BOTTOM + y, INK)
 
 
 # ================================================================ 头部

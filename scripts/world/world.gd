@@ -84,7 +84,7 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _time_label: Label = $HUD/Root/TopBar/Time
 ## 1.9.1：天气位换成代码绘制的像素图标，不再显示单个汉字。
 @onready var _weather_icon: WeatherIconScript = $HUD/Root/TopBar/Weather
-@onready var _region_label: Label = $HUD/Root/TopBar/Region
+@onready var _region_label: Label = $HUD/Root/Region
 @onready var _tracker_label: Label = $HUD/Root/Tracker
 @onready var _status_label: Label = $HUD/Root/Status
 @onready var _interact_prompt: InteractPrompt = $HUD/Root/InteractPrompt
@@ -108,6 +108,8 @@ var _current_zone_id: String = ""
 var _loaded_zones: Dictionary = {}
 ## zone_id -> 该区地形节点（水面 / 高台 / 坡道）。
 var _terrains: Dictionary = {}
+## zone_id -> 该区过渡带地表渗色层（1.10 边界自然化）。
+var _blend_layers: Dictionary = {}
 ## zone_id -> 该区生成的道具节点数组，卸载时一并释放。
 var _zone_props: Dictionary = {}
 ## 玩家当前所在高度层：0 水面（不可达）、1 平地、2 高台。
@@ -166,6 +168,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_sync_view_size)
 	_map = _map_data()
 	_zones = _map.get("zones", [])
+	# 1.10：边界曲线与过渡带权重全图一份，区域判定 / 地表渗色 / 植被混种共用。
+	ZoneBoundary.configure(_zones)
 	_world_size = _resolve_world_size()
 	_quest_button.pressed.connect(toggle_quest_log)
 	_team_button.pressed.connect(toggle_team)
@@ -443,7 +447,13 @@ func _in_grass_at(position: Vector2) -> bool:
 	return false
 
 
+## 1.10：相邻区域的分界不再是 x = 1024*(k+1) 的竖直直线，而是折线 + 噪声曲线；
+## 过渡带内按曲线归到更近的一侧，曲线管不到的地方（区域内部、世界外、异形地图）
+## 仍按 Rect2 兜底，所以流式加载、世界尺寸、传送点都还走原来的矩形语义。
 func _zone_at_global(position: Vector2) -> Dictionary:
+	var curved: int = _zone_index(ZoneBoundary.zone_id_at(_zones, position))
+	if curved >= 0:
+		return _zones[curved]
 	for zone: Dictionary in _zones:
 		if _zone_rect(zone).has_point(position):
 			return zone
@@ -461,6 +471,11 @@ func _zone_at_global(position: Vector2) -> Dictionary:
 			best_distance = distance
 			best = zone
 	return best
+
+
+## 自检用：某点判定出来的区域 id（带外走矩形兜底，语义与 _zone_at_global 一致）。
+func zone_at(position: Vector2) -> String:
+	return str(_zone_at_global(position).get("id", ""))
 
 
 ## 区域切换：流式加载相邻区域、刷新传送点、上报 reach 目标。
@@ -536,6 +551,7 @@ func _load_zone(zone: Dictionary) -> void:
 			holder.add_child(tile)
 	_loaded_zones[str(zone.get("id", ""))] = holder
 	_build_zone_terrain(holder, zone, rect)
+	_build_zone_blend(holder, zone, rect)
 	_spawn_zone_npcs(holder, zone, rect.position)
 	_build_zone_props(str(zone.get("id", "")), zone, rect)
 
@@ -548,6 +564,41 @@ func _build_zone_terrain(holder: Node2D, zone: Dictionary, rect: Rect2) -> void:
 	holder.add_child(terrain)
 	terrain.setup(zone_id, rect.size)
 	_terrains[zone_id] = terrain
+
+
+## 1.10：过渡带地表渗色层，挂在本区块节点下（地形之上、道具之下），随区块一起释放。
+func _build_zone_blend(holder: Node2D, zone: Dictionary, rect: Rect2) -> void:
+	var zone_id: String = str(zone.get("id", ""))
+	if not ZoneBoundary.supports(_zones):
+		return
+	var neighbors: Array[Dictionary] = _boundary_neighbors(_zone_index(zone_id))
+	if neighbors.is_empty():
+		return
+	var layer: ZoneBlendLayer = ZoneBlendLayer.new()
+	holder.add_child(layer)
+	layer.setup(zone_id, rect, neighbors)
+	_blend_layers[zone_id] = layer
+
+
+## 本区两侧相邻区域与它们对应的边界序号：西侧用 index-1，东侧用 index。
+## 区域表不是按 x 从左到右排的时候返回空（不硬套边界序号）。
+func _boundary_neighbors(index: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if index < 0 or index >= _zones.size():
+		return result
+	var expected: float = 0.0 if index == 0 else ZoneBoundary.boundary_base_x(index - 1)
+	if absf(_zone_rect(_zones[index]).position.x - expected) > 1.0:
+		return result
+	if index > 0:
+		result.append({"id": str(_zones[index - 1].get("id", "")), "boundary_index": index - 1})
+	if index < _zones.size() - 1:
+		result.append({"id": str(_zones[index + 1].get("id", "")), "boundary_index": index})
+	return result
+
+
+## 自检用：已加载区块的过渡带地表层（zone_id -> ZoneBlendLayer）。
+func boundary_blend_layers() -> Dictionary:
+	return _blend_layers.duplicate()
 
 
 ## 按确定性随机种子生成树/石/屋/围栏/灌木/神龛，全部带碰撞并放进 y-sort 容器。
@@ -623,9 +674,58 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		shrub.position = point
 		nodes.append(shrub)
 
+	# 1.10：过渡带里补一撮对侧区域风格的树 / 石，让树种交界跟着边界曲线一起模糊。
+	_build_boundary_blend_props(zone_id, rect, reserved, placed, nodes)
+
 	for node: Node2D in nodes:
 		_sort_root.add_child(node)
 	_zone_props[zone_id] = nodes
+
+
+## 1.10：在每个相邻分界的过渡带里混种对侧区域的树 / 石 / 灌木。
+## 落点在带内、以带权重为概率取点（越靠近曲线越密，带边自然衰减到 0），
+## 水面 / 坡道 / 上台走廊 / NPC 站位都走 _reserved_rects + terrain.blocked_rects 的保留区，
+## 不往不可走的地方塞。节点跟着 _zone_props 一起释放。
+func _build_boundary_blend_props(zone_id: String, rect: Rect2, reserved: Array[Rect2],
+		placed: Array[Rect2], nodes: Array[Node2D]) -> void:
+	if not ZoneBoundary.supports(_zones):
+		return
+	for neighbor: Dictionary in _boundary_neighbors(_zone_index(zone_id)):
+		var other_id: String = str(neighbor.get("id", ""))
+		var boundary_index: int = int(neighbor.get("boundary_index", -1))
+		if other_id.is_empty() or boundary_index < 0:
+			continue
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = absi(hash("%s|%s|%d|props" % [zone_id, other_id, boundary_index]))
+		for attempt: int in 160:
+			var y: float = rng.randf_range(rect.position.y + 96.0, maxf(rect.position.y + 128.0, rect.end.y - 96.0))
+			var curve: float = ZoneBoundary.boundary_x(boundary_index, y)
+			var point: Vector2 = Vector2(curve + rng.randf_range(-ZoneBoundary.BAND_HALF,
+				ZoneBoundary.BAND_HALF), y)
+			var weight: float = clampf(ZoneBoundary.band_weight(point, {"id": other_id}) * 2.0, 0.0, 1.0)
+			if weight <= 0.0 or rng.randf() > weight * 0.7:
+				continue
+			if not _spot_free(point, reserved, placed, 30.0):
+				continue
+			var roll: float = rng.randf()
+			var kind: String = "pine" if roll < 0.4 else ("broadleaf" if roll < 0.65
+				else ("rock" if roll < 0.85 else "shrub"))
+			var prop: WorldProp = _make_prop(kind, other_id, rng.randf(), true, rng.randi_range(0, 2))
+			prop.position = point
+			prop.set_meta("boundary_blend", true)
+			placed.append(Rect2(point - Vector2(30.0, 30.0), Vector2(60.0, 60.0)))
+			nodes.append(prop)
+
+
+## 自检用：过渡带里混种的对侧风格道具节点。
+func boundary_blend_props() -> Array[Node]:
+	var result: Array[Node] = []
+	for zone_id: String in _zone_props:
+		var nodes: Array = _zone_props[zone_id]
+		for node: Variant in nodes:
+			if node is Node and is_instance_valid(node) and (node as Node).has_meta("boundary_blend"):
+				result.append(node)
+	return result
 
 
 ## 每块高台的布景：房子 + 围栏 + 树 + 石 + 灌木 + 山神龛，位置按台面比例摆放。
@@ -1290,6 +1390,8 @@ func _unload_zone(zone_id: String) -> void:
 	var node: Variant = _loaded_zones.get(zone_id)
 	_free_zone_props(zone_id)
 	_terrains.erase(zone_id)
+	# 过渡带地表层挂在 chunk 节点下，随 holder 一起释放，这里只清索引。
+	_blend_layers.erase(zone_id)
 	if node == null:
 		return
 	_loaded_zones.erase(zone_id)
@@ -2103,7 +2205,7 @@ func _refresh_text(_locale: String = "") -> void:
 	_refresh_hud()
 
 
-## 顶部横向条只有三项：时间 HH:MM / 天气图标 / 区域名，全部压在世界画面上。
+## 1.10：左上角一组「时间 HH:MM + 天气图标」，区域名单独在顶部横向居中；都不加底板。
 func _refresh_hud() -> void:
 	_refresh_hud_clock()
 	# 1.9.1：天气位只画像素图标（日/云雨/雾带/雷/雪），中英界面都不出现汉字。
