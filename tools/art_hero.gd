@@ -3,8 +3,11 @@ extends "res://tools/bake_pixel_sample_v2.gd"
 ## 由 tools/bake_pixel_assets.gd 调用；只负责把图形画进 Image，描边由调用方统一加。
 ## 画法仍是 1× 像素网格逐点绘制：硬边、无抗锯齿、有限水墨色板。
 ## 行高基准（脚底在第 60 行，帧内留 4 行给影子/贴地）：
-##   冠顶 4 / 发顶 6 / 眉 8 / 眼 10 / 嘴 12 / 下巴 14 / 颈 15 / 肩 17 / 腰 30 / 腰带 31 / 摆 52 / 靴 53
+##   冠顶 4 / 发顶 6 / 眉 8 / 眼 10 / 嘴 12 / 下巴 14 / 颈 15 / 肩 17 / 腰 30 / 腰带 31 / 摆 50 / 靴 51
 ## 头（发顶 6 到下巴 14）9px、本体墨迹 4→59 共 56px、连描边实测 58px，约 6.2 头身；衣摆与腿都拉长，不再是 Q 版大头。
+## 1.8：摆上提到 50、靴筒 51..59（裤脚压深 1 行），袖管 11→13 行、手 2→3px；
+##   侧发改成「后脑发团 3px + 髻 + 双层发（外层墨/内层浅一档）+ 鬓角」，额角/耳/后颈都由头发盖住，
+##   立领上提到颈下、袖口压深收住手腕，整体少露肤。
 
 const W := 40
 const H := 64
@@ -20,9 +23,13 @@ const NECK_ROW := 15
 const SHOULDER_ROW := 17
 const WAIST_ROW := 30
 const BELT_ROW := 31
-const HEM_ROW := 52
-const BOOT_ROW := 53
+const HEM_ROW := 50
+const BOOT_ROW := 50
 const FEET_ROW := 60
+
+## 袖管行数（含 1 行深袖口）与手的像素高：手臂整体比 1.7 长 3px。
+const SLEEVE_H := 13
+const HAND_H := 3
 
 ## 每套脸的头部宽度：脸型 w=5/6/7 → 8/9/10 像素（头收窄才读得出 6 头身）。
 const HEAD_WIDTHS := {5: 8, 6: 9, 7: 10}
@@ -111,13 +118,18 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_hline(img, 16, 23, BELT_ROW + 1 + y, AZURITE_DEEP)
 	_px(img, 16, BELT_ROW + y, CINNABAR)
 	# 靠前的一只袖 + 手。
-	_sleeve(img, 22, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
+	_sleeve(img, 21, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
-	# 靴：前后各一只，靠内的一只压暗。
-	_rect(img, 13 + clampi(step, -1, 1), BOOT_ROW + y, 4, FEET_ROW - BOOT_ROW, BOOT)
-	_rect(img, 20 - clampi(step, -1, 1), BOOT_ROW + y, 4, FEET_ROW - BOOT_ROW,
-		BOOT.darkened(0.25))
+	# 靴：前脚 6px、后脚 4px，跨步时前后分开，脚步比旧版长 2px；后脚压暗。
+	var gait: int = clampi(step, -1, 1)
+	var tall: int = FEET_ROW - BOOT_ROW - 1
+	_rect(img, 13 - gait, BOOT_ROW + y, 4, 1, ROBE_DEEP)
+	_rect(img, 20 + gait, BOOT_ROW + y, 6, 1, ROBE_DEEP)
+	_rect(img, 13 - gait, BOOT_ROW + 1 + y, 4, tall - 1, BOOT.darkened(0.25))
+	_rect(img, 20 + gait, BOOT_ROW + 1 + y, 6, tall - 1, BOOT)
+	_hline(img, 13 - gait, 16 - gait, FEET_ROW - 1 + y, INK)
+	_hline(img, 20 + gait, 25 + gait, FEET_ROW - 1 + y, INK)
 
 
 ## 背面：整片头发、后领、腰带结与双袖。
@@ -126,8 +138,9 @@ func _draw_back(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_robe(img, y, swing, true)
 	# 1.7：背面披风盖在袍身后，下摆按步态左右甩。
 	_cape_back(img, y, mode, index, step, swing)
-	# 后领：石青一道横缘。
-	_rect(img, 15, SHOULDER_ROW + y, 10, 1, AZURITE)
+	# 后领：立领上提 1 行，石青两道横缘把颈根包住。
+	_rect(img, 16, SHOULDER_ROW - 1 + y, 8, 2, AZURITE)
+	_hline(img, 16, 23, SHOULDER_ROW + y, AZURITE_DEEP)
 	_belt(img, y)
 	# 腰带背后的结与两条垂带。
 	_rect(img, 18, BELT_ROW + y, 4, 2, AZURITE_DEEP)
@@ -153,12 +166,12 @@ func _cape_side(img: Image, y: int, mode: String, index: int) -> void:
 		_rect(img, back, row + y, front - back, 1, S_BLUE)
 		_px(img, back, row + y, AZURITE_DEEP)
 		_px(img, front - 1, row + y, S_BLUE_LIGHT)
-	# 下摆甩角：摆动大的两档多垂 2px，正好压在靴子后面。
+	# 下摆甩角：摆动大的两档多垂 2px，落在腿后缘之外，腿加长也不穿帮。
 	if sway != 0:
-		var tail: int = clampi(9 - sway, 5, 14)
+		var tail: int = clampi(8 - sway, 3, 12)
 		_px(img, tail, bottom + 1 + y, S_BLUE)
 		_px(img, tail, bottom + 2 + y, AZURITE_DEEP)
-		_px(img, tail + 1, bottom + 1 + y, AZURITE_DEEP)
+		_px(img, tail - 1, bottom + 1 + y, AZURITE_DEEP)
 	# 领口：肩后一道石青缘 + 朱砂系带。
 	_rect(img, 11, top + y, 6, 1, AZURITE_DEEP)
 	_px(img, 15, top + 1 + y, CINNABAR)
@@ -252,45 +265,56 @@ func _belt(img: Image, y: int) -> void:
 	_px(img, 19, BELT_ROW + 6 + y, AZURITE_DEEP)
 
 
-## 一只窄袖：5px 袖管 + 内缘墨线缝 + 2px 手；袖口正落在腰带上沿，lift 为负时抬臂。
+## 一只窄袖：5px 袖管 13 行 + 1px 深袖口 + 3px 手；袖口压深一档，手腕不露白，lift 为负时抬臂。
 func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
 		tone: Color = ROBE) -> void:
 	var sx: int = x + shift
 	var sy: int = top + lift
+	var cuff: int = sy + SLEEVE_H - 1
 	if lift < 0:
 		# 抬臂：袖子先横一段再垂，读得出“抬起来画符”。
 		_rect(img, sx, sy, 5, 4, tone)
 		_hline(img, sx, sx + 4, sy + 3, ROBE_SHADE)
-		_rect(img, sx + (4 if side > 0 else 0), sy + 2, 3, 5, tone)
-		_px(img, sx + (6 if side > 0 else 1), sy + 6, SKIN)
-		_px(img, sx + (6 if side > 0 else 1), sy + 7, SKIN_SHADE)
+		_rect(img, sx + (4 if side > 0 else 0), sy + 2, 3, SLEEVE_H - 5, tone)
+		var hx: int = sx + (6 if side > 0 else 1)
+		_hline(img, hx - 1, hx + 1, sy + SLEEVE_H - 3, ROBE_DEEP)
+		_px(img, hx, sy + SLEEVE_H - 2, SKIN)
+		_px(img, hx, sy + SLEEVE_H - 1, SKIN)
+		_px(img, hx, sy + SLEEVE_H, SKIN_SHADE)
 		return
-	_rect(img, sx, sy, 5, 11, tone)
+	_rect(img, sx, sy, 5, SLEEVE_H - 1, tone)
 	# 内缘墨线缝：袖与袍之间一道 1px 墨线，读成两只手臂而不是一块白。
-	_vline(img, sx + (4 if side < 0 else 0), sy, sy + 9, ROBE_DEEP if tone != ROBE else INK_MID)
-	_hline(img, sx, sx + 4, sy + 10, ROBE_SHADE)
-	# 袖口与手：手停在腰带上方一格，不悬空也不压腰带。
-	_rect(img, sx + 1, sy + 11, 3, 2, SKIN)
-	_px(img, sx + (1 if side < 0 else 3), sy + 12, SKIN_SHADE)
+	_vline(img, sx + (4 if side < 0 else 0), sy, cuff - 2,
+		ROBE_DEEP if tone != ROBE else INK_MID)
+	_hline(img, sx, sx + 4, cuff - 1, ROBE_SHADE)
+	# 袖口压深一档，手从下一行起接 3px，手腕不露白。
+	_hline(img, sx, sx + 4, cuff, ROBE_DEEP)
+	_rect(img, sx + 1, cuff + 1, 3, HAND_H, SKIN)
+	_px(img, sx + (1 if side < 0 else 3), cuff + HAND_H, SKIN_SHADE)
 
 
-## 颈与领口阴影。
+## 颈与立领：脖子只留 1 行皮肤，立领上提 2 行把颈根包住。
 func _neck(img: Image, y: int, face: Dictionary) -> void:
 	var shade: Color = face.get("shade", SKIN_SHADE)
-	_rect(img, 19, NECK_ROW + y, 2, 2, shade)
-	_hline(img, 18, 21, NECK_ROW + 2 + y, shade)
+	_rect(img, 19, NECK_ROW + y, 2, 1, shade)
+	_rect(img, 17, NECK_ROW + 1 + y, 6, 2, AZURITE)
+	_hline(img, 17, 22, NECK_ROW + 1 + y, AZURITE_DEEP)
 
 
-## 靴：从衣摆到脚底共 7px 长腿，两靴之间只留 1px 缝；接触帧前后各错 1px，靴底一行压深。
+## 靴：裤脚压深 1 行 + 靴筒 8 行 + 靴底墨线，衣摆到脚底共 10px 长腿；两靴之间留 1px 缝。
 func _boots(img: Image, y: int, step: int) -> void:
 	var boot: int = clampi(step, -1, 1)
-	var tall: int = FEET_ROW - BOOT_ROW
-	_rect(img, 15 - boot, BOOT_ROW + y, 5, tall, BOOT)
-	_rect(img, 21 + boot, BOOT_ROW + y, 5, tall, BOOT)
+	var tall: int = FEET_ROW - BOOT_ROW - 1
+	# 裤脚：与衣摆同色压深一档，读成“腿长了”而不是“靴子变高了”。
+	_rect(img, 15 - boot, BOOT_ROW + y, 5, 1, ROBE_DEEP)
+	_rect(img, 21 + boot, BOOT_ROW + y, 5, 1, ROBE_DEEP)
+	_rect(img, 15 - boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
+	_rect(img, 21 + boot, BOOT_ROW + 1 + y, 5, tall - 1, BOOT)
+	# 靴筒靠内一列提亮 1px，长腿不糊成一块黑。
+	_vline(img, 16 - boot, BOOT_ROW + 2 + y, BOOT_ROW + tall - 1 + y, BOOT.lightened(0.18))
+	_vline(img, 22 + boot, BOOT_ROW + 2 + y, BOOT_ROW + tall - 1 + y, BOOT.lightened(0.18))
 	_hline(img, 15 - boot, 19 - boot, FEET_ROW - 1 + y, INK)
 	_hline(img, 21 + boot, 25 + boot, FEET_ROW - 1 + y, INK)
-	_px(img, 15 - boot, BOOT_ROW + y, ROBE_DEEP)
-	_px(img, 21 + boot, BOOT_ROW + y, ROBE_DEEP)
 
 
 # ================================================================ 头部
@@ -313,11 +337,13 @@ func _head_front(img: Image, y: int, face: Dictionary) -> void:
 	# 耳：脸两侧各 1px。
 	_px(img, left - 1, EYE_ROW + y, shade)
 	_px(img, left + fw, EYE_ROW + y, shade)
-	# 鬓角：与额发同一行（HEAD_TOP），别落到眉毛行。
+	# 鬓角：贴耳两行，盖住额角，别落到眉毛行。
 	_px(img, left - 1, HEAD_TOP + y, hair)
 	_px(img, left + fw, HEAD_TOP + y, hair)
 	if hat != "bald":
 		_rect(img, left, HEAD_TOP + y, fw, 1, hair)
+		_px(img, left - 1, HEAD_TOP + 1 + y, hair)
+		_px(img, left + fw, HEAD_TOP + 1 + y, hair)
 		_px(img, left + 1, HEAD_TOP + 1 + y, hair)
 		_px(img, left + fw - 2, HEAD_TOP + 1 + y, hair)
 	_hat(img, y, face, left, fw)
@@ -402,22 +428,42 @@ func _hat(img: Image, y: int, face: Dictionary, left: int, fw: int) -> void:
 			_px(img, left + fw, HEAD_TOP + 1 + y, WHISK)
 
 
-## 侧脸：鼻尖外挑 1px，后脑头发与发髻在左。
+## 侧脸：后脑发团 3px + 髻（凸出 2px）+ 双层发（外层墨、内层浅一档）+ 鬓角，
+## 额角、耳、后颈都被头发盖住，脸只留前缘一条给「眉—眼—嘴」，颈只露 1 行。
 func _head_side(img: Image, y: int, face: Dictionary) -> void:
 	var skin: Color = face.get("skin", SKIN)
 	var shade: Color = face.get("shade", SKIN_SHADE)
 	var hair: Color = face.get("hair", HAIR)
+	# 内层比外层浅一档：白发老人跟着变浅，不会突然冒出一块褐发。
+	var hair_in: Color = hair.lerp(Color.WHITE, 0.18)
 	var fw: int = _head_width(face)
 	var left: int = 20 - int(floor(float(fw) * 0.5)) + 1
+	var hat: String = str(face.get("hat", "crown"))
+	var bald: bool = hat == "bald"
 	# 头骨：比正面窄 1px，鼻尖在前端。
 	_rect(img, left, HEAD_TOP + y, fw - 1, HEAD_BOTTOM - HEAD_TOP, skin)
 	_rect(img, left + 1, HEAD_BOTTOM + y, fw - 3, 1, skin)
-	# 1.7：侧面补发量——后脑 3px 发团垂到颈后，头顶加发帽，侧看不再是一条黑边。
-	_rect(img, left - 2, HEAD_TOP + 1 + y, 3, HEAD_BOTTOM - HEAD_TOP + 1, hair)
-	_rect(img, left, HEAD_TOP + y, fw - 1, 1, hair)
-	_px(img, left - 2, HEAD_TOP + 2 + y, HAIR_LIGHT)
-	_px(img, left - 1, NECK_ROW + y, hair)
-	_px(img, left - 2, NECK_ROW - 1 + y, HAIR_LIGHT)
+	# 外层（深）：后脑发团 3px，从发顶一路压到领口，后颈不露。
+	_rect(img, left - 3, HEAD_TOP - 1 + y, 3, HEAD_BOTTOM - HEAD_TOP + 4, hair)
+	if not bald:
+		# 发帽（外层）：顶上一行收窄 1px，侧看有个圆顶，不是平头。
+		_rect(img, left + 1, HEAD_TOP - 1 + y, fw - 3, 1, hair)
+	# 内层（浅一档）：整行刘海压在脸上，和发帽叠成两层。
+	_rect(img, left, HEAD_TOP + y, fw - 1, 1, hair_in)
+	if not bald:
+		# 后脑一道两笔的挑光，发团不是一个死黑板。
+		_px(img, left - 2, HEAD_TOP + 1 + y, hair_in)
+		_px(img, left - 3, HEAD_TOP + 2 + y, hair_in)
+	# 鬓角（外层深发）：2px 宽、从眉行压到下颌，盖住额角与耳朵。
+	_rect(img, left, HEAD_TOP + 1 + y, 2, HEAD_BOTTOM - HEAD_TOP, hair)
+	# 髻：后脑凸出 3px 的发团（4px 宽、4px 高），带 1px 高光 + 朱砂束带。
+	if hat == "crown" or hat == "bun":
+		_rect(img, left - 5, HEAD_TOP + 1 + y, 3, 4, hair)
+		_rect(img, left - 6, HEAD_TOP + 2 + y, 1, 2, hair)
+		_px(img, left - 6, HEAD_TOP + 2 + y, hair_in)
+		_px(img, left - 3, HEAD_TOP + 2 + y, CINNABAR)
+	# 耳：只在鬓发前端露 1px。
+	_px(img, left + 2, EYE_ROW + y, shade)
 	# 眼在前端，眉比眼高一格。
 	_px(img, left + fw - 3, BROW_ROW + y, hair)
 	_hline(img, left + fw - 4, left + fw - 3, EYE_ROW + y, INK)
@@ -425,10 +471,11 @@ func _head_side(img: Image, y: int, face: Dictionary) -> void:
 	_px(img, left + fw - 1, EYE_ROW + 1 + y, skin)
 	_px(img, left + fw - 1, EYE_ROW + 2 + y, shade)
 	_px(img, left + fw - 3, MOUTH_ROW + y, shade)
-	# 侧视只露一只耳。
-	_px(img, left + 1, EYE_ROW + 1 + y, shade)
+	# 颈只留 1 行皮肤：立领上提，前缘包到下颌下面。
+	_rect(img, left + 1, NECK_ROW + y, 3, 1, shade)
+	_rect(img, left + 4, NECK_ROW + y, fw - 5, 1, AZURITE)
+	_rect(img, left, NECK_ROW + 1 + y, fw - 1, 1, AZURITE_DEEP)
 	# 头饰沿用正面的判断，侧视简化：道冠/发髻压在头顶，斗笠压宽檐。
-	var hat: String = str(face.get("hat", "crown"))
 	match hat:
 		"straw":
 			_rect(img, left - 2, HEAD_TOP + y, fw + 2, 2, BAMBOO)
@@ -438,11 +485,12 @@ func _head_side(img: Image, y: int, face: Dictionary) -> void:
 		"bald":
 			_px(img, left - 1, HEAD_TOP + 1 + y, WHISK)
 		_:
-			_rect(img, left - 1, CROWN_ROW + 1 + y, 4, 2, hair)
+			_rect(img, left - 1, CROWN_ROW + 1 + y, 4, 1, hair)
 			_px(img, left, CROWN_ROW + y, hair)
 	if hat == "crown":
-		_px(img, left, CROWN_ROW + y, AZURITE)
-		_px(img, left + 1, CROWN_ROW + 1 + y, AZURITE)
+		_rect(img, left + 1, CROWN_ROW + y, 3, 2, AZURITE)
+		_hline(img, left + 1, left + 3, CROWN_ROW + y, AZURITE_DEEP)
+		_px(img, left + 2, CROWN_ROW + 1 + y, GAMBOGE)
 	# 胡须侧影。
 	match str(face.get("beard", "none")):
 		"long":
@@ -455,12 +503,13 @@ func _head_side(img: Image, y: int, face: Dictionary) -> void:
 			_px(img, left + fw - 3, HEAD_BOTTOM + 1 + y, hair)
 
 
-## 背面头：整片头发 + 头饰。
+## 背面头：整片头发 + 头饰；发尾多垂 2 行，后颈发根落到领口。
 func _head_back(img: Image, y: int, face: Dictionary) -> void:
 	var hair: Color = face.get("hair", HAIR)
 	var fw: int = _head_width(face)
 	var left: int = 20 - int(floor(float(fw) * 0.5))
-	_rect(img, left, HEAD_TOP + y, fw, HEAD_BOTTOM - HEAD_TOP + 1, hair)
+	_rect(img, left, HEAD_TOP + y, fw, HEAD_BOTTOM - HEAD_TOP + 2, hair)
+	_rect(img, left + 1, HEAD_BOTTOM + 2 + y, fw - 2, 1, hair)
 	_hline(img, left + 1, left + fw - 2, HEAD_TOP + 1 + y, HAIR_LIGHT)
 	# 后脑勺高光与发丝。
 	_px(img, left + 2, HEAD_TOP + 3 + y, HAIR_LIGHT)
