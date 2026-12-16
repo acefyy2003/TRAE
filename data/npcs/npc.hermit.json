@@ -16,7 +16,6 @@
   ],
   "dialogue": "dialogue.hermit_intro",
   "quest_hooks": [
-    "quest.dex_baize",
     "quest.first_bind",
     "quest.main.kunlun_2",
     "quest.main.kunlun_3",

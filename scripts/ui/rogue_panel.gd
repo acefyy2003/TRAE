@@ -39,6 +39,8 @@ func open_run(map_id: String = ROGUE_MAP_ID) -> void:
 	if not bool(started.get("ok", false)):
 		_status.text = tr("ui.rogue.map_missing")
 	_close_button.disabled = false
+	AudioManager.play_bgm("rogue")
+	AudioManager.play_sfx("ui")
 	_refresh()
 
 
@@ -46,6 +48,8 @@ func close_panel() -> void:
 	if RunManager.is_running():
 		return
 	visible = false
+	AudioManager.play_bgm("region")
+	AudioManager.play_sfx("ui")
 	SaveManager.save_meta()
 
 

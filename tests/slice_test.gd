@@ -12,6 +12,7 @@ const WorldScene = preload("res://scenes/world/world.tscn")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 const RoguePanelScene = preload("res://scenes/ui/rogue_panel.tscn")
 const TeamPanelScene = preload("res://scenes/ui/team_panel.tscn")
+const CutsceneScene = preload("res://scenes/ui/cutscene_player.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 const CombatRules = preload("res://rules/combat_rules.gd")
 const Settlement = preload("res://rules/settlement.gd")
@@ -47,6 +48,10 @@ func _run() -> void:
 	_test_rogue_flow()
 	await _test_team_ui()
 	await _test_battle_ui()
+	_test_audio_assets()
+	_test_cutscene()
+	await _test_quest_acceptance()
+	_test_quest_chains()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -666,6 +671,178 @@ func _test_battle_ui() -> void:
 		"画符界面可描画并结算")
 	draw.queue_free()
 	await get_tree().process_frame
+
+
+func _test_audio_assets() -> void:
+	var bgm_keys: Array = ["region", "battle", "rogue"]
+	var sfx_keys: Array = ["skill", "capture", "ui", "evolution"]
+	var missing: Array = []
+	for key: String in bgm_keys:
+		if not AudioManager.has_bgm(key):
+			missing.append("bgm:%s" % key)
+	for key: String in sfx_keys:
+		if not AudioManager.has_sfx(key):
+			missing.append("sfx:%s" % key)
+	for alias: String in ["se.evo.fire", "se.evo.water", "se.evo.wood", "se.evo.metal"]:
+		if not AudioManager.has_sfx(alias):
+			missing.append(alias)
+	_assert(missing.is_empty(), "BGM 与 SFX 素材齐全", str(missing))
+
+
+func _test_cutscene() -> void:
+	var cutscenes: Dictionary = DataRegistry.get_table("evolution_cutscene")
+	_assert(cutscenes.size() == 6, "进化演出共 6 条", str(cutscenes.size()))
+	var player: Control = CutsceneScene.instantiate()
+	add_child(player)
+	var failed: Array = []
+	for cutscene_id: String in cutscenes:
+		if not player.play(cutscene_id):
+			failed.append(cutscene_id)
+			continue
+		player.advance(99.0)
+		if player.is_playing():
+			failed.append(cutscene_id)
+	_assert(failed.is_empty(), "6 条演出均可播放到结束", str(failed))
+	player.play("cutscene.evo_fire_1")
+	player.skip()
+	_assert(not player.is_playing() and not player.visible, "演出可跳过")
+	player.queue_free()
+
+
+## 逐条接取：给 NPC 补足前置后，应能通过任务对话接取该任务。
+func _test_quest_acceptance() -> void:
+	_prepare_save(9)
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	var ids: Array = DataRegistry.get_table("quest").keys()
+	ids.sort()
+	var failed: Array = []
+	for quest_id: String in ids:
+		_prepare_save(9)
+		GameState.flags["quests_done"] = _prereq_closure(quest_id)
+		var quest: Dictionary = DataRegistry.get_quest(quest_id)
+		var giver: String = str(quest.get("giver", ""))
+		# 同一 NPC 可能同时挂着多条任务，反复对话直到目标被接取。
+		for _attempt: int in 40:
+			if GameState.quests.has(quest_id):
+				break
+			if giver.is_empty() or not world.interact_with_npc(giver):
+				break
+			var node: Dictionary = DialogueRunner.current_node()
+			var picked: bool = false
+			# 有些对话先播一句再给选项，先推进到选项节点。
+			for _step: int in 8:
+				var choices: Array = DialogueRunner.current_node().get("choices", [])
+				if not choices.is_empty():
+					break
+				if bool(DialogueRunner.advance().get("ended", false)):
+					break
+			var options: Array = DialogueRunner.current_node().get("choices", [])
+			for index: int in options.size():
+				var action: Variant = options[index].get("action", {})
+				if typeof(action) != TYPE_DICTIONARY \
+					or str(action.get("type", "")) != "start_quest":
+					continue
+				var target: String = str(action.get("id", ""))
+				if GameState.quests.has(target) or QuestManager.is_completed(target):
+					continue
+				DialogueRunner.choose(index)
+				picked = true
+				break
+			DialogueRunner.end()
+			if not picked:
+				break
+		if not GameState.quests.has(quest_id):
+			failed.append("%s:未接取" % quest_id)
+	world.queue_free()
+	await get_tree().process_frame
+	_assert(failed.is_empty(), "65 条任务均可从 NPC 接取",
+		"失败 %d：%s" % [failed.size(), str(failed.slice(0, 5))])
+
+
+## 逐条推进：补足前置后，按目标类型构造事件，应能走完全部阶段并交付。
+func _test_quest_chains() -> void:
+	_prepare_save(9)
+	var ids: Array = DataRegistry.get_table("quest").keys()
+	ids.sort()
+	var failed: Array = []
+	for quest_id: String in ids:
+		_prepare_save(9)
+		GameState.flags["quests_done"] = _prereq_closure(quest_id)
+		var started: Dictionary = QuestManager.start(quest_id)
+		if not bool(started.get("ok", false)):
+			failed.append("%s:启动失败 %s" % [quest_id, started.get("reason", "")])
+			continue
+		var guard: int = 0
+		var stage_before: String = ""
+		while QuestManager.is_active(quest_id) and guard < 40:
+			guard += 1
+			var stage: Dictionary = QuestManager.stage_data(quest_id)
+			var stage_id: String = str(stage.get("id", ""))
+			if stage_id == stage_before:
+				break
+			stage_before = stage_id
+			for objective: Variant in stage.get("objectives", []):
+				if typeof(objective) != TYPE_DICTIONARY:
+					continue
+				_satisfy_objective(quest_id, objective)
+		if QuestManager.is_active(quest_id):
+			failed.append("%s:阶段未走完(%s)" % [quest_id, stage_before])
+		elif not QuestManager.is_completed(quest_id):
+			failed.append("%s:未完成" % quest_id)
+	_assert(failed.is_empty(), "65 条任务均可推进并交付",
+		"失败 %d：%s" % [failed.size(), str(failed.slice(0, 5))])
+
+
+func _satisfy_objective(_quest_id: String, objective: Dictionary) -> void:
+	var obj_type: String = str(objective.get("type", ""))
+	var payload: Dictionary = {}
+	match obj_type:
+		"capture", "defeat":
+			payload = {"creature": str(objective.get("creature", ""))}
+		"talk":
+			payload = {"npc": str(objective.get("npc", ""))}
+		"reach":
+			payload = {"map": str(objective.get("map", ""))}
+		"talisman":
+			payload = {"id": str(objective.get("id", ""))}
+		"dex":
+			_mark_dex_objective(objective)
+	for _index: int in maxi(1, int(objective.get("count", 1))):
+		if obj_type == "dex":
+			QuestManager.notify("dex", {})
+		else:
+			QuestManager.notify(obj_type, payload)
+
+
+func _mark_dex_objective(objective: Dictionary) -> void:
+	var species: String = str(objective.get("creature", ""))
+	if not species.is_empty():
+		GameState.dex[species] = {"caught": true, "seen": true}
+		return
+	var distinct: int = int(objective.get("distinct", 0))
+	var ids: Array = DataRegistry.get_table("creature").keys()
+	ids.sort()
+	for index: int in mini(distinct, ids.size()):
+		GameState.dex[str(ids[index])] = {"caught": true, "seen": true}
+
+
+func _prereq_closure(quest_id: String) -> Array:
+	var result: Array = []
+	var stack: Array = [quest_id]
+	var seen: Dictionary = {}
+	while not stack.is_empty():
+		var current: String = str(stack.pop_back())
+		if seen.has(current):
+			continue
+		seen[current] = true
+		for required: Variant in DataRegistry.get_quest(current).get("prereq", []):
+			var id: String = str(required)
+			if id != quest_id and not result.has(id):
+				result.append(id)
+			stack.append(id)
+	return result
 
 
 func _test_i18n() -> void:

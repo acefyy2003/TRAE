@@ -134,6 +134,7 @@ func player_skill(skill_id: String) -> bool:
 		return false
 
 	player_spirit -= cost
+	AudioManager.play_sfx("skill")
 	_log("log.use_skill", {
 		"actor": player.display_name(),
 		"skill": tr(str(skill.get("name_key", skill_id))),
@@ -201,6 +202,7 @@ func player_capture(scoring: Dictionary, talisman_id: String) -> bool:
 		"pct": int(round(last_capture_chance * 100.0)),
 	})
 	if _rng.randf() <= last_capture_chance:
+		AudioManager.play_sfx("capture")
 		_log("log.capture_success", {"target": target.display_name()})
 		captured_ids.append(target.creature_id)
 		earned_exp += CombatRules.exp_reward(target.level, int(target.data().get("rarity", 1)))

@@ -8,7 +8,10 @@ extends Control
 @onready var _status: Label = $Panel/Margin/VBox/Status
 @onready var _close_button: Button = $Panel/Margin/VBox/Close
 
+const CUTSCENE_SCENE = preload("res://scenes/ui/cutscene_player.tscn")
+
 var _selected: String = ""
+var _cutscene: Control
 
 
 func _ready() -> void:
@@ -27,6 +30,7 @@ func is_open() -> bool:
 
 func open_panel() -> void:
 	visible = true
+	AudioManager.play_sfx("ui")
 	_status.text = ""
 	if _selected.is_empty() or not GameState.roster.has(_selected):
 		_selected = GameState.party[0] if not GameState.party.is_empty() else (
@@ -37,6 +41,7 @@ func open_panel() -> void:
 
 func close_panel() -> void:
 	visible = false
+	AudioManager.play_sfx("ui")
 	SaveManager.save_meta()
 
 
@@ -238,6 +243,8 @@ func _on_train() -> void:
 
 
 func _on_evolve() -> void:
+	var check: Dictionary = MetaProgression.can_evolve(_selected)
+	var cutscene_id: String = str(check.get("cutscene", ""))
 	var result: Dictionary = MetaProgression.evolve(_selected)
 	if not bool(result.get("ok", false)):
 		_status.text = tr("ui.team.not_evolvable")
@@ -246,6 +253,16 @@ func _on_evolve() -> void:
 	_status.text = tr("ui.team.status_evolved").format({
 		"name": tr(str(target.get("name_key", result.get("to", "")))),
 	})
+	AudioManager.play_sfx("evolution")
+	if not cutscene_id.is_empty():
+		if _cutscene == null:
+			_cutscene = CUTSCENE_SCENE.instantiate()
+			add_child(_cutscene)
+			_cutscene.finished.connect(func(_id: String) -> void:
+				AudioManager.play_bgm("region")
+				_refresh())
+		AudioManager.stop_bgm()
+		_cutscene.play(cutscene_id)
 	_refresh()
 
 

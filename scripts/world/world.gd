@@ -11,6 +11,22 @@ const ROLL_DISTANCE := 26.0
 const ENCOUNTER_CHANCE := 0.22
 ## NPC / 传送点的交互距离。
 const INTERACT_RANGE := 52.0
+## 昼夜与天气的基础色调，叠加后写入 CanvasModulate。
+const PHASE_TINTS := {
+	"dawn": Color(1.0, 0.87, 0.8),
+	"day": Color(1.0, 1.0, 1.0),
+	"dusk": Color(1.0, 0.82, 0.68),
+	"night": Color(0.52, 0.6, 0.82),
+}
+const WEATHER_TINTS := {
+	"clear": Color(1.0, 1.0, 1.0),
+	"rain": Color(0.74, 0.8, 0.92),
+	"fog": Color(0.88, 0.89, 0.88),
+	"storm": Color(0.6, 0.66, 0.8),
+	"snow": Color(0.95, 0.97, 1.0),
+}
+## 调试用天气轮换（仅 debug 构建），方便本地验收表现层。
+const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
 ## 传送点距区域右边界的距离。
 const PORTAL_MARGIN := 72.0
 ## 占位 NPC 色块按职责区分（v3.1 角色名）。
@@ -38,6 +54,8 @@ const ROLE_COLORS := {
 @onready var _quest_log: Control = $HUD/QuestLog
 @onready var _rogue_panel: Control = $HUD/RoguePanel
 @onready var _team_panel: Control = $HUD/TeamPanel
+@onready var _atmosphere: CanvasModulate = $Atmosphere
+@onready var _weather_fx: CanvasLayer = $WeatherFX
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _map: Dictionary = {}
@@ -77,7 +95,8 @@ func _ready() -> void:
 	_team_button.pressed.connect(toggle_team)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
-	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud())
+	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud(); _refresh_atmosphere())
+	EventBus.day_phase_changed.connect(func(_phase: String) -> void: _refresh_atmosphere())
 	EventBus.quest_started.connect(func(_quest_id: String) -> void: _refresh_hud())
 	EventBus.quest_stage_changed.connect(func(_quest_id: String, _stage: String) -> void: _refresh_hud())
 	EventBus.quest_completed.connect(func(_quest_id: String) -> void: _refresh_hud())
@@ -92,6 +111,8 @@ func _ready() -> void:
 	_update_zone(true)
 	_refresh_text()
 	_refresh_hud()
+	_refresh_atmosphere()
+	AudioManager.play_bgm("region")
 
 
 func _on_quest_objective_progress(_quest_id: String, _stage: String, _index: int,
@@ -631,7 +652,61 @@ func _dialogue_for(npc: Dictionary) -> String:
 			var report_dialogue: String = str(stage.get("dialogue", ""))
 			if not report_dialogue.is_empty():
 				return report_dialogue
+	# 没有可交付目标时，优先提供该 NPC 尚未接取的任务对话。
+	var offer: String = _offer_dialogue(npc)
+	if not offer.is_empty():
+		return offer
 	return str(npc.get("dialogue", ""))
+
+
+## 从 NPC 的 quest_hooks 里挑一个可接任务，且其对话确实包含接取该任务的动作。
+func _offer_dialogue(npc: Dictionary) -> String:
+	var available: Array = []
+	for quest_id: Variant in npc.get("quest_hooks", []):
+		var id: String = str(quest_id)
+		if GameState.quests.has(id) or QuestManager.is_completed(id):
+			continue
+		if not QuestManager.prereq_met(id):
+			continue
+		available.append(id)
+	if available.is_empty():
+		return ""
+	# NPC 的默认对话若能直接接取其中某个任务，优先用它，保留原有对话体验。
+	var default_dialogue: String = str(npc.get("dialogue", ""))
+	for quest_id: Variant in available:
+		if _dialogue_starts_quest(default_dialogue, str(quest_id)):
+			return default_dialogue
+	for quest_id: Variant in available:
+		var id: String = str(quest_id)
+		var quest: Dictionary = DataRegistry.get_quest(id)
+		if quest.is_empty():
+			continue
+		var candidate: String = str(quest.get("dialogue", ""))
+		if candidate.is_empty():
+			var stages: Array = quest.get("stages", [])
+			if not stages.is_empty():
+				candidate = str(stages[0].get("dialogue", ""))
+		if not candidate.is_empty() and _dialogue_starts_quest(candidate, id):
+			return candidate
+	return ""
+
+
+func _dialogue_starts_quest(dialogue_id: String, quest_id: String) -> bool:
+	var dialogue: Dictionary = DataRegistry.get_dialogue(dialogue_id)
+	if dialogue.is_empty():
+		return false
+	for node: Variant in dialogue.get("nodes", []):
+		if typeof(node) != TYPE_DICTIONARY:
+			continue
+		for choice: Variant in node.get("choices", []):
+			if typeof(choice) != TYPE_DICTIONARY:
+				continue
+			var action: Variant = choice.get("action", {})
+			if typeof(action) == TYPE_DICTIONARY \
+				and str(action.get("type", "")) == "start_quest" \
+				and str(action.get("id", "")) == quest_id:
+				return true
+	return false
 
 
 func _update_nearest_interactable() -> void:
@@ -693,6 +768,7 @@ func _start_encounter() -> void:
 		return
 	_in_battle = true
 	GameState.player_pos = _player.position
+	AudioManager.play_bgm("battle")
 	var battle: Control = BATTLE_SCENE.instantiate()
 	_battle_layer = CanvasLayer.new()
 	_battle_layer.layer = 10
@@ -712,6 +788,7 @@ func _on_battle_closed() -> void:
 		_battle_layer.queue_free()
 		_battle_layer = null
 	_in_battle = false
+	AudioManager.play_bgm("rogue" if _rogue_panel.is_open() else "region")
 	_distance_since_roll = 0.0
 	_save_game()
 	_refresh_hud()
@@ -846,3 +923,26 @@ func _caught_count() -> int:
 		if bool(GameState.dex[creature_id].get("caught", false)):
 			total += 1
 	return total
+
+
+## 昼夜 + 天气色调：两者按通道相乘，夜间偏蓝、雨雾偏灰。
+func _refresh_atmosphere() -> void:
+	var phase_tint: Color = PHASE_TINTS.get(WorldClock.phase, Color.WHITE)
+	var weather_tint: Color = WEATHER_TINTS.get(WorldClock.weather_id, Color.WHITE)
+	_atmosphere.color = Color(
+		minf(1.0, phase_tint.r * weather_tint.r),
+		minf(1.0, phase_tint.g * weather_tint.g),
+		minf(1.0, phase_tint.b * weather_tint.b))
+	_weather_fx.set_weather(WorldClock.weather_id)
+
+
+## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if event is InputEventKey and event.pressed and not event.echo \
+		and event.keycode == KEY_F7:
+		var index: int = DEBUG_WEATHERS.find(WorldClock.weather_id)
+		var next_weather: String = DEBUG_WEATHERS[(index + 1) % DEBUG_WEATHERS.size()]
+		WorldClock.set_weather(next_weather)
+		get_viewport().set_input_as_handled()

@@ -4,7 +4,8 @@
   "desc_key": "quest.dex_baize.desc",
   "type": "dex",
   "chain": "chain.codex",
-  "giver": "npc.hermit",
+  "giver": "npc.dex.keeper",
+  "dialogue": "dialogue.quest.dex.baize",
   "prereq": [],
   "stages": [
     {

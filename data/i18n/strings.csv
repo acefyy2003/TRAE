@@ -816,6 +816,12 @@ dialogue.quest.dex.bifang.n2,抓一只回来，我要拓它的纹。,Bring one b
 dialogue.quest.dex.bifang.accept,接下此事,Accept
 dialogue.quest.dex.bifang.later,稍后再说,Later
 dialogue.quest.dex.bifang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+dialogue.quest.dex.baize.name,图鉴·白泽,Codex: Baize
+dialogue.quest.dex.baize.n1,白泽通晓万物，图鉴里却还是空白。,Baize knows all things, yet its codex page is blank.
+dialogue.quest.dex.baize.n2,带一只白泽回来，让它亲口讲讲这山海。,Bring a Baize back and let it speak of these lands.
+dialogue.quest.dex.baize.accept,我去寻它,Accept
+dialogue.quest.dex.baize.later,之后再谈,Later
+dialogue.quest.dex.baize.n3,有白泽相助，这图鉴才算圆满。,With Baize's aid, this codex is finally complete.
 quest.dex.bifang.name,图鉴·毕方,Codex: Bifang
 quest.dex.bifang.desc,捕获一只毕方，补全图鉴。,Capture one Bifang to complete the entry.
 dialogue.quest.dex.fenghuang.name,图鉴·凤凰,Codex: Fenghuang
@@ -1223,6 +1229,7 @@ ui.team.reason.sigil_missing,契印不存在,Sigil missing
 ui.team.reason.recipe_missing,配方不存在,Recipe missing
 ui.team.reason.no_upgrade,该契印无法强化,This sigil cannot be upgraded
 ui.team.reason.locked,尚未解锁,Locked
+ui.cutscene.skip,跳过,Skip
 npc.kunlun.guard.name,巡山守卫,Mountain Guard
 npc.kunlun.guard.desc,守在昆仑山道上的守卫。,A guard watching the Kunlun pass.
 dialogue.npc.guard.name,巡山守卫,Mountain Guard

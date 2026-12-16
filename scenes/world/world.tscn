@@ -1,10 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="3_quest_log"]
 [ext_resource type="PackedScene" path="res://scenes/ui/rogue_panel.tscn" id="4_rogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/team_panel.tscn" id="5_team"]
+[ext_resource type="Script" path="res://scripts/world/weather_fx.gd" id="6_weather"]
 
 [sub_resource type="RectangleShape2D" id="Rect_player"]
 size = Vector2(16, 16)
@@ -25,6 +26,11 @@ shape = SubResource("Rect_player")
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
+
+[node name="Atmosphere" type="CanvasModulate" parent="."]
+
+[node name="WeatherFX" type="CanvasLayer" parent="."]
+script = ExtResource("6_weather")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
