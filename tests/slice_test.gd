@@ -603,6 +603,23 @@ func _test_world_chunks() -> void:
 				npc_sprite_missing = str(entry.get("id"))
 				break
 		_assert(npc_sprite_missing.is_empty(), "NPC 立姿用 2 帧 PNG 序列帧", npc_sprite_missing)
+		# 脚底锚点必须落在节点原点：主角与每个 NPC 的锚点 canvas 坐标 == 节点 canvas 坐标。
+		# 这条断言专门守住“ANCHOR 不能乘 SPRITE_SCALE”这个回归（乘了会偏 (48,88)）。
+		var art_offset: Vector2 = art.anchor_canvas_position() - art.global_position
+		_assert(art_offset.length() < 0.51, "主角脚底锚点 canvas 坐标 == 节点 canvas 坐标",
+			str(art_offset))
+		var npc_anchor_bad: String = ""
+		for entry: Dictionary in world.get("_npc_nodes"):
+			var npc_node: Node2D = entry.get("node")
+			var npc_art: PlayerArt = npc_node.get_node_or_null("Art")
+			if npc_art == null:
+				continue
+			var npc_offset: Vector2 = npc_art.anchor_canvas_position() - npc_art.global_position
+			if npc_offset.length() >= 0.51:
+				npc_anchor_bad = "%s %s" % [str(entry.get("id")), str(npc_offset)]
+				break
+		_assert(npc_anchor_bad.is_empty(), "NPC 脚底锚点 canvas 坐标 == 节点 canvas 坐标",
+			npc_anchor_bad)
 		# 房屋 / 松 / 阔叶 / 石：全部由 PNG 贴图显示，程序化绘制已关闭。
 		var prop_sprite_missing: int = 0
 		for prop: Node in world.props_in_sort_root():
