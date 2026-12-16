@@ -14,5 +14,13 @@
     "cleanse"
   ],
   "element": "wood",
-  "dot_percent": 5
+  "dot_percent": 5,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

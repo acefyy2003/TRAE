@@ -1,0 +1,21 @@
+{
+  "id": "passive.metal_siege",
+  "name_key": "passive.metal_siege.name",
+  "desc_key": "passive.metal_siege.desc",
+  "triggers": [
+    "on_hit"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "shield_damage_percent": 25
+  },
+  "element": "metal"
+}

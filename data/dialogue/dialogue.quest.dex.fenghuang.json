@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.fenghuang",
+  "name_key": "dialogue.quest.dex.fenghuang.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.fenghuang.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.fenghuang.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.fenghuang.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.fenghuang"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.fenghuang.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.fenghuang.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

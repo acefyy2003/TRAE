@@ -1,0 +1,34 @@
+{
+  "id": "quest.dex.heluo",
+  "name_key": "quest.dex.heluo.name",
+  "desc_key": "quest.dex.heluo.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.heluo",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.heluo",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 60
+    }
+  ]
+}

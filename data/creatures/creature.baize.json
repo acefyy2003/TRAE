@@ -2,27 +2,67 @@
   "id": "creature.baize",
   "name_key": "creature.baize.name",
   "desc_key": "creature.baize.desc",
-  "elements": ["earth"],
-  "rarity": 3,
-  "stats": { "hp": 78, "atk": 40, "def": 62, "spd": 38, "spirit": 70 },
-  "growth": { "hp": 7.2, "atk": 3.0, "def": 5.2, "spd": 2.6, "spirit": 4.6 },
-  "defense": {
-    "evasion": 3,
-    "crit_resist": 15,
-    "resist": { "physical": 0.15, "special": 0.2, "earth": 0.25, "wood": -0.2 }
+  "elements": [
+    "earth"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 78,
+    "atk": 40,
+    "def": 62,
+    "spd": 38,
+    "spirit": 70
+  },
+  "growth": {
+    "hp": 7.2,
+    "atk": 3.0,
+    "def": 5.2,
+    "spd": 2.6,
+    "spirit": 4.6
   },
   "skill_pool": [
-    { "id": "skill.stone_shell", "lv": 1 },
-    { "id": "skill.vine_snare", "lv": 10 }
+    {
+      "id": "skill.metal_pierce",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_bulk",
+      "lv": 8
+    },
+    {
+      "id": "skill.metal_bell",
+      "lv": 12
+    }
   ],
-  "passives": ["passive.stone_ward"],
   "capture": {
-    "base": 28,
-    "prefer_talisman": ["talisman.seal"],
-    "prefer_weather": ["clear"]
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
   },
   "evolution": [],
   "ai_profile": "ai.tactician",
-  "spawn_tags": ["plain", "day"],
-  "body_size": 2
+  "spawn_tags": [
+    "kunlun",
+    "plain",
+    "day"
+  ],
+  "body_size": 2,
+  "defense": {
+    "evasion": 2,
+    "crit_resist": 16,
+    "resist": {
+      "physical": 0.15,
+      "special": 0.2,
+      "earth": 0.25,
+      "wood": -0.2
+    }
+  },
+  "passives": [
+    "passive.metal_siege"
+  ]
 }

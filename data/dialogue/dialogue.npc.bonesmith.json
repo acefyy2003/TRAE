@@ -1,0 +1,40 @@
+{
+  "id": "dialogue.npc.bonesmith",
+  "name_key": "dialogue.npc.bonesmith.name",
+  "speaker_default": "npc.youdu.bonesmith",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.bonesmith",
+      "text_key": "dialogue.npc.bonesmith.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.bonesmith",
+      "text_key": "dialogue.npc.bonesmith.n2",
+      "next": "n3",
+      "choices": [
+        {
+          "text_key": "dialogue.npc.bonesmith.n2.choice1",
+          "next": "n3",
+          "action": {}
+        },
+        {
+          "text_key": "dialogue.npc.bonesmith.n2.choice2",
+          "next": "n3",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.youdu.bonesmith",
+      "text_key": "dialogue.npc.bonesmith.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

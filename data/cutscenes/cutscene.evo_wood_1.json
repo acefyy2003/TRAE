@@ -1,0 +1,59 @@
+{
+  "id": "cutscene.evo_wood_1",
+  "name_key": "cutscene.evo_wood_1.name",
+  "from": "creature.guanguan",
+  "to": "creature.qingluan",
+  "timeline": [
+    {
+      "type": "fade",
+      "at": 0.0,
+      "duration": 0.6,
+      "fx": ""
+    },
+    {
+      "type": "bgm",
+      "at": 0.6,
+      "fx": "se.evo.wood"
+    },
+    {
+      "type": "text",
+      "at": 1.0,
+      "text_key": "cutscene.evo_wood_1.a"
+    },
+    {
+      "type": "flash",
+      "at": 1.6,
+      "duration": 0.12,
+      "fx": "fx.evo_leaf"
+    },
+    {
+      "type": "sfx",
+      "at": 1.6,
+      "fx": "se.evo.wood"
+    },
+    {
+      "type": "shake",
+      "at": 1.7,
+      "duration": 0.18,
+      "fx": ""
+    },
+    {
+      "type": "text",
+      "at": 2.2,
+      "text_key": "cutscene.evo_wood_1.b"
+    },
+    {
+      "type": "sprite_swap",
+      "at": 2.8,
+      "fx": "guanguan->qingluan"
+    },
+    {
+      "type": "fade",
+      "at": 3.7,
+      "duration": 0.5,
+      "fx": ""
+    }
+  ],
+  "total_duration": 4.2,
+  "skippable": true
+}

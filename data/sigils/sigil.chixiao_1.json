@@ -14,5 +14,23 @@
   ],
   "tags": [
     "chixiao"
-  ]
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 150
+      },
+      {
+        "currency": 350
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "atk",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
 }

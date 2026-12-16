@@ -154,20 +154,20 @@ func _test_talisman_scoring() -> void:
 	_assert(bool(simple["success"]) and bool(simple["simple_mode"]), "简易模式直接通过")
 
 
-## 每只生物都要有 1 个被动 + 最多 3 个可出战主动技能。
-## 被动从 skill_pool 里 `passive: true` 的技能映射而来，不占出战技能栏。
+## 每只生物都要有被动 + 最多 3 个可出战主动技能。
+## v3.1 被动来自 data/passives，由生物的 passives 引用，不占出战技能栏。
 func _test_team_data() -> void:
 	for creature_id: String in ["creature.bifang", "creature.baize", "creature.qiongqi", "creature.lushu"]:
 		var unit: RefCounted = BattleUnit.new(creature_id, 20, true)
-		_assert(not unit.passive_skill().is_empty(), "%s 已解锁被动" % creature_id)
+		_assert(not unit.passives().is_empty(), "%s 已解锁被动" % creature_id)
 		_assert(not unit.passive_name().is_empty(), "%s 被动有本地化名" % creature_id)
 		_assert(unit.skill_ids().size() == 3, "%s 出战带 3 个主动技能" % creature_id,
 			str(unit.skill_ids()))
 		for skill_id: String in unit.skill_ids():
 			_assert(not bool(DataRegistry.get_skill(skill_id).get("passive", false)),
 				"%s 被动不占出战栏" % creature_id, skill_id)
-	_assert(float(CombatRules.section("battle").get("party_size", 0)) == 3.0, "balance 配置 3 人队伍")
-	# always 被动直接改属性：蜮的 passive.earth_still 速度 -10%。
+	_assert(float(CombatRules.section("party").get("max_active", 0)) == 3.0, "balance 配置 3 人队伍")
+	# effects 常驻：蜮的 passive.earth_still 速度 -10%。
 	var yu: RefCounted = BattleUnit.new("creature.yu", 5, true)
 	_assert(yu.stat("spd") < float(yu.stats["spd"]), "always 被动进入属性计算",
 		"%.1f vs %.1f" % [yu.stat("spd"), float(yu.stats["spd"])])
@@ -177,6 +177,85 @@ func _test_team_data() -> void:
 	var healed: Dictionary = lushu.passive_turn_end()
 	_assert(int(healed.get("heal", 0)) > 0 and lushu.hp > int(lushu.max_hp / 2),
 		"回合末被动回血", str(healed))
+	_test_passive_params()
+
+
+## 14 个特殊被动的 params 必须真正进入战斗结算（暴击/反伤/减伤/亡语/追击等）。
+func _test_passive_params() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	# 暴击：金锋 +8% 暴击率。
+	var edge: RefCounted = _unit_with_passive("passive.metal_edge")
+	_assert(edge != null and edge.crit_chance_bonus() >= 8.0, "金锋 crit_percent 进入暴击率")
+	# 火心：血量低于门槛时攻击加成。
+	var heart: RefCounted = _unit_with_passive("passive.fire_heart")
+	var base_atk: float = heart.stat("atk")
+	heart.hp = 1
+	_assert(heart.stat("atk") > base_atk, "火心低血量加攻",
+		"%.1f -> %.1f" % [base_atk, heart.stat("atk")])
+	# 厚土：回合末叠甲，防御随层数上升。
+	var mount: RefCounted = _unit_with_passive("passive.earth_mount")
+	var base_def: float = mount.stat("def")
+	var stacked: Dictionary = mount.passive_turn_end()
+	mount.passive_turn_end()
+	_assert(int(stacked.get("stacks", 0)) > 0 and mount.stat("def") > base_def,
+		"厚土叠甲提升防御", str(stacked))
+	# 根性：首次致死保留 1 点。
+	var root: RefCounted = _unit_with_passive("passive.wood_root")
+	root.hp = 0
+	_assert(root.try_survive() and root.hp == 1, "根性每场首次保命")
+	# 土墙：开场挂护体。
+	var wall: RefCounted = _unit_with_passive("passive.earth_wall")
+	wall.on_battle_start()
+	_assert(wall.has_status("status.shield"), "土墙开场护体")
+	# 水静：控制抵抗。
+	var calm: RefCounted = _unit_with_passive("passive.water_calm")
+	_assert(calm.control_immune_percent() > 0.0, "水静 control_immune_percent 生效")
+	# 金甲：物理减伤，法术不减。
+	var guard: RefCounted = _unit_with_passive("passive.metal_guard")
+	_assert(int(guard.passive_on_damaged(100, "physical").get("damage", 100)) < 100,
+		"金甲物理减伤")
+	_assert(int(guard.passive_on_damaged(100, "special").get("damage", 100)) == 100,
+		"金甲不减法术")
+	# 地返：flags.reflect 反伤。
+	var rebound: RefCounted = _unit_with_passive("passive.earth_rebound")
+	_assert(int(rebound.passive_on_damaged(100, "physical").get("reflect", 0)) > 0,
+		"地返按 flags 反伤")
+	# 亡语与追击。
+	var ash: RefCounted = _unit_with_passive("passive.fire_ash")
+	_assert(float(ash.passive_on_faint().get("death_damage", 0.0)) > 0.0, "烬羽亡语伤害")
+	var pursuit: RefCounted = _unit_with_passive("passive.metal_pursuit")
+	_assert(int(pursuit.passive_on_faint().get("extra_attack", 0)) > 0, "金锐追击")
+	# 清心：回合末驱散负面。
+	var cleanse: RefCounted = _unit_with_passive("passive.water_cleanse")
+	cleanse.add_status("status.burn", 3)
+	_assert(int(cleanse.passive_turn_end().get("cleansed", 0)) > 0, "清心回合末驱散")
+	# 火种：命中概率附带灼烧（多次抽样至少触发一次）。
+	var seed_unit: RefCounted = _unit_with_passive("passive.fire_seed")
+	var burned: bool = false
+	for _i: int in 60:
+		var hit: Dictionary = seed_unit.passive_on_hit(10, null, "physical", rng)
+		for status: Dictionary in hit.get("statuses", []):
+			if str(status.get("id", "")) == "status.burn":
+				burned = true
+	_assert(burned, "火种命中附带灼烧")
+	# 河洛：概率额外伤害。
+	var surge: RefCounted = _unit_with_passive("passive.water_surge")
+	var extra: bool = false
+	for _i: int in 60:
+		if int(surge.passive_on_hit(100, null, "special", rng).get("damage", 100)) > 100:
+			extra = true
+	_assert(extra, "河洛概率额外伤害")
+
+
+## 找一个引用指定被动的生物，构造 20 级战斗单位用于被动自检。
+func _unit_with_passive(passive_id: String) -> RefCounted:
+	var table: Dictionary = DataRegistry.get_table("creature")
+	for creature_id: String in table:
+		var refs: Array = table[creature_id].get("passives", [])
+		if refs.has(passive_id):
+			return BattleUnit.new(creature_id, 20, true)
+	return null
 
 
 func _test_ai_tiers() -> void:

@@ -12,5 +12,9 @@
   "priority": 0,
   "target": "single",
   "effects": [],
-  "fx": "fx.metal_cleave"
+  "fx": "fx.metal_cleave",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

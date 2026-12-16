@@ -14,7 +14,12 @@
     "cleanse"
   ],
   "element": "earth",
-  "flags": [
-    "force_target"
-  ]
+  "flags": {
+    "skip_turn": false,
+    "force_target": "self",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.fire_field"
+  "fx": "fx.fire_field",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

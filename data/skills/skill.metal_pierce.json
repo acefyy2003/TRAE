@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.metal_pierce"
+  "fx": "fx.metal_pierce",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

@@ -19,5 +19,13 @@
     "cleanse"
   ],
   "element": "fire",
-  "dot_percent": 8
+  "dot_percent": 8,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

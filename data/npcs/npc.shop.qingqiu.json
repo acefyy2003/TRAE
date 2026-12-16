@@ -1,0 +1,20 @@
+{
+  "id": "npc.shop.qingqiu",
+  "name_key": "npc.shop.qingqiu.name",
+  "desc_key": "npc.shop.qingqiu.desc",
+  "role": "merchant",
+  "zone": "qingqiu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        300,
+        300
+      ],
+      "facing": "up"
+    }
+  ],
+  "dialogue": "dialogue.npc.shop",
+  "quest_hooks": [],
+  "shop": "shop.qingqiu"
+}

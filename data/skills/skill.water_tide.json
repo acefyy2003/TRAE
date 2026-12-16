@@ -12,5 +12,9 @@
   "priority": 0,
   "target": "all_enemies",
   "effects": [],
-  "fx": "fx.water_tide"
+  "fx": "fx.water_tide",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

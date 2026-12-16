@@ -32,10 +32,6 @@
     {
       "id": "skill.wood_parasite",
       "lv": 14
-    },
-    {
-      "id": "skill.passive_wood_root",
-      "lv": 10
     }
   ],
   "capture": {
@@ -54,5 +50,13 @@
     "forest",
     "night"
   ],
-  "body_size": 2
+  "body_size": 2,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 14,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_root"
+  ]
 }

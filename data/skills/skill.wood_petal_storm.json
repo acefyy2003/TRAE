@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.wood_petal_storm"
+  "fx": "fx.wood_petal_storm",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

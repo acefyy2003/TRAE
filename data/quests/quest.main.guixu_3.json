@@ -1,0 +1,51 @@
+{
+  "id": "quest.main.guixu_3",
+  "name_key": "quest.main.guixu_3.name",
+  "desc_key": "quest.main.guixu_3.desc",
+  "type": "main",
+  "chain": "chain.guixu",
+  "giver": "npc.guixu.ferryman",
+  "prereq": [
+    "quest.main.guixu_2"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.kun",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.guixu.ferryman",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.guixu_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "weather": [
+      "rain"
+    ],
+    "level_min": 15
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 480
+    }
+  ]
+}

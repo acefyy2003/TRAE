@@ -1,0 +1,21 @@
+{
+  "id": "passive.water_calm",
+  "name_key": "passive.water_calm.name",
+  "desc_key": "passive.water_calm.desc",
+  "triggers": [
+    "turn_start"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "control_immune_percent": 20
+  },
+  "element": "water"
+}

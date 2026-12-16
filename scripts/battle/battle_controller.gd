@@ -37,6 +37,8 @@ var captured_ids: Array[String] = []
 var defeated_ids: Array[String] = []
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## 追击递归层数，防止连锁追击无限展开。
+var _pursuit_depth: int = 0
 var _enemy_order: Array[String] = []
 var _enemy_levels: Dictionary = {}
 
@@ -92,6 +94,9 @@ func begin() -> void:
 	for unit: RefCounted in enemy_team:
 		names.append("%s Lv.%d" % [unit.display_name(), unit.level])
 	_log("log.team_appear", {"names": "、".join(names)})
+	# v3.1 被动 battle_start（如土墙开场护体）。
+	for unit: RefCounted in player_team + enemy_team:
+		unit.on_battle_start()
 	_log("log.turn_player", {})
 	state_changed.emit(state)
 	hud_changed.emit()
@@ -366,8 +371,14 @@ func _resolve_skill(caster: RefCounted, skill: Dictionary, targets: Array) -> vo
 		hits = [] if targets.is_empty() else [targets[0]]
 
 	if power > 0:
+		var crit: Dictionary = skill.get("crit", {})
 		for target: RefCounted in hits:
-			_resolve_attack(caster, target, power, element, accuracy)
+			_resolve_attack(
+				caster, target, power, element, accuracy,
+				float(crit.get("chance", 0.0)),
+				float(crit.get("mult", 0.0)),
+				str(skill.get("category", "physical")),
+			)
 	for target: RefCounted in hits:
 		if power > 0 and target.is_down():
 			continue
@@ -380,11 +391,21 @@ func _resolve_attack(
 	defender: RefCounted,
 	power: int,
 	element: String,
-	accuracy: int
+	accuracy: int,
+	crit_chance: float = 0.0,
+	crit_mult: float = 0.0,
+	category: String = "physical"
 ) -> void:
 	if power <= 0 or defender == null or defender.is_down():
 		return
-	if _rng.randf() * 100.0 > float(accuracy):
+	var combat: Dictionary = DataRegistry.balance_section("combat")
+	var hit_range: Array = combat.get("hit_clamp", [5, 100])
+	var hit_chance: float = clampf(
+		float(accuracy) - defender.evasion(),
+		float(hit_range[0]),
+		float(hit_range[1]),
+	)
+	if _rng.randf() * 100.0 > hit_chance:
 		_log("log.miss", {"actor": attacker.display_name(), "target": defender.display_name()})
 		return
 	var mult: float = CombatRules.element_multiplier([element], defender.element_keys())
@@ -392,33 +413,86 @@ func _resolve_attack(
 		attacker.level, attacker.stat("atk"), defender.stat("def"), power, mult, defender.hp, _rng
 	)
 	var damage: int = int(roll.get("damage", 1))
-	# 被动：攻方 on_hit（额外伤害 / 暴击 / 附带状态），守方 on_damaged（减伤 / 反伤）。
-	var offense: Dictionary = attacker.passive_on_hit(damage, _rng)
+	# 暴击：基础 + 技能 + 被动 crit_percent - 守方暴击抗性，受上限约束。
+	var chance: float = float(combat.get("crit_chance_base", 5.0)) + crit_chance \
+		+ attacker.crit_chance_bonus() - defender.crit_resist()
+	chance = clampf(chance, 0.0, float(combat.get("crit_chance_cap", 60.0)))
+	var is_crit: bool = _rng.randf() * 100.0 < chance
+	if is_crit:
+		var ratio: float = crit_mult if crit_mult > 0.0 else float(combat.get("crit_mult_default", 1.5))
+		ratio = minf(ratio, float(combat.get("crit_mult_cap", 3.0)))
+		damage = maxi(1, int(round(float(damage) * ratio)))
+	# 被动：攻方 on_hit（额外伤害 / 破盾 / 附带状态），守方 on_damaged（减伤 / 反伤）。
+	var offense: Dictionary = attacker.passive_on_hit(damage, defender, category, _rng)
 	damage = int(offense.get("damage", damage))
-	var guard: Dictionary = defender.passive_on_damaged(damage)
+	var guard: Dictionary = defender.passive_on_damaged(damage, category)
 	damage = int(guard.get("damage", damage))
 	defender.hp = maxi(0, defender.hp - damage)
 	if defender.hp <= 0 and defender.try_survive():
 		_log("log.passive_survive", {"target": defender.display_name()})
 	var reflect: int = int(guard.get("reflect", 0))
 	if reflect > 0 and not attacker.is_down():
+		var reflect_cap: float = float(combat.get("reflect_cap", 0.5))
+		reflect = mini(reflect, maxi(1, int(round(float(damage) * reflect_cap))))
 		attacker.hp = maxi(0, attacker.hp - reflect)
 	_log("log.damage", {
 		"actor": attacker.display_name(),
 		"target": defender.display_name(),
 		"dmg": damage,
 	})
+	if is_crit:
+		_log("log.crit", {"target": defender.display_name(), "dmg": damage})
 	if mult > 1.05:
 		_log("log.element_strong", {})
 	elif mult < 0.95:
 		_log("log.element_weak", {})
-	var status_id: String = str(offense.get("status", ""))
-	if not status_id.is_empty() and not defender.is_down():
-		if defender.add_status(status_id, int(offense.get("turns", 1))):
+	for status: Dictionary in offense.get("statuses", []):
+		var status_id: String = str(status.get("id", ""))
+		if status_id.is_empty() or defender.is_down():
+			continue
+		if defender.add_status(status_id, int(status.get("turns", 1)), _rng):
 			_log("log.status_added", {
 				"target": defender.display_name(),
 				"status": tr(str(DataRegistry.get_status(status_id).get("name_key", status_id))),
 			})
+	if defender.is_down():
+		_trigger_faint_passives(attacker, defender)
+
+
+## 倒下触发：亡语伤害（fire_ash）与追击（metal_pursuit），最多递归两层。
+func _trigger_faint_passives(attacker: RefCounted, defender: RefCounted) -> void:
+	var on_faint: Dictionary = defender.passive_on_faint()
+	var death_damage: float = float(on_faint.get("death_damage", 0.0))
+	if death_damage > 0.0 and attacker != null and not attacker.is_down():
+		var damage: int = maxi(1, int(round(float(defender.max_hp) * death_damage / 100.0)))
+		attacker.hp = maxi(0, attacker.hp - damage)
+		_log("log.damage", {
+			"actor": defender.display_name(),
+			"target": attacker.display_name(),
+			"dmg": damage,
+		})
+		if attacker.hp <= 0 and attacker.try_survive():
+			_log("log.passive_survive", {"target": attacker.display_name()})
+	var extra_attack: int = int(attacker.passive_on_faint().get("extra_attack", 0)) if attacker != null else 0
+	if extra_attack <= 0 or attacker.is_down() or _pursuit_depth >= 2:
+		return
+	var next_target: RefCounted = _next_opponent(attacker)
+	if next_target == null:
+		return
+	_pursuit_depth += 1
+	_resolve_attack(
+		attacker, next_target, CombatRules.BASIC_ATTACK_POWER, _first_element(attacker),
+		CombatRules.BASIC_ATTACK_ACCURACY
+	)
+	_pursuit_depth -= 1
+
+
+func _next_opponent(unit: RefCounted) -> RefCounted:
+	var pool: Array = enemy_team if player_team.has(unit) else player_team
+	for candidate: RefCounted in pool:
+		if not candidate.is_down():
+			return candidate
+	return null
 
 
 ## 技能附加效果：状态与驱散。命中/概率都走 rng，界面只读结果。
@@ -429,7 +503,7 @@ func _apply_effects(_caster: RefCounted, target: RefCounted, skill: Dictionary) 
 		match str(effect.get("type", "")):
 			"status":
 				var status_id: String = str(effect.get("id", ""))
-				if target.add_status(status_id, int(effect.get("turns", 1))):
+				if target.add_status(status_id, int(effect.get("turns", 1)), _rng):
 					_log("log.status_added", {
 						"target": target.display_name(),
 						"status": tr(str(DataRegistry.get_status(status_id).get("name_key", status_id))),

@@ -32,10 +32,6 @@
     {
       "id": "skill.fire_soul",
       "lv": 12
-    },
-    {
-      "id": "skill.passive_fire_seed",
-      "lv": 3
     }
   ],
   "capture": {
@@ -55,5 +51,13 @@
     "volcano",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.fire_seed"
+  ]
 }

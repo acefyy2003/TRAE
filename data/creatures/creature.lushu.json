@@ -32,10 +32,6 @@
     {
       "id": "skill.wood_root_bind",
       "lv": 14
-    },
-    {
-      "id": "skill.passive_wood_vigor",
-      "lv": 4
     }
   ],
   "capture": {
@@ -51,7 +47,7 @@
     {
       "to": "creature.chenghuang",
       "lv": 22,
-      "cutscene": "evo.wood_2"
+      "cutscene": "cutscene.evo_wood_2"
     }
   ],
   "ai_profile": "ai.fodder",
@@ -60,5 +56,13 @@
     "forest",
     "day"
   ],
-  "body_size": 2
+  "body_size": 2,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 12,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_vigor"
+  ]
 }

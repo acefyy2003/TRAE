@@ -1,0 +1,21 @@
+{
+  "id": "passive.wood_bloom",
+  "name_key": "passive.wood_bloom.name",
+  "desc_key": "passive.wood_bloom.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "heal_bonus_percent": 20
+  },
+  "element": "wood"
+}

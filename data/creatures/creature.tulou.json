@@ -32,10 +32,6 @@
     {
       "id": "skill.earth_bulk",
       "lv": 13
-    },
-    {
-      "id": "skill.passive_earth_wall",
-      "lv": 4
     }
   ],
   "capture": {
@@ -55,5 +51,13 @@
     "cave",
     "night"
   ],
-  "body_size": 2
+  "body_size": 2,
+  "defense": {
+    "evasion": 2,
+    "crit_resist": 16,
+    "resist": {}
+  },
+  "passives": [
+    "passive.earth_wall"
+  ]
 }

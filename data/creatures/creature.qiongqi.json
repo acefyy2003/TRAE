@@ -2,29 +2,68 @@
   "id": "creature.qiongqi",
   "name_key": "creature.qiongqi.name",
   "desc_key": "creature.qiongqi.desc",
-  "elements": ["fire"],
+  "elements": [
+    "fire"
+  ],
   "rarity": 3,
-  "stats": { "hp": 62, "atk": 58, "def": 46, "spd": 57, "spirit": 42 },
-  "growth": { "hp": 6.2, "atk": 4.8, "def": 3.4, "spd": 3.6, "spirit": 2.8 },
-  "defense": {
-    "evasion": 5,
-    "crit_resist": 0,
-    "resist": { "physical": 0.05, "special": 0.0, "fire": -0.2, "water": 0.15 }
+  "stats": {
+    "hp": 62,
+    "atk": 58,
+    "def": 46,
+    "spd": 57,
+    "spirit": 42
+  },
+  "growth": {
+    "hp": 6.2,
+    "atk": 4.8,
+    "def": 3.4,
+    "spd": 3.6,
+    "spirit": 2.8
   },
   "skill_pool": [
-    { "id": "skill.flame_breath", "lv": 1 },
-    { "id": "skill.wind_howl", "lv": 8 }
+    {
+      "id": "skill.fire_claw",
+      "lv": 1
+    },
+    {
+      "id": "skill.fire_field",
+      "lv": 8
+    },
+    {
+      "id": "skill.fire_soul",
+      "lv": 14
+    }
   ],
-  "passives": ["passive.berserk_rage"],
   "capture": {
-    "base": 32,
-    "prefer_talisman": ["talisman.bind"],
-    "prefer_weather": ["rain"]
+    "base": 217,
+    "prefer_talisman": [
+      "talisman.seal"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
   },
   "evolution": [
-    { "to": "creature.qiongqi_king", "lv": 18, "cutscene": "evo.fire_1" }
+    {
+      "to": "creature.qiongqi_king",
+      "lv": 18,
+      "cutscene": "cutscene.evo_fire_1"
+    }
   ],
   "ai_profile": "ai.aggressive",
-  "spawn_tags": ["mountain", "night"],
-  "body_size": 2
+  "spawn_tags": [
+    "youdu",
+    "mountain",
+    "night"
+  ],
+  "body_size": 2,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 12,
+    "resist": {}
+  },
+  "passives": [
+    "passive.fire_heart"
+  ]
 }

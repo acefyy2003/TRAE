@@ -1,8 +1,13 @@
 {
   "id": "map.shanhai",
   "name_key": "map.shanhai.name",
-  "chunk_size": 1024,
-  "bounds": [0, 0, 5120, 1024],
+  "chunk_size": 512,
+  "bounds": [
+    0,
+    0,
+    5120,
+    5120
+  ],
   "chunks": [
     "res://scenes/world/shanhai/chunk_qingqiu.tscn",
     "res://scenes/world/shanhai/chunk_youdu.tscn",
@@ -10,49 +15,10 @@
     "res://scenes/world/shanhai/chunk_kunlun.tscn",
     "res://scenes/world/shanhai/chunk_danxue.tscn"
   ],
-  "zones": [
-    {
-      "id": "qingqiu",
-      "name_key": "zone.qingqiu.name",
-      "bounds": [0, 0, 1024, 1024],
-      "spawn": [300, 110],
-      "encounter": "qingqiu",
-      "quest_map": "map.shanhai"
-    },
-    {
-      "id": "youdu",
-      "name_key": "zone.youdu.name",
-      "bounds": [1024, 0, 1024, 1024],
-      "spawn": [1300, 110],
-      "encounter": "youdu",
-      "quest_map": "map.shanhai"
-    },
-    {
-      "id": "guixu",
-      "name_key": "zone.guixu.name",
-      "bounds": [2048, 0, 1024, 1024],
-      "spawn": [2300, 110],
-      "encounter": "guixu",
-      "quest_map": "map.shanhai"
-    },
-    {
-      "id": "kunlun",
-      "name_key": "zone.kunlun.name",
-      "bounds": [3072, 0, 1024, 1024],
-      "spawn": [3300, 110],
-      "encounter": "kunlun",
-      "quest_map": "map.kunlun"
-    },
-    {
-      "id": "danxue",
-      "name_key": "zone.danxue.name",
-      "bounds": [4096, 0, 1024, 1024],
-      "spawn": [4300, 110],
-      "encounter": "danxue",
-      "quest_map": "map.shanhai"
-    }
+  "player_spawn": [
+    300,
+    110
   ],
-  "player_spawn": [300, 110],
   "encounter_table": "enc.shanhai_world",
   "weather_table": {
     "clear": 40,
@@ -63,5 +29,89 @@
   },
   "day_length_sec": 1440,
   "music": "",
-  "quest_hooks": ["quest.first_bind"]
+  "quest_hooks": [
+    "quest.first_bind"
+  ],
+  "zones": [
+    {
+      "id": "qingqiu",
+      "name_key": "zone.qingqiu.name",
+      "bounds": [
+        0,
+        0,
+        1024,
+        5120
+      ],
+      "spawn": [
+        300,
+        110
+      ],
+      "encounter": "qingqiu",
+      "quest_map": "map.shanhai"
+    },
+    {
+      "id": "youdu",
+      "name_key": "zone.youdu.name",
+      "bounds": [
+        1024,
+        0,
+        1024,
+        5120
+      ],
+      "spawn": [
+        1300,
+        110
+      ],
+      "encounter": "youdu",
+      "quest_map": "map.shanhai"
+    },
+    {
+      "id": "guixu",
+      "name_key": "zone.guixu.name",
+      "bounds": [
+        2048,
+        0,
+        1024,
+        5120
+      ],
+      "spawn": [
+        2300,
+        110
+      ],
+      "encounter": "guixu",
+      "quest_map": "map.shanhai"
+    },
+    {
+      "id": "kunlun",
+      "name_key": "zone.kunlun.name",
+      "bounds": [
+        3072,
+        0,
+        1024,
+        5120
+      ],
+      "spawn": [
+        3300,
+        110
+      ],
+      "encounter": "kunlun",
+      "quest_map": "map.kunlun"
+    },
+    {
+      "id": "danxue",
+      "name_key": "zone.danxue.name",
+      "bounds": [
+        4096,
+        0,
+        1024,
+        5120
+      ],
+      "spawn": [
+        4300,
+        110
+      ],
+      "encounter": "danxue",
+      "quest_map": "map.shanhai"
+    }
+  ]
 }

@@ -11,5 +11,13 @@
     }
   ],
   "dispel": [],
-  "element": "earth"
+  "element": "earth",
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

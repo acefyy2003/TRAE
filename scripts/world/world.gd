@@ -13,16 +13,13 @@ const ENCOUNTER_CHANCE := 0.22
 const INTERACT_RANGE := 52.0
 ## 传送点距区域右边界的距离。
 const PORTAL_MARGIN := 72.0
-## 占位草丛的局部矩形（所有占位 chunk 场景一致）。
-const GRASS_LOCAL := [
-	Rect2(122.0, 163.0, 308.0, 246.0),
-	Rect2(563.0, 532.0, 338.0, 246.0),
-]
-## 占位 NPC 色块按职责区分。
+## 占位 NPC 色块按职责区分（v3.1 角色名）。
 const ROLE_COLORS := {
-	"quest": Color(0.88, 0.74, 0.32, 1.0),
-	"shop": Color(0.42, 0.62, 0.88, 1.0),
-	"dex": Color(0.64, 0.5, 0.84, 1.0),
+	"quest_giver": Color(0.88, 0.74, 0.32, 1.0),
+	"merchant": Color(0.42, 0.62, 0.88, 1.0),
+	"dex_keeper": Color(0.64, 0.5, 0.84, 1.0),
+	"wanderer": Color(0.62, 0.66, 0.58, 1.0),
+	"boss_gate": Color(0.86, 0.36, 0.3, 1.0),
 }
 
 @onready var _player: CharacterBody2D = $Player
@@ -48,6 +45,8 @@ var _current_zone_id: String = ""
 var _loaded_zones: Dictionary = {}
 ## 当前已加载区域里的 NPC：{id, node, data}。
 var _npc_nodes: Array[Dictionary] = []
+## 已加载 chunk 里的草丛世界矩形（按占位场景的 Grass 色块实时收集）。
+var _grass_rects: Array[Rect2] = []
 var _portal_node: Node2D
 var _near_npc_id: String = ""
 var _near_portal: bool = false
@@ -236,8 +235,7 @@ func _physics_process(delta: float) -> void:
 	if direction == Vector2.ZERO:
 		return
 
-	var local: Vector2 = _player.position - _zone_rect(_current_zone()).position
-	if not _in_grass_at(local):
+	if not _in_grass_at(_player.position):
 		_in_grass = false
 		_distance_since_roll = 0.0
 		return
@@ -262,9 +260,9 @@ func _read_direction() -> Vector2:
 	return direction.normalized()
 
 
-func _in_grass_at(local: Vector2) -> bool:
-	for rect: Rect2 in GRASS_LOCAL:
-		if rect.has_point(local):
+func _in_grass_at(position: Vector2) -> bool:
+	for rect: Rect2 in _grass_rects:
+		if rect.has_point(position):
 			return true
 	return false
 
@@ -325,6 +323,7 @@ func _stream_zones(zone_id: String) -> void:
 		if not _loaded_zones.has(wanted_id):
 			_load_zone(_zones[_zone_index(wanted_id)])
 	_rebuild_npc_index()
+	_rebuild_grass_rects()
 
 
 func _load_zone(zone: Dictionary) -> void:
@@ -338,15 +337,64 @@ func _load_zone(zone: Dictionary) -> void:
 	var packed: PackedScene = load(path)
 	if packed == null:
 		return
-	var chunk: Node2D = packed.instantiate()
-	chunk.name = "Chunk_%s" % str(zone.get("id", "zone"))
 	var rect: Rect2 = _zone_rect(zone)
-	chunk.position = rect.position
-	add_child(chunk)
+	var tile_size: Vector2 = _probe_tile_size(packed)
+	var holder: Node2D = Node2D.new()
+	holder.name = "Chunk_%s" % str(zone.get("id", "zone"))
+	holder.position = rect.position
+	add_child(holder)
 	# chunk 放到最底层，避免盖住玩家与 NPC。
-	move_child(chunk, 0)
-	_loaded_zones[str(zone.get("id", ""))] = chunk
-	_spawn_zone_npcs(chunk, zone, rect.position)
+	move_child(holder, 0)
+	# 占位 chunk 是 1024/512 见方的色块，按区域高度竖向平铺，覆盖整张大地图。
+	var cols: int = maxi(1, int(ceil(rect.size.x / maxf(tile_size.x, 1.0))))
+	var rows: int = maxi(1, int(ceil(rect.size.y / maxf(tile_size.y, 1.0))))
+	for row: int in range(rows):
+		for col: int in range(cols):
+			var tile: Node2D = packed.instantiate()
+			tile.name = "Tile_%d_%d" % [row, col]
+			tile.position = Vector2(col * tile_size.x, row * tile_size.y)
+			holder.add_child(tile)
+	_loaded_zones[str(zone.get("id", ""))] = holder
+	_spawn_zone_npcs(holder, zone, rect.position)
+
+
+## 量出占位 chunk 的地面尺寸，决定平铺步长。
+func _probe_tile_size(packed: PackedScene) -> Vector2:
+	var probe: Node2D = packed.instantiate()
+	var size: Vector2 = Vector2(1024.0, 1024.0)
+	for child: Node in probe.get_children():
+		if child is Polygon2D and str(child.name).begins_with("Ground"):
+			size = _polygon_rect((child as Polygon2D).polygon).size
+			break
+	probe.free()
+	return Vector2(maxf(size.x, 1.0), maxf(size.y, 1.0))
+
+
+func _polygon_rect(points: PackedVector2Array) -> Rect2:
+	if points.is_empty():
+		return Rect2()
+	var min_point: Vector2 = points[0]
+	var max_point: Vector2 = points[0]
+	for point: Vector2 in points:
+		min_point = Vector2(minf(min_point.x, point.x), minf(min_point.y, point.y))
+		max_point = Vector2(maxf(max_point.x, point.x), maxf(max_point.y, point.y))
+	return Rect2(min_point, max_point - min_point)
+
+
+## 收集当前已加载 chunk 里的草丛矩形（世界坐标），遇敌判定只认这些区域。
+func _rebuild_grass_rects() -> void:
+	_grass_rects.clear()
+	for zone_id: String in _loaded_zones:
+		var holder: Node2D = _loaded_zones[zone_id]
+		for tile: Node in holder.get_children():
+			if not (tile is Node2D) or not str(tile.name).begins_with("Tile"):
+				continue
+			for child: Node in tile.get_children():
+				if not (child is Polygon2D) or not str(child.name).begins_with("Grass"):
+					continue
+				var local_rect: Rect2 = _polygon_rect((child as Polygon2D).polygon)
+				local_rect.position += (child as Polygon2D).global_position
+				_grass_rects.append(local_rect)
 
 
 func _unload_zone(zone_id: String) -> void:
@@ -363,17 +411,28 @@ func _spawn_zone_npcs(parent: Node2D, zone: Dictionary, origin: Vector2) -> void
 	var zone_id: String = str(zone.get("id", ""))
 	for npc_id: String in npc_table:
 		var npc: Dictionary = npc_table[npc_id]
-		if str(npc.get("map", "")) != _map_id() or str(npc.get("region", "")) != zone_id:
+		if str(npc.get("zone", "")) != zone_id:
 			continue
-		parent.add_child(_make_npc(npc, origin))
+		var placement: Dictionary = _placement_on_map(npc)
+		if placement.is_empty():
+			continue
+		parent.add_child(_make_npc(npc, origin, placement))
+
+
+## 取 NPC 在当前地图上的放置点（v3.1 placements 结构）。
+func _placement_on_map(npc: Dictionary) -> Dictionary:
+	for placement: Variant in npc.get("placements", []):
+		if typeof(placement) == TYPE_DICTIONARY and str(placement.get("map", "")) == _map_id():
+			return placement
+	return {}
 
 
 ## 用色块 + 名字标签拼一个占位 NPC，正式美术替换时只改这里。
-func _make_npc(npc: Dictionary, origin: Vector2) -> Node2D:
+func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2D:
 	var npc_node: Node2D = Node2D.new()
 	var npc_id: String = str(npc.get("id", ""))
-	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "")
-	var raw: Array = npc.get("pos", [0, 0])
+	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "").replace(".", "_")
+	var raw: Array = placement.get("pos", [0, 0])
 	npc_node.position = Vector2(float(raw[0]), float(raw[1])) - origin
 	npc_node.add_to_group("npc")
 	npc_node.set_meta("npc_id", npc_id)
@@ -382,18 +441,18 @@ func _make_npc(npc: Dictionary, origin: Vector2) -> Node2D:
 	body.polygon = PackedVector2Array([
 		Vector2(-9.0, -11.0), Vector2(9.0, -11.0), Vector2(9.0, 11.0), Vector2(-9.0, 11.0),
 	])
-	body.color = ROLE_COLORS.get(str(npc.get("role", "quest")), Color.WHITE)
+	body.color = ROLE_COLORS.get(str(npc.get("role", "quest_giver")), Color.WHITE)
 	npc_node.add_child(body)
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
-	label.position = Vector2(-44.0, -30.0)
-	label.size = Vector2(88.0, 16.0)
+	label.position = Vector2(-50.0, -30.0)
+	label.size = Vector2(100.0, 16.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 10)
 	npc_node.add_child(label)
 
-	if str(npc.get("role", "")) == "quest":
+	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
 		marker.text = "!"
 		marker.position = Vector2(-3.0, -46.0)
@@ -417,7 +476,7 @@ func npc_ids_in_zone(zone_id: String) -> Array[String]:
 	var result: Array[String] = []
 	for entry: Dictionary in _npc_nodes:
 		var npc: Dictionary = entry.get("data", {})
-		if str(npc.get("region", "")) == zone_id:
+		if str(npc.get("zone", "")) == zone_id:
 			result.append(str(entry.get("id", "")))
 	return result
 
@@ -436,7 +495,7 @@ func _update_portal() -> void:
 	_portal_node.name = "Portal"
 	_portal_node.position = Vector2(
 		rect.position.x + rect.size.x - PORTAL_MARGIN,
-		rect.position.y + rect.size.y * 0.5,
+		rect.position.y + 512.0,
 	)
 	add_child(_portal_node)
 	var pad: Polygon2D = Polygon2D.new()
@@ -481,6 +540,8 @@ func interact_with_npc(npc_id: String) -> bool:
 	var dialogue_id: String = _dialogue_for(npc)
 	if dialogue_id.is_empty():
 		return false
+	# 先结算已接任务的 talk 目标，再打开对话（避免接任务同帧完成）。
+	QuestManager.notify("talk", {"npc": npc_id})
 	var started: Dictionary = DialogueRunner.start(dialogue_id, npc_id)
 	if not bool(started.get("ok", false)):
 		return false

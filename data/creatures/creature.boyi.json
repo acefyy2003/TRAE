@@ -32,10 +32,6 @@
     {
       "id": "skill.wood_renew",
       "lv": 15
-    },
-    {
-      "id": "skill.passive_wood_bloom",
-      "lv": 5
     }
   ],
   "capture": {
@@ -54,5 +50,13 @@
     "forest",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 11,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_bloom"
+  ]
 }

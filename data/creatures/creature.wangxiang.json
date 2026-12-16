@@ -32,10 +32,6 @@
     {
       "id": "skill.earth_wrath",
       "lv": 16
-    },
-    {
-      "id": "skill.passive_earth_mount",
-      "lv": 6
     }
   ],
   "capture": {
@@ -55,5 +51,13 @@
     "cave",
     "night"
   ],
-  "body_size": 2
+  "body_size": 2,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 15,
+    "resist": {}
+  },
+  "passives": [
+    "passive.earth_mount"
+  ]
 }

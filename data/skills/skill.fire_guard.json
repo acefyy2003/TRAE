@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.fire_guard"
+  "fx": "fx.fire_guard",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

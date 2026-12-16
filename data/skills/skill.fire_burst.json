@@ -12,5 +12,9 @@
   "priority": -1,
   "target": "single",
   "effects": [],
-  "fx": "fx.fire_burst"
+  "fx": "fx.fire_burst",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

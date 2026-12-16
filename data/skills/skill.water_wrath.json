@@ -12,5 +12,9 @@
   "priority": -1,
   "target": "single",
   "effects": [],
-  "fx": "fx.water_wrath"
+  "fx": "fx.water_wrath",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

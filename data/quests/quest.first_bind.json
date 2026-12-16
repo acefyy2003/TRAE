@@ -3,7 +3,7 @@
   "name_key": "quest.first_bind.name",
   "desc_key": "quest.first_bind.desc",
   "type": "side",
-  "chain": "",
+  "chain": "chain.qingqiu",
   "giver": "npc.hermit",
   "prereq": [],
   "stages": [
@@ -28,7 +28,7 @@
           "count": 1
         }
       ],
-      "dialogue": "dialogue.hermit_report",
+      "dialogue": "dialogue.hermit_intro",
       "next": ""
     }
   ],
@@ -36,21 +36,21 @@
     {
       "type": "talisman",
       "id": "talisman.bind",
-      "n": 3,
-      "text_key": "ui.reward.talisman"
+      "n": 3
     },
     {
       "type": "currency",
       "id": "",
-      "n": 80,
-      "text_key": "ui.reward.currency"
-    },
-    {
-      "type": "exp",
-      "id": "",
-      "n": 120,
-      "scope": "party",
-      "text_key": "ui.reward.exp"
+      "n": 80
     }
-  ]
+  ],
+  "triggers": {
+    "phase": [
+      "day"
+    ],
+    "weather": [
+      "clear"
+    ],
+    "level_min": 1
+  }
 }

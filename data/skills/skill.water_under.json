@@ -12,5 +12,9 @@
   "priority": 1,
   "target": "single",
   "effects": [],
-  "fx": "fx.water_under"
+  "fx": "fx.water_under",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

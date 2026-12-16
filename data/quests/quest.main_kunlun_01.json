@@ -18,7 +18,7 @@
           "count": 1
         }
       ],
-      "dialogue": "",
+      "dialogue": "dialogue.main.kunlun_01",
       "next": "s2"
     },
     {
@@ -47,7 +47,7 @@
           "count": 1
         }
       ],
-      "dialogue": "dialogue.hermit_report",
+      "dialogue": "",
       "next": ""
     }
   ],
@@ -55,27 +55,21 @@
     {
       "type": "talisman",
       "id": "talisman.seal",
-      "n": 2,
-      "text_key": "ui.reward.talisman"
-    },
-    {
-      "type": "sigil",
-      "id": "sigil.kunlun_guard_3",
-      "n": 1,
-      "text_key": "ui.reward.sigil"
+      "n": 2
     },
     {
       "type": "currency",
       "id": "",
-      "n": 300,
-      "text_key": "ui.reward.currency"
-    },
-    {
-      "type": "exp",
-      "id": "",
-      "n": 300,
-      "scope": "party",
-      "text_key": "ui.reward.exp"
+      "n": 300
     }
-  ]
+  ],
+  "triggers": {
+    "phase": [
+      "dawn"
+    ],
+    "weather": [
+      "snow"
+    ],
+    "level_min": 20
+  }
 }

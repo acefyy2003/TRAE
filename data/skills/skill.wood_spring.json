@@ -13,5 +13,9 @@
   "target": "all_allies",
   "effects": [],
   "fx": "fx.wood_spring",
-  "heal_percent": 22
+  "heal_percent": 22,
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

@@ -1,0 +1,25 @@
+{
+  "id": "sigil_recipe.danxue_3",
+  "name_key": "sigil_recipe.danxue_3.name",
+  "desc_key": "sigil_recipe.danxue_3.desc",
+  "output": "sigil.danxue_3",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.essence.fire",
+      "n": 3
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.danxue_1",
+      "n": 1
+    }
+  ],
+  "cost": {
+    "currency": 480
+  },
+  "success_rate": 0.75,
+  "unlock_flag": "",
+  "workshop": "guixu"
+}

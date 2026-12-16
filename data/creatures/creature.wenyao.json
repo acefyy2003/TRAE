@@ -32,10 +32,6 @@
     {
       "id": "skill.water_purge",
       "lv": 12
-    },
-    {
-      "id": "skill.passive_water_flow",
-      "lv": 3
     }
   ],
   "capture": {
@@ -54,5 +50,13 @@
     "sea",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.water_flow"
+  ]
 }

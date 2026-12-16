@@ -12,7 +12,15 @@
   ],
   "dispel": [],
   "element": "water",
-  "flags": [
-    "reflect_once"
-  ]
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.3,
+      "tags": [
+        "physical",
+        "special"
+      ]
+    }
+  }
 }

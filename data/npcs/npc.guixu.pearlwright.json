@@ -1,0 +1,20 @@
+{
+  "id": "npc.guixu.pearlwright",
+  "name_key": "npc.guixu.pearlwright.name",
+  "desc_key": "npc.guixu.pearlwright.desc",
+  "role": "merchant",
+  "zone": "guixu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        2400,
+        1350
+      ],
+      "facing": "left"
+    }
+  ],
+  "dialogue": "dialogue.npc.pearlwright",
+  "quest_hooks": [],
+  "shop": "shop.guixu"
+}

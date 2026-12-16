@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.metal_disarm"
+  "fx": "fx.metal_disarm",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

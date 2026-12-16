@@ -1,0 +1,29 @@
+{
+  "id": "dialogue.npc.pearlwright",
+  "name_key": "dialogue.npc.pearlwright.name",
+  "speaker_default": "npc.guixu.pearlwright",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.guixu.pearlwright",
+      "text_key": "dialogue.npc.pearlwright.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.guixu.pearlwright",
+      "text_key": "dialogue.npc.pearlwright.n2",
+      "next": "n3",
+      "choices": []
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.guixu.pearlwright",
+      "text_key": "dialogue.npc.pearlwright.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

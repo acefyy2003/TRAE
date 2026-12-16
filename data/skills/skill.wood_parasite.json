@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.wood_parasite"
+  "fx": "fx.wood_parasite",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

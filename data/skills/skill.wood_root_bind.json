@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.wood_root_bind"
+  "fx": "fx.wood_root_bind",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

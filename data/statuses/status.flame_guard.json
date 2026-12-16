@@ -13,5 +13,15 @@
   "dispel": [],
   "element": "fire",
   "reflect_percent": 20,
-  "reflect_element": "fire"
+  "reflect_element": "fire",
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.2,
+      "tags": [
+        "special"
+      ]
+    }
+  }
 }

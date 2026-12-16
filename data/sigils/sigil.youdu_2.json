@@ -14,5 +14,23 @@
   ],
   "tags": [
     "youdu"
-  ]
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "atk",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
 }

@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.wood_ward"
+  "fx": "fx.wood_ward",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

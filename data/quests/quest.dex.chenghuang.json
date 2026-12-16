@@ -1,0 +1,34 @@
+{
+  "id": "quest.dex.chenghuang",
+  "name_key": "quest.dex.chenghuang.name",
+  "desc_key": "quest.dex.chenghuang.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.chenghuang",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.chenghuang",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 200
+    }
+  ]
+}

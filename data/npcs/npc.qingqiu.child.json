@@ -1,0 +1,19 @@
+{
+  "id": "npc.qingqiu.child",
+  "name_key": "npc.qingqiu.child.name",
+  "desc_key": "npc.qingqiu.child.desc",
+  "role": "wanderer",
+  "zone": "qingqiu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        520,
+        470
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.ambient.child",
+  "quest_hooks": []
+}

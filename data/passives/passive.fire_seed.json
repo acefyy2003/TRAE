@@ -1,0 +1,23 @@
+{
+  "id": "passive.fire_seed",
+  "name_key": "passive.fire_seed.name",
+  "desc_key": "passive.fire_seed.desc",
+  "triggers": [
+    "on_hit"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "status": "status.burn",
+    "chance": 100,
+    "turns": 2
+  },
+  "element": "fire"
+}

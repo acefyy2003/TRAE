@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.bifang",
+  "name_key": "dialogue.quest.dex.bifang.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.bifang.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.bifang.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.bifang.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.bifang"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.bifang.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.bifang.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

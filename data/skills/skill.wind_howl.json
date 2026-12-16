@@ -14,8 +14,7 @@
   "effects": [],
   "fx": "fx.wind_howl",
   "crit": {
-    "chance": 6,
+    "chance": 8,
     "mult": 1.5
-  },
-  "hit_tags": []
+  }
 }

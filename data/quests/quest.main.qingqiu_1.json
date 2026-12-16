@@ -1,0 +1,51 @@
+{
+  "id": "quest.main.qingqiu_1",
+  "name_key": "quest.main.qingqiu_1.name",
+  "desc_key": "quest.main.qingqiu_1.desc",
+  "type": "main",
+  "chain": "chain.qingqiu",
+  "giver": "npc.qingqiu.warden",
+  "prereq": [
+    "quest.first_bind"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "reach",
+          "map": "map.shanhai",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.qingqiu.warden",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.qingqiu_1",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "day"
+    ],
+    "weather": [
+      "clear"
+    ],
+    "level_min": 3
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 80
+    }
+  ]
+}

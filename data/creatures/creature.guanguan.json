@@ -32,10 +32,6 @@
     {
       "id": "skill.wood_spring",
       "lv": 12
-    },
-    {
-      "id": "skill.passive_wood_venom",
-      "lv": 3
     }
   ],
   "capture": {
@@ -51,7 +47,7 @@
     {
       "to": "creature.qingluan",
       "lv": 20,
-      "cutscene": "evo.wood_1"
+      "cutscene": "cutscene.evo_wood_1"
     }
   ],
   "ai_profile": "ai.fodder",
@@ -60,5 +56,13 @@
     "forest",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_venom"
+  ]
 }

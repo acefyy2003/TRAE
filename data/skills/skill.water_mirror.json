@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.water_mirror"
+  "fx": "fx.water_mirror",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

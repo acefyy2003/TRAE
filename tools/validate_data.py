@@ -1383,7 +1383,6 @@ def check_balance() -> None:
         "damage",
         "growth",
         "element",
-        "battle",
         "party",
         "meta",
         "weather_time",
@@ -1392,12 +1391,6 @@ def check_balance() -> None:
     ):
         if section not in payload:
             error(f"data/balance.json: 缺少 {section} 段")
-    battle = payload.get("battle", {})
-    if battle:
-        if battle.get("party_size") != 3:
-            error("data/balance.json: battle.party_size 当前应为 3")
-        if battle.get("skill_slots") != 3:
-            error("data/balance.json: battle.skill_slots 当前应为 3")
     party = payload.get("party", {})
     if isinstance(party, dict):
         max_active = party.get("max_active")

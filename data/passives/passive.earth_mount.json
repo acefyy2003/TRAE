@@ -1,0 +1,22 @@
+{
+  "id": "passive.earth_mount",
+  "name_key": "passive.earth_mount.name",
+  "desc_key": "passive.earth_mount.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "stack_def_percent": 4,
+    "stack_max": 3
+  },
+  "element": "earth"
+}

@@ -32,10 +32,6 @@
     {
       "id": "skill.water_mirror",
       "lv": 13
-    },
-    {
-      "id": "skill.passive_water_calm",
-      "lv": 4
     }
   ],
   "capture": {
@@ -54,5 +50,13 @@
     "sea",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 11,
+    "resist": {}
+  },
+  "passives": [
+    "passive.water_calm"
+  ]
 }

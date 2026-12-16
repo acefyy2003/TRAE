@@ -2,33 +2,63 @@
   "id": "map.kunlun",
   "name_key": "map.kunlun.name",
   "chunk_size": 512,
-  "bounds": [0, 0, 1024, 512],
+  "bounds": [
+    0,
+    0,
+    2048,
+    2048
+  ],
   "chunks": [
     "res://scenes/world/kunlun/chunk_0_0.tscn",
     "res://scenes/world/kunlun/chunk_1_0.tscn"
+  ],
+  "player_spawn": [
+    256,
+    256
+  ],
+  "encounter_table": "enc.kunlun_outer",
+  "weather_table": {
+    "clear": 60,
+    "rain": 30,
+    "fog": 10
+  },
+  "day_length_sec": 1200,
+  "music": "",
+  "quest_hooks": [
+    "quest.first_bind"
   ],
   "zones": [
     {
       "id": "kunlun_outer",
       "name_key": "zone.kunlun_outer.name",
-      "bounds": [0, 0, 512, 512],
-      "spawn": [256, 256],
+      "bounds": [
+        0,
+        0,
+        1024,
+        2048
+      ],
+      "spawn": [
+        256,
+        256
+      ],
       "encounter": "z1",
       "quest_map": "map.kunlun"
     },
     {
       "id": "kunlun_ridge",
       "name_key": "zone.kunlun_ridge.name",
-      "bounds": [512, 0, 512, 512],
-      "spawn": [768, 256],
+      "bounds": [
+        1024,
+        0,
+        1024,
+        2048
+      ],
+      "spawn": [
+        1280,
+        256
+      ],
       "encounter": "z2",
       "quest_map": "map.kunlun"
     }
-  ],
-  "player_spawn": [256, 256],
-  "encounter_table": "enc.kunlun_outer",
-  "weather_table": { "clear": 60, "rain": 30, "fog": 10 },
-  "day_length_sec": 1200,
-  "music": "",
-  "quest_hooks": ["quest.first_bind"]
+  ]
 }

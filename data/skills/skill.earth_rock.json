@@ -12,5 +12,9 @@
   "priority": 0,
   "target": "single",
   "effects": [],
-  "fx": "fx.earth_rock"
+  "fx": "fx.earth_rock",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

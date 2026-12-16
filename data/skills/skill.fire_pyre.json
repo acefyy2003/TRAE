@@ -12,5 +12,9 @@
   "priority": -1,
   "target": "all_enemies",
   "effects": [],
-  "fx": "fx.fire_pyre"
+  "fx": "fx.fire_pyre",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

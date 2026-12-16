@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.wood_vine_snare"
+  "fx": "fx.wood_vine_snare",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

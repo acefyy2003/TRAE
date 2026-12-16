@@ -1,0 +1,34 @@
+{
+  "id": "quest.dex.tiangou",
+  "name_key": "quest.dex.tiangou.name",
+  "desc_key": "quest.dex.tiangou.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.tiangou",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.tiangou",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 200
+    }
+  ]
+}

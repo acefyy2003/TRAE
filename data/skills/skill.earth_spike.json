@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.earth_spike"
+  "fx": "fx.earth_spike",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

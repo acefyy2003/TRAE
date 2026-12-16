@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.earth_bulk"
+  "fx": "fx.earth_bulk",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

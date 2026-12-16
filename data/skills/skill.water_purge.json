@@ -13,5 +13,9 @@
   "target": "all_allies",
   "effects": [],
   "fx": "fx.water_purge",
-  "cleanse": 2
+  "cleanse": 2,
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

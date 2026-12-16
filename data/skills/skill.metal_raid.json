@@ -13,5 +13,9 @@
   "target": "single",
   "effects": [],
   "fx": "fx.metal_raid",
-  "hits": 3
+  "hits": 3,
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

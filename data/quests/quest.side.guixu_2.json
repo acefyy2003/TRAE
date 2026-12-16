@@ -1,0 +1,38 @@
+{
+  "id": "quest.side.guixu_2",
+  "name_key": "quest.side.guixu_2.name",
+  "desc_key": "quest.side.guixu_2.desc",
+  "type": "side",
+  "chain": "chain.guixu",
+  "giver": "npc.guixu.ferryman",
+  "prereq": [
+    "quest.main.guixu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.lingyu",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.guixu_2",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "level_min": 17
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 90
+    }
+  ]
+}

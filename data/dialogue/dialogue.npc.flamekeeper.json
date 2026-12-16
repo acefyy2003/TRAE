@@ -1,0 +1,29 @@
+{
+  "id": "dialogue.npc.flamekeeper",
+  "name_key": "dialogue.npc.flamekeeper.name",
+  "speaker_default": "npc.danxue.flamekeeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.danxue.flamekeeper",
+      "text_key": "dialogue.npc.flamekeeper.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.danxue.flamekeeper",
+      "text_key": "dialogue.npc.flamekeeper.n2",
+      "next": "n3",
+      "choices": []
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.danxue.flamekeeper",
+      "text_key": "dialogue.npc.flamekeeper.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

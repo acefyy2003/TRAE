@@ -1,0 +1,29 @@
+{
+  "id": "shop.guixu",
+  "name_key": "shop.guixu.name",
+  "currency": "spirit",
+  "refresh": "weekly",
+  "items": [
+    {
+      "type": "talisman",
+      "id": "talisman.seal",
+      "price": 180,
+      "stock": 5,
+      "unlock_flag": ""
+    },
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "price": 400,
+      "stock": 2,
+      "unlock_flag": ""
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.guixu_1",
+      "price": 300,
+      "stock": 3,
+      "unlock_flag": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.boyi",
+  "name_key": "dialogue.quest.dex.boyi.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.boyi.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.boyi.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.boyi.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.boyi"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.boyi.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.boyi.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

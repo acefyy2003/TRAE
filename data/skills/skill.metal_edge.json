@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.metal_edge"
+  "fx": "fx.metal_edge",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

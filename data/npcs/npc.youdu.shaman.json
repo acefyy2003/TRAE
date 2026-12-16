@@ -1,0 +1,27 @@
+{
+  "id": "npc.youdu.shaman",
+  "name_key": "npc.youdu.shaman.name",
+  "desc_key": "npc.youdu.shaman.desc",
+  "role": "quest_giver",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1250,
+        1400
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.quest.main.youdu_1",
+  "quest_hooks": [
+    "quest.main.youdu_1",
+    "quest.main.youdu_2",
+    "quest.main.youdu_3",
+    "quest.side.youdu_1",
+    "quest.side.youdu_2",
+    "quest.side.youdu_3",
+    "quest.side.youdu_4"
+  ]
+}

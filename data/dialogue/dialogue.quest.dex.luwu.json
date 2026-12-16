@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.luwu",
+  "name_key": "dialogue.quest.dex.luwu.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.luwu.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.luwu.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.luwu.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.luwu"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.luwu.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.luwu.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

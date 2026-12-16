@@ -19,5 +19,9 @@
       "turns": 2
     }
   ],
-  "fx": "fx.wood_thorn_wood"
+  "fx": "fx.wood_thorn_wood",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

@@ -1,0 +1,34 @@
+{
+  "id": "quest.dex.guanguan",
+  "name_key": "quest.dex.guanguan.name",
+  "desc_key": "quest.dex.guanguan.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.guanguan",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.guanguan",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 60
+    }
+  ]
+}

@@ -21,8 +21,7 @@
   ],
   "fx": "fx.vine_snare",
   "crit": {
-    "chance": 5,
+    "chance": 10,
     "mult": 1.5
-  },
-  "hit_tags": []
+  }
 }

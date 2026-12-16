@@ -13,5 +13,13 @@
   "dispel": [
     "cleanse"
   ],
-  "element": "water"
+  "element": "water",
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

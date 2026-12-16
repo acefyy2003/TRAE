@@ -260,10 +260,6 @@ func get_cutscene(id: String) -> Dictionary:
 	return get_entry("evolution_cutscene", id)
 
 
-func get_npc(id: String) -> Dictionary:
-	return get_entry("npc", id)
-
-
 func get_shop(id: String) -> Dictionary:
 	return get_entry("shop", id)
 

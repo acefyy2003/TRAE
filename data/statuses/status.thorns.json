@@ -12,5 +12,15 @@
   ],
   "dispel": [],
   "element": "wood",
-  "reflect_percent": 15
+  "reflect_percent": 15,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.15,
+      "tags": [
+        "physical"
+      ]
+    }
+  }
 }

@@ -1,0 +1,38 @@
+{
+  "id": "quest.side.guixu_1",
+  "name_key": "quest.side.guixu_1.name",
+  "desc_key": "quest.side.guixu_1.desc",
+  "type": "side",
+  "chain": "chain.guixu",
+  "giver": "npc.guixu.ferryman",
+  "prereq": [
+    "quest.main.guixu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.wenyao",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.guixu_1",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "level_min": 17
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 90
+    }
+  ]
+}

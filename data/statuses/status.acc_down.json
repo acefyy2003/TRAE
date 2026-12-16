@@ -14,5 +14,13 @@
     "cleanse"
   ],
   "element": "earth",
-  "hit_percent": -20
+  "hit_percent": -20,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

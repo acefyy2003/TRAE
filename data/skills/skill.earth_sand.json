@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.earth_sand"
+  "fx": "fx.earth_sand",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

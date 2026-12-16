@@ -19,5 +19,9 @@
       "turns": 1
     }
   ],
-  "fx": "fx.earth_wrath"
+  "fx": "fx.earth_wrath",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

@@ -14,7 +14,12 @@
     "cleanse"
   ],
   "element": "water",
-  "flags": [
-    "skip_turn"
-  ]
+  "flags": {
+    "skip_turn": true,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
 }

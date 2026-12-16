@@ -1,0 +1,51 @@
+{
+  "id": "quest.main.danxue_1",
+  "name_key": "quest.main.danxue_1.name",
+  "desc_key": "quest.main.danxue_1.desc",
+  "type": "main",
+  "chain": "chain.danxue",
+  "giver": "npc.danxue.priest",
+  "prereq": [
+    "quest.main.kunlun_3"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "reach",
+          "map": "map.shanhai",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.danxue.priest",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.danxue_1",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "weather": [
+      "storm"
+    ],
+    "level_min": 27
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 560
+    }
+  ]
+}

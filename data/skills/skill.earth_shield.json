@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.earth_shield"
+  "fx": "fx.earth_shield",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

@@ -32,10 +32,6 @@
     {
       "id": "skill.metal_edge",
       "lv": 13
-    },
-    {
-      "id": "skill.passive_metal_edge",
-      "lv": 3
     }
   ],
   "capture": {
@@ -52,7 +48,7 @@
     {
       "to": "creature.tiangou",
       "lv": 22,
-      "cutscene": "evo.metal_1"
+      "cutscene": "cutscene.evo_metal_1"
     }
   ],
   "ai_profile": "ai.fodder",
@@ -61,5 +57,13 @@
     "plain",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 11,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_edge"
+  ]
 }

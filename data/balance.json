@@ -26,10 +26,6 @@
   "element": {
     "default_mult": 1.0
   },
-  "battle": {
-    "party_size": 3,
-    "skill_slots": 3
-  },
   "party": {
     "max_active": 3,
     "max_bench": 18,

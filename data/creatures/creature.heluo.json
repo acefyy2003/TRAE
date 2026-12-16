@@ -32,10 +32,6 @@
     {
       "id": "skill.water_bind",
       "lv": 12
-    },
-    {
-      "id": "skill.passive_water_surge",
-      "lv": 5
     }
   ],
   "capture": {
@@ -54,5 +50,13 @@
     "sea",
     "night"
   ],
-  "body_size": 2
+  "body_size": 2,
+  "defense": {
+    "evasion": 2,
+    "crit_resist": 14,
+    "resist": {}
+  },
+  "passives": [
+    "passive.water_surge"
+  ]
 }

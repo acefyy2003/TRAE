@@ -23,8 +23,5 @@
   "crit": {
     "chance": 0,
     "mult": 1.0
-  },
-  "hit_tags": [
-    "sure_hit"
-  ]
+  }
 }

@@ -3,7 +3,7 @@
   "name_key": "quest.dex_baize.name",
   "desc_key": "quest.dex_baize.desc",
   "type": "dex",
-  "chain": "",
+  "chain": "chain.codex",
   "giver": "npc.hermit",
   "prereq": [],
   "stages": [
@@ -22,22 +22,13 @@
   ],
   "rewards": [
     {
-      "type": "item",
-      "id": "item.herb",
-      "n": 2,
-      "text_key": "ui.reward.item"
-    },
-    {
       "type": "currency",
       "id": "",
-      "n": 150,
-      "text_key": "ui.reward.currency"
-    },
-    {
-      "type": "unlock",
-      "id": "unlock.weather_forecast",
-      "n": 1,
-      "text_key": "ui.reward.unlock"
+      "n": 150
     }
-  ]
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  }
 }

@@ -19,11 +19,13 @@ var spirit: int = 0
 var stats: Dictionary = {}
 ## 状态列表：{id, turns}
 var statuses: Array[Dictionary] = []
-## 被动缓存：整场不变，避免反复查数据表。
-var _passive_cache: Dictionary = {}
-var _passive_ready: bool = false
+## 被动缓存（v3.1：生物 passives 引用 data/passives，一场战斗内不变）。
+var _passives_cache: Array = []
+var _passives_ready: bool = false
 ## 根性（每场首次致死保命）是否已用掉。
 var _survive_used: bool = false
+## 厚土叠甲层数（earth_mount）。
+var _mount_stacks: int = 0
 
 
 func _init(creature_id_value: String = "", level_value: int = 5, player_side: bool = false) -> void:
@@ -59,7 +61,7 @@ func element_keys() -> Array:
 ## 当前属性值：基础五维 + 被动修饰 + 状态修饰（百分比按 100 归一）。
 func stat(stat_name: String) -> float:
 	var base_value: float = float(stats.get(stat_name, 0.0))
-	var flat: float = 0.0
+	var flat: float = _passive_flat(stat_name)
 	var percent: float = _passive_percent(stat_name)
 	for status: Dictionary in statuses:
 		var modifiers: Array = DataRegistry.get_status(str(status.get("id", ""))).get("modifiers", [])
@@ -69,22 +71,38 @@ func stat(stat_name: String) -> float:
 	return maxf(0.0, (base_value + flat) * (1.0 + percent / 100.0))
 
 
-## 被动带来的属性百分比：always 触发按 {stat}_percent 生效，
-## on_low_hp 触发在血量低于门槛时给攻击加成。
+## 被动带来的属性百分比：effects 常驻；火心在低血量追加攻击；
+## 厚土按回合叠加防御；其余 params 里的 spd_percent 等直接计入。
 func _passive_percent(stat_name: String) -> float:
-	var skill: Dictionary = passive_skill()
-	if skill.is_empty():
-		return 0.0
-	var params: Dictionary = skill.get("params", {})
-	match str(skill.get("trigger", "")):
-		"always":
-			return float(params.get("%s_percent" % stat_name, 0.0))
-		"on_low_hp":
-			if stat_name != "atk":
-				return 0.0
-			if hp_ratio() * 100.0 <= float(params.get("hp_threshold", 50)):
-				return float(params.get("damage_percent", 0.0))
-	return 0.0
+	var percent: float = 0.0
+	for passive: Dictionary in passives():
+		for effect: Dictionary in passive.get("effects", []):
+			if str(effect.get("stat", "")) != stat_name:
+				continue
+			if str(effect.get("mode", "flat")) == "percent":
+				percent += float(effect.get("value", 0.0))
+	for passive: Dictionary in _passives_with("turn_start"):
+		var params: Dictionary = passive.get("params", {})
+		if stat_name == "atk" and params.has("hp_threshold") \
+			and hp_ratio() * 100.0 <= float(params.get("hp_threshold", 50.0)):
+			percent += float(params.get("damage_percent", 0.0))
+	if stat_name == "spd":
+		percent += _sum_param("turn_start", "spd_percent")
+	if stat_name == "def" and _mount_stacks > 0:
+		percent += float(_mount_stacks) * _sum_param("turn_end", "stack_def_percent")
+	return percent
+
+
+## 被动带来的固定值（如泉涌灵力 +1）。
+func _passive_flat(stat_name: String) -> float:
+	var flat: float = 0.0
+	for passive: Dictionary in passives():
+		for effect: Dictionary in passive.get("effects", []):
+			if str(effect.get("stat", "")) != stat_name:
+				continue
+			if str(effect.get("mode", "flat")) == "flat":
+				flat += float(effect.get("value", 0.0))
+	return flat
 
 
 ## 把一组 modifier 汇总成 (固定值, 百分比)，供 stat() 叠加。
@@ -101,37 +119,30 @@ func _collect_modifiers(modifiers: Array, stat_name: String) -> Vector2:
 	return Vector2(flat, percent)
 
 
-## 被动技能：skill_pool 里 passive: true 的技能，达到解锁等级后整场生效，
-## 不占出战技能栏、不进状态列表、也无法被驱散。
-func passive_skill() -> Dictionary:
-	if _passive_ready:
-		return _passive_cache
-	_passive_ready = true
-	for slot: Dictionary in data().get("skill_pool", []):
-		if int(slot.get("lv", 1)) > level:
-			continue
-		var skill: Dictionary = DataRegistry.get_skill(str(slot.get("id", "")))
-		if skill.is_empty() or not bool(skill.get("passive", false)):
-			continue
-		_passive_cache = skill
-		break
-	return _passive_cache
+## --- v3.1 被动（data/passives） ---
+
+## 生物 passives 引用到的被动数据，整场只解析一次。
+func passives() -> Array:
+	if _passives_ready:
+		return _passives_cache
+	_passives_ready = true
+	for passive_id: Variant in data().get("passives", []):
+		var passive: Dictionary = DataRegistry.get_passive(str(passive_id))
+		if not passive.is_empty():
+			_passives_cache.append(passive)
+	return _passives_cache
 
 
 func passive_name() -> String:
-	var key: String = str(passive_skill().get("name_key", ""))
-	return tr(key) if not key.is_empty() else ""
+	var names: PackedStringArray = PackedStringArray()
+	for passive: Dictionary in passives():
+		var key: String = str(passive.get("name_key", ""))
+		if not key.is_empty():
+			names.append(tr(key))
+	return "、".join(names)
 
 
-func passive_trigger() -> String:
-	return str(passive_skill().get("trigger", ""))
-
-
-func passive_param(key: String, default_value: Variant = 0) -> Variant:
-	return passive_skill().get("params", {}).get(key, default_value)
-
-
-## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能，被动技能不占位。
+## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能。
 func skill_ids() -> Array:
 	var result: Array = []
 	for slot: Dictionary in data().get("skill_pool", []):
@@ -149,74 +160,150 @@ func skill_ids() -> Array:
 	return result
 
 
-## --- 被动触发（由战斗控制器在对应时机调用） ---
+func _passives_with(trigger: String) -> Array:
+	var result: Array = []
+	for passive: Dictionary in passives():
+		var triggers: Variant = passive.get("triggers", [])
+		if typeof(triggers) == TYPE_ARRAY and triggers.has(trigger):
+			result.append(passive)
+	return result
 
-## 命中时：额外伤害、暴击、附带状态。返回 {damage, status, turns}。
-func passive_on_hit(damage: int, rng: RandomNumberGenerator) -> Dictionary:
-	var result: Dictionary = {"damage": damage, "status": "", "turns": 0}
-	var skill: Dictionary = passive_skill()
-	if skill.is_empty() or passive_trigger() != "on_hit":
-		return result
-	var params: Dictionary = skill.get("params", {})
-	if params.has("crit_percent") and rng.randf() * 100.0 < float(params.get("crit_percent", 0.0)):
-		result["damage"] = maxi(1, int(round(float(result["damage"]) * 1.5)))
-	if params.has("extra_damage_percent") \
-		and rng.randf() * 100.0 < float(params.get("chance", 100)):
-		var bonus: float = 1.0 + float(params.get("extra_damage_percent", 0.0)) / 100.0
-		result["damage"] = maxi(1, int(round(float(result["damage"]) * bonus)))
-	if not str(params.get("status", "")).is_empty() \
-		and rng.randf() * 100.0 < float(params.get("chance", 100)):
-		result["status"] = str(params.get("status"))
-		result["turns"] = int(params.get("turns", 1))
+
+func _sum_param(trigger: String, key: String) -> float:
+	var total: float = 0.0
+	for passive: Dictionary in _passives_with(trigger):
+		total += float(passive.get("params", {}).get(key, 0.0))
+	return total
+
+
+## 汇总 flags：skip_turn 取或，force_target 取最先，reflect 取比例最大。
+func flags() -> Dictionary:
+	var result: Dictionary = {
+		"skip_turn": false,
+		"force_target": "",
+		"reflect": {"ratio": 0.0, "tags": []},
+	}
+	var sources: Array = passives().duplicate()
+	for status: Dictionary in statuses:
+		sources.append(DataRegistry.get_status(str(status.get("id", ""))))
+	for source: Dictionary in sources:
+		var raw: Dictionary = source.get("flags", {})
+		if bool(raw.get("skip_turn", false)):
+			result["skip_turn"] = true
+		if str(result["force_target"]).is_empty() and not str(raw.get("force_target", "")).is_empty():
+			result["force_target"] = str(raw["force_target"])
+		var reflect: Dictionary = raw.get("reflect", {})
+		if float(reflect.get("ratio", 0.0)) > float(result["reflect"]["ratio"]):
+			result["reflect"] = {
+				"ratio": float(reflect.get("ratio", 0.0)),
+				"tags": reflect.get("tags", []),
+			}
+	return result
+
+
+func crit_chance_bonus() -> float:
+	return _sum_param("on_hit", "crit_percent")
+
+
+func control_immune_percent() -> float:
+	return _sum_param("turn_start", "control_immune_percent")
+
+
+## 战斗开始：土墙给自身挂护体。
+func on_battle_start() -> void:
+	if _sum_param("battle_start", "shield_percent") > 0.0:
+		add_status("status.shield", 3)
+
+
+## 命中时：额外伤害 / 破盾 / 灼烧增伤 / 附带状态。
+## 返回 {damage, statuses:[{id, turns}]}。
+func passive_on_hit(damage: int, defender: RefCounted, category: String,
+		rng: RandomNumberGenerator) -> Dictionary:
+	var result: Dictionary = {"damage": damage, "statuses": []}
+	for passive: Dictionary in _passives_with("on_hit"):
+		var params: Dictionary = passive.get("params", {})
+		if params.has("extra_damage_percent") \
+			and rng.randf() * 100.0 < float(params.get("chance", 100.0)):
+			var bonus: float = 1.0 + float(params.get("extra_damage_percent", 0.0)) / 100.0
+			result["damage"] = maxi(1, int(round(float(result["damage"]) * bonus)))
+		if params.has("shield_damage_percent") and defender != null \
+			and defender.has_status("status.shield"):
+			var pierce: float = 1.0 + float(params.get("shield_damage_percent", 0.0)) / 100.0
+			result["damage"] = maxi(1, int(round(float(result["damage"]) * pierce)))
+		if params.has("burn_damage_percent") and defender != null \
+			and defender.has_status("status.burn"):
+			var ember: float = 1.0 + float(params.get("burn_damage_percent", 0.0)) / 100.0
+			result["damage"] = maxi(1, int(round(float(result["damage"]) * ember)))
+		if not str(params.get("status", "")).is_empty() \
+			and rng.randf() * 100.0 < float(params.get("chance", 100.0)):
+			result["statuses"].append({
+				"id": str(params.get("status")),
+				"turns": int(params.get("turns", 1)),
+			})
 	return result
 
 
 ## 受击时：减伤与反伤。返回 {damage, reflect}。
-func passive_on_damaged(damage: int) -> Dictionary:
-	var result: Dictionary = {"damage": damage, "reflect": 0}
-	var skill: Dictionary = passive_skill()
-	if skill.is_empty() or passive_trigger() != "on_damaged":
-		return result
-	var params: Dictionary = skill.get("params", {})
-	var reduce: float = float(params.get("physical_reduce_percent", 0.0))
+func passive_on_damaged(damage: int, category: String) -> Dictionary:
+	var reduce: float = _sum_param("turn_start", "damage_reduce_percent")
+	if category == "physical":
+		reduce += _sum_param("turn_end", "physical_reduce_percent")
+	var final_damage: int = damage
 	if reduce > 0.0:
-		result["damage"] = maxi(1, int(round(float(damage) * (1.0 - reduce / 100.0))))
-	var reflect_percent: float = float(params.get("reflect_percent", 0.0))
-	if reflect_percent > 0.0:
-		result["reflect"] = maxi(1, int(round(float(result["damage"]) * reflect_percent / 100.0)))
-	return result
+		final_damage = maxi(1, int(round(float(damage) * (1.0 - minf(reduce, 100.0) / 100.0))))
+	var reflect_info: Dictionary = flags().get("reflect", {})
+	var reflect: int = 0
+	var tags: Array = reflect_info.get("tags", [])
+	var ratio: float = float(reflect_info.get("ratio", 0.0))
+	if ratio > 0.0 and (tags.is_empty() or tags.has(category)):
+		reflect = maxi(1, int(round(float(final_damage) * ratio)))
+	return {"damage": final_damage, "reflect": reflect}
 
 
-## 回合末：回血、回灵、清负面。回血直接结算到 hp，返回 {heal, spirit, cleansed}。
+## 回合末：回血（含治疗加成）、回灵、清负面、厚土叠甲。返回 {heal, spirit, cleansed, stacks}。
 func passive_turn_end() -> Dictionary:
-	var result: Dictionary = {"heal": 0, "spirit": 0, "cleansed": 0}
-	var skill: Dictionary = passive_skill()
-	if skill.is_empty() or passive_trigger() != "on_turn_end":
-		return result
-	var params: Dictionary = skill.get("params", {})
-	var heal_percent: float = float(params.get("heal_percent", 0.0))
+	var result: Dictionary = {"heal": 0, "spirit": 0, "cleansed": 0, "stacks": _mount_stacks}
+	var heal_percent: float = _sum_param("turn_end", "heal_percent")
+	var heal_bonus: float = _sum_param("turn_end", "heal_bonus_percent")
 	if heal_percent > 0.0 and hp > 0 and hp < max_hp:
-		var heal: int = maxi(1, int(round(float(max_hp) * heal_percent / 100.0)))
-		result["heal"] = mini(heal, max_hp - hp)
+		var heal: int = int(round(float(max_hp) * heal_percent / 100.0 * (1.0 + heal_bonus / 100.0)))
+		result["heal"] = mini(maxi(1, heal), max_hp - hp)
 		hp += int(result["heal"])
-	result["spirit"] = maxi(0, int(params.get("spirit_gain", 0)))
-	if int(params.get("cleanse", 0)) > 0:
+	result["spirit"] = maxi(0, int(_sum_param("turn_end", "spirit_gain")))
+	if _sum_param("turn_end", "cleanse") > 0.0:
 		result["cleansed"] = dispel(["cleanse"]).size()
+	var stack_max: int = int(_sum_param("turn_end", "stack_max"))
+	if stack_max > 0 and _mount_stacks < stack_max:
+		_mount_stacks += 1
+	result["stacks"] = _mount_stacks
 	return result
 
 
-## on_low_hp 的根性：每场首次致死保留 1 点生命。返回是否触发。
+## 倒下时：亡语伤害与追击次数。
+func passive_on_faint() -> Dictionary:
+	return {
+		"death_damage": _sum_param("on_faint", "death_damage"),
+		"extra_attack": int(_sum_param("on_faint", "extra_attack")),
+	}
+
+
+## 根性：每场首次致死保留 1 点生命。返回是否触发。
 func try_survive() -> bool:
 	if _survive_used or hp > 0:
 		return false
-	var skill: Dictionary = passive_skill()
-	if skill.is_empty() or passive_trigger() != "on_low_hp":
-		return false
-	if int(skill.get("params", {}).get("survive_once", 0)) <= 0:
+	if _sum_param("turn_start", "survive_once") <= 0.0:
 		return false
 	_survive_used = true
 	hp = 1
 	return true
+
+
+func evasion() -> float:
+	return float(data().get("defense", {}).get("evasion", 0.0))
+
+
+func crit_resist() -> float:
+	return float(data().get("defense", {}).get("crit_resist", 0.0))
 
 
 func has_status(status_id: String) -> bool:
@@ -238,9 +325,13 @@ func status_names() -> Array:
 
 
 ## 施加状态；已有同名状态时刷新回合数。返回是否新挂上。
-func add_status(status_id: String, turns: int) -> bool:
+## 带控制免疫的被动在传入 rng 时按百分比抵抗控制类状态。
+func add_status(status_id: String, turns: int, rng: RandomNumberGenerator = null) -> bool:
 	var config: Dictionary = DataRegistry.get_status(status_id)
 	if config.is_empty():
+		return false
+	if rng != null and status_id == "status.entangle" \
+		and rng.randf() * 100.0 < control_immune_percent():
 		return false
 	var stack_max: int = maxi(1, int(config.get("stack_max", 1)))
 	var existing_index: int = -1

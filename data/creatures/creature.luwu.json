@@ -32,10 +32,6 @@
     {
       "id": "skill.metal_bell",
       "lv": 14
-    },
-    {
-      "id": "skill.passive_metal_siege",
-      "lv": 8
     }
   ],
   "capture": {
@@ -55,5 +51,13 @@
     "mountain",
     "night"
   ],
-  "body_size": 3
+  "body_size": 3,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 16,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_siege"
+  ]
 }

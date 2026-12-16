@@ -19,5 +19,9 @@
       "turns": 3
     }
   ],
-  "fx": "fx.fire_claw"
+  "fx": "fx.fire_claw",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
 }

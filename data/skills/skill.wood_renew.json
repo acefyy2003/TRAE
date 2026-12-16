@@ -14,5 +14,9 @@
   "effects": [],
   "fx": "fx.wood_renew",
   "heal_percent": 30,
-  "cleanse": 1
+  "cleanse": 1,
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

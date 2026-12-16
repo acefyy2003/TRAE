@@ -19,5 +19,9 @@
       "turns": 4
     }
   ],
-  "fx": "fx.fire_scorch"
+  "fx": "fx.fire_scorch",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

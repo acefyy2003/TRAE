@@ -12,5 +12,9 @@
   "priority": -1,
   "target": "single",
   "effects": [],
-  "fx": "fx.metal_tenblade"
+  "fx": "fx.metal_tenblade",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
 }

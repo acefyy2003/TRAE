@@ -32,10 +32,6 @@
     {
       "id": "skill.metal_pierce",
       "lv": 12
-    },
-    {
-      "id": "skill.passive_metal_pursuit",
-      "lv": 4
     }
   ],
   "capture": {
@@ -55,5 +51,13 @@
     "mountain",
     "day"
   ],
-  "body_size": 1
+  "body_size": 1,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_pursuit"
+  ]
 }

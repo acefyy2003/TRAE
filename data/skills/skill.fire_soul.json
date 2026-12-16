@@ -20,5 +20,9 @@
     }
   ],
   "fx": "fx.fire_soul",
-  "self_damage_percent": 8
+  "self_damage_percent": 8,
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
 }

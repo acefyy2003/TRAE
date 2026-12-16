@@ -41,5 +41,11 @@
   "spawn_tags": [
     "evo"
   ],
-  "body_size": 3
+  "body_size": 3,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 20,
+    "resist": {}
+  },
+  "passives": []
 }

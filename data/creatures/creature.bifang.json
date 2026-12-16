@@ -2,27 +2,62 @@
   "id": "creature.bifang",
   "name_key": "creature.bifang.name",
   "desc_key": "creature.bifang.desc",
-  "elements": ["wood"],
+  "elements": [
+    "wood"
+  ],
   "rarity": 2,
-  "stats": { "hp": 54, "atk": 44, "def": 40, "spd": 66, "spirit": 52 },
-  "growth": { "hp": 5.0, "atk": 3.8, "def": 3.2, "spd": 4.8, "spirit": 3.6 },
-  "defense": {
-    "evasion": 12,
-    "crit_resist": 5,
-    "resist": { "physical": 0.0, "special": 0.1, "wood": 0.2, "metal": -0.15 }
+  "stats": {
+    "hp": 54,
+    "atk": 44,
+    "def": 40,
+    "spd": 66,
+    "spirit": 52
+  },
+  "growth": {
+    "hp": 5.0,
+    "atk": 3.8,
+    "def": 3.2,
+    "spd": 4.8,
+    "spirit": 3.6
   },
   "skill_pool": [
-    { "id": "skill.vine_snare", "lv": 1 },
-    { "id": "skill.wind_howl", "lv": 6 }
+    {
+      "id": "skill.wood_vine_snare",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_petal_storm",
+      "lv": 6
+    },
+    {
+      "id": "skill.fire_claw",
+      "lv": 12
+    }
   ],
-  "passives": [],
   "capture": {
-    "base": 55,
-    "prefer_talisman": ["talisman.bind"],
-    "prefer_weather": ["fog"]
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
   },
   "evolution": [],
   "ai_profile": "ai.aggressive",
-  "spawn_tags": ["forest", "day"],
-  "body_size": 1
+  "spawn_tags": [
+    "danxue",
+    "volcano",
+    "dusk"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_bloom"
+  ]
 }

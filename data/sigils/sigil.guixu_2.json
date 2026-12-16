@@ -14,5 +14,23 @@
   ],
   "tags": [
     "guixu"
-  ]
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "def",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
 }

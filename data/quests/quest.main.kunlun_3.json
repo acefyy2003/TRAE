@@ -1,0 +1,51 @@
+{
+  "id": "quest.main.kunlun_3",
+  "name_key": "quest.main.kunlun_3.name",
+  "desc_key": "quest.main.kunlun_3.desc",
+  "type": "main",
+  "chain": "chain.kunlun",
+  "giver": "npc.hermit",
+  "prereq": [
+    "quest.main.kunlun_2"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.luwu",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.hermit",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.kunlun_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dawn"
+    ],
+    "weather": [
+      "snow"
+    ],
+    "level_min": 21
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 600
+    }
+  ]
+}

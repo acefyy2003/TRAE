@@ -1,0 +1,19 @@
+{
+  "id": "npc.youdu.bonesmith",
+  "name_key": "npc.youdu.bonesmith.name",
+  "desc_key": "npc.youdu.bonesmith.desc",
+  "role": "merchant",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1320,
+        1250
+      ],
+      "facing": "right"
+    }
+  ],
+  "dialogue": "dialogue.npc.bonesmith",
+  "quest_hooks": []
+}

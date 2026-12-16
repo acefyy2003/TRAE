@@ -1,0 +1,101 @@
+{
+  "id": "boss_phase.kun",
+  "name_key": "boss_phase.kun.name",
+  "boss": "creature.kun",
+  "phases": [
+    {
+      "index": 1,
+      "enter_when": {
+        "type": "always",
+        "value": 0
+      },
+      "skill_pool": [
+        {
+          "id": "skill.water_tide",
+          "weight": 30
+        },
+        {
+          "id": "skill.water_chill",
+          "weight": 30
+        },
+        {
+          "id": "skill.water_echo",
+          "weight": 25
+        },
+        {
+          "id": "skill.water_bind",
+          "weight": 15
+        }
+      ],
+      "skill_axis": [],
+      "text_key": "boss_phase.kun.p1",
+      "on_enter": []
+    },
+    {
+      "index": 2,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.65
+      },
+      "skill_pool": [
+        {
+          "id": "skill.water_echo",
+          "weight": 30
+        },
+        {
+          "id": "skill.water_wrath",
+          "weight": 25
+        },
+        {
+          "id": "skill.water_mirror",
+          "weight": 25
+        },
+        {
+          "id": "skill.water_chill",
+          "weight": 20
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.water_mirror"
+        }
+      ],
+      "text_key": "boss_phase.kun.p2",
+      "on_enter": []
+    },
+    {
+      "index": 3,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.3
+      },
+      "skill_pool": [
+        {
+          "id": "skill.water_wrath",
+          "weight": 40
+        },
+        {
+          "id": "skill.water_under",
+          "weight": 30
+        },
+        {
+          "id": "skill.water_tide",
+          "weight": 15
+        },
+        {
+          "id": "skill.water_mirror",
+          "weight": 15
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.water_wrath"
+        }
+      ],
+      "text_key": "boss_phase.kun.p3",
+      "on_enter": []
+    }
+  ]
+}

@@ -32,10 +32,6 @@
     {
       "id": "skill.fire_scorch",
       "lv": 14
-    },
-    {
-      "id": "skill.passive_fire_ash",
-      "lv": 8
     }
   ],
   "capture": {
@@ -56,5 +52,13 @@
     "boss",
     "dusk"
   ],
-  "body_size": 3
+  "body_size": 3,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 17,
+    "resist": {}
+  },
+  "passives": [
+    "passive.fire_ash"
+  ]
 }

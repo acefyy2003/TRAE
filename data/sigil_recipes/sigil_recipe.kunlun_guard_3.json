@@ -1,0 +1,25 @@
+{
+  "id": "sigil_recipe.kunlun_guard_3",
+  "name_key": "sigil_recipe.kunlun_guard_3.name",
+  "desc_key": "sigil_recipe.kunlun_guard_3.desc",
+  "output": "sigil.kunlun_guard_3",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.essence.metal",
+      "n": 3
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.kunlun_guard_1",
+      "n": 1
+    }
+  ],
+  "cost": {
+    "currency": 380
+  },
+  "success_rate": 0.85,
+  "unlock_flag": "",
+  "workshop": "kunlun"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "passive.earth_still",
+  "name_key": "passive.earth_still.name",
+  "desc_key": "passive.earth_still.desc",
+  "triggers": [
+    "battle_start",
+    "turn_start"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -10
+    },
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 12
+    }
+  ],
+  "params": {
+    "spd_percent": -10,
+    "damage_reduce_percent": 12
+  },
+  "element": "earth"
+}

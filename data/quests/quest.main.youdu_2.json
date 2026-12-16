@@ -1,0 +1,46 @@
+{
+  "id": "quest.main.youdu_2",
+  "name_key": "quest.main.youdu_2.name",
+  "desc_key": "quest.main.youdu_2.desc",
+  "type": "main",
+  "chain": "chain.youdu",
+  "giver": "npc.youdu.shaman",
+  "prereq": [
+    "quest.main.youdu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "capture",
+          "creature": "creature.tulou",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.youdu_2",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "night"
+    ],
+    "weather": [
+      "fog"
+    ],
+    "level_min": 9
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.seal",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 280
+    }
+  ]
+}
