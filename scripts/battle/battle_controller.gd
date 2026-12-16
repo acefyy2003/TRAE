@@ -323,6 +323,17 @@ func _end_of_round() -> void:
 				"status": tr(str(DataRegistry.get_status(status_id).get("name_key", status_id))),
 				"dmg": int(tick.get("damage", 0)),
 			})
+		if unit.hp <= 0 and unit.try_survive():
+			_log("log.passive_survive", {"target": unit.display_name()})
+	# 被动 on_turn_end：回血在单位内结算，回灵加到共享灵力池。
+	for unit: RefCounted in _alive(player_team) + _alive(enemy_team):
+		var passive: Dictionary = unit.passive_turn_end()
+		var gain: int = int(passive.get("spirit", 0))
+		if gain > 0:
+			if player_team.has(unit):
+				player_spirit = mini(player_spirit_max, player_spirit + gain)
+			else:
+				enemy_spirit = mini(enemy_spirit_max, enemy_spirit + gain)
 	for unit: RefCounted in player_team + enemy_team:
 		unit.advance_statuses()
 
@@ -379,7 +390,17 @@ func _resolve_attack(
 		attacker.level, attacker.stat("atk"), defender.stat("def"), power, mult, defender.hp, _rng
 	)
 	var damage: int = int(roll.get("damage", 1))
+	# 被动：攻方 on_hit（额外伤害 / 暴击 / 附带状态），守方 on_damaged（减伤 / 反伤）。
+	var offense: Dictionary = attacker.passive_on_hit(damage, _rng)
+	damage = int(offense.get("damage", damage))
+	var guard: Dictionary = defender.passive_on_damaged(damage)
+	damage = int(guard.get("damage", damage))
 	defender.hp = maxi(0, defender.hp - damage)
+	if defender.hp <= 0 and defender.try_survive():
+		_log("log.passive_survive", {"target": defender.display_name()})
+	var reflect: int = int(guard.get("reflect", 0))
+	if reflect > 0 and not attacker.is_down():
+		attacker.hp = maxi(0, attacker.hp - reflect)
 	_log("log.damage", {
 		"actor": attacker.display_name(),
 		"target": defender.display_name(),
@@ -389,6 +410,13 @@ func _resolve_attack(
 		_log("log.element_strong", {})
 	elif mult < 0.95:
 		_log("log.element_weak", {})
+	var status_id: String = str(offense.get("status", ""))
+	if not status_id.is_empty() and not defender.is_down():
+		if defender.add_status(status_id, int(offense.get("turns", 1))):
+			_log("log.status_added", {
+				"target": defender.display_name(),
+				"status": tr(str(DataRegistry.get_status(status_id).get("name_key", status_id))),
+			})
 
 
 ## 技能附加效果：状态与驱散。命中/概率都走 rng，界面只读结果。

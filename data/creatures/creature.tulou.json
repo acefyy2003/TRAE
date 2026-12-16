@@ -1,0 +1,59 @@
+{
+  "id": "creature.tulou",
+  "name_key": "creature.tulou.name",
+  "desc_key": "creature.tulou.desc",
+  "elements": [
+    "earth"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 68,
+    "atk": 50,
+    "def": 62,
+    "spd": 38,
+    "spirit": 42
+  },
+  "growth": {
+    "hp": 5.7,
+    "atk": 4.2,
+    "def": 5.2,
+    "spd": 3.2,
+    "spirit": 3.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.earth_shield",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_roar",
+      "lv": 7
+    },
+    {
+      "id": "skill.earth_bulk",
+      "lv": 13
+    },
+    {
+      "id": "skill.passive_earth_wall",
+      "lv": 4
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "youdu",
+    "cave",
+    "night"
+  ],
+  "body_size": 2
+}

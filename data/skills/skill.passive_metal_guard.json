@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_metal_guard",
+  "name_key": "skill.passive_metal_guard.name",
+  "desc_key": "skill.passive_metal_guard.desc",
+  "element": "metal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_metal_guard",
+  "passive": true,
+  "trigger": "on_damaged",
+  "params": {
+    "physical_reduce_percent": 6
+  }
+}

@@ -38,7 +38,7 @@ func _refresh_text() -> void:
 func _on_new_game() -> void:
 	GameState.reset_new_game()
 	GameState.slot = START_SLOT
-	GameState.map_id = "map.kunlun"
+	GameState.map_id = "map.shanhai"
 	GameState.player_pos = Vector2(256.0, 256.0)
 	GameState.party.clear()
 	for species_id: String in STARTER_CREATURES:

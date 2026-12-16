@@ -1,0 +1,23 @@
+{
+  "id": "skill.wood_parasite",
+  "name_key": "skill.wood_parasite.name",
+  "desc_key": "skill.wood_parasite.desc",
+  "element": "wood",
+  "category": "special",
+  "power": 40,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.poison",
+      "chance": 80,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.wood_parasite"
+}

@@ -2,8 +2,14 @@
   "id": "weather.clear",
   "name_key": "weather.clear.name",
   "capture_mult": 1.0,
-  "encounter_weight_mult": 1.0,
+  "encounter_weight_mult": 1.1,
   "stat_modifiers": [],
-  "tags": ["dry"],
-  "vfx": ""
+  "tags": [
+    "clear",
+    "fire_up"
+  ],
+  "vfx": "fx.weather_clear",
+  "element_damage": {
+    "fire": 1.05
+  }
 }

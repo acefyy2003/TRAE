@@ -1,0 +1,23 @@
+{
+  "id": "skill.fire_field",
+  "name_key": "skill.fire_field.name",
+  "desc_key": "skill.fire_field.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 52,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.burn",
+      "chance": 40,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.fire_field"
+}

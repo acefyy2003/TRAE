@@ -1,0 +1,60 @@
+{
+  "id": "creature.fenghuang",
+  "name_key": "creature.fenghuang.name",
+  "desc_key": "creature.fenghuang.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 5,
+  "stats": {
+    "hp": 84,
+    "atk": 82,
+    "def": 68,
+    "spd": 74,
+    "spirit": 72
+  },
+  "growth": {
+    "hp": 7.0,
+    "atk": 6.8,
+    "def": 5.7,
+    "spd": 6.2,
+    "spirit": 6.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_pyre",
+      "lv": 1
+    },
+    {
+      "id": "skill.fire_rain",
+      "lv": 10
+    },
+    {
+      "id": "skill.fire_scorch",
+      "lv": 14
+    },
+    {
+      "id": "skill.passive_fire_ash",
+      "lv": 8
+    }
+  ],
+  "capture": {
+    "base": 247,
+    "prefer_talisman": [
+      "talisman.void"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.boss",
+  "spawn_tags": [
+    "danxue",
+    "volcano",
+    "boss",
+    "dusk"
+  ],
+  "body_size": 3
+}

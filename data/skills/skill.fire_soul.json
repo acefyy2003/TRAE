@@ -1,0 +1,24 @@
+{
+  "id": "skill.fire_soul",
+  "name_key": "skill.fire_soul.name",
+  "desc_key": "skill.fire_soul.desc",
+  "element": "fire",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 1,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.atk_up",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.fire_soul",
+  "self_damage_percent": 8
+}

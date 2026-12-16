@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_wood_bloom",
+  "name_key": "skill.passive_wood_bloom.name",
+  "desc_key": "skill.passive_wood_bloom.desc",
+  "element": "wood",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_wood_bloom",
+  "passive": true,
+  "trigger": "on_heal",
+  "params": {
+    "heal_bonus_percent": 20
+  }
+}

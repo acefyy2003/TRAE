@@ -1,0 +1,23 @@
+{
+  "id": "skill.earth_spike",
+  "name_key": "skill.earth_spike.name",
+  "desc_key": "skill.earth_spike.desc",
+  "element": "earth",
+  "category": "physical",
+  "power": 84,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.armor_break",
+      "chance": 50,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.earth_spike"
+}

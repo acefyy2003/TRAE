@@ -1,0 +1,23 @@
+{
+  "id": "skill.wood_petal_storm",
+  "name_key": "skill.wood_petal_storm.name",
+  "desc_key": "skill.wood_petal_storm.desc",
+  "element": "wood",
+  "category": "special",
+  "power": 42,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.poison",
+      "chance": 40,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.wood_petal_storm"
+}

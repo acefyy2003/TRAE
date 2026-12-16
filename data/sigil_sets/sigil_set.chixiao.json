@@ -1,0 +1,32 @@
+{
+  "id": "sigil_set.chixiao",
+  "name_key": "sigil_set.chixiao.name",
+  "desc_key": "sigil_set.chixiao.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "atk",
+          "mode": "percent",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "atk",
+          "mode": "percent",
+          "value": 6
+        }
+      ],
+      "special": {
+        "burn_damage_percent": 50,
+        "element": "fire"
+      }
+    }
+  ]
+}

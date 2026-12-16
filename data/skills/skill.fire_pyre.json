@@ -1,0 +1,16 @@
+{
+  "id": "skill.fire_pyre",
+  "name_key": "skill.fire_pyre.name",
+  "desc_key": "skill.fire_pyre.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 86,
+  "accuracy": 80,
+  "cost": {
+    "spirit": 7
+  },
+  "priority": -1,
+  "target": "all_enemies",
+  "effects": [],
+  "fx": "fx.fire_pyre"
+}

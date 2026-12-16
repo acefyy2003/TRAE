@@ -4,8 +4,15 @@
   "stack_max": 1,
   "tick": "turn_start",
   "modifiers": [
-    { "stat": "spd", "mode": "percent", "value": -40 }
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -40
+    }
   ],
-  "dispel": ["cleanse", "burn"],
+  "dispel": [
+    "cleanse",
+    "burn"
+  ],
   "element": "wood"
 }

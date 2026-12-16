@@ -1,0 +1,23 @@
+{
+  "id": "skill.earth_sand",
+  "name_key": "skill.earth_sand.name",
+  "desc_key": "skill.earth_sand.desc",
+  "element": "earth",
+  "category": "special",
+  "power": 40,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.acc_down",
+      "chance": 70,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.earth_sand"
+}

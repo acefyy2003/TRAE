@@ -1,0 +1,18 @@
+{
+  "id": "sigil.canglang_2",
+  "name_key": "sigil.canglang_2.name",
+  "desc_key": "sigil.canglang_2.desc",
+  "set_id": "sigil_set.canglang",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "canglang"
+  ]
+}

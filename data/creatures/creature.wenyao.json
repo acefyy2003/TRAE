@@ -1,0 +1,58 @@
+{
+  "id": "creature.wenyao",
+  "name_key": "creature.wenyao.name",
+  "desc_key": "creature.wenyao.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 54,
+    "atk": 48,
+    "def": 42,
+    "spd": 62,
+    "spirit": 50
+  },
+  "growth": {
+    "hp": 4.5,
+    "atk": 4.0,
+    "def": 3.5,
+    "spd": 5.2,
+    "spirit": 4.2
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_tide",
+      "lv": 1
+    },
+    {
+      "id": "skill.water_echo",
+      "lv": 7
+    },
+    {
+      "id": "skill.water_purge",
+      "lv": 12
+    },
+    {
+      "id": "skill.passive_water_flow",
+      "lv": 3
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "guixu",
+    "sea",
+    "day"
+  ],
+  "body_size": 1
+}

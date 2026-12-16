@@ -1,0 +1,58 @@
+{
+  "id": "creature.zhen",
+  "name_key": "creature.zhen.name",
+  "desc_key": "creature.zhen.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 62,
+    "atk": 66,
+    "def": 48,
+    "spd": 62,
+    "spirit": 50
+  },
+  "growth": {
+    "hp": 5.2,
+    "atk": 5.5,
+    "def": 4.0,
+    "spd": 5.2,
+    "spirit": 4.2
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_parasite",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_petal_storm",
+      "lv": 6
+    },
+    {
+      "id": "skill.wood_vine_snare",
+      "lv": 12
+    },
+    {
+      "id": "skill.passive_wood_venom",
+      "lv": 3
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "qingqiu",
+    "forest",
+    "dusk"
+  ],
+  "body_size": 2
+}

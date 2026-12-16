@@ -1,0 +1,18 @@
+{
+  "id": "sigil.shaohao_2",
+  "name_key": "sigil.shaohao_2.name",
+  "desc_key": "sigil.shaohao_2.desc",
+  "set_id": "sigil_set.shaohao",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "shaohao"
+  ]
+}

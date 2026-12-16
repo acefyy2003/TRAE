@@ -1,0 +1,18 @@
+{
+  "id": "sigil.chixiao_2",
+  "name_key": "sigil.chixiao_2.name",
+  "desc_key": "sigil.chixiao_2.desc",
+  "set_id": "sigil_set.chixiao",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "chixiao"
+  ]
+}

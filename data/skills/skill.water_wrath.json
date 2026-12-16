@@ -1,0 +1,16 @@
+{
+  "id": "skill.water_wrath",
+  "name_key": "skill.water_wrath.name",
+  "desc_key": "skill.water_wrath.desc",
+  "element": "water",
+  "category": "special",
+  "power": 136,
+  "accuracy": 85,
+  "cost": {
+    "spirit": 6
+  },
+  "priority": -1,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.water_wrath"
+}

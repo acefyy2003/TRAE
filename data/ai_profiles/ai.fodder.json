@@ -1,0 +1,21 @@
+{
+  "id": "ai.fodder",
+  "name_key": "ai.fodder.name",
+  "tier": 1,
+  "knowledge": "none",
+  "noise": 0.45,
+  "aggression": 0.3,
+  "target_policy": "random",
+  "item_use": "never",
+  "switch_policy": "never",
+  "flee_hp_ratio": 0.5,
+  "memory_turns": 1,
+  "weights": {
+    "lethal": 20,
+    "damage": 40,
+    "element_advantage": 5,
+    "status": 5,
+    "self_preserve": 10,
+    "resource_save": 0
+  }
+}

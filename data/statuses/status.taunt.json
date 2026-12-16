@@ -1,0 +1,20 @@
+{
+  "id": "status.taunt",
+  "name_key": "status.taunt.name",
+  "stack_max": 1,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": -10
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "earth",
+  "flags": [
+    "force_target"
+  ]
+}

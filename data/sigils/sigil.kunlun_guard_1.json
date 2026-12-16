@@ -6,7 +6,13 @@
   "slot": 1,
   "rarity": 2,
   "effects": [
-    { "stat": "def", "mode": "flat", "value": 6 }
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 4
+    }
   ],
-  "tags": ["guard", "earth"]
+  "tags": [
+    "kunlun_guard"
+  ]
 }

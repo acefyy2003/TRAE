@@ -1,0 +1,23 @@
+{
+  "id": "status.scorch",
+  "name_key": "status.scorch.name",
+  "stack_max": 1,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": -8
+    },
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": -10
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "fire",
+  "dot_percent": 8
+}

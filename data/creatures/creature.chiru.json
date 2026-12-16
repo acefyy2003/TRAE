@@ -1,0 +1,58 @@
+{
+  "id": "creature.chiru",
+  "name_key": "creature.chiru.name",
+  "desc_key": "creature.chiru.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 58,
+    "atk": 50,
+    "def": 44,
+    "spd": 56,
+    "spirit": 52
+  },
+  "growth": {
+    "hp": 4.8,
+    "atk": 4.2,
+    "def": 3.7,
+    "spd": 4.7,
+    "spirit": 4.3
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_chill",
+      "lv": 1
+    },
+    {
+      "id": "skill.water_bind",
+      "lv": 6
+    },
+    {
+      "id": "skill.water_mirror",
+      "lv": 13
+    },
+    {
+      "id": "skill.passive_water_calm",
+      "lv": 4
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "guixu",
+    "sea",
+    "day"
+  ],
+  "body_size": 1
+}

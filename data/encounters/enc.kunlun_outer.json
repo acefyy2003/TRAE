@@ -9,8 +9,6 @@
         { "id": "creature.baize", "w": 40 }
       ],
       "level": [3, 6],
-      "team": [1, 2],
-      "tier": "normal",
       "time": ["dawn", "day", "dusk"],
       "weather": ["clear", "fog"]
     },
@@ -21,8 +19,6 @@
         { "id": "creature.bifang", "w": 20 }
       ],
       "level": [5, 9],
-      "team": [2, 3],
-      "tier": "elite",
       "time": ["dusk", "night"],
       "weather": ["rain", "fog"]
     }

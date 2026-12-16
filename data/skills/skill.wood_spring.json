@@ -1,0 +1,17 @@
+{
+  "id": "skill.wood_spring",
+  "name_key": "skill.wood_spring.name",
+  "desc_key": "skill.wood_spring.desc",
+  "element": "wood",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "all_allies",
+  "effects": [],
+  "fx": "fx.wood_spring",
+  "heal_percent": 22
+}

@@ -1,0 +1,22 @@
+{
+  "id": "skill.passive_water_surge",
+  "name_key": "skill.passive_water_surge.name",
+  "desc_key": "skill.passive_water_surge.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_water_surge",
+  "passive": true,
+  "trigger": "on_hit",
+  "params": {
+    "extra_damage_percent": 50,
+    "chance": 20
+  }
+}

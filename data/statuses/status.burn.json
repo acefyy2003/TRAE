@@ -4,8 +4,15 @@
   "stack_max": 3,
   "tick": "turn_end",
   "modifiers": [
-    { "stat": "hp", "mode": "percent", "value": -6 }
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": -6
+    }
   ],
-  "dispel": ["cleanse"],
-  "element": "fire"
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "fire",
+  "dot_percent": 6
 }

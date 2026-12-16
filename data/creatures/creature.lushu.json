@@ -1,0 +1,64 @@
+{
+  "id": "creature.lushu",
+  "name_key": "creature.lushu.name",
+  "desc_key": "creature.lushu.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 60,
+    "atk": 52,
+    "def": 46,
+    "spd": 52,
+    "spirit": 44
+  },
+  "growth": {
+    "hp": 5.0,
+    "atk": 4.3,
+    "def": 3.8,
+    "spd": 4.3,
+    "spirit": 3.7
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_thorn_wood",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_vine_snare",
+      "lv": 8
+    },
+    {
+      "id": "skill.wood_root_bind",
+      "lv": 14
+    },
+    {
+      "id": "skill.passive_wood_vigor",
+      "lv": 4
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [
+    {
+      "to": "creature.chenghuang",
+      "lv": 22,
+      "cutscene": "evo.wood_2"
+    }
+  ],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "qingqiu",
+    "forest",
+    "day"
+  ],
+  "body_size": 2
+}

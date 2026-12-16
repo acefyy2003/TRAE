@@ -1,0 +1,18 @@
+{
+  "id": "sigil.guixu_2",
+  "name_key": "sigil.guixu_2.name",
+  "desc_key": "sigil.guixu_2.desc",
+  "set_id": "sigil_set.guixu",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "guixu"
+  ]
+}

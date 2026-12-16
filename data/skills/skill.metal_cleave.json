@@ -1,0 +1,16 @@
+{
+  "id": "skill.metal_cleave",
+  "name_key": "skill.metal_cleave.name",
+  "desc_key": "skill.metal_cleave.desc",
+  "element": "metal",
+  "category": "physical",
+  "power": 82,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.metal_cleave"
+}

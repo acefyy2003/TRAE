@@ -1,0 +1,58 @@
+{
+  "id": "creature.heluo",
+  "name_key": "creature.heluo.name",
+  "desc_key": "creature.heluo.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 64,
+    "atk": 46,
+    "def": 54,
+    "spd": 44,
+    "spirit": 48
+  },
+  "growth": {
+    "hp": 5.3,
+    "atk": 3.8,
+    "def": 4.5,
+    "spd": 3.7,
+    "spirit": 4.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_tide",
+      "lv": 1
+    },
+    {
+      "id": "skill.water_echo",
+      "lv": 8
+    },
+    {
+      "id": "skill.water_bind",
+      "lv": 12
+    },
+    {
+      "id": "skill.passive_water_surge",
+      "lv": 5
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "guixu",
+    "sea",
+    "night"
+  ],
+  "body_size": 2
+}

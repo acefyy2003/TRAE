@@ -1,0 +1,31 @@
+{
+  "id": "sigil_set.baize",
+  "name_key": "sigil_set.baize.name",
+  "desc_key": "sigil_set.baize.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "spirit",
+          "mode": "percent",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "spirit",
+          "mode": "percent",
+          "value": 10
+        }
+      ],
+      "special": {
+        "start_cooldown_reset": 1
+      }
+    }
+  ]
+}

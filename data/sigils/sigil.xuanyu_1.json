@@ -1,0 +1,18 @@
+{
+  "id": "sigil.xuanyu_1",
+  "name_key": "sigil.xuanyu_1.name",
+  "desc_key": "sigil.xuanyu_1.desc",
+  "set_id": "sigil_set.xuanyu",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 4
+    }
+  ],
+  "tags": [
+    "xuanyu"
+  ]
+}

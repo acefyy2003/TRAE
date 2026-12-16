@@ -1,0 +1,64 @@
+{
+  "id": "creature.lingyu",
+  "name_key": "creature.lingyu.name",
+  "desc_key": "creature.lingyu.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 70,
+    "atk": 60,
+    "def": 56,
+    "spd": 56,
+    "spirit": 60
+  },
+  "growth": {
+    "hp": 5.8,
+    "atk": 5.0,
+    "def": 4.7,
+    "spd": 4.7,
+    "spirit": 5.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_under",
+      "lv": 1
+    },
+    {
+      "id": "skill.water_purge",
+      "lv": 9
+    },
+    {
+      "id": "skill.water_wrath",
+      "lv": 15
+    },
+    {
+      "id": "skill.passive_water_cleanse",
+      "lv": 6
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [
+    {
+      "to": "creature.jiaoren",
+      "lv": 24,
+      "cutscene": "evo.water_1"
+    }
+  ],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "guixu",
+    "sea",
+    "night"
+  ],
+  "body_size": 2
+}

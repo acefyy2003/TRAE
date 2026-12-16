@@ -2,10 +2,13 @@
   "id": "weather.fog",
   "name_key": "weather.fog.name",
   "capture_mult": 1.15,
-  "encounter_weight_mult": 0.9,
-  "stat_modifiers": [
-    { "stat": "spd", "mode": "percent", "value": -10, "scope": "all" }
+  "encounter_weight_mult": 1.3,
+  "stat_modifiers": [],
+  "tags": [
+    "dim",
+    "rare_up"
   ],
-  "tags": ["obscure"],
-  "vfx": "fx.weather_fog"
+  "vfx": "fx.weather_fog",
+  "rare_weight_mult": 1.6,
+  "tolerance_delta": -0.02
 }

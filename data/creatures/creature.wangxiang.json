@@ -1,0 +1,59 @@
+{
+  "id": "creature.wangxiang",
+  "name_key": "creature.wangxiang.name",
+  "desc_key": "creature.wangxiang.desc",
+  "elements": [
+    "earth"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 72,
+    "atk": 58,
+    "def": 60,
+    "spd": 48,
+    "spirit": 54
+  },
+  "growth": {
+    "hp": 6.0,
+    "atk": 4.8,
+    "def": 5.0,
+    "spd": 4.0,
+    "spirit": 4.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.earth_sand",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_slide",
+      "lv": 8
+    },
+    {
+      "id": "skill.earth_wrath",
+      "lv": 16
+    },
+    {
+      "id": "skill.passive_earth_mount",
+      "lv": 6
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "youdu",
+    "cave",
+    "night"
+  ],
+  "body_size": 2
+}

@@ -6,7 +6,13 @@
   "slot": 3,
   "rarity": 3,
   "effects": [
-    { "stat": "spirit", "mode": "flat", "value": 4 }
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 6
+    }
   ],
-  "tags": ["guard", "earth"]
+  "tags": [
+    "kunlun_guard"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "id": "status.poison",
+  "name_key": "status.poison.name",
+  "stack_max": 3,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": -5
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "wood",
+  "dot_percent": 5
+}

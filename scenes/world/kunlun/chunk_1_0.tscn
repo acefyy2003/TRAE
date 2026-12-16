@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[node name="ChunkKunlun10" type="Node2D"]
+
+[node name="Ground" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 512, 0, 512, 512, 0, 512)
+color = Color(0.22, 0.24, 0.26, 1)
+
+[node name="Grass1" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(61, 81, 215, 81, 215, 204, 61, 204)
+color = Color(0.3, 0.36, 0.3, 1)
+
+[node name="Grass2" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(281, 266, 450, 266, 450, 389, 281, 389)
+color = Color(0.3, 0.36, 0.3, 1)

@@ -8,6 +8,7 @@ const BattleUnit = preload("res://scripts/battle/battle_unit.gd")
 const BattleController = preload("res://scripts/battle/battle_controller.gd")
 const EnemyAI = preload("res://scripts/battle/enemy_ai.gd")
 const BattleScene = preload("res://scenes/battle/battle.tscn")
+const WorldScene = preload("res://scenes/world/world.tscn")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 const CombatRules = preload("res://rules/combat_rules.gd")
@@ -39,6 +40,7 @@ func _run() -> void:
 	_test_capture_team()
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
+	await _test_world_chunks()
 	await _test_battle_ui()
 	_test_i18n()
 	print("")
@@ -100,9 +102,18 @@ func _new_controller(player_ids: Array, player_level: int, enemy_ids: Array, ene
 func _test_data() -> void:
 	_assert(DataRegistry.errors().is_empty(), "数据加载无错误", str(DataRegistry.errors()))
 	_assert(DataRegistry.get_creature("creature.bifang").size() > 0, "生物数据可读")
-	_assert(DataRegistry.get_skill("skill.vine_snare").size() > 0, "技能数据可读")
+	_assert(DataRegistry.get_skill("skill.wood_vine_snare").size() > 0, "技能数据可读")
 	_assert(DataRegistry.get_pattern("pattern.bind_01").size() > 0, "笔画模板可读")
 	_assert(DataRegistry.get_encounter("enc.kunlun_outer").size() > 0, "遇敌表可读")
+	_assert(DataRegistry.get_encounter("enc.shanhai_world").size() > 0, "大地图遇敌表可读")
+	# 大地图与测试地图引用的 chunk 场景都要存在且可加载（当前是占位色块）。
+	for map_id: String in ["map.kunlun", "map.shanhai"]:
+		var chunks: Array = DataRegistry.get_map(map_id).get("chunks", [])
+		_assert(not chunks.is_empty(), "%s 配置了 chunk" % map_id)
+		for chunk_path: Variant in chunks:
+			var path: String = str(chunk_path)
+			_assert(ResourceLoader.exists(path) and load(path) != null,
+				"%s 的 chunk 可加载" % map_id, path)
 
 
 func _test_elements() -> void:
@@ -142,28 +153,39 @@ func _test_talisman_scoring() -> void:
 	_assert(bool(simple["success"]) and bool(simple["simple_mode"]), "简易模式直接通过")
 
 
-## 每只生物都要有 1 个被动 + 3 个可出战主动技能。
+## 每只生物都要有 1 个被动 + 最多 3 个可出战主动技能。
+## 被动从 skill_pool 里 `passive: true` 的技能映射而来，不占出战技能栏。
 func _test_team_data() -> void:
-	for creature_id: String in ["creature.bifang", "creature.baize", "creature.qiongqi", "creature.qiongqi_king"]:
-		var data: Dictionary = DataRegistry.get_creature(creature_id)
-		_assert(not data.get("passive", {}).is_empty(), "%s 配置了被动" % creature_id)
-		var unit: RefCounted = BattleUnit.new(creature_id, 5, true)
-		_assert(unit.skill_ids().size() == 3, "%s 出战带 3 个技能" % creature_id,
-			str(unit.skill_ids()))
+	for creature_id: String in ["creature.bifang", "creature.baize", "creature.qiongqi", "creature.lushu"]:
+		var unit: RefCounted = BattleUnit.new(creature_id, 20, true)
+		_assert(not unit.passive_skill().is_empty(), "%s 已解锁被动" % creature_id)
 		_assert(not unit.passive_name().is_empty(), "%s 被动有本地化名" % creature_id)
+		_assert(unit.skill_ids().size() == 3, "%s 出战带 3 个主动技能" % creature_id,
+			str(unit.skill_ids()))
+		for skill_id: String in unit.skill_ids():
+			_assert(not bool(DataRegistry.get_skill(skill_id).get("passive", false)),
+				"%s 被动不占出战栏" % creature_id, skill_id)
 	_assert(float(CombatRules.section("battle").get("party_size", 0)) == 3.0, "balance 配置 3 人队伍")
-	var bifang: RefCounted = BattleUnit.new("creature.bifang", 5, true)
-	_assert(bifang.stat("spd") > float(bifang.stats["spd"]), "被动加成进入属性计算",
-		"%.1f vs %.1f" % [bifang.stat("spd"), float(bifang.stats["spd"])])
+	# always 被动直接改属性：蜮的 passive.earth_still 速度 -10%。
+	var yu: RefCounted = BattleUnit.new("creature.yu", 5, true)
+	_assert(yu.stat("spd") < float(yu.stats["spd"]), "always 被动进入属性计算",
+		"%.1f vs %.1f" % [yu.stat("spd"), float(yu.stats["spd"])])
+	# on_turn_end 被动：鹿蜀的生息在回合末回血。
+	var lushu: RefCounted = BattleUnit.new("creature.lushu", 5, true)
+	lushu.hp = int(lushu.max_hp / 2)
+	var healed: Dictionary = lushu.passive_turn_end()
+	_assert(int(healed.get("heal", 0)) > 0 and lushu.hp > int(lushu.max_hp / 2),
+		"回合末被动回血", str(healed))
 
 
 func _test_ai_tiers() -> void:
 	var unit: RefCounted = BattleUnit.new("creature.bifang", 5, false)
-	_assert(EnemyAI.resolve_profile(unit, "normal") == "ai.normal", "普通档位用 ai.normal")
+	_assert(EnemyAI.resolve_profile(unit, "normal") == "ai.aggressive", "普通档位回落到生物配置")
 	_assert(EnemyAI.resolve_profile(unit, "elite") == "ai.elite", "精英档位用 ai.elite")
 	_assert(EnemyAI.resolve_profile(unit, "boss") == "ai.boss", "BOSS 档位用 ai.boss")
-	_assert(EnemyAI.resolve_profile(unit, "unknown") == "ai.aggressive", "未知档位回落到生物配置")
-	var decision: Dictionary = EnemyAI.choose(unit, BattleUnit.new("creature.baize", 5, true), "ai.normal", RandomNumberGenerator.new())
+	var fodder: RefCounted = BattleUnit.new("creature.lushu", 5, false)
+	_assert(EnemyAI.resolve_profile(fodder, "unknown") == "ai.fodder", "未知档位回落到生物配置")
+	var decision: Dictionary = EnemyAI.choose(unit, BattleUnit.new("creature.baize", 5, true), "ai.aggressive", RandomNumberGenerator.new())
 	_assert(decision.has("action") and decision.has("score"), "AI 能给出带评分的行动")
 
 
@@ -182,8 +204,8 @@ func _test_battle_flow() -> void:
 		"灵力共享 = 全队灵力总和", "%d / %d" % [controller.player_spirit, controller.player_spirit_max])
 
 	var spirit_before: int = controller.player_spirit
-	controller.player_skill("skill.vine_snare")
-	_assert(controller.player_spirit == spirit_before - 2, "技能从共享灵力池扣除",
+	controller.player_skill("skill.wood_vine_snare")
+	_assert(controller.player_spirit == spirit_before - 3, "技能从共享灵力池扣除",
 		"%d -> %d" % [spirit_before, controller.player_spirit])
 
 	var guard: int = 0
@@ -216,18 +238,22 @@ func _test_status_and_dispel() -> void:
 	var controller: Node = _new_controller(["creature.baize", "creature.bifang"], 5, ["creature.baize"], 4, 4242)
 	controller.player.add_status("status.burn", 3)
 	_assert(controller.player.has_status("status.burn"), "可挂上灼烧")
-	var spirit_before: int = controller.player_spirit
-	controller.player_skill("skill.dispel_ward")
-	_assert(not controller.player.has_status("status.burn"), "净灵符驱散灼烧")
-	_assert(controller.player_spirit == spirit_before - 3, "驱散消耗灵力",
-		"%d -> %d" % [spirit_before, controller.player_spirit])
+	var removed: Array = controller.player.dispel(["cleanse"])
+	_assert(removed.size() == 1 and not controller.player.has_status("status.burn"),
+		"净灵类驱散可解灼烧", str(removed))
+	# 被动 on_turn_end：陵鱼的清水在回合末自动清负面。
+	var lingyu: RefCounted = BattleUnit.new("creature.lingyu", 6, true)
+	lingyu.add_status("status.burn", 2)
+	var effect: Dictionary = lingyu.passive_turn_end()
+	_assert(int(effect.get("cleansed", 0)) == 1 and not lingyu.has_status("status.burn"),
+		"被动回合末自动清负面", str(effect))
 	controller.queue_free()
 
 
 func _test_multi_target_skill() -> void:
 	_prepare_save()
 	var controller: Node = _new_controller(
-		["creature.qiongqi"], 15, ["creature.baize", "creature.bifang"], 10, 909
+		["creature.bifang"], 12, ["creature.baize", "creature.xuanfeng"], 5, 909
 	)
 	var damaged_both: bool = false
 	for attempt: int in 8:
@@ -235,7 +261,7 @@ func _test_multi_target_skill() -> void:
 			break
 		var hp_first: int = controller.enemy_team[0].hp
 		var hp_second: int = controller.enemy_team[1].hp
-		controller.player_skill("skill.ember_burst")
+		controller.player_skill("skill.wood_petal_storm")
 		if controller.enemy_team.size() >= 2 \
 			and controller.enemy_team[0].hp < hp_first \
 			and controller.enemy_team[1].hp < hp_second:
@@ -318,6 +344,22 @@ func _test_legacy_save_migration() -> void:
 	var loaded: bool = SaveManager.load_meta(4)
 	_assert(loaded, "v1 老档可加载")
 	_assert(GameState.roster is Dictionary, "v1 -> v3 迁移补出 roster")
+
+
+func _test_world_chunks() -> void:
+	_prepare_save(6)
+	GameState.map_id = "map.shanhai"
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	var chunks: int = 0
+	for child: Node in world.get_children():
+		if str(child.name).begins_with("Chunk"):
+			chunks += 1
+	_assert(chunks == 5, "大地图加载 5 个区 chunk", str(chunks))
+	_assert(world.get_node("Player").position != Vector2.ZERO, "玩家按地图出生点落位")
+	world.queue_free()
+	await get_tree().process_frame
 
 
 func _test_battle_ui() -> void:

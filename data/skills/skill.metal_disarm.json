@@ -1,0 +1,23 @@
+{
+  "id": "skill.metal_disarm",
+  "name_key": "skill.metal_disarm.name",
+  "desc_key": "skill.metal_disarm.desc",
+  "element": "metal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 1,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.disarm",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.metal_disarm"
+}

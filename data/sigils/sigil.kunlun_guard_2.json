@@ -4,9 +4,15 @@
   "desc_key": "sigil.kunlun_guard_2.desc",
   "set_id": "sigil_set.kunlun_guard",
   "slot": 2,
-  "rarity": 2,
+  "rarity": 3,
   "effects": [
-    { "stat": "hp", "mode": "percent", "value": 5 }
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 5
+    }
   ],
-  "tags": ["guard", "earth"]
+  "tags": [
+    "kunlun_guard"
+  ]
 }

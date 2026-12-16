@@ -1,11 +1,17 @@
 {
   "id": "weather.snow",
   "name_key": "weather.snow.name",
-  "capture_mult": 1.05,
-  "encounter_weight_mult": 0.8,
-  "stat_modifiers": [
-    { "stat": "spd", "mode": "percent", "value": -8, "scope": "all" }
+  "capture_mult": 1.0,
+  "encounter_weight_mult": 1.1,
+  "stat_modifiers": [],
+  "tags": [
+    "cold",
+    "water_up"
   ],
-  "tags": ["cold"],
-  "vfx": "fx.weather_snow"
+  "vfx": "fx.weather_snow",
+  "element_damage": {
+    "water": 1.08,
+    "fire": 0.92
+  },
+  "freeze_chance_mult": 1.2
 }

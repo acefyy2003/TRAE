@@ -1,0 +1,18 @@
+{
+  "id": "sigil.cangwu_2",
+  "name_key": "sigil.cangwu_2.name",
+  "desc_key": "sigil.cangwu_2.desc",
+  "set_id": "sigil_set.cangwu",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "cangwu"
+  ]
+}

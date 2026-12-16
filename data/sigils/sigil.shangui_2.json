@@ -1,0 +1,18 @@
+{
+  "id": "sigil.shangui_2",
+  "name_key": "sigil.shangui_2.name",
+  "desc_key": "sigil.shangui_2.desc",
+  "set_id": "sigil_set.shangui",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "shangui"
+  ]
+}

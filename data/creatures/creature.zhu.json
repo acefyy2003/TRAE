@@ -1,0 +1,59 @@
+{
+  "id": "creature.zhu",
+  "name_key": "creature.zhu.name",
+  "desc_key": "creature.zhu.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 52,
+    "atk": 62,
+    "def": 40,
+    "spd": 60,
+    "spirit": 44
+  },
+  "growth": {
+    "hp": 4.3,
+    "atk": 5.2,
+    "def": 3.3,
+    "spd": 5.0,
+    "spirit": 3.7
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_claw",
+      "lv": 1
+    },
+    {
+      "id": "skill.fire_field",
+      "lv": 7
+    },
+    {
+      "id": "skill.fire_soul",
+      "lv": 12
+    },
+    {
+      "id": "skill.passive_fire_seed",
+      "lv": 3
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "danxue",
+    "volcano",
+    "day"
+  ],
+  "body_size": 1
+}

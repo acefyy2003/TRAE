@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_metal_siege",
+  "name_key": "skill.passive_metal_siege.name",
+  "desc_key": "skill.passive_metal_siege.desc",
+  "element": "metal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_metal_siege",
+  "passive": true,
+  "trigger": "on_hit",
+  "params": {
+    "shield_damage_percent": 25
+  }
+}

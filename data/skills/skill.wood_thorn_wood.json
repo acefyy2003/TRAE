@@ -1,0 +1,23 @@
+{
+  "id": "skill.wood_thorn_wood",
+  "name_key": "skill.wood_thorn_wood.name",
+  "desc_key": "skill.wood_thorn_wood.desc",
+  "element": "wood",
+  "category": "physical",
+  "power": 46,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.thorns",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.wood_thorn_wood"
+}

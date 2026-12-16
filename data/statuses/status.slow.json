@@ -1,0 +1,17 @@
+{
+  "id": "status.slow",
+  "name_key": "status.slow.name",
+  "stack_max": 2,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -20
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "water"
+}

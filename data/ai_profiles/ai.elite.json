@@ -1,22 +1,21 @@
 {
   "id": "ai.elite",
   "name_key": "ai.elite.name",
-  "tier": 2,
-  "knowledge": "partial",
-  "noise": 0.12,
-  "aggression": 0.75,
-  "target_policy": "lowest_hp",
+  "tier": 3,
+  "knowledge": "full",
+  "noise": 0.08,
+  "aggression": 0.7,
+  "target_policy": "lowest_def",
   "item_use": "low_hp",
-  "switch_policy": "on_faint",
-  "flee_hp_ratio": 0.0,
-  "memory_turns": 2,
+  "switch_policy": "on_disadvantage",
+  "flee_hp_ratio": 0.15,
+  "memory_turns": 5,
   "weights": {
-    "lethal": 35,
-    "damage": 30,
-    "element_advantage": 20,
-    "status": 15,
-    "cleanse": 15,
-    "self_preserve": 15,
-    "resource_save": 10
+    "lethal": 45,
+    "damage": 25,
+    "element_advantage": 30,
+    "status": 25,
+    "self_preserve": 30,
+    "resource_save": 20
   }
 }

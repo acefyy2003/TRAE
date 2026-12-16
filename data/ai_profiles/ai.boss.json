@@ -1,22 +1,21 @@
 {
   "id": "ai.boss",
   "name_key": "ai.boss.name",
-  "tier": 3,
+  "tier": 4,
   "knowledge": "full",
-  "noise": 0.05,
-  "aggression": 0.9,
+  "noise": 0.03,
+  "aggression": 0.75,
   "target_policy": "highest_threat",
-  "item_use": "low_hp",
+  "item_use": "always",
   "switch_policy": "on_faint",
   "flee_hp_ratio": 0.0,
-  "memory_turns": 3,
+  "memory_turns": 6,
   "weights": {
-    "lethal": 45,
-    "damage": 35,
-    "element_advantage": 25,
-    "status": 20,
-    "cleanse": 25,
-    "self_preserve": 25,
-    "resource_save": 15
+    "lethal": 50,
+    "damage": 20,
+    "element_advantage": 35,
+    "status": 30,
+    "self_preserve": 35,
+    "resource_save": 25
   }
 }

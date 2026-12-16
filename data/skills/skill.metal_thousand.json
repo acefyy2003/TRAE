@@ -1,0 +1,16 @@
+{
+  "id": "skill.metal_thousand",
+  "name_key": "skill.metal_thousand.name",
+  "desc_key": "skill.metal_thousand.desc",
+  "element": "metal",
+  "category": "physical",
+  "power": 48,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [],
+  "fx": "fx.metal_thousand"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "status.thorns",
+  "name_key": "status.thorns.name",
+  "stack_max": 1,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 10
+    }
+  ],
+  "dispel": [],
+  "element": "wood",
+  "reflect_percent": 15
+}

@@ -85,7 +85,8 @@ func _check_sigils() -> void:
 	_check("sigil.set_tiers", bonuses.size() == 2, "tiers=%d" % bonuses.size())
 
 	var totals: Dictionary = SigilSystem.stat_totals(instance_id)
-	_check("sigil.stat_totals", totals.has("def") and totals.has("hp"), str(totals))
+	_check("sigil.stat_totals",
+		totals.has("def") and float(totals["def"].get("percent", 0.0)) > 0.0, str(totals))
 
 	var dup: Dictionary = SigilSystem.equip(instance_id, "sigil.kunlun_guard_1")
 	_check("sigil.duplicate_blocked", bool(dup.get("ok", false)) == false, str(dup))
@@ -146,7 +147,10 @@ func _check_rogue_run() -> void:
 
 func _check_weather_time() -> void:
 	WorldClock.set_weather("rain")
-	_check("weather.capture_mult", is_equal_approx(WorldClock.capture_multiplier(), 1.1), str(WorldClock.capture_multiplier()))
+	var rain_data: Dictionary = WorldClock.weather_data()
+	_check("weather.capture_mult",
+		is_equal_approx(WorldClock.capture_multiplier(), float(rain_data.get("capture_mult", 1.0))),
+		str(WorldClock.capture_multiplier()))
 	var rain_spd: Dictionary = WorldClock.weather_modifiers("spd")
 	_check("weather.stat_modifiers", float(rain_spd.get("percent", 0)) == -5.0, str(rain_spd))
 
@@ -156,7 +160,10 @@ func _check_weather_time() -> void:
 	_check("time.stat_modifiers", float(night_atk.get("percent", 0)) == 8.0, str(night_atk))
 
 	WorldClock.set_weather("fog")
-	_check("weather.encounter_mult", is_equal_approx(WorldClock.encounter_multiplier(), 0.9), str(WorldClock.encounter_multiplier()))
+	var fog_data: Dictionary = WorldClock.weather_data()
+	_check("weather.encounter_mult",
+		is_equal_approx(WorldClock.encounter_multiplier(), float(fog_data.get("encounter_weight_mult", 1.0))),
+		str(WorldClock.encounter_multiplier()))
 
 
 func _check_save_round_trip() -> void:

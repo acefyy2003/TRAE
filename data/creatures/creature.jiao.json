@@ -1,0 +1,65 @@
+{
+  "id": "creature.jiao",
+  "name_key": "creature.jiao.name",
+  "desc_key": "creature.jiao.desc",
+  "elements": [
+    "metal"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 56,
+    "atk": 62,
+    "def": 44,
+    "spd": 58,
+    "spirit": 42
+  },
+  "growth": {
+    "hp": 4.7,
+    "atk": 5.2,
+    "def": 3.7,
+    "spd": 4.8,
+    "spirit": 3.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_cleave",
+      "lv": 1
+    },
+    {
+      "id": "skill.metal_disarm",
+      "lv": 8
+    },
+    {
+      "id": "skill.metal_edge",
+      "lv": 13
+    },
+    {
+      "id": "skill.passive_metal_edge",
+      "lv": 3
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [
+    {
+      "to": "creature.tiangou",
+      "lv": 22,
+      "cutscene": "evo.metal_1"
+    }
+  ],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "kunlun",
+    "plain",
+    "day"
+  ],
+  "body_size": 1
+}

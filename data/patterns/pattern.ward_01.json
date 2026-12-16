@@ -1,0 +1,65 @@
+{
+  "id": "pattern.ward_01",
+  "name_key": "pattern.ward_01.name",
+  "tolerance": 0.1,
+  "time_limit": 6.5,
+  "resample_points": 64,
+  "strokes": [
+    {
+      "order": 1,
+      "weight": 1.0,
+      "points": [
+        [
+          0.5,
+          0.1
+        ],
+        [
+          0.5,
+          0.9
+        ]
+      ]
+    },
+    {
+      "order": 2,
+      "weight": 0.8,
+      "points": [
+        [
+          0.2,
+          0.35
+        ],
+        [
+          0.8,
+          0.35
+        ]
+      ]
+    },
+    {
+      "order": 3,
+      "weight": 0.8,
+      "points": [
+        [
+          0.35,
+          0.55
+        ],
+        [
+          0.2,
+          0.85
+        ]
+      ]
+    },
+    {
+      "order": 4,
+      "weight": 0.8,
+      "points": [
+        [
+          0.65,
+          0.55
+        ],
+        [
+          0.8,
+          0.85
+        ]
+      ]
+    }
+  ]
+}

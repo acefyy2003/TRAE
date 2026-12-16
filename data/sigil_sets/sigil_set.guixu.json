@@ -1,0 +1,32 @@
+{
+  "id": "sigil_set.guixu",
+  "name_key": "sigil_set.guixu.name",
+  "desc_key": "sigil_set.guixu.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "def",
+          "mode": "percent",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "spd",
+          "mode": "percent",
+          "value": 6
+        }
+      ],
+      "special": {
+        "water_hit_slow": 1,
+        "element": "water"
+      }
+    }
+  ]
+}

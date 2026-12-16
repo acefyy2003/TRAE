@@ -1,0 +1,51 @@
+{
+  "id": "sigil_set.shaohao",
+  "name_key": "sigil_set.shaohao.name",
+  "desc_key": "sigil_set.shaohao.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "hp",
+          "mode": "percent",
+          "value": 4
+        },
+        {
+          "stat": "atk",
+          "mode": "percent",
+          "value": 4
+        },
+        {
+          "stat": "def",
+          "mode": "percent",
+          "value": 4
+        },
+        {
+          "stat": "spd",
+          "mode": "percent",
+          "value": 4
+        },
+        {
+          "stat": "spirit",
+          "mode": "percent",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "hp",
+          "mode": "percent",
+          "value": 6
+        }
+      ],
+      "special": {
+        "revive_once_percent": 30
+      }
+    }
+  ]
+}

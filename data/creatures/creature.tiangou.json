@@ -1,0 +1,45 @@
+{
+  "id": "creature.tiangou",
+  "name_key": "creature.tiangou.name",
+  "desc_key": "creature.tiangou.desc",
+  "elements": [
+    "metal"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 76,
+    "atk": 86,
+    "def": 64,
+    "spd": 76,
+    "spirit": 60
+  },
+  "growth": {
+    "hp": 6.3,
+    "atk": 7.2,
+    "def": 5.3,
+    "spd": 6.3,
+    "spirit": 5.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_cleave",
+      "lv": 22
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo"
+  ],
+  "body_size": 2
+}

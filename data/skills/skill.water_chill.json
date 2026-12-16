@@ -1,0 +1,23 @@
+{
+  "id": "skill.water_chill",
+  "name_key": "skill.water_chill.name",
+  "desc_key": "skill.water_chill.desc",
+  "element": "water",
+  "category": "special",
+  "power": 72,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.freeze",
+      "chance": 35,
+      "turns": 1
+    }
+  ],
+  "fx": "fx.water_chill"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "sigil.danxue_1",
+  "name_key": "sigil.danxue_1.name",
+  "desc_key": "sigil.danxue_1.desc",
+  "set_id": "sigil_set.danxue",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 4
+    }
+  ],
+  "tags": [
+    "danxue"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "talisman.void",
+  "name_key": "talisman.void.name",
+  "desc_key": "talisman.void.desc",
+  "grade": 4,
+  "pattern": "pattern.ban_01",
+  "capture_mult": 2.5,
+  "element_bonus": {
+    "wood": 1.1,
+    "fire": 1.1,
+    "water": 1.1,
+    "metal": 1.1,
+    "earth": 1.1
+  },
+  "consume": true,
+  "on_fail": {
+    "aggro": 60
+  },
+  "scoring": {
+    "shape": 0.65,
+    "stroke_order": 0.35
+  },
+  "allow_simple_mode": true
+}

@@ -1,0 +1,23 @@
+{
+  "id": "skill.earth_bulk",
+  "name_key": "skill.earth_bulk.name",
+  "desc_key": "skill.earth_bulk.desc",
+  "element": "earth",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 2,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.def_up",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.earth_bulk"
+}

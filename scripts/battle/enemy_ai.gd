@@ -5,8 +5,8 @@ extends RefCounted
 const CombatRules = preload("res://rules/combat_rules.gd")
 
 ## 难度档位 -> 权重配置。普通 / 精英 / BOSS 三档在 data/ai_profiles 里各自调参；
-## 档位缺失时回落到生物自带的 ai_profile，再回落到 ai.normal。
-const TIER_FALLBACK := "ai.normal"
+## 档位缺失时回落到生物自带的 ai_profile，再回落到内容包里的通用档 ai.aggressive。
+const TIER_FALLBACK := "ai.aggressive"
 
 
 static func resolve_profile(actor: RefCounted, tier: String) -> String:

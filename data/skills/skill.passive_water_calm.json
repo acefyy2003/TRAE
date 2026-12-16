@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_water_calm",
+  "name_key": "skill.passive_water_calm.name",
+  "desc_key": "skill.passive_water_calm.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_water_calm",
+  "passive": true,
+  "trigger": "on_status",
+  "params": {
+    "control_immune_percent": 20
+  }
+}

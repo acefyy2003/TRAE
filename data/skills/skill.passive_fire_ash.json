@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_fire_ash",
+  "name_key": "skill.passive_fire_ash.name",
+  "desc_key": "skill.passive_fire_ash.desc",
+  "element": "fire",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_fire_ash",
+  "passive": true,
+  "trigger": "on_death",
+  "params": {
+    "death_damage": 30
+  }
+}

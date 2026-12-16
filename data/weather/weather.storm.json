@@ -1,12 +1,24 @@
 {
   "id": "weather.storm",
   "name_key": "weather.storm.name",
-  "capture_mult": 0.85,
-  "encounter_weight_mult": 1.4,
+  "capture_mult": 1.0,
+  "encounter_weight_mult": 1.15,
   "stat_modifiers": [
-    { "stat": "atk", "mode": "percent", "value": 8, "scope": "all" },
-    { "stat": "def", "mode": "percent", "value": -5, "scope": "all" }
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": 5,
+      "scope": "all"
+    }
   ],
-  "tags": ["wet", "violent"],
-  "vfx": "fx.weather_storm"
+  "tags": [
+    "wind",
+    "metal_up"
+  ],
+  "vfx": "fx.weather_storm",
+  "element_damage": {
+    "metal": 1.12
+  },
+  "flying_weight_mult": 1.3,
+  "time_limit_delta": -0.5
 }

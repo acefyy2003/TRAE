@@ -1,0 +1,22 @@
+{
+  "id": "skill.passive_fire_heart",
+  "name_key": "skill.passive_fire_heart.name",
+  "desc_key": "skill.passive_fire_heart.desc",
+  "element": "fire",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_fire_heart",
+  "passive": true,
+  "trigger": "on_low_hp",
+  "params": {
+    "damage_percent": 20,
+    "hp_threshold": 50
+  }
+}

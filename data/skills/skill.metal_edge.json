@@ -1,0 +1,23 @@
+{
+  "id": "skill.metal_edge",
+  "name_key": "skill.metal_edge.name",
+  "desc_key": "skill.metal_edge.desc",
+  "element": "metal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 2,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.atk_up",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.metal_edge"
+}

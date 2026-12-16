@@ -1,0 +1,18 @@
+{
+  "id": "talisman.plain",
+  "name_key": "talisman.plain.name",
+  "desc_key": "talisman.plain.desc",
+  "grade": 1,
+  "pattern": "pattern.bind_01",
+  "capture_mult": 1.0,
+  "element_bonus": {},
+  "consume": true,
+  "on_fail": {
+    "aggro": 10
+  },
+  "scoring": {
+    "shape": 0.85,
+    "stroke_order": 0.15
+  },
+  "allow_simple_mode": true
+}

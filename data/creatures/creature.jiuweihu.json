@@ -1,0 +1,58 @@
+{
+  "id": "creature.jiuweihu",
+  "name_key": "creature.jiuweihu.name",
+  "desc_key": "creature.jiuweihu.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 74,
+    "atk": 72,
+    "def": 58,
+    "spd": 80,
+    "spirit": 62
+  },
+  "growth": {
+    "hp": 6.2,
+    "atk": 6.0,
+    "def": 4.8,
+    "spd": 6.7,
+    "spirit": 5.2
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_root_bind",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_thorn_wood",
+      "lv": 8
+    },
+    {
+      "id": "skill.wood_parasite",
+      "lv": 14
+    },
+    {
+      "id": "skill.passive_wood_root",
+      "lv": 10
+    }
+  ],
+  "capture": {
+    "base": 217,
+    "prefer_talisman": [
+      "talisman.seal"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.tactician",
+  "spawn_tags": [
+    "qingqiu",
+    "forest",
+    "night"
+  ],
+  "body_size": 2
+}

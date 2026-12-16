@@ -1,0 +1,729 @@
+{
+  "id": "enc.shanhai_world",
+  "name_key": "enc.shanhai_world.name",
+  "zones": [
+    {
+      "id": "qingqiu.dawn",
+      "name_key": "enc.shanhai_world.qingqiu.dawn.name",
+      "creatures": [
+        {
+          "id": "creature.guanguan",
+          "w": 32
+        },
+        {
+          "id": "creature.lushu",
+          "w": 30
+        },
+        {
+          "id": "creature.boyi",
+          "w": 24
+        },
+        {
+          "id": "creature.zhen",
+          "w": 12
+        },
+        {
+          "id": "creature.jiuweihu",
+          "w": 2
+        }
+      ],
+      "level": [
+        3,
+        8
+      ],
+      "time": [
+        "dawn"
+      ],
+      "weather": [
+        "clear",
+        "rain",
+        "fog"
+      ]
+    },
+    {
+      "id": "qingqiu.day",
+      "name_key": "enc.shanhai_world.qingqiu.day.name",
+      "creatures": [
+        {
+          "id": "creature.guanguan",
+          "w": 30
+        },
+        {
+          "id": "creature.lushu",
+          "w": 28
+        },
+        {
+          "id": "creature.boyi",
+          "w": 24
+        },
+        {
+          "id": "creature.zhen",
+          "w": 14
+        },
+        {
+          "id": "creature.jiuweihu",
+          "w": 4
+        }
+      ],
+      "level": [
+        3,
+        8
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "rain",
+        "fog",
+        "storm"
+      ]
+    },
+    {
+      "id": "qingqiu.dusk",
+      "name_key": "enc.shanhai_world.qingqiu.dusk.name",
+      "creatures": [
+        {
+          "id": "creature.guanguan",
+          "w": 26
+        },
+        {
+          "id": "creature.lushu",
+          "w": 26
+        },
+        {
+          "id": "creature.boyi",
+          "w": 22
+        },
+        {
+          "id": "creature.zhen",
+          "w": 18
+        },
+        {
+          "id": "creature.jiuweihu",
+          "w": 8
+        }
+      ],
+      "level": [
+        4,
+        9
+      ],
+      "time": [
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "fog"
+      ]
+    },
+    {
+      "id": "qingqiu.night",
+      "name_key": "enc.shanhai_world.qingqiu.night.name",
+      "creatures": [
+        {
+          "id": "creature.guanguan",
+          "w": 22
+        },
+        {
+          "id": "creature.lushu",
+          "w": 20
+        },
+        {
+          "id": "creature.boyi",
+          "w": 18
+        },
+        {
+          "id": "creature.zhen",
+          "w": 26
+        },
+        {
+          "id": "creature.jiuweihu",
+          "w": 14
+        }
+      ],
+      "level": [
+        5,
+        10
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "clear",
+        "fog",
+        "storm"
+      ]
+    },
+    {
+      "id": "youdu.dawn",
+      "name_key": "enc.shanhai_world.youdu.dawn.name",
+      "creatures": [
+        {
+          "id": "creature.xuanfeng",
+          "w": 30
+        },
+        {
+          "id": "creature.tulou",
+          "w": 30
+        },
+        {
+          "id": "creature.wangxiang",
+          "w": 16
+        },
+        {
+          "id": "creature.yu",
+          "w": 16
+        },
+        {
+          "id": "creature.qiongqi",
+          "w": 8
+        }
+      ],
+      "level": [
+        8,
+        14
+      ],
+      "time": [
+        "dawn"
+      ],
+      "weather": [
+        "fog",
+        "snow"
+      ]
+    },
+    {
+      "id": "youdu.day",
+      "name_key": "enc.shanhai_world.youdu.day.name",
+      "creatures": [
+        {
+          "id": "creature.xuanfeng",
+          "w": 30
+        },
+        {
+          "id": "creature.tulou",
+          "w": 28
+        },
+        {
+          "id": "creature.wangxiang",
+          "w": 16
+        },
+        {
+          "id": "creature.yu",
+          "w": 18
+        },
+        {
+          "id": "creature.qiongqi",
+          "w": 8
+        }
+      ],
+      "level": [
+        8,
+        14
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "fog"
+      ]
+    },
+    {
+      "id": "youdu.dusk",
+      "name_key": "enc.shanhai_world.youdu.dusk.name",
+      "creatures": [
+        {
+          "id": "creature.xuanfeng",
+          "w": 26
+        },
+        {
+          "id": "creature.tulou",
+          "w": 26
+        },
+        {
+          "id": "creature.wangxiang",
+          "w": 18
+        },
+        {
+          "id": "creature.yu",
+          "w": 20
+        },
+        {
+          "id": "creature.qiongqi",
+          "w": 10
+        }
+      ],
+      "level": [
+        9,
+        15
+      ],
+      "time": [
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "fog",
+        "storm"
+      ]
+    },
+    {
+      "id": "youdu.night",
+      "name_key": "enc.shanhai_world.youdu.night.name",
+      "creatures": [
+        {
+          "id": "creature.xuanfeng",
+          "w": 24
+        },
+        {
+          "id": "creature.tulou",
+          "w": 20
+        },
+        {
+          "id": "creature.wangxiang",
+          "w": 22
+        },
+        {
+          "id": "creature.yu",
+          "w": 22
+        },
+        {
+          "id": "creature.qiongqi",
+          "w": 12
+        }
+      ],
+      "level": [
+        10,
+        16
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "fog",
+        "storm",
+        "snow"
+      ]
+    },
+    {
+      "id": "guixu.dawn",
+      "name_key": "enc.shanhai_world.guixu.dawn.name",
+      "creatures": [
+        {
+          "id": "creature.wenyao",
+          "w": 24
+        },
+        {
+          "id": "creature.chiru",
+          "w": 22
+        },
+        {
+          "id": "creature.heluo",
+          "w": 34
+        },
+        {
+          "id": "creature.lingyu",
+          "w": 16
+        },
+        {
+          "id": "creature.kun",
+          "w": 4
+        }
+      ],
+      "level": [
+        14,
+        20
+      ],
+      "time": [
+        "dawn"
+      ],
+      "weather": [
+        "rain",
+        "fog"
+      ]
+    },
+    {
+      "id": "guixu.day",
+      "name_key": "enc.shanhai_world.guixu.day.name",
+      "creatures": [
+        {
+          "id": "creature.wenyao",
+          "w": 30
+        },
+        {
+          "id": "creature.chiru",
+          "w": 28
+        },
+        {
+          "id": "creature.heluo",
+          "w": 26
+        },
+        {
+          "id": "creature.lingyu",
+          "w": 12
+        },
+        {
+          "id": "creature.kun",
+          "w": 4
+        }
+      ],
+      "level": [
+        14,
+        20
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "rain"
+      ]
+    },
+    {
+      "id": "guixu.dusk",
+      "name_key": "enc.shanhai_world.guixu.dusk.name",
+      "creatures": [
+        {
+          "id": "creature.wenyao",
+          "w": 28
+        },
+        {
+          "id": "creature.chiru",
+          "w": 26
+        },
+        {
+          "id": "creature.heluo",
+          "w": 26
+        },
+        {
+          "id": "creature.lingyu",
+          "w": 14
+        },
+        {
+          "id": "creature.kun",
+          "w": 6
+        }
+      ],
+      "level": [
+        15,
+        21
+      ],
+      "time": [
+        "dusk"
+      ],
+      "weather": [
+        "rain",
+        "fog",
+        "storm"
+      ]
+    },
+    {
+      "id": "guixu.night",
+      "name_key": "enc.shanhai_world.guixu.night.name",
+      "creatures": [
+        {
+          "id": "creature.wenyao",
+          "w": 26
+        },
+        {
+          "id": "creature.chiru",
+          "w": 24
+        },
+        {
+          "id": "creature.heluo",
+          "w": 24
+        },
+        {
+          "id": "creature.lingyu",
+          "w": 18
+        },
+        {
+          "id": "creature.kun",
+          "w": 8
+        }
+      ],
+      "level": [
+        16,
+        22
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "rain",
+        "fog",
+        "storm"
+      ]
+    },
+    {
+      "id": "kunlun.dawn",
+      "name_key": "enc.shanhai_world.kunlun.dawn.name",
+      "creatures": [
+        {
+          "id": "creature.qinyuan",
+          "w": 30
+        },
+        {
+          "id": "creature.jiao",
+          "w": 30
+        },
+        {
+          "id": "creature.baize",
+          "w": 16
+        },
+        {
+          "id": "creature.yingzhao",
+          "w": 16
+        },
+        {
+          "id": "creature.luwu",
+          "w": 8
+        }
+      ],
+      "level": [
+        20,
+        26
+      ],
+      "time": [
+        "dawn"
+      ],
+      "weather": [
+        "fog",
+        "snow"
+      ]
+    },
+    {
+      "id": "kunlun.day",
+      "name_key": "enc.shanhai_world.kunlun.day.name",
+      "creatures": [
+        {
+          "id": "creature.qinyuan",
+          "w": 30
+        },
+        {
+          "id": "creature.jiao",
+          "w": 28
+        },
+        {
+          "id": "creature.baize",
+          "w": 16
+        },
+        {
+          "id": "creature.yingzhao",
+          "w": 18
+        },
+        {
+          "id": "creature.luwu",
+          "w": 8
+        }
+      ],
+      "level": [
+        20,
+        26
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ]
+    },
+    {
+      "id": "kunlun.dusk",
+      "name_key": "enc.shanhai_world.kunlun.dusk.name",
+      "creatures": [
+        {
+          "id": "creature.qinyuan",
+          "w": 28
+        },
+        {
+          "id": "creature.jiao",
+          "w": 26
+        },
+        {
+          "id": "creature.baize",
+          "w": 18
+        },
+        {
+          "id": "creature.yingzhao",
+          "w": 18
+        },
+        {
+          "id": "creature.luwu",
+          "w": 10
+        }
+      ],
+      "level": [
+        21,
+        27
+      ],
+      "time": [
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "fog"
+      ]
+    },
+    {
+      "id": "kunlun.night",
+      "name_key": "enc.shanhai_world.kunlun.night.name",
+      "creatures": [
+        {
+          "id": "creature.qinyuan",
+          "w": 24
+        },
+        {
+          "id": "creature.jiao",
+          "w": 22
+        },
+        {
+          "id": "creature.baize",
+          "w": 22
+        },
+        {
+          "id": "creature.yingzhao",
+          "w": 20
+        },
+        {
+          "id": "creature.luwu",
+          "w": 12
+        }
+      ],
+      "level": [
+        22,
+        28
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "clear",
+        "storm",
+        "snow"
+      ]
+    },
+    {
+      "id": "danxue.dawn",
+      "name_key": "enc.shanhai_world.danxue.dawn.name",
+      "creatures": [
+        {
+          "id": "creature.zhu",
+          "w": 34
+        },
+        {
+          "id": "creature.shangao",
+          "w": 30
+        },
+        {
+          "id": "creature.bifang",
+          "w": 36
+        }
+      ],
+      "level": [
+        26,
+        32
+      ],
+      "time": [
+        "dawn"
+      ],
+      "weather": [
+        "clear",
+        "fog"
+      ]
+    },
+    {
+      "id": "danxue.day",
+      "name_key": "enc.shanhai_world.danxue.day.name",
+      "creatures": [
+        {
+          "id": "creature.zhu",
+          "w": 36
+        },
+        {
+          "id": "creature.shangao",
+          "w": 34
+        },
+        {
+          "id": "creature.bifang",
+          "w": 30
+        }
+      ],
+      "level": [
+        26,
+        32
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ]
+    },
+    {
+      "id": "danxue.dusk",
+      "name_key": "enc.shanhai_world.danxue.dusk.name",
+      "creatures": [
+        {
+          "id": "creature.zhu",
+          "w": 27
+        },
+        {
+          "id": "creature.shangao",
+          "w": 26
+        },
+        {
+          "id": "creature.bifang",
+          "w": 45
+        },
+        {
+          "id": "creature.fenghuang",
+          "w": 2
+        }
+      ],
+      "level": [
+        28,
+        34
+      ],
+      "time": [
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "storm"
+      ]
+    },
+    {
+      "id": "danxue.night",
+      "name_key": "enc.shanhai_world.danxue.night.name",
+      "creatures": [
+        {
+          "id": "creature.zhu",
+          "w": 24
+        },
+        {
+          "id": "creature.shangao",
+          "w": 26
+        },
+        {
+          "id": "creature.bifang",
+          "w": 48
+        },
+        {
+          "id": "creature.fenghuang",
+          "w": 2
+        }
+      ],
+      "level": [
+        28,
+        34
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "clear",
+        "fog"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "creature.jiaoren",
+  "name_key": "creature.jiaoren.name",
+  "desc_key": "creature.jiaoren.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 86,
+    "atk": 70,
+    "def": 66,
+    "spd": 68,
+    "spirit": 76
+  },
+  "growth": {
+    "hp": 7.2,
+    "atk": 5.8,
+    "def": 5.5,
+    "spd": 5.7,
+    "spirit": 6.3
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_chill",
+      "lv": 24
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo"
+  ],
+  "body_size": 2
+}

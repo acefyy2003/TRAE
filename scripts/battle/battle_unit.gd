@@ -19,6 +19,11 @@ var spirit: int = 0
 var stats: Dictionary = {}
 ## 状态列表：{id, turns}
 var statuses: Array[Dictionary] = []
+## 被动缓存：整场不变，避免反复查数据表。
+var _passive_cache: Dictionary = {}
+var _passive_ready: bool = false
+## 根性（每场首次致死保命）是否已用掉。
+var _survive_used: bool = false
 
 
 func _init(creature_id_value: String = "", level_value: int = 5, player_side: bool = false) -> void:
@@ -55,16 +60,31 @@ func element_keys() -> Array:
 func stat(stat_name: String) -> float:
 	var base_value: float = float(stats.get(stat_name, 0.0))
 	var flat: float = 0.0
-	var percent: float = 0.0
-	var passive_values: Vector2 = _collect_modifiers(passive().get("modifiers", []), stat_name)
-	flat += passive_values.x
-	percent += passive_values.y
+	var percent: float = _passive_percent(stat_name)
 	for status: Dictionary in statuses:
 		var modifiers: Array = DataRegistry.get_status(str(status.get("id", ""))).get("modifiers", [])
 		var status_values: Vector2 = _collect_modifiers(modifiers, stat_name)
 		flat += status_values.x
 		percent += status_values.y
 	return maxf(0.0, (base_value + flat) * (1.0 + percent / 100.0))
+
+
+## 被动带来的属性百分比：always 触发按 {stat}_percent 生效，
+## on_low_hp 触发在血量低于门槛时给攻击加成。
+func _passive_percent(stat_name: String) -> float:
+	var skill: Dictionary = passive_skill()
+	if skill.is_empty():
+		return 0.0
+	var params: Dictionary = skill.get("params", {})
+	match str(skill.get("trigger", "")):
+		"always":
+			return float(params.get("%s_percent" % stat_name, 0.0))
+		"on_low_hp":
+			if stat_name != "atk":
+				return 0.0
+			if hp_ratio() * 100.0 <= float(params.get("hp_threshold", 50)):
+				return float(params.get("damage_percent", 0.0))
+	return 0.0
 
 
 ## 把一组 modifier 汇总成 (固定值, 百分比)，供 stat() 叠加。
@@ -81,18 +101,37 @@ func _collect_modifiers(modifiers: Array, stat_name: String) -> Vector2:
 	return Vector2(flat, percent)
 
 
-## 被动：生物自带、整场生效，不进状态列表也无法被驱散。
-func passive() -> Dictionary:
-	var value: Variant = data().get("passive", {})
-	return value if typeof(value) == TYPE_DICTIONARY else {}
+## 被动技能：skill_pool 里 passive: true 的技能，达到解锁等级后整场生效，
+## 不占出战技能栏、不进状态列表、也无法被驱散。
+func passive_skill() -> Dictionary:
+	if _passive_ready:
+		return _passive_cache
+	_passive_ready = true
+	for slot: Dictionary in data().get("skill_pool", []):
+		if int(slot.get("lv", 1)) > level:
+			continue
+		var skill: Dictionary = DataRegistry.get_skill(str(slot.get("id", "")))
+		if skill.is_empty() or not bool(skill.get("passive", false)):
+			continue
+		_passive_cache = skill
+		break
+	return _passive_cache
 
 
 func passive_name() -> String:
-	var key: String = str(passive().get("name_key", ""))
+	var key: String = str(passive_skill().get("name_key", ""))
 	return tr(key) if not key.is_empty() else ""
 
 
-## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能。
+func passive_trigger() -> String:
+	return str(passive_skill().get("trigger", ""))
+
+
+func passive_param(key: String, default_value: Variant = 0) -> Variant:
+	return passive_skill().get("params", {}).get(key, default_value)
+
+
+## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能，被动技能不占位。
 func skill_ids() -> Array:
 	var result: Array = []
 	for slot: Dictionary in data().get("skill_pool", []):
@@ -101,10 +140,83 @@ func skill_ids() -> Array:
 		var skill_id: String = str(slot.get("id", ""))
 		if skill_id.is_empty():
 			continue
+		var skill: Dictionary = DataRegistry.get_skill(skill_id)
+		if skill.is_empty() or bool(skill.get("passive", false)):
+			continue
 		result.append(skill_id)
 		if result.size() >= SKILL_SLOTS:
 			break
 	return result
+
+
+## --- 被动触发（由战斗控制器在对应时机调用） ---
+
+## 命中时：额外伤害、暴击、附带状态。返回 {damage, status, turns}。
+func passive_on_hit(damage: int, rng: RandomNumberGenerator) -> Dictionary:
+	var result: Dictionary = {"damage": damage, "status": "", "turns": 0}
+	var skill: Dictionary = passive_skill()
+	if skill.is_empty() or passive_trigger() != "on_hit":
+		return result
+	var params: Dictionary = skill.get("params", {})
+	if params.has("crit_percent") and rng.randf() * 100.0 < float(params.get("crit_percent", 0.0)):
+		result["damage"] = maxi(1, int(round(float(result["damage"]) * 1.5)))
+	if params.has("extra_damage_percent") \
+		and rng.randf() * 100.0 < float(params.get("chance", 100)):
+		var bonus: float = 1.0 + float(params.get("extra_damage_percent", 0.0)) / 100.0
+		result["damage"] = maxi(1, int(round(float(result["damage"]) * bonus)))
+	if not str(params.get("status", "")).is_empty() \
+		and rng.randf() * 100.0 < float(params.get("chance", 100)):
+		result["status"] = str(params.get("status"))
+		result["turns"] = int(params.get("turns", 1))
+	return result
+
+
+## 受击时：减伤与反伤。返回 {damage, reflect}。
+func passive_on_damaged(damage: int) -> Dictionary:
+	var result: Dictionary = {"damage": damage, "reflect": 0}
+	var skill: Dictionary = passive_skill()
+	if skill.is_empty() or passive_trigger() != "on_damaged":
+		return result
+	var params: Dictionary = skill.get("params", {})
+	var reduce: float = float(params.get("physical_reduce_percent", 0.0))
+	if reduce > 0.0:
+		result["damage"] = maxi(1, int(round(float(damage) * (1.0 - reduce / 100.0))))
+	var reflect_percent: float = float(params.get("reflect_percent", 0.0))
+	if reflect_percent > 0.0:
+		result["reflect"] = maxi(1, int(round(float(result["damage"]) * reflect_percent / 100.0)))
+	return result
+
+
+## 回合末：回血、回灵、清负面。回血直接结算到 hp，返回 {heal, spirit, cleansed}。
+func passive_turn_end() -> Dictionary:
+	var result: Dictionary = {"heal": 0, "spirit": 0, "cleansed": 0}
+	var skill: Dictionary = passive_skill()
+	if skill.is_empty() or passive_trigger() != "on_turn_end":
+		return result
+	var params: Dictionary = skill.get("params", {})
+	var heal_percent: float = float(params.get("heal_percent", 0.0))
+	if heal_percent > 0.0 and hp > 0 and hp < max_hp:
+		var heal: int = maxi(1, int(round(float(max_hp) * heal_percent / 100.0)))
+		result["heal"] = mini(heal, max_hp - hp)
+		hp += int(result["heal"])
+	result["spirit"] = maxi(0, int(params.get("spirit_gain", 0)))
+	if int(params.get("cleanse", 0)) > 0:
+		result["cleansed"] = dispel(["cleanse"]).size()
+	return result
+
+
+## on_low_hp 的根性：每场首次致死保留 1 点生命。返回是否触发。
+func try_survive() -> bool:
+	if _survive_used or hp > 0:
+		return false
+	var skill: Dictionary = passive_skill()
+	if skill.is_empty() or passive_trigger() != "on_low_hp":
+		return false
+	if int(skill.get("params", {}).get("survive_once", 0)) <= 0:
+		return false
+	_survive_used = true
+	hp = 1
+	return true
 
 
 func has_status(status_id: String) -> bool:

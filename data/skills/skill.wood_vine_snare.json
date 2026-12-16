@@ -1,0 +1,23 @@
+{
+  "id": "skill.wood_vine_snare",
+  "name_key": "skill.wood_vine_snare.name",
+  "desc_key": "skill.wood_vine_snare.desc",
+  "element": "wood",
+  "category": "physical",
+  "power": 70,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.entangle",
+      "chance": 50,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.wood_vine_snare"
+}

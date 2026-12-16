@@ -1,0 +1,17 @@
+{
+  "id": "status.disarm",
+  "name_key": "status.disarm.name",
+  "stack_max": 1,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": -30
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "metal"
+}

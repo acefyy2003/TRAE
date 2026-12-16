@@ -1,0 +1,18 @@
+{
+  "id": "sigil.baize_2",
+  "name_key": "sigil.baize_2.name",
+  "desc_key": "sigil.baize_2.desc",
+  "set_id": "sigil_set.baize",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "spirit",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "baize"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "skill.metal_bell",
+  "name_key": "skill.metal_bell.name",
+  "desc_key": "skill.metal_bell.desc",
+  "element": "metal",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 1,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.shield",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.metal_bell"
+}

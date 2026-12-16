@@ -1,0 +1,16 @@
+{
+  "id": "skill.metal_tenblade",
+  "name_key": "skill.metal_tenblade.name",
+  "desc_key": "skill.metal_tenblade.desc",
+  "element": "metal",
+  "category": "special",
+  "power": 132,
+  "accuracy": 85,
+  "cost": {
+    "spirit": 6
+  },
+  "priority": -1,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.metal_tenblade"
+}

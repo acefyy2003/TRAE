@@ -1,0 +1,58 @@
+{
+  "id": "creature.kun",
+  "name_key": "creature.kun.name",
+  "desc_key": "creature.kun.desc",
+  "elements": [
+    "water"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 82,
+    "atk": 66,
+    "def": 70,
+    "spd": 44,
+    "spirit": 64
+  },
+  "growth": {
+    "hp": 6.8,
+    "atk": 5.5,
+    "def": 5.8,
+    "spd": 3.7,
+    "spirit": 5.3
+  },
+  "skill_pool": [
+    {
+      "id": "skill.water_wrath",
+      "lv": 1
+    },
+    {
+      "id": "skill.water_echo",
+      "lv": 10
+    },
+    {
+      "id": "skill.water_mirror",
+      "lv": 16
+    },
+    {
+      "id": "skill.passive_water_surge",
+      "lv": 8
+    }
+  ],
+  "capture": {
+    "base": 217,
+    "prefer_talisman": [
+      "talisman.seal"
+    ],
+    "prefer_weather": [
+      "rain"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "guixu",
+    "sea",
+    "night"
+  ],
+  "body_size": 3
+}

@@ -1,0 +1,35 @@
+{
+  "id": "map.shanhai",
+  "name_key": "map.shanhai.name",
+  "chunk_size": 512,
+  "bounds": [
+    0,
+    0,
+    5120,
+    5120
+  ],
+  "chunks": [
+    "res://scenes/world/shanhai/chunk_qingqiu.tscn",
+    "res://scenes/world/shanhai/chunk_youdu.tscn",
+    "res://scenes/world/shanhai/chunk_guixu.tscn",
+    "res://scenes/world/shanhai/chunk_kunlun.tscn",
+    "res://scenes/world/shanhai/chunk_danxue.tscn"
+  ],
+  "player_spawn": [
+    256,
+    256
+  ],
+  "encounter_table": "enc.shanhai_world",
+  "weather_table": {
+    "clear": 40,
+    "rain": 18,
+    "fog": 15,
+    "storm": 15,
+    "snow": 12
+  },
+  "day_length_sec": 1440,
+  "music": "",
+  "quest_hooks": [
+    "quest.first_bind"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_water_cleanse",
+  "name_key": "skill.passive_water_cleanse.name",
+  "desc_key": "skill.passive_water_cleanse.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_water_cleanse",
+  "passive": true,
+  "trigger": "on_turn_end",
+  "params": {
+    "cleanse": 1
+  }
+}

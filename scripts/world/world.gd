@@ -39,14 +39,46 @@ func _ready() -> void:
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud())
+	_load_map_chunks()
 	var spawn: Vector2 = GameState.player_pos
 	if spawn == Vector2.ZERO:
-		var map_data: Dictionary = DataRegistry.get_map(MAP_ID)
-		var raw_spawn: Array = map_data.get("player_spawn", [256, 256])
+		var raw_spawn: Array = _map_data().get("player_spawn", [256, 256])
 		spawn = Vector2(float(raw_spawn[0]), float(raw_spawn[1]))
 	_player.position = spawn
 	_refresh_text()
 	_refresh_hud()
+
+
+## 当前地图：优先用存档里的地图，数据不存在时回落到测试地图。
+func _map_id() -> String:
+	if not GameState.map_id.is_empty() and not DataRegistry.get_map(GameState.map_id).is_empty():
+		return GameState.map_id
+	return MAP_ID
+
+
+func _map_data() -> Dictionary:
+	return DataRegistry.get_map(_map_id())
+
+
+## 大地图 chunk：按地图数据实例化占位场景，横向等距排布，放在最底层。
+## 占位 chunk 只有色块，正式美术替换时不需要改这里。
+func _load_map_chunks() -> void:
+	var chunks: Array = _map_data().get("chunks", [])
+	if chunks.is_empty():
+		return
+	var bounds: Array = _map_data().get("bounds", [0, 0, 0, 0])
+	var span: float = float(bounds[2]) / float(chunks.size()) if bounds.size() >= 3 else 1024.0
+	for index: int in chunks.size():
+		var path: String = str(chunks[index])
+		if not ResourceLoader.exists(path):
+			continue
+		var packed: PackedScene = load(path)
+		if packed == null:
+			continue
+		var chunk: Node2D = packed.instantiate()
+		chunk.position = Vector2(span * float(index), 0.0)
+		add_child(chunk)
+		move_child(chunk, 0)
 
 
 func _physics_process(delta: float) -> void:
@@ -124,7 +156,8 @@ func _on_battle_closed() -> void:
 
 ## 按当前时段与天气过滤遇敌表区域，再按权重抽生物与等级。
 func _roll_encounter() -> Dictionary:
-	var table: Dictionary = DataRegistry.get_encounter(ENCOUNTER_ID)
+	var table_id: String = str(_map_data().get("encounter_table", ENCOUNTER_ID))
+	var table: Dictionary = DataRegistry.get_encounter(table_id)
 	var zones: Array = table.get("zones", [])
 	var usable: Array = []
 	for zone: Dictionary in zones:

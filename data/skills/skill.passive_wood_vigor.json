@@ -1,0 +1,21 @@
+{
+  "id": "skill.passive_wood_vigor",
+  "name_key": "skill.passive_wood_vigor.name",
+  "desc_key": "skill.passive_wood_vigor.desc",
+  "element": "wood",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 0
+  },
+  "priority": 0,
+  "target": "self",
+  "effects": [],
+  "fx": "fx.passive_wood_vigor",
+  "passive": true,
+  "trigger": "on_turn_end",
+  "params": {
+    "heal_percent": 3
+  }
+}

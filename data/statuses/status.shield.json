@@ -4,8 +4,15 @@
   "stack_max": 1,
   "tick": "none",
   "modifiers": [
-    { "stat": "def", "mode": "percent", "value": 50 }
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 50
+    }
   ],
-  "dispel": ["pierce"],
-  "element": "earth"
+  "dispel": [
+    "pierce"
+  ],
+  "element": "earth",
+  "absorb_percent": 50
 }

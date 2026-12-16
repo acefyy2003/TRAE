@@ -2,29 +2,58 @@
   "id": "creature.baize",
   "name_key": "creature.baize.name",
   "desc_key": "creature.baize.desc",
-  "elements": ["earth"],
-  "rarity": 3,
-  "stats": { "hp": 78, "atk": 40, "def": 62, "spd": 38, "spirit": 70 },
-  "growth": { "hp": 7.2, "atk": 3.0, "def": 5.2, "spd": 2.6, "spirit": 4.6 },
-  "skill_pool": [
-    { "id": "skill.stone_shell", "lv": 1 },
-    { "id": "skill.rock_throw", "lv": 1 },
-    { "id": "skill.dispel_ward", "lv": 1 }
+  "elements": [
+    "earth"
   ],
-  "passive": {
-    "id": "passive.baize.stoneheart",
-    "name_key": "passive.baize.stoneheart.name",
-    "modifiers": [
-      { "stat": "def", "mode": "percent", "value": 15 }
-    ]
+  "rarity": 2,
+  "stats": {
+    "hp": 78,
+    "atk": 40,
+    "def": 62,
+    "spd": 38,
+    "spirit": 70
   },
+  "growth": {
+    "hp": 7.2,
+    "atk": 3.0,
+    "def": 5.2,
+    "spd": 2.6,
+    "spirit": 4.6
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_pierce",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_bulk",
+      "lv": 8
+    },
+    {
+      "id": "skill.metal_bell",
+      "lv": 12
+    },
+    {
+      "id": "skill.passive_metal_siege",
+      "lv": 6
+    }
+  ],
   "capture": {
-    "base": 28,
-    "prefer_talisman": ["talisman.seal"],
-    "prefer_weather": ["clear"]
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
   },
   "evolution": [],
   "ai_profile": "ai.tactician",
-  "spawn_tags": ["plain", "day"],
+  "spawn_tags": [
+    "kunlun",
+    "plain",
+    "day"
+  ],
   "body_size": 2
 }

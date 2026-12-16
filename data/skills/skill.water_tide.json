@@ -1,0 +1,16 @@
+{
+  "id": "skill.water_tide",
+  "name_key": "skill.water_tide.name",
+  "desc_key": "skill.water_tide.desc",
+  "element": "water",
+  "category": "special",
+  "power": 46,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [],
+  "fx": "fx.water_tide"
+}

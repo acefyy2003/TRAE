@@ -1,0 +1,20 @@
+{
+  "id": "status.freeze",
+  "name_key": "status.freeze.name",
+  "stack_max": 1,
+  "tick": "turn_start",
+  "modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -100
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "water",
+  "flags": [
+    "skip_turn"
+  ]
+}
