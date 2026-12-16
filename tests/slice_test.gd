@@ -10,6 +10,8 @@ const EnemyAI = preload("res://scripts/battle/enemy_ai.gd")
 const BattleScene = preload("res://scenes/battle/battle.tscn")
 const WorldScene = preload("res://scenes/world/world.tscn")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
+const RoguePanelScene = preload("res://scenes/ui/rogue_panel.tscn")
+const TeamPanelScene = preload("res://scenes/ui/team_panel.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 const CombatRules = preload("res://rules/combat_rules.gd")
 const Settlement = preload("res://rules/settlement.gd")
@@ -42,6 +44,8 @@ func _run() -> void:
 	_test_legacy_save_migration()
 	await _test_world_chunks()
 	await _test_quest_loop()
+	_test_rogue_flow()
+	await _test_team_ui()
 	await _test_battle_ui()
 	_test_i18n()
 	print("")
@@ -461,6 +465,12 @@ func _test_quest_loop() -> void:
 	_prepare_save(7)
 	GameState.map_id = "map.shanhai"
 	GameState.player_pos = Vector2.ZERO
+	# 主线起点修复：隐者在青丘，主线青丘任务无前置。
+	_assert(str(DataRegistry.get_npc("npc.hermit").get("zone", "")) == "qingqiu",
+		"first_bind 发布人位于青丘")
+	_assert(QuestManager.prereq_met("quest.main.qingqiu_1"), "主线可在青丘直接开始")
+	_assert(str(QuestManager.quest_data("quest.first_bind").get("giver", "")) == "npc.hermit",
+		"first_bind 仍由隐者发布")
 	var world: Node2D = WorldScene.instantiate()
 	add_child(world)
 	await get_tree().process_frame
@@ -510,6 +520,96 @@ func _test_quest_loop() -> void:
 	DialogueRunner.end()
 	await get_tree().process_frame
 	world.queue_free()
+	await get_tree().process_frame
+
+
+## 异境：3 层 × 6 节点、三选一奖励、词条生效、失败按比例结算。
+func _test_rogue_flow() -> void:
+	_prepare_save()
+	RunContext.end_run({})
+	var started: Dictionary = RunManager.start_run("rogue_map.kunlun_tower", 4242)
+	_assert(bool(started.get("ok", false)) and (started.get("entry", []) as Array).size() == 2,
+		"异境可从两个入口开始", str(started.get("entry", [])))
+	var nodes: Array = RunManager.nodes()
+	_assert(nodes.size() == 18, "节点图共 18 个节点", str(nodes.size()))
+	for layer: int in range(1, 4):
+		var count: int = 0
+		for node: Dictionary in nodes:
+			if int(node.get("layer", 0)) == layer:
+				count += 1
+		_assert(count == 6, "第 %d 层有 6 个节点" % layer, str(count))
+
+	_assert(bool(RunManager.enter_node("n1_battle").get("ok", false)), "进入第一层战斗节点")
+	var cleared: Dictionary = RunManager.complete_node({"outcome": "win"})
+	_assert((cleared.get("options", []) as Array).size() == 3, "战斗后三选一奖励",
+		str(cleared.get("options", [])))
+	var picked: Dictionary = RunManager.pick_reward(0)
+	_assert(bool(picked.get("ok", false)), "奖励可领取", str(picked))
+	var gained: bool = RunContext.relics.size() + RunContext.modifiers.size() > 0 \
+		or GameState.talismans.size() > 0 or GameState.items.size() > 0
+	_assert(gained, "领奖后局内或背包发生变化")
+
+	_assert(bool(RunManager.enter_node("n2_event").get("ok", false)), "沿节点图进入第二层奇遇")
+	var event_cleared: Dictionary = RunManager.complete_node({})
+	_assert(not (event_cleared.get("options", []) as Array).is_empty(), "奇遇同样给奖励")
+	RunManager.pick_reward(0)
+	var currency_before: int = GameState.currency
+	var packet: Dictionary = RunManager.fail("defeat")
+	_assert(not RunManager.is_running(), "失败后结束本局")
+	_assert(int(packet.get("nodes_cleared", 0)) >= 2, "失败结算保留已过节点",
+		str(packet.get("nodes_cleared", 0)))
+	_assert(GameState.currency == currency_before + int(packet.get("currency", 0)),
+		"失败结算按比例发放灵币", str(packet.get("currency", 0)))
+
+
+## 队伍 / 图鉴：升级、进化、技能、契印装备与强化、铸造、亲密度。
+func _test_team_ui() -> void:
+	_prepare_save()
+	var panel: Control = TeamPanelScene.instantiate()
+	add_child(panel)
+	await get_tree().process_frame
+	panel.open_panel()
+	await get_tree().process_frame
+	_assert(panel.visible, "队伍面板可打开")
+	var roster: Node = panel.get_node("Panel/Margin/VBox/Body/RosterScroll/RosterList")
+	_assert(roster.get_child_count() == 3, "队伍列出 3 只灵兽", str(roster.get_child_count()))
+
+	var qiongqi: String = MetaProgression.create_instance("creature.qiongqi", 18)
+	_assert(bool(MetaProgression.can_evolve(qiongqi).get("ready", false)), "18 级穷奇可进化")
+	var evolved: Dictionary = MetaProgression.evolve(qiongqi)
+	_assert(bool(evolved.get("ok", false)) and str(evolved.get("to", "")) == "creature.qiongqi_king",
+		"进化到穷奇王", str(evolved))
+
+	var pool: Array = DataRegistry.get_creature("creature.qiongqi_king").get("skill_pool", [])
+	var skill_id: String = str(pool[0].get("id", ""))
+	_assert(bool(MetaProgression.learn_skill(qiongqi, skill_id).get("ok", false)), "技能可学习")
+	GameState.currency = 600
+	var upgraded: Dictionary = MetaProgression.upgrade_skill(qiongqi, skill_id)
+	_assert(bool(upgraded.get("ok", false)) and int(upgraded.get("level", 0)) == 2, "技能可升级",
+		str(upgraded))
+	MetaProgression.add_affinity(qiongqi, 10)
+	_assert(int(GameState.instance(qiongqi).get("affinity", 0)) == 10, "亲密度可提升")
+
+	GameState.add_item("sigil.xuanyu_1", 1)
+	var equipped: Dictionary = SigilSystem.equip(qiongqi, "sigil.xuanyu_1")
+	_assert(bool(equipped.get("ok", false)), "契印可装备", str(equipped))
+	var strengthened: Dictionary = SigilSystem.upgrade_sigil("sigil.xuanyu_1")
+	_assert(bool(strengthened.get("ok", false)) and int(strengthened.get("level", 0)) == 2,
+		"契印可强化", str(strengthened))
+
+	GameState.add_item("item.sigil_shard", 3)
+	GameState.currency = 1000
+	var crafted: Dictionary = SigilSystem.craft("sigil_recipe.kunlun_guard_1")
+	_assert(bool(crafted.get("ok", false)) and str(crafted.get("output", "")) == "sigil.kunlun_guard_1",
+		"契印可铸造", str(crafted))
+
+	panel.open_panel()
+	await get_tree().process_frame
+	var detail: Node = panel.get_node("Panel/Margin/VBox/Body/DetailScroll/Detail")
+	_assert(detail.get_child_count() > 8, "详情面板列出属性与操作", str(detail.get_child_count()))
+	panel.close_panel()
+	await get_tree().process_frame
+	panel.queue_free()
 	await get_tree().process_frame
 
 

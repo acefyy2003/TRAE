@@ -1,0 +1,328 @@
+extends Control
+## 队伍 / 图鉴详情：升级、进化、技能升级、契印装备与强化、契约铸造、亲密度。
+## 全部操作转发给 MetaProgression / SigilSystem，界面只负责选择与刷新。
+
+@onready var _title: Label = $Panel/Margin/VBox/Title
+@onready var _roster_list: VBoxContainer = $Panel/Margin/VBox/Body/RosterScroll/RosterList
+@onready var _detail: VBoxContainer = $Panel/Margin/VBox/Body/DetailScroll/Detail
+@onready var _status: Label = $Panel/Margin/VBox/Status
+@onready var _close_button: Button = $Panel/Margin/VBox/Close
+
+var _selected: String = ""
+
+
+func _ready() -> void:
+	_close_button.pressed.connect(close_panel)
+	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_if_open())
+	EventBus.meta_level_up.connect(func(_id: String, _level: int) -> void: _refresh_if_open())
+	EventBus.creature_evolved.connect(func(_id: String, _species: String) -> void: _refresh_if_open())
+	EventBus.sigil_equipped.connect(func(_id: String, _sigil: String) -> void: _refresh_if_open())
+	EventBus.sigil_upgraded.connect(func(_id: String, _level: int) -> void: _refresh_if_open())
+	visible = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func open_panel() -> void:
+	visible = true
+	_status.text = ""
+	if _selected.is_empty() or not GameState.roster.has(_selected):
+		_selected = GameState.party[0] if not GameState.party.is_empty() else (
+			GameState.box[0] if not GameState.box.is_empty() else ""
+		)
+	_refresh()
+
+
+func close_panel() -> void:
+	visible = false
+	SaveManager.save_meta()
+
+
+func _refresh_if_open() -> void:
+	if visible:
+		_refresh()
+
+
+func _refresh() -> void:
+	_title.text = tr("ui.team.title")
+	_close_button.text = tr("ui.common.close")
+	_clear(_roster_list)
+	_clear(_detail)
+	_build_roster()
+	if _selected.is_empty():
+		_detail.add_child(_label(tr("ui.team.empty"), 11))
+		return
+	_build_detail()
+
+
+func _build_roster() -> void:
+	var ids: Array[String] = []
+	ids.append_array(GameState.party)
+	for instance_id: String in GameState.box:
+		ids.append(instance_id)
+	for instance_id: String in ids:
+		var instance: Dictionary = GameState.instance(instance_id)
+		if instance.is_empty():
+			continue
+		var species: Dictionary = DataRegistry.get_creature(str(instance.get("species", "")))
+		var mark: String = "★" if GameState.party.has(instance_id) else "·"
+		if instance_id == _selected:
+			mark = "▸"
+		var button: Button = _button("%s %s Lv.%d" % [
+			mark, tr(str(species.get("name_key", instance_id))), int(instance.get("level", 1)),
+		], func() -> void:
+			_selected = instance_id
+			_refresh()
+		)
+		_roster_list.add_child(button)
+
+
+func _build_detail() -> void:
+	var instance: Dictionary = GameState.instance(_selected)
+	if instance.is_empty():
+		return
+	var species_id: String = str(instance.get("species", ""))
+	var species: Dictionary = DataRegistry.get_creature(species_id)
+	var level: int = int(instance.get("level", 1))
+	_detail.add_child(_label("%s  Lv.%d" % [
+		tr(str(species.get("name_key", species_id))), level,
+	], 13))
+	_detail.add_child(_label(tr("ui.team.exp").format({
+		"exp": int(instance.get("exp", 0)),
+		"need": MetaProgression.exp_required(level),
+	}), 10))
+	var record: Dictionary = GameState.dex.get(species_id, {})
+	_detail.add_child(_label(tr("ui.team.dex").format({
+		"seen": 1 if bool(record.get("seen", false)) else 0,
+		"caught": 1 if bool(record.get("caught", false)) else 0,
+	}), 10))
+	_detail.add_child(_label(tr(str(species.get("desc_key", ""))), 9))
+	_detail.add_child(_label(_stats_text(instance), 10))
+	_detail.add_child(_label(tr("ui.team.affinity").format({
+		"n": int(instance.get("affinity", 0)),
+	}), 10))
+	_detail.add_child(_label(tr("ui.team.sigil_bonus").format({
+		"text": _sigil_bonus_text(),
+	}), 9))
+
+	_detail.add_child(_button(tr("ui.team.train"), _on_train))
+	var evolve_check: Dictionary = MetaProgression.can_evolve(_selected)
+	var evolve_button: Button = _button(
+		tr("ui.team.evolve") if bool(evolve_check.get("ready", false)) else tr("ui.team.not_evolvable"),
+		_on_evolve
+	)
+	evolve_button.disabled = not bool(evolve_check.get("ready", false))
+	_detail.add_child(evolve_button)
+	_detail.add_child(_button(tr("ui.team.affinity_up"), _on_affinity))
+
+	_detail.add_child(_label(tr("ui.team.skills"), 11))
+	_build_skill_rows(species)
+	_detail.add_child(_label(tr("ui.team.sigils"), 11))
+	_build_sigil_rows()
+	_detail.add_child(_label(tr("ui.team.crafting"), 11))
+	_build_craft_rows()
+
+
+func _stats_text(instance: Dictionary) -> String:
+	var stats: Dictionary = MetaProgression.effective_stats(_selected)
+	var parts: PackedStringArray = PackedStringArray()
+	for key: String in ["hp", "atk", "def", "spd", "spirit"]:
+		parts.append("%s %d" % [tr("stat.%s" % key), int(stats.get(key, 0))])
+	return "  ".join(parts)
+
+
+func _sigil_bonus_text() -> String:
+	var totals: Dictionary = SigilSystem.stat_totals(_selected)
+	if totals.is_empty():
+		return tr("ui.team.no_sigil")
+	var parts: PackedStringArray = PackedStringArray()
+	for stat: String in totals:
+		var entry: Dictionary = totals[stat]
+		var flat: float = float(entry.get("flat", 0.0))
+		var percent: float = float(entry.get("percent", 0.0))
+		if is_zero_approx(flat) and is_zero_approx(percent):
+			continue
+		parts.append("%s %+d / %+d%%" % [tr("stat.%s" % stat), int(flat), int(percent)])
+	return "  ".join(parts) if not parts.is_empty() else tr("ui.team.no_sigil")
+
+
+func _build_skill_rows(species: Dictionary) -> void:
+	var pool: Array = species.get("skill_pool", [])
+	var added: bool = false
+	for slot: Variant in pool:
+		if typeof(slot) != TYPE_DICTIONARY:
+			continue
+		var skill_id: String = str(slot.get("id", ""))
+		var skill: Dictionary = DataRegistry.get_skill(skill_id)
+		if skill.is_empty():
+			continue
+		added = true
+		var learned: int = MetaProgression.skill_level(_selected, skill_id)
+		var unlock: int = int(slot.get("lv", 1))
+		var label: String = "%s  Lv.%d%s" % [
+			tr(str(skill.get("name_key", skill_id))), learned,
+			"" if learned > 0 else ("（%d 级解锁）" % unlock),
+		]
+		_detail.add_child(_button("%s  %s" % [label, tr("ui.team.upgrade" if learned > 0 else "ui.team.learn")],
+			_on_skill.bind(skill_id)))
+	if not added:
+		_detail.add_child(_label(tr("ui.team.no_skill"), 9))
+
+
+func _build_sigil_rows() -> void:
+	var owned: Array[String] = []
+	for sigil_id: String in SigilSystem.equipped(_selected):
+		owned.append(sigil_id)
+	for item_id: String in GameState.items:
+		if item_id.begins_with("sigil.") and int(GameState.items.get(item_id, 0)) > 0 \
+			and not owned.has(item_id):
+			owned.append(item_id)
+	if owned.is_empty():
+		_detail.add_child(_label(tr("ui.team.no_sigil"), 9))
+		return
+	for sigil_id: String in owned:
+		var sigil: Dictionary = DataRegistry.get_sigil(sigil_id)
+		if sigil.is_empty():
+			continue
+		var is_equipped: bool = SigilSystem.equipped(_selected).has(sigil_id)
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var text: Label = _label("%s +%d%s" % [
+			tr(str(sigil.get("name_key", sigil_id))),
+			SigilSystem.sigil_level(sigil_id),
+			(" [%s]" % tr("ui.team.equipped")) if is_equipped else "",
+		], 9)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		if not is_equipped:
+			var equip_button: Button = _button(tr("ui.team.equip"), _on_equip.bind(sigil_id))
+			equip_button.disabled = SigilSystem.equipped(_selected).size() >= SigilSystem.max_slots()
+			row.add_child(equip_button)
+		var up_button: Button = _button(tr("ui.team.strengthen"), _on_strengthen.bind(sigil_id))
+		row.add_child(up_button)
+		_detail.add_child(row)
+
+
+func _build_craft_rows() -> void:
+	var table: Dictionary = DataRegistry.get_table("sigil_recipe")
+	var shown: int = 0
+	for recipe_id: String in table:
+		var recipe: Dictionary = table[recipe_id]
+		var check: Dictionary = SigilSystem.can_craft(recipe_id)
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var text: Label = _label("%s  %s" % [
+			tr(str(recipe.get("name_key", recipe_id))),
+			tr("ui.team.craft_ready") if bool(check.get("ok", false)) else tr("ui.team.craft_missing"),
+		], 9)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(text)
+		var button: Button = _button(tr("ui.team.craft"), _on_craft.bind(recipe_id))
+		button.disabled = not bool(check.get("ok", false))
+		row.add_child(button)
+		_detail.add_child(row)
+		shown += 1
+		if shown >= 6:
+			break
+
+
+## --- 操作 ---
+
+func _on_train() -> void:
+	var level: int = int(GameState.instance(_selected).get("level", 1))
+	var result: Dictionary = MetaProgression.gain_exp(_selected, MetaProgression.exp_required(level))
+	_status.text = tr("ui.team.status_level").format({"lv": int(result.get("level", level))})
+	_refresh()
+
+
+func _on_evolve() -> void:
+	var result: Dictionary = MetaProgression.evolve(_selected)
+	if not bool(result.get("ok", false)):
+		_status.text = tr("ui.team.not_evolvable")
+		return
+	var target: Dictionary = DataRegistry.get_creature(str(result.get("to", "")))
+	_status.text = tr("ui.team.status_evolved").format({
+		"name": tr(str(target.get("name_key", result.get("to", "")))),
+	})
+	_refresh()
+
+
+func _on_affinity() -> void:
+	var value: int = MetaProgression.add_affinity(_selected, 10)
+	_status.text = tr("ui.team.affinity_up").format({"n": value})
+	_refresh()
+
+
+func _on_skill(skill_id: String) -> void:
+	if MetaProgression.skill_level(_selected, skill_id) <= 0:
+		var learned: Dictionary = MetaProgression.learn_skill(_selected, skill_id)
+		_status.text = tr("ui.team.status_learned").format({
+			"name": tr(str(DataRegistry.get_skill(skill_id).get("name_key", skill_id))),
+		}) if bool(learned.get("ok", false)) else _reason_text(learned.get("reason", ""))
+		_refresh()
+		return
+	var upgraded: Dictionary = MetaProgression.upgrade_skill(_selected, skill_id)
+	_status.text = tr("ui.team.status_skill_up").format({
+		"name": tr(str(DataRegistry.get_skill(skill_id).get("name_key", skill_id))),
+		"lv": int(upgraded.get("level", 0)),
+	}) if bool(upgraded.get("ok", false)) else _reason_text(upgraded.get("reason", ""))
+	_refresh()
+
+
+func _on_equip(sigil_id: String) -> void:
+	var result: Dictionary = SigilSystem.equip(_selected, sigil_id)
+	_status.text = tr("ui.team.status_equipped").format({
+		"name": tr(str(DataRegistry.get_sigil(sigil_id).get("name_key", sigil_id))),
+	}) if bool(result.get("ok", false)) else _reason_text(result.get("reason", ""))
+	_refresh()
+
+
+func _on_strengthen(sigil_id: String) -> void:
+	var result: Dictionary = SigilSystem.upgrade_sigil(sigil_id)
+	_status.text = tr("ui.team.status_strengthened").format({
+		"lv": int(result.get("level", 0)),
+		"cost": int(result.get("cost", 0)),
+	}) if bool(result.get("ok", false)) else _reason_text(result.get("reason", ""))
+	_refresh()
+
+
+func _on_craft(recipe_id: String) -> void:
+	var result: Dictionary = SigilSystem.craft(recipe_id)
+	_status.text = tr("ui.team.status_crafted").format({
+		"name": tr(str(DataRegistry.get_sigil(str(result.get("output", ""))).get("name_key", ""))),
+	}) if bool(result.get("ok", false)) else _reason_text(result.get("reason", ""))
+	_refresh()
+
+
+func _reason_text(reason: Variant) -> String:
+	var key: String = str(reason)
+	if key.is_empty():
+		return ""
+	return tr("ui.team.reason.%s" % key)
+
+
+## --- 工具 ---
+
+func _clear(container: Node) -> void:
+	for child: Node in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _label(text_value: String, font_size: int) -> Label:
+	var label: Label = Label.new()
+	label.text = text_value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+
+func _button(text_value: String, handler: Callable) -> Button:
+	var button: Button = Button.new()
+	button.text = text_value
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.add_theme_font_size_override("font_size", 9)
+	button.pressed.connect(handler)
+	return button

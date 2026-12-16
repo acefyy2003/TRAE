@@ -1,0 +1,19 @@
+{
+  "id": "npc.kunlun.guard",
+  "name_key": "npc.kunlun.guard.name",
+  "desc_key": "npc.kunlun.guard.desc",
+  "role": "wanderer",
+  "zone": "kunlun",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        3500,
+        1300
+      ],
+      "facing": "left"
+    }
+  ],
+  "dialogue": "dialogue.npc.guard",
+  "quest_hooks": []
+}

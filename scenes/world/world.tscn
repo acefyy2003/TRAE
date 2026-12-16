@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
 [ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="3_quest_log"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rogue_panel.tscn" id="4_rogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/team_panel.tscn" id="5_team"]
 
 [sub_resource type="RectangleShape2D" id="Rect_player"]
 size = Vector2(16, 16)
@@ -107,6 +109,18 @@ offset_right = 628.0
 offset_bottom = 104.0
 text = "quest"
 
+[node name="Team" type="Button" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 534.0
+offset_top = 110.0
+offset_right = 628.0
+offset_bottom = 138.0
+text = "team"
+
 [node name="DialogueBox" parent="HUD" instance=ExtResource("2_dialogue")]
 
 [node name="QuestLog" parent="HUD" instance=ExtResource("3_quest_log")]
+
+[node name="RoguePanel" parent="HUD" instance=ExtResource("4_rogue")]
+
+[node name="TeamPanel" parent="HUD" instance=ExtResource("5_team")]

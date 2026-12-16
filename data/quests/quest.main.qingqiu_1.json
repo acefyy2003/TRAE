@@ -5,9 +5,7 @@
   "type": "main",
   "chain": "chain.qingqiu",
   "giver": "npc.qingqiu.warden",
-  "prereq": [
-    "quest.first_bind"
-  ],
+  "prereq": [],
   "stages": [
     {
       "id": "s1",

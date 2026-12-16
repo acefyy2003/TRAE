@@ -33,8 +33,11 @@ const ROLE_COLORS := {
 @onready var _save_button: Button = $HUD/Root/Save
 @onready var _menu_button: Button = $HUD/Root/Menu
 @onready var _quest_button: Button = $HUD/Root/Quest
+@onready var _team_button: Button = $HUD/Root/Team
 @onready var _dialogue_box: Control = $HUD/DialogueBox
 @onready var _quest_log: Control = $HUD/QuestLog
+@onready var _rogue_panel: Control = $HUD/RoguePanel
+@onready var _team_panel: Control = $HUD/TeamPanel
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _map: Dictionary = {}
@@ -48,14 +51,17 @@ var _npc_nodes: Array[Dictionary] = []
 ## 已加载 chunk 里的草丛世界矩形（按占位场景的 Grass 色块实时收集）。
 var _grass_rects: Array[Rect2] = []
 var _portal_node: Node2D
+var _rogue_entry_node: Node2D
 var _near_npc_id: String = ""
 var _near_portal: bool = false
+var _near_rogue: bool = false
 var _in_grass: bool = false
 var _distance_since_roll: float = 0.0
 var _in_battle: bool = false
 var _battle_layer: CanvasLayer
 var _e_was_down: bool = false
 var _j_was_down: bool = false
+var _t_was_down: bool = false
 ## 对话用 E 结束时，锁住交互直到松开 E，避免同一按键立刻重新打开对话。
 var _interact_locked: bool = false
 
@@ -68,6 +74,7 @@ func _ready() -> void:
 	_save_button.pressed.connect(_save_game)
 	_menu_button.pressed.connect(_back_to_menu)
 	_quest_button.pressed.connect(toggle_quest_log)
+	_team_button.pressed.connect(toggle_team)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud())
@@ -214,12 +221,20 @@ func _physics_process(delta: float) -> void:
 	if j_down and not _j_was_down:
 		toggle_quest_log()
 	_j_was_down = j_down
+	var t_down: bool = Input.is_physical_key_pressed(KEY_T)
+	if t_down and not _t_was_down:
+		toggle_team()
+	_t_was_down = t_down
 
-	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open():
+	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() \
+		or _rogue_panel.is_open() or _team_panel.is_open():
 		_player.velocity = Vector2.ZERO
 		return
 	if e_pressed and not _interact_locked and not _near_npc_id.is_empty():
 		interact_with_npc(_near_npc_id)
+		return
+	if e_pressed and not _interact_locked and _near_rogue:
+		enter_rogue()
 		return
 	if e_pressed and not _interact_locked and _near_portal:
 		_travel_next_zone()
@@ -297,6 +312,7 @@ func _update_zone(force: bool) -> void:
 	GameState.map_id = _map_id()
 	_stream_zones(zone_id)
 	_update_portal()
+	_update_rogue_entry()
 	_update_nearest_interactable()
 	_refresh_hud()
 	if zone_id.is_empty():
@@ -511,6 +527,57 @@ func _update_portal() -> void:
 	_portal_node.add_child(label)
 
 
+## 每区一个异境入口，位置取区域横向中心、纵向 512 处。
+func _update_rogue_entry() -> void:
+	if _rogue_entry_node != null:
+		remove_child(_rogue_entry_node)
+		_rogue_entry_node.queue_free()
+		_rogue_entry_node = null
+	var index: int = _zone_index(_current_zone_id)
+	if index < 0:
+		return
+	var rect: Rect2 = _zone_rect(_zones[index])
+	_rogue_entry_node = Node2D.new()
+	_rogue_entry_node.name = "RogueEntry"
+	_rogue_entry_node.position = Vector2(
+		rect.position.x + rect.size.x * 0.5,
+		rect.position.y + 512.0,
+	)
+	add_child(_rogue_entry_node)
+	var gate: Polygon2D = Polygon2D.new()
+	gate.polygon = PackedVector2Array([
+		Vector2(0.0, -14.0), Vector2(13.0, 0.0), Vector2(0.0, 14.0), Vector2(-13.0, 0.0),
+	])
+	gate.color = Color(0.56, 0.38, 0.76, 0.95)
+	_rogue_entry_node.add_child(gate)
+	var label: Label = Label.new()
+	label.text = tr("ui.world.rogue")
+	label.position = Vector2(-40.0, -32.0)
+	label.size = Vector2(80.0, 16.0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 10)
+	_rogue_entry_node.add_child(label)
+
+
+## 进入异境：开始一局并打开节点图。
+func enter_rogue() -> bool:
+	if _rogue_panel.is_open() or _team_panel.is_open() or _in_battle:
+		return false
+	_rogue_panel.open_run()
+	_update_interaction_hint()
+	return true
+
+
+func toggle_team() -> void:
+	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() or _rogue_panel.is_open():
+		return
+	if _team_panel.is_open():
+		_team_panel.close_panel()
+	else:
+		_team_panel.open_panel()
+	_update_interaction_hint()
+
+
 func _travel_next_zone() -> void:
 	var index: int = _zone_index(_current_zone_id)
 	if index < 0:
@@ -581,14 +648,21 @@ func _update_nearest_interactable() -> void:
 	_near_portal = false
 	if _portal_node != null:
 		_near_portal = _player.position.distance_to(_portal_node.global_position) <= INTERACT_RANGE
+	_near_rogue = false
+	if _rogue_entry_node != null:
+		_near_rogue = _player.position.distance_to(_rogue_entry_node.global_position) <= INTERACT_RANGE
 
 
 func _update_interaction_hint() -> void:
-	if _dialogue_box.is_open() or _quest_log.is_open():
+	if _dialogue_box.is_open() or _quest_log.is_open() or _team_panel.is_open() \
+		or _rogue_panel.is_open():
 		_hint_label.text = ""
 		return
 	if not _near_npc_id.is_empty():
 		_hint_label.text = tr("ui.world.talk").format({"name": _npc_name(_near_npc_id)})
+		return
+	if _near_rogue:
+		_hint_label.text = tr("ui.world.enter_rogue")
 		return
 	if _near_portal:
 		var index: int = _zone_index(_current_zone_id)
@@ -726,6 +800,7 @@ func _refresh_text() -> void:
 	_save_button.text = tr("ui.world.save")
 	_menu_button.text = tr("ui.world.menu")
 	_quest_button.text = tr("ui.world.quest_log")
+	_team_button.text = tr("ui.world.team")
 	_hint_label.text = tr("ui.world.hint")
 	_refresh_hud()
 

@@ -46,6 +46,8 @@ func _on_new_game() -> void:
 		GameState.party_add(instance_id)
 	GameState.add_talisman("talisman.bind", 5)
 	GameState.add_talisman("talisman.seal", 2)
+	# 新手契印：让队伍界面第一局就能体验装备与强化。
+	GameState.add_item("sigil.xuanyu_1", 1)
 	SaveManager.save_meta()
 	_enter_world()
 

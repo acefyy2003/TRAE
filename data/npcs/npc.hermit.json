@@ -3,13 +3,13 @@
   "name_key": "npc.hermit.name",
   "desc_key": "npc.hermit.desc",
   "role": "quest_giver",
-  "zone": "kunlun",
+  "zone": "qingqiu",
   "placements": [
     {
       "map": "map.shanhai",
       "pos": [
-        3300,
-        1300
+        500,
+        130
       ],
       "facing": "down"
     }

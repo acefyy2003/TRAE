@@ -1153,3 +1153,77 @@ ui.quest.tracker,任务：{name},Quest: {name}
 ui.dialogue.speaker,对方,Someone
 ui.dialogue.continue,按 E / 空格继续,E / Space to continue
 log.crit,{target} 被暴击，受到 {dmg} 点伤害。,{target} is critically hit for {dmg}.
+stat.hp,生命,HP
+stat.atk,攻击,ATK
+stat.def,防御,DEF
+stat.spd,速度,SPD
+stat.spirit,灵力,Spirit
+ui.rogue.title,异境 · 昆仑残塔,Otherworld · Kunlun Tower
+ui.rogue.floor,第 {n} 层,Floor {n}
+ui.rogue.status,第 {floor} 层 · 已过 {nodes} 节点 · 种子 {seed},Floor {floor} · {nodes} cleared · seed {seed}
+ui.rogue.node.battle,战斗,Battle
+ui.rogue.node.elite,精英,Elite
+ui.rogue.node.event,奇遇,Event
+ui.rogue.node.rest,休整,Rest
+ui.rogue.node.boss,首领,Boss
+ui.rogue.boss_hint,击败首领即可通关,Defeat the boss to clear the run
+ui.rogue.relics,灵签词条,Sigil boons
+ui.rogue.no_relics,暂无灵签词条,No boons yet
+ui.rogue.rewards,三选一奖励,Choose one reward
+ui.rogue.result_win,异境通关,Run cleared
+ui.rogue.result_fail,异境失败,Run failed
+ui.rogue.result_line,已过节点 {nodes} · 经验 {exp} · 灵币 {currency},{nodes} nodes · {exp} EXP · {currency} coins
+ui.rogue.ended,本局已结束,Run finished
+ui.rogue.map_missing,异境数据缺失,Rogue map missing
+ui.rogue.node_blocked,该节点尚不可前往,Node not reachable
+ui.rogue.reward_failed,奖励领取失败,Failed to take reward
+ui.world.rogue,异境入口,Otherworld gate
+ui.world.enter_rogue,按 E 进入 异境,Press E to enter the otherworld
+ui.world.team,队伍,Team
+ui.team.title,队伍与图鉴,Team & Codex
+ui.team.empty,暂无灵兽,No creatures
+ui.team.exp,经验 {exp}/{need},EXP {exp}/{need}
+ui.team.dex,图鉴：已见 {seen} / 已捕 {caught},Codex: seen {seen} / caught {caught}
+ui.team.affinity,亲密度 {n},Affinity {n}
+ui.team.affinity_up,亲密 +10,Affinity +10
+ui.team.sigil_bonus,契印加成：{text},Sigil bonus: {text}
+ui.team.train,特训（升 1 级）,Train (1 level)
+ui.team.evolve,进化,Evolve
+ui.team.not_evolvable,暂时无法进化,Cannot evolve yet
+ui.team.skills,技能,Skills
+ui.team.learn,学习,Learn
+ui.team.upgrade,升级,Upgrade
+ui.team.no_skill,暂无技能,No skills
+ui.team.sigils,契印,Sigils
+ui.team.equip,装备,Equip
+ui.team.equipped,已装备,Equipped
+ui.team.strengthen,强化,Upgrade
+ui.team.no_sigil,暂无可装备契印,No sigils
+ui.team.crafting,契印铸造,Sigil forging
+ui.team.craft,铸造,Forge
+ui.team.craft_ready,材料充足,Ready
+ui.team.craft_missing,材料不足,Missing materials
+ui.team.status_level,升到 Lv.{lv},Reached Lv.{lv}
+ui.team.status_evolved,进化为 {name},Evolved into {name}
+ui.team.status_learned,已学会 {name},Learned {name}
+ui.team.status_skill_up,{name} 升到 Lv.{lv},{name} reached Lv.{lv}
+ui.team.status_equipped,已装备 {name},Equipped {name}
+ui.team.status_strengthened,强化到 +{lv}（花费 {cost}）,Upgraded to +{lv} (cost {cost})
+ui.team.status_crafted,铸造出 {name},Forged {name}
+ui.team.reason.no_slot,契印位已满,No free sigil slot
+ui.team.reason.slot_conflict,同部位已有契印,Slot conflict
+ui.team.reason.already_equipped,已装备该契印,Already equipped
+ui.team.reason.not_enough_currency,灵币不足,Not enough coins
+ui.team.reason.max_level,已达上限,Already at max level
+ui.team.reason.not_learned,尚未学会该技能,Skill not learned
+ui.team.reason.missing_materials,材料不足,Missing materials
+ui.team.reason.failed_roll,铸造失败,Forge failed
+ui.team.reason.instance_missing,灵兽不存在,Creature missing
+ui.team.reason.sigil_missing,契印不存在,Sigil missing
+ui.team.reason.recipe_missing,配方不存在,Recipe missing
+ui.team.reason.no_upgrade,该契印无法强化,This sigil cannot be upgraded
+ui.team.reason.locked,尚未解锁,Locked
+npc.kunlun.guard.name,巡山守卫,Mountain Guard
+npc.kunlun.guard.desc,守在昆仑山道上的守卫。,A guard watching the Kunlun pass.
+dialogue.npc.guard.name,巡山守卫,Mountain Guard
+dialogue.npc.guard.n1,山道风大，过了残塔就别回头。,"Winds are strong. Past the tower, do not look back."

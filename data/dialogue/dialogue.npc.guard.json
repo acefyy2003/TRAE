@@ -1,0 +1,15 @@
+{
+  "id": "dialogue.npc.guard",
+  "name_key": "dialogue.npc.guard.name",
+  "speaker_default": "npc.kunlun.guard",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.kunlun.guard",
+      "text_key": "dialogue.npc.guard.n1",
+      "next": "",
+      "choices": []
+    }
+  ]
+}
