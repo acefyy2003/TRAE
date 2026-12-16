@@ -78,7 +78,8 @@ func play(id: String) -> bool:
 	_to_color = FX_COLORS.get(_fx_of_swap(), Color(0.86, 0.6, 0.24, 1.0))
 	_name_label.text = _from_name
 	_orb.color = Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35)
-	_sigil.setup(_from_id, _to_color)
+	# 演出没有等级上下文，按 1.12 规则取 Q 版（Boss 仍是完整形态）。
+	_sigil.setup(_from_id, _to_color, false, 0)
 	_sigil.scale = Vector2.ONE
 	_sigil.modulate.a = 1.0
 	_backdrop.set_region(_cutscene_region())
@@ -168,7 +169,7 @@ func _apply(step: Dictionary) -> void:
 		"sprite_swap":
 			_name_label.text = _to_name
 			_orb.color = Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35)
-			_sigil.setup(_to_id, _to_color)
+			_sigil.setup(_to_id, _to_color, false, 0)
 			_vfx.burst("skill", _to_color, Vector2(640.0, 300.0), _glyph())
 			var tween: Tween = create_tween()
 			tween.tween_property(_sigil, "scale", Vector2(1.18, 1.18), 0.12)

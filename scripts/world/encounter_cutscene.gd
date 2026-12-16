@@ -119,7 +119,9 @@ func _restore() -> void:
 
 
 func _build_beast(creature_id: String) -> void:
-	var frames: SpriteFrames = SpriteBank.creature_frames(creature_id)
+	# 1.12：遇敌演出与世界明雷同规则，只出 Q 版（Boss 仍是完整形态）。
+	var frames: SpriteFrames = SpriteBank.creature_frames(
+		creature_id, CreatureForms.form_for(creature_id, 0))
 	if frames == null:
 		return
 	_beast = AnimatedSprite2D.new()

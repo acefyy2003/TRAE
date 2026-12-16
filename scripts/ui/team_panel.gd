@@ -96,14 +96,19 @@ func _build_detail() -> void:
 	var species_id: String = str(instance.get("species", ""))
 	var species: Dictionary = DataRegistry.get_creature(species_id)
 	var level: int = int(instance.get("level", 1))
+	# 1.12：未满级只显示 Q 版；满级（或 Boss）才显露完整形态，未解锁时画剪影。
+	var unlocked: bool = CreatureForms.unlocked(species_id, level)
 	var portrait: CreatureIcon = CreatureIcon.new()
 	portrait.custom_minimum_size = Vector2(440.0, 184.0)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	portrait.setup(species_id)
+	portrait.setup(species_id, Color(0, 0, 0, 0), false, level)
+	portrait.silhouette = not unlocked
 	_detail.add_child(portrait)
 	_detail.add_child(_label("%s  Lv.%d" % [
 		tr(str(species.get("name_key", species_id))), level,
 	], 13))
+	if not unlocked:
+		_detail.add_child(_label(tr(CreatureForms.unlock_hint_key()), 11))
 	_detail.add_child(_label(tr("ui.team.exp").format({
 		"exp": int(instance.get("exp", 0)),
 		"need": MetaProgression.exp_required(level),

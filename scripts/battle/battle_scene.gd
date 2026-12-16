@@ -347,7 +347,8 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBo
 	var icon: CreatureIcon = CreatureIcon.new()
 	icon.custom_minimum_size = Vector2(44.0, 44.0)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.setup(str(unit.creature_id))
+	# 1.12：满级显示完整形态，未满级 Q 版，Boss 恒完整。
+	icon.setup(str(unit.creature_id), Color(0, 0, 0, 0), false, int(unit.level))
 	row.add_child(icon)
 
 	# 1.4.1：名字与状态占上一行，血条独占下一行，状态再长也压不到血条。

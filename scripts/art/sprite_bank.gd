@@ -138,13 +138,19 @@ static func creature_frames(species_id: String, form: String = "full") -> Sprite
 	if _creature_frames.has(key):
 		return _creature_frames[key]
 	var table: Dictionary = manifest()
-	var files: Array = table.get("creature_q" if form == "q" else "creature", {}) \
+	var entry: Variant = table.get("creature_q" if form == "q" else "creature", {}) \
 		.get(species_id, [])
-	if files.is_empty() and form == "q":
-		files = table.get("creature", {}).get(species_id, [])
 	var data: Dictionary = {}
-	if not files.is_empty():
-		data = {"idle": files}
+	# 完整形态是「2 帧待机数组」；Q 版是「idle + 四向行走」字典（1.12）。
+	if typeof(entry) == TYPE_DICTIONARY:
+		data = entry
+	elif typeof(entry) == TYPE_ARRAY and not (entry as Array).is_empty():
+		data = {"idle": entry}
+	if data.is_empty() and form == "q":
+		# 老资源没有 Q 版时退回完整形态，绝不白屏。
+		var fallback: Variant = table.get("creature", {}).get(species_id, [])
+		if typeof(fallback) == TYPE_ARRAY and not (fallback as Array).is_empty():
+			data = {"idle": fallback}
 	var frames: SpriteFrames = _build_frames(data) if not data.is_empty() else null
 	_creature_frames[key] = frames
 	return frames

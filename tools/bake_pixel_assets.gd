@@ -51,16 +51,19 @@ func _ready() -> void:
 	var npc_manifest: Dictionary = _save_npcs(npcs)
 	var prop_manifest: Dictionary = _save_props()
 	var creature_manifest: Dictionary = _save_creatures(creatures)
+	var creature_q_manifest: Dictionary = _save_creatures_q(creatures)
 	var tile_manifest: Dictionary = _save_tiles()
-	_write_manifest(npc_manifest, prop_manifest, creature_manifest, tile_manifest)
+	_write_manifest(npc_manifest, prop_manifest, creature_manifest, creature_q_manifest,
+		tile_manifest)
 	_save_previews()
 	var player_h: int = _bbox_height(_frames["down"]["idle"][0])
 	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.11 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
+	print("1.12 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区 / Q 版 %d 只"
 		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
-			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
+			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size(),
+			creature_q_manifest.size()])
 	get_tree().quit()
 
 
@@ -402,6 +405,38 @@ func _creature_image(data: Dictionary, frame: int) -> Image:
 	return img
 
 
+## 1.12：Q 版幼体。每只 2 帧待机 + 四向各 2 帧行走（左向由右向镜像），
+## 画布与档位跟完整形态一致，脚底贴底、水平居中，描边同样在这里统一加。
+func _save_creatures_q(creatures: Dictionary) -> Dictionary:
+	var manifest: Dictionary = {}
+	for species_id: String in creatures:
+		var data: Dictionary = creatures[species_id]
+		var slug: String = species_id.trim_prefix("creature.")
+		var entry: Dictionary = {}
+		var idle: Array = []
+		for frame: int in 2:
+			var rel: String = "creature/q_%s_idle_%d.png" % [slug, frame]
+			_save(_q_creature_image(data, "down", frame, false), rel)
+			idle.append("pixel/" + rel)
+		entry["idle"] = idle
+		for dir: String in _creatures.Q_VIEWS:
+			var walk: Array = []
+			for frame: int in _creatures.Q_WALK_FRAMES:
+				var rel: String = "creature/q_%s_walk_%s_%d.png" % [slug, dir, frame]
+				_save(_q_creature_image(data, dir, frame, true), rel)
+				walk.append("pixel/" + rel)
+			entry["walk_" + dir] = walk
+		manifest[species_id] = entry
+	return manifest
+
+
+func _q_creature_image(data: Dictionary, view: String, frame: int,
+		walking: bool) -> Image:
+	var img: Image = _creatures.q_image(data, view, frame, walking)
+	_outline(img, INK)
+	return img
+
+
 func _save_previews() -> void:
 	var player_files: Array = []
 	for dir: String in ["down", "up", "left", "right"]:
@@ -419,7 +454,8 @@ func _save_previews() -> void:
 	var creature_dir: DirAccess = DirAccess.open(PIXEL_OUT + "/creature")
 	if creature_dir != null:
 		for file_name: String in creature_dir.get_files():
-			if file_name.ends_with("_idle_0.png"):
+			# Q 版另出 `q_*` 文件，不混进完整形态的预览拼图。
+			if file_name.ends_with("_idle_0.png") and not file_name.begins_with("q_"):
 				beast_files.append("creature/" + file_name)
 	beast_files.sort()
 	_grid_sheet(beast_files, 6, 2, CREATURE_CANVAS, "preview/creatures_forms_x2.png")
@@ -457,7 +493,8 @@ func _grid_sheet(files: Array, cols: int, factor: int, cell: Vector2i, rel: Stri
 # ================================================================ 清单
 
 func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
-		creature_table: Dictionary, tile_table: Dictionary) -> void:
+		creature_table: Dictionary, creature_q_table: Dictionary,
+		tile_table: Dictionary) -> void:
 	var player: Dictionary = {}
 	for dir: String in ["down", "up", "left", "right"]:
 		player["walk_" + dir] = _file_list("player/walk_%s_%%d.png" % dir,
@@ -471,6 +508,7 @@ func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
 		"npc": npc_table,
 		"prop": prop_table,
 		"creature": creature_table,
+		"creature_q": creature_q_table,
 		"tile": tile_table,
 	}
 	var file: FileAccess = FileAccess.open(ProjectSettings.globalize_path(MANIFEST_PATH),

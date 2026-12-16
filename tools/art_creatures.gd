@@ -683,6 +683,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "none"}, "prop": "",
 		"face": {"brow": "thin", "eye0": "open", "eye1": "smile",
 			"mouth0": "flat", "mouth1": "smile", "mask": "fox"},
+		"q": {"heads": 2.9},  # 高个狐面：Q 版也要看得出腿长。
 	},
 	"creature.chiru": { # 人面鱼灵：腮鳍作耳、丹红鳞甲、脚踝鱼尾飘带。
 		"h": 76.0, "heads": 5.0, "build": 0.98, "style": "armor", "sleeve": "cuff",
@@ -705,6 +706,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "none"}, "prop": "",
 		"face": {"brow": "thin", "eye0": "open", "eye1": "smile",
 			"mouth0": "flat", "mouth1": "smile"},
+		"q": {"heads": 2.9},  # Q 版仍是最细长的一只。
 	},
 	"creature.guanguan": { # 娇小青羽少年：鸟冠头巾、腰间挂铃、短披风。
 		"h": 68.0, "heads": 5.0, "build": 0.9, "style": "tunic", "sleeve": "cuff",
@@ -727,6 +729,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "water", "tone": Color("b9c8c5")}, "prop": "",
 		"face": {"brow": "thin", "eye0": "open", "eye1": "blink",
 			"mouth0": "flat", "mouth1": "open"},
+		"q": {"hem": 13.0},  # Q 版下摆要铺得开，十条鱼形布片才数得清。
 	},
 	"creature.jiao": { # 龙角少年：龙角、青鳞肩甲、犬齿、斑点围巾、赤足。
 		"h": 80.0, "heads": 5.0, "build": 1.05, "style": "armor", "sleeve": "armor",
@@ -771,6 +774,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "scales", "tone": Color("5f7f88")}, "prop": "",
 		"face": {"brow": "thick", "eye0": "open", "eye1": "half",
 			"mouth0": "flat", "mouth1": "smile"},
+		"q": {"heads": 2.8, "build": 1.1},  # 巨躯：Q 版仍是最壮的一只。
 	},
 	"creature.lingyu": { # 少年鱼灵：鳍耳、背鳍短披风。
 		"h": 72.0, "heads": 5.0, "build": 0.95, "style": "tunic", "sleeve": "tight",
@@ -816,6 +820,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "none"}, "prop": "",
 		"face": {"brow": "thin", "eye0": "open", "eye1": "smile",
 			"mouth0": "flat", "mouth1": "smile"},
+		"q": {"heads": 2.9},
 	},
 	"creature.qinyuan": { # 蜂装矮个：黄黑条纹衣、尾后蜂针、薄翼披风。
 		"h": 64.0, "heads": 4.8, "build": 1.35, "style": "suit", "sleeve": "tight",
@@ -872,6 +877,7 @@ const HUMAN_SPECS := {
 		"pat": {"kind": "water", "tone": Color("9a7b45")}, "prop": "",
 		"face": {"brow": "thick", "eye0": "wide", "eye1": "wide",
 			"mouth0": "flat", "mouth1": "open", "mask": "taotie"},
+		"q": {"heads": 2.5, "build": 1.1},  # 巨口面甲几乎无颈：头再大一号。
 	},
 	"creature.tiangou": { # 白首犬耳夜行装：白首、犬耳、獠牙、腰间符袋。
 		"h": 78.0, "heads": 5.0, "build": 1.05, "style": "tunic", "sleeve": "cuff",
@@ -2414,3 +2420,641 @@ func _fallback_spec(data: Dictionary) -> Dictionary:
 ## 通用兜底：数据里没有的物种也按人形精灵画，保证接口不崩。
 func _generic_beast(img: Image, ctx: Dictionary, data: Dictionary) -> void:
 	_humanoid(img, ctx, _fallback_spec(data))
+
+
+# ================================================================ 1.12 Q 版幼体
+## Q 版：2.5~3 头身、大头大眼、服饰简化，原典特征（毕方单足、白泽四目、九尾、何罗十身、
+## 饕餮巨口、穷奇翼虎…）全部保留并相对放大。仍然只从 HUMAN_SPECS 一张表推导，
+## 个别只在 spec 上加可缺省的 "q" 覆盖字段：
+##   q.heads  头身比（缺省 2.7，夹在 2.5~3.0）
+##   q.build  体宽额外系数（与 spec.build 相乘后再夹 0.85~1.25）
+##   q.hem    下摆半宽（何罗鱼十条鱼片要铺得开）
+##   q.gear   冠角额外高度系数
+## 每只 2 帧待机 + 四向行走各 2 帧：左向由右向水平镜像；up 是背面（不画脸），
+## down 是带脸的正面，left/right 是侧脸。脚底一律走 _Yf，起伏只作用在躯干以上。
+const Q_VIEWS: Array = ["down", "up", "left", "right"]
+const Q_WALK_FRAMES := 2
+## 出图落地高度（像素，含头冠/角）：三档画布与首领各一档，落在 28~36px。
+const Q_BODY_SMALL := 30.0
+const Q_BODY_MID := 32.0
+const Q_BODY_LARGE := 34.0
+const Q_BODY_BOSS := 36.0
+## 头顶以上会顶出身高的冠角：这些标签按 gear_room 全额计入“额外高度”，
+## 耳/鳍/巾这类矮饰只算一点点，好让 30 只的总高都收在 28~36px。
+const Q_TALL_GEARS := ["antler_deer", "dragon_horn", "horn_single", "horn_ox",
+	"crest_flame", "crest_bird", "phoenix_crown", "crown_flame", "bug_horn",
+	"bee_antennae"]
+
+
+## Q 版单帧：view ∈ down/up/left/right；walking=false 是待机（两帧只改眉眼与口型）。
+## 画布与档位跟完整形态完全一致（96×96 / 128×112 / 160×144），脚底贴底、水平居中。
+func q_image(data: Dictionary, view: String, frame: int, walking: bool) -> Image:
+	var size: Vector2i = canvas_for(data)
+	var img: Image = _new_image(size.x, size.y)
+	var id: String = str(data.get("id", ""))
+	var spec: Dictionary = HUMAN_SPECS.get(id, {})
+	if spec.is_empty():
+		spec = _fallback_spec(data)
+	if not _q_units_cache.has(id):
+		_q_units_cache[id] = _q_measure_units(data, size, spec, _q_geom(spec))
+	var ctx: Dictionary = _q_set_units(
+		_q_context(data, size, view, frame, walking), int(_q_units_cache[id]))
+	_q_paint(img, ctx, spec, view)
+	# 左向 = 右向镜像，保证左右两侧轮廓完全对称。
+	if view == "left":
+		img.flip_x()
+	return img
+
+
+## 每只的缩放系数只算一次：先按骨架估算，再用实测总高（含 1px 描边）反过来校正，
+## 保证 30 只的落地高度都收在 28~36px，而不是被鹿角/焰冠顶出去。
+## 结果按 id 缓存，同一只的 10 帧共用一套比例，身形不会忽大忽小。
+var _q_units_cache: Dictionary = {}
+
+
+func _q_measure_units(data: Dictionary, size: Vector2i, spec: Dictionary,
+		g: Dictionary) -> int:
+	var probe: Dictionary = _q_context(data, size, "down", 0, false)
+	var target: float = _q_target(probe)
+	var units: int = _q_fit_units(probe, g)
+	var best_units: int = units
+	var best_total: int = -1
+	for attempt: int in 3:
+		var img: Image = _new_image(size.x, size.y)
+		_q_paint(img, _q_set_units(probe, units), spec, "down")
+		# 落地总高：脚底占 ground 行，描边再补一行到画布最下沿；头顶同理各留 1px。
+		var total: int = int(probe["ground"]) - _q_top_row(img) + 3
+		# 取“不超过目标”的最大一档：宁矮 1px，也不许把身高顶出 36px。
+		if total <= int(target) and total > best_total:
+			best_total = total
+			best_units = units
+		if total == int(target):
+			break
+		units = clampi(int(round(float(units) * target / float(maxi(1, total)))), 20, 96)
+	return best_units
+
+
+## 一帧里最上面一行不透明像素；空图返回 ground。
+func _q_top_row(img: Image) -> int:
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			if img.get_pixel(x, y).a > 0.01:
+				return y
+	return img.get_height() - 2
+
+
+## 每帧位移：待机零位移（两帧轮廓完全一致），行走靠 1px 起伏 + 四肢前后错开。
+func _q_context(data: Dictionary, size: Vector2i, view: String, frame: int,
+		walking: bool) -> Dictionary:
+	var bob: float = 0.0
+	var step: int = 0
+	if walking:
+		# 1.5 设计单位 ≈ 1px：躯干与头随节奏起伏，脚走 _Yf 所以永远贴地。
+		bob = 0.0 if frame == 0 else 1.5
+		step = -1 if frame == 0 else 1
+	return {
+		"data": data, "w": size.x, "h": size.y, "cx": size.x / 2,
+		"ground": size.y - 2, "frame": frame, "walk": walking, "view": view,
+		"bob": bob, "sway": 0, "step": step,
+		"seed": _seed_of(str(data.get("id", ""))),
+	}
+
+
+## Q 版骨架：头占 1/2.5~1/3，肩线压在颌下（几乎无颈），腿短而直，体宽略窄于头。
+func _q_geom(spec: Dictionary) -> Dictionary:
+	var q: Dictionary = spec.get("q", {})
+	var heads: float = clampf(float(q.get("heads", 2.7)), 2.5, 3.0)
+	var build: float = clampf(float(spec.get("build", 1.0)) * float(q.get("build", 1.0)),
+		0.85, 1.25)
+	# 设计高度固定 40 单位，出图时由 _q_fit 压到 28~36px。
+	var h: float = 40.0
+	var head_h: float = h / heads
+	var head_r: float = head_h * 0.5
+	var head_w: float = head_r * 1.06
+	var shoulder_up: float = h - head_h * 1.02
+	var hip_up: float = shoulder_up - head_h * 0.62
+	var sh: float = head_w * 0.92 * build
+	var hem: float = float(q.get("hem", 0.0))
+	var gear_room: float = head_h * 0.50 * float(q.get("gear", 1.0))
+	# 头顶以上的额外高度（设计单位）：头发尖 + 冠角；出图时连同身高一起归一，
+	# 这样“总高”才落在 28~36px，而不是被鹿角/焰冠顶出去。
+	var over: float = 2.0
+	for tag: String in spec.get("gears", []):
+		if Q_TALL_GEARS.has(tag):
+			over += gear_room + 1.5
+			break
+	if over <= 2.0 and not (spec.get("gears", []) as Array).is_empty():
+		over += 2.5
+	return {
+		"h": h, "heads": heads, "build": build,
+		"head_h": head_h, "head_r": head_r, "head_w": head_w,
+		"head_cy": h - head_r, "head_top": h, "neck_up": h - head_h,
+		"shoulder_up": shoulder_up, "hip_up": hip_up,
+		"knee_up": maxf(hip_up * 0.46, 2.0),
+		"sh": sh, "waist": sh * 0.86, "hipw": sh * 0.98,
+		"hem": hem if hem > 0.0 else sh * 1.08,
+		"leg_dx": sh * 0.36, "leg_w": head_w * 0.34 * build,
+		"arm_w": head_w * 0.26, "hand_x": sh * 1.04, "hand_up": hip_up - head_h * 0.04,
+		# 冠角只给一点点余量：Q 版的角/羽要短而粗，不能把身高顶出去。
+		"gear_room": gear_room, "over": over,
+	}
+
+
+## 背后一层（九尾/翼/披风）单独用一副小一号的头部尺寸，免得九尾扇子把身高顶高。
+func _q_back_geom(g: Dictionary) -> Dictionary:
+	var gb: Dictionary = g.duplicate()
+	gb["head_h"] = float(g["head_h"]) * 0.62
+	gb["head_w"] = float(g["head_w"]) * 0.62
+	return gb
+
+
+## 目标落地高度：三档画布 + 首领各一档。
+func _q_target(ctx: Dictionary) -> float:
+	var canvas_h: int = int(ctx["h"])
+	var target: float = Q_BODY_SMALL
+	if canvas_h >= 140:
+		target = Q_BODY_LARGE
+	elif canvas_h >= 100:
+		target = Q_BODY_MID
+	if str(ctx["data"].get("id", "")) == "creature.qiongqi_king":
+		target = Q_BODY_BOSS
+	return target
+
+
+## 骨架的初始缩放：身高 + 头顶以上的冠角一起归一（实测会在 _q_measure_units 里再校一次）。
+func _q_fit_units(ctx: Dictionary, geom: Dictionary) -> int:
+	var target: float = _q_target(ctx)
+	var units: float = float(geom["h"]) + float(geom.get("over", 2.0))
+	var sy_target: float = clampf(target / maxf(1.0, units), 0.12, 1.0)
+	return clampi(int(round(sy_target * 96.0)), 20, 96)
+
+
+## 把缩放系数写回 ctx：只改 w/h（等比），脚底与水平中心仍用原画布的值，
+## 这样小人还是贴在画布底部，不会被缩到画布上方。
+func _q_set_units(ctx: Dictionary, units: int) -> Dictionary:
+	var fitted: Dictionary = ctx.duplicate()
+	fitted["h"] = units
+	fitted["w"] = units
+	return fitted
+
+
+func _q_paint(img: Image, ctx: Dictionary, spec: Dictionary, view: String) -> void:
+	var g: Dictionary = _q_geom(spec)
+	var pal: Dictionary = _human_pal(spec)
+	var side: bool = view == "left" or view == "right"
+	# 顺序：背后尾翼 → 腿 → 衣甲 → 脚 → 臂 → 头 → 冠耳 → 身前挂件。
+	_human_back(img, ctx, spec, _q_back_geom(g), pal)
+	_q_legs(img, ctx, spec, g, pal, side)
+	_q_cloth(img, ctx, spec, g, pal, view, side)
+	_q_feet(img, ctx, spec, g, pal, side)
+	_q_arms(img, ctx, spec, g, pal, side)
+	_q_head(img, ctx, spec, g, pal, view)
+	_human_gears(img, ctx, spec, g, pal)
+	_human_front(img, ctx, spec, g, pal)
+
+
+# ---------------------------------------------------------------- Q 版：腿脚
+
+## 两条腿的落点：[x 设计坐标, 是否后侧腿]。行走帧前后错 1.6 单位，待机原地站定。
+func _q_leg_poses(ctx: Dictionary, g: Dictionary, side: bool) -> Array:
+	var sw: float = float(ctx["step"]) * 1.6
+	var dx: float = float(g["leg_dx"])
+	if side:
+		# 侧身：两腿叠在中轴，只靠前后错位读出行走。
+		return [[-dx * 0.55 - sw, true], [dx * 0.55 + sw * 0.9, false]]
+	return [[-dx - sw, true], [dx + sw, false]]
+
+
+func _q_legs(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, side: bool) -> void:
+	var mode: String = str(spec.get("legs", "boots"))
+	# 毕方单足：一条赤红鹤足从胯直接落地，四向都不长第二条腿。
+	if mode == "bird":
+		_human_bird_leg(img, ctx, g)
+		return
+	var hip: float = float(g["hip_up"])
+	var knee: float = float(g["knee_up"])
+	var lw: float = float(g["leg_w"])
+	var bare: bool = mode == "bare" or mode == "human_feet"
+	var front: Color = pal["skin"] if bare else pal["cloth2_sh"]
+	var front_sh: Color = pal["skin_sh"] if bare else pal["cloth2_dp"]
+	var poses: Array = _q_leg_poses(ctx, g, side)
+	for i: int in 2:
+		var x: float = float(poses[i][0])
+		var back: bool = bool(poses[i][1])
+		var tone: Color = front.lerp(INK, 0.18) if back else front
+		var tone_sh: Color = front_sh.lerp(INK, 0.12) if back else front_sh
+		_human_leg(img, ctx, x, hip, knee, lw, tone, tone_sh)
+
+
+func _q_feet(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, side: bool) -> void:
+	var mode: String = str(spec.get("legs", "boots"))
+	if mode == "bird":
+		return
+	var lw: float = float(g["leg_w"])
+	var boot: Color = spec.get("boot", pal["cloth_dp"])
+	var poses: Array = _q_leg_poses(ctx, g, side)
+	for i: int in 2:
+		var x: float = float(poses[i][0])
+		var back: bool = bool(poses[i][1])
+		var tone: Color = boot.lerp(INK, 0.14) if back else boot
+		if mode == "bare" or mode == "human_feet":
+			_human_bare_foot(img, ctx, x, lw, pal["skin"] if not back else pal["skin_sh"],
+				mode == "human_feet")
+		elif side:
+			_q_shoe_side(img, ctx, x, lw, tone, pal)
+		else:
+			_human_shoe(img, ctx, x, lw * (1.35 if mode == "skirt" else 1.6), tone, pal)
+
+
+## 侧身鞋：鞋尖一律朝前（+x），跟右向的侧脸同向。
+func _q_shoe_side(img: Image, ctx: Dictionary, dx: float, width: float, color: Color,
+		pal: Dictionary) -> void:
+	var w: int = maxi(3, _u(ctx, width * 1.9))
+	var x0: int = _X(ctx, dx) - w / 2
+	var top: int = _Yb(ctx, 2.6)
+	var bottom: int = _Yf(ctx, 0)
+	_rect(img, x0, top, w, bottom - top + 1, color)
+	_hline(img, x0, x0 + w - 1, top, pal["trim"])
+	_px(img, x0 + w, bottom - 1, color)
+	_hline(img, x0, x0 + w, bottom, pal["cloth_dp"])
+
+
+# ---------------------------------------------------------------- Q 版：衣甲
+
+## Q 版服饰：下摆收到膝上、袖子简化成短袖、只有一道领缘与一条腰带；
+## 衣型仍按 spec.style 收放，纹样沿用 _human_pattern（自动裁在衣料内）。
+func _q_cloth(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, view: String, side: bool) -> void:
+	var style: String = str(spec.get("style", "gown"))
+	var sh: float = float(g["sh"])
+	var waist: float = float(g["waist"])
+	var hipw: float = float(g["hipw"])
+	var hem: float = float(g["hem"])
+	var shoulder: float = float(g["shoulder_up"])
+	var hip: float = float(g["hip_up"])
+	var hh: float = float(g["head_h"])
+	var hem_up: float = 1.6
+	var hem_half: float = hem
+	match style:
+		"robe":
+			hem_up = maxf(2.0, float(g["knee_up"]) * 0.60)
+			hem_half = hem * 0.98
+		"tunic":
+			hem_up = maxf(2.4, hip - hh * 0.28)
+			hem_half = hipw * 1.10
+		"suit":
+			hem_up = maxf(2.2, hip - hh * 0.10)
+			hem_half = hipw * 1.00
+		"armor":
+			hem_up = maxf(2.4, hip + hh * 0.04)
+			hem_half = hipw * 1.04
+		_:
+			pass
+	var keys: Array = [[shoulder + hh * 0.10, sh * 0.56], [shoulder - hh * 0.06, sh],
+		[waist, waist], [hip, hipw], [hem_up, hem_half]]
+	if side:
+		# 侧身：整个人薄一档，胸腹略向前凸。
+		keys = _q_squash(keys, 0.78)
+	_band(img, ctx, keys, pal["cloth"], pal["cloth_sh"], pal["cloth_lt"])
+	_human_pattern(img, ctx, spec, g, pal, keys, shoulder, hem_up)
+	# 甲：胸前一横箍 + 中缝，甲片细节在 Q 版里省掉。
+	if style == "armor":
+		var plate: float = waist + hh * 0.22
+		_hline(img, _X(ctx, -_half_at(keys, plate)), _X(ctx, _half_at(keys, plate)),
+			_Yb(ctx, plate), pal["trim_sh"])
+		_vline(img, _X(ctx, 0.0), _Yb(ctx, shoulder - hh * 0.10), _Yb(ctx, plate),
+			pal["trim_sh"])
+	# 腰带 + 带扣：唯一保留的一条横饰。
+	var belt_up: float = waist + hh * 0.12
+	var belt_dn: float = belt_up - maxf(1.5, hh * 0.15)
+	var belt_half: float = _half_at(keys, (belt_up + belt_dn) * 0.5) + 0.4
+	_band(img, ctx, [[belt_up, belt_half], [belt_dn, belt_half]],
+		pal["trim"], pal["trim_sh"], Color(0, 0, 0, 0))
+	_px(img, _X(ctx, 0.0), _Yb(ctx, belt_up - 0.3), pal["accent"])
+	# 领缘：正面交领 V、背面一道后领 + 中缝、侧身一道斜襟。
+	var collar_top: float = shoulder + hh * 0.06
+	var collar_bot: float = shoulder - hh * 0.40
+	if view == "up":
+		_hline(img, _X(ctx, -sh * 0.52), _X(ctx, sh * 0.52), _Yb(ctx, collar_top),
+			pal["trim"])
+		_vline(img, _X(ctx, 0.0), _Yb(ctx, collar_top), _Yb(ctx, hem_up + 1.4),
+			pal["cloth_sh"])
+	elif side:
+		_line(img, _X(ctx, -sh * 0.40), _Yb(ctx, collar_top), _X(ctx, sh * 0.28),
+			_Yb(ctx, collar_bot), pal["trim"])
+		_hline(img, _X(ctx, -hem_half * 0.96), _X(ctx, hem_half * 0.96),
+			_Yb(ctx, hem_up + 1.4), pal["cloth_dp"])
+	else:
+		for s: int in [-1, 1]:
+			_line(img, _X(ctx, float(s) * sh * 0.48), _Yb(ctx, collar_top),
+				_X(ctx, 0.0), _Yb(ctx, collar_bot), pal["trim"])
+		_hline(img, _X(ctx, -hem_half), _X(ctx, hem_half), _Yb(ctx, hem_up + 0.8),
+			pal["cloth_dp"])
+
+
+## 把一条 [up, half] 折线的半宽整体压窄（侧身用）。
+func _q_squash(keys: Array, factor: float) -> Array:
+	var out: Array = []
+	for key: Array in keys:
+		out.append([float(key[0]), float(key[1]) * factor])
+	return out
+
+
+# ---------------------------------------------------------------- Q 版：手臂
+
+## Q 版短臂：一段袖子 + 一枚短袖口 + 2px 小手；行走时两手前后错开 1px。
+func _q_arms(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, side: bool) -> void:
+	var sh: float = float(g["sh"])
+	var hh: float = float(g["head_h"])
+	var top: float = float(g["shoulder_up"]) - 0.4
+	var wy: float = float(g["hand_up"])
+	var wx: float = float(g["hand_x"])
+	var aw: float = float(g["arm_w"])
+	var sw: float = float(ctx["step"])
+	for i: int in 2:
+		if side and i == 0:
+			continue
+		var sgn: float = -1.0 if i == 0 else 1.0
+		var ex: float = sgn * wx
+		var ey: float = wy
+		if bool(ctx["walk"]):
+			# 与腿反相：一臂前摆一臂后摆。
+			ey = wy - sw * sgn * 1.4
+			if side:
+				ex = -sw * 2.2
+		_limb(img, ctx, sgn * sh * 0.90, top, ex, ey, aw * 1.5, pal["cloth"])
+		# 袖口
+		var cw: int = maxi(2, _u(ctx, aw * 2.4))
+		var ch: int = maxi(2, _EH(ctx, hh * 0.16))
+		_rect(img, _X(ctx, ex) - cw / 2, _Yb(ctx, ey + hh * 0.04), cw, ch, pal["cloth_sh"])
+		_hline(img, _X(ctx, ex) - cw / 2, _X(ctx, ex) + cw / 2, _Yb(ctx, ey + hh * 0.04),
+			pal["trim"])
+		# 手：一刀切的肤色小块，压住袖口。
+		var hw_px: int = maxi(2, _u(ctx, 1.6))
+		_rect(img, _X(ctx, ex) - hw_px / 2, _Yb(ctx, ey - hh * 0.10) - 1, hw_px, hw_px,
+			pal["skin"])
+
+
+# ---------------------------------------------------------------- Q 版：头与脸
+
+func _q_head(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, view: String) -> void:
+	var side: bool = view == "left" or view == "right"
+	var hx: int = _X(ctx, 0.0)
+	var hy: int = _Yb(ctx, float(g["head_cy"]))
+	var hw: int = maxi(4, _EW(ctx, float(g["head_w"])))
+	var hh: int = maxi(4, _EH(ctx, float(g["head_r"])))
+	if side:
+		hx = _X(ctx, float(g["head_w"]) * 0.10)
+		hw = maxi(4, int(round(float(hw) * 0.88)))
+	# 颈：几乎不露，只一小段压暗的肤色，头才不是浮在衣服上。
+	var nw: int = maxi(2, _u(ctx, float(g["head_w"]) * 0.42))
+	var n_top: int = _Yb(ctx, float(g["neck_up"]) + 0.6)
+	var n_bot: int = _Yb(ctx, float(g["shoulder_up"]))
+	_rect(img, hx - nw / 2, mini(n_top, n_bot), nw, absi(n_bot - n_top) + 1, pal["skin_sh"])
+	# 长发 / 鬃发：先铺在脑后，落到肩下。
+	var style: String = str(spec.get("hair_style", "short"))
+	if style in ["long", "mane"]:
+		var fall: float = float(g["hip_up"]) + float(g["head_h"]) * 0.30
+		if style == "mane":
+			fall = float(g["shoulder_up"]) - float(g["head_h"]) * 0.10
+		var bw: float = float(g["head_w"]) * 1.06
+		_band(img, ctx, [[float(g["head_top"]) - 0.5, bw * 0.92],
+			[float(g["head_cy"]), bw], [float(g["neck_up"]) - 0.4, bw * 0.94],
+			[fall, bw * 0.74]], pal["hair"], pal["hair_sh"], pal["hair_lt"])
+	_q_skull(img, ctx, hx, hy, hw, hh, pal)
+	_q_hair_cap(img, ctx, spec, g, pal, hx, hy, hw, hh, view)
+	if view == "up":
+		# 背面：不画脸，补一枚发旋与后领的墨线，免得后脑是一块平色。
+		_px(img, hx, hy - hh / 3, pal["hair_sh"])
+		_px(img, hx + 1, hy - hh / 3, pal["hair_sh"])
+		_hline(img, hx - hw / 2, hx + hw / 2, hy + hh - 1, pal["skin_sh"])
+		return
+	_q_face(img, ctx, spec, g, pal, hx, hy, hw, hh, side)
+
+
+## Q 版颅骨：上圆下圆的娃娃脸，右侧压一档暗，下巴一行压深。
+func _q_skull(img: Image, ctx: Dictionary, hx: int, hy: int, hw: int, hh: int,
+		pal: Dictionary) -> void:
+	for y: int in range(hy - hh, hy + hh + 1):
+		var ny: float = float(y - hy) / float(maxi(1, hh))
+		var k: float = sqrt(maxf(0.12, 1.0 - 0.42 * ny * ny)) if ny < 0.0 \
+			else 1.0 - 0.28 * pow(ny, 2.4)
+		var half: int = maxi(1, int(round(float(hw) * k)))
+		_rect(img, hx - half, y, half * 2 + 1, 1, pal["skin"])
+		if half * 2 + 1 >= 5:
+			_px(img, hx + half, y, pal["skin_sh"])
+		# 腮：下颌两侧各收一档，脸才圆润而不是方块。
+		if ny > 0.42 and half >= 3:
+			_px(img, hx - half + 1, y, pal["skin_sh"])
+	_hline(img, hx - hw / 2, hx + hw / 2, hy + hh, pal["skin_sh"])
+
+
+## Q 版发盖：头顶一大片实发 + 三缕锯齿刘海；长发落到肩、狂发带两撮竖发、
+## 学者发髻、鬃发外撇。背面（up）整颗头都是发，不露额。
+func _q_hair_cap(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, hx: int, hy: int, hw: int, hh: int, view: String) -> void:
+	var style: String = str(spec.get("hair_style", "short"))
+	var top: int = hy - hh
+	if style == "bald":
+		_hline(img, hx - hw / 2, hx + hw / 2, top + 1, pal["skin_sh"])
+		return
+	var covered: float = 0.86 if view == "up" else 0.34
+	# 正面只压到眉上一行；背面整颗头都是发，一直盖到颌线。
+	var cut: int = hy + int(round(float(hh) * covered)) if view == "up" \
+		else hy - int(round(float(hh) * covered))
+	for y: int in range(top, cut + 1):
+		var ny: float = float(y - hy) / float(maxi(1, hh))
+		var k: float = sqrt(maxf(0.12, 1.0 - 0.50 * ny * ny))
+		var half: int = maxi(1, int(round(float(hw) * k)))
+		_rect(img, hx - half, y, half * 2 + 1, 1, pal["hair"])
+		if half * 2 + 1 >= 5:
+			_px(img, hx + half, y, pal["hair_sh"])
+	if view != "up":
+		# 刘海：三块锯齿，露出一行眉心。
+		for i: int in 3:
+			var fx: int = hx - hw + 1 + i * maxi(2, hw * 2 / 3)
+			_rect(img, fx, cut + 1, maxi(1, hw / 2), 1, pal["hair"])
+		_hline(img, hx - hw + 1, hx + hw - 1, cut + 2, pal["hair_sh"])
+	# 鬓角：短发到耳下，背面的头发盖到颌线。
+	var low: int = hy + hh - 1 if view == "up" else hy + hh / 4
+	_vline(img, hx - hw, hy - hh / 2, low, pal["hair"])
+	_vline(img, hx + hw, hy - hh / 2, low, pal["hair_sh"])
+	match style:
+		"wild":
+			for s: int in [-1, 1]:
+				_plume(img, ctx, float(s) * float(hw) * 0.52, float(g["head_top"]) - 1.4,
+					float(s) * float(hw) * 0.96, float(g["head_top"]) + 1.8,
+					float(hw) * 0.42, pal["hair"], pal["hair_lt"])
+		"topknot":
+			_ellipse(img, hx, top - maxi(1, _EH(ctx, 1.4)), maxi(2, hw / 2),
+				maxi(1, _EH(ctx, 1.1)), pal["hair"])
+			_hline(img, hx - hw / 2, hx + hw / 2, top + 1, pal["hair_lt"])
+		"mane":
+			for s: int in [-1, 1]:
+				for i: int in 2:
+					_plume(img, ctx, float(s) * float(hw) * 0.94,
+						float(g["head_cy"]) - 0.6 + float(i) * 1.2,
+						float(s) * (float(hw) * 1.62 + float(i) * 0.6),
+						float(g["head_cy"]) - 2.0 - float(i) * 1.6,
+						float(hw) * 0.50, pal["hair"] if i == 0 else pal["hair_sh"],
+						pal["hair_lt"])
+
+
+## Q 版脸：3px 大眼 + 粗眉 + 小嘴；两帧只换眼型与口型。
+## 侧脸只露一只眼，鼻尖与短口挪到脸的前缘；兽面（鸟喙/饕餮巨口/猪鼻/鸮面）照旧复用面具函数。
+func _q_face(img: Image, ctx: Dictionary, spec: Dictionary, g: Dictionary,
+		pal: Dictionary, hx: int, hy: int, hw: int, hh: int, side: bool) -> void:
+	var face: Dictionary = spec.get("face", {})
+	var second: bool = int(ctx["frame"]) % 2 == 1
+	var eye_style: String = str(face.get("eye1" if second else "eye0", "open"))
+	# 表里两帧眼型写成一模一样的（饕餮），第二帧改眨眼：Q 版也该有呼吸感。
+	if second and eye_style == str(face.get("eye0", "open")):
+		eye_style = "blink"
+	var mouth_style: String = str(face.get("mouth1" if second else "mouth0", "flat"))
+	var extra: String = str(face.get("extra", ""))
+	var mask: String = str(face.get("mask", ""))
+	var eye_w: int = maxi(3, int(round(float(hw) * 0.50)))
+	var eye_h: int = maxi(3, int(round(float(hh) * 0.50)))
+	var eye_dx: int = maxi(3, int(round(float(hw) * 0.60)))
+	var eye_y: int = hy
+	# 兽面（饕餮巨口）会把下半脸整片盖住，眼要整体上移到额下缘。
+	if mask == "taotie":
+		eye_y = hy - int(round(float(hh) * 0.62))
+	var mouth_y: int = hy + int(round(float(hh) * 0.50))
+	var mouth_w: int = maxi(3, int(round(float(hw) * 0.60)))
+	if side:
+		var fx: int = hx + 1
+		_mask_base(img, ctx, spec, pal, fx, hy, hw, hh, eye_y, eye_dx, eye_w, eye_h, mask)
+		_q_eye(img, fx + int(round(float(hw) * 0.34)) - eye_w / 2, eye_y, eye_w,
+			eye_h, eye_style, pal)
+		if mask != "taotie" and mask != "owl":
+			_human_brow(img, fx, hy, hw, hh, str(face.get("brow", "thin")), pal)
+		# 鼻尖：脸前缘两粒，兽面（有吻/有喙）不另点。
+		if mask == "" or mask == "fox" or mask == "dog":
+			_px(img, fx + hw + 1, hy, pal["skin"])
+			_px(img, fx + hw + 1, hy + 1, pal["skin_sh"])
+			_human_mouth(img, fx + int(round(float(hw) * 0.58)), mouth_y, mouth_w,
+				mouth_style, pal)
+		if mask == "beak":
+			_q_beak(img, ctx, pal, fx, hy, hw, hh)
+		else:
+			_mask_over(img, ctx, spec, pal, fx, hy, hw, hh, mouth_y, mouth_w, mask,
+				mouth_style)
+		_q_fangs(img, ctx, pal, fx, eye_dx, eye_w, eye_h, eye_y, mouth_y, mouth_w, extra)
+		# 兽面会把脸盖住：眼睛最后再压一层，正面/侧面都保证两帧有眼神。
+		if _q_mask_covers_face(mask):
+			_q_eye(img, fx + int(round(float(hw) * 0.34)) - eye_w / 2, eye_y, eye_w,
+				eye_h, eye_style, pal)
+		return
+	_mask_base(img, ctx, spec, pal, hx, hy, hw, hh, eye_y, eye_dx, eye_w, eye_h, mask)
+	for s: int in [-1, 1]:
+		_q_eye(img, hx + s * eye_dx - eye_w / 2, eye_y, eye_w, eye_h, eye_style, pal)
+	if mask != "taotie" and mask != "owl":
+		_human_brow(img, hx, hy, hw, hh, str(face.get("brow", "thin")), pal)
+	# 白泽四目：额间先抹一片肤色，再点两粒 2×2 小眼，白发白肤上也分得清。
+	if extra == "four_eyes":
+		var sub_y: int = hy - int(round(float(hh) * 0.52))
+		_rect(img, hx - hw / 2, sub_y, hw, 2, pal["skin"])
+		for s: int in [-1, 1]:
+			var sx: int = hx + s * maxi(2, int(round(float(hw) * 0.40)))
+			_rect(img, sx - 1, sub_y, 2, 2, pal["ink"])
+			_px(img, sx, sub_y + 1, pal["ivory"])
+	if mask != "beak" and mask != "owl" and mask != "pig":
+		_px(img, hx, hy + int(round(float(hh) * 0.24)), pal["skin_sh"])
+	if mask == "" or mask == "fox" or mask == "dog":
+		_human_mouth(img, hx, mouth_y, mouth_w, mouth_style, pal)
+	if mask == "beak":
+		_q_beak(img, ctx, pal, hx, hy, hw, hh)
+	else:
+		_mask_over(img, ctx, spec, pal, hx, hy, hw, hh, mouth_y, mouth_w, mask,
+			mouth_style)
+	_q_fangs(img, ctx, pal, hx, eye_dx, eye_w, eye_h, eye_y, mouth_y, mouth_w, extra)
+	# 兽面（猪鼻、饕餮巨口、鸮面盘）会把眼睛盖掉：最后再压一层，两帧的眼神差别才留得住。
+	if _q_mask_covers_face(mask):
+		for s: int in [-1, 1]:
+			_q_eye(img, hx + s * eye_dx - eye_w / 2, eye_y, eye_w, eye_h, eye_style, pal)
+
+
+## 这些兽面会把脸整片盖住，眼睛要最后补画一次才不会丢。
+func _q_mask_covers_face(mask: String) -> bool:
+	return mask == "pig" or mask == "taotie" or mask == "owl"
+
+
+## Q 版鸟喙：一枚只占下半脸中间的小三角喙 + 一道喙缝 + 喙尖一点象牙白。
+## 比完整形态的面甲小一号，眼睛才不会被喙压掉。
+func _q_beak(img: Image, ctx: Dictionary, pal: Dictionary, hx: int, hy: int,
+		hw: int, hh: int) -> void:
+	var bw: int = maxi(1, int(round(float(hw) * 0.30)))
+	var by: int = hy + int(round(float(hh) * 0.14))
+	var bh: int = maxi(2, int(round(float(hh) * 0.58)))
+	_fill_tri(img, Vector2(hx - bw, by), Vector2(hx + bw, by),
+		Vector2(hx - bw / 2 - 1, by + bh), pal["accent"])
+	_hline(img, hx - bw, hx + bw, by, pal["accent_sh"])
+	_px(img, hx - bw / 2 - 1, by + bh - 1, pal["ivory"])
+	_px(img, hx - bw / 2 - 2, by + bh - 1, pal["ivory"])
+
+
+## Q 版大眼：3×3 眼白 + 2×2 墨瞳 + 一点高光；闭眼/笑眼/半闭/瞪眼/竖瞳/空洞各一种写法，
+## 两帧之间只换这一个函数里的几行像素，轮廓永远不动。
+func _q_eye(img: Image, x0: int, y0: int, w: int, h: int, style: String,
+		pal: Dictionary) -> void:
+	var ink: Color = pal["ink"]
+	var white: Color = pal["ivory"]
+	var mid: int = maxi(0, (w - 2) / 2)
+	var top: int = maxi(0, (h - 2) / 2)
+	match style:
+		"blink":
+			_hline(img, x0, x0 + w - 1, y0 + h - 1, ink)
+			_px(img, x0 + w - 2, y0 + h - 2, ink)
+		"smile":
+			_hline(img, x0 + 1, x0 + w - 2, y0 + h - 1, ink)
+			_px(img, x0, y0 + h - 2, ink)
+			_px(img, x0 + w - 1, y0 + h - 2, ink)
+		"half":
+			_rect(img, x0, y0, w, h, white)
+			_hline(img, x0, x0 + w - 1, y0, ink)
+			_rect(img, x0 + mid, y0 + h / 2, 2, 1, ink)
+		"wide":
+			_rect(img, x0, y0 - 1, w, h + 1, white)
+			_rect(img, x0 + mid, y0, 2, maxi(2, h), ink)
+			_px(img, x0 + mid, y0, white)
+		"narrow":
+			_rect(img, x0, y0 + h - 2, w, 2, white)
+			_hline(img, x0, x0 + w - 1, y0 + h - 1, ink)
+			_rect(img, x0 + mid, y0 + h - 2, 2, 1, ink)
+		"hollow":
+			_rect(img, x0, y0, w, h, ink)
+			_px(img, x0 + w / 2, y0 + h / 2, pal["accent"])
+		"hollow_narrow":
+			_hline(img, x0, x0 + w - 1, y0 + h - 1, ink)
+			_px(img, x0 + w / 2, y0 + h - 2, pal["accent"])
+		_:
+			_rect(img, x0, y0, w, h, white)
+			_rect(img, x0 + mid, y0 + top, 2, 2, ink)
+			_px(img, x0 + mid, y0 + top, white)
+
+
+## 獠牙 / 犬齿 / 复眼：Q 版把牙与复眼各放大 1px，30px 高也看得见。
+func _q_fangs(img: Image, ctx: Dictionary, pal: Dictionary, hx: int, eye_dx: int,
+		eye_w: int, eye_h: int, eye_y: int, mouth_y: int, mouth_w: int,
+		extra: String) -> void:
+	var fang_w: int = maxi(1, _u(ctx, 1.2))
+	var fang_h: int = maxi(2, _EH(ctx, 2.0))
+	match extra:
+		"fangs":
+			_rect(img, hx - mouth_w / 2, mouth_y, fang_w, fang_h, pal["ivory"])
+			_rect(img, hx + mouth_w / 2 - fang_w + 1, mouth_y, fang_w, fang_h,
+				pal["ivory"])
+		"tusks":
+			_rect(img, hx - mouth_w / 2 - fang_w, mouth_y - 1, fang_w, fang_h + 1,
+				pal["ivory"])
+			_rect(img, hx + mouth_w / 2, mouth_y - 1, fang_w, fang_h + 1, pal["ivory"])
+		"compound":
+			for s: int in [-1, 1]:
+				var x0: int = hx + s * eye_dx - eye_w / 2
+				_rect(img, x0, eye_y, eye_w, maxi(2, eye_h), pal["accent2_sh"])
+				_px(img, x0 + eye_w / 2, eye_y, pal["accent"])

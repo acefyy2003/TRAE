@@ -121,3 +121,12 @@
 - **图鉴描述重写**：30 条 `creature.*.desc` 中英文改成「人形现世」视角（中文 43~51 字），保留原典特征，未改 name 行。
 - **NPC 名牌层级**：名牌 `z_index = 5`，走到房屋/树后面不再被精灵盖住。
 - 验收截图：`docs/screenshots/1.11/`（1280 与 1920 两套）+ `creatures_humanoid_30.png`（6×5 拼图，2978×2414）、`creatures_humanoid_starter.png`（毕方/白泽/穷奇双帧 6×）。
+
+## 1.12 双形态：Q 版幼体与完整形态
+
+- **每只两套形态**：完整形态沿用 1.11 人形立绘（2 帧待机）；新增 Q 版幼体（2.5~3 头身、大头大眼、服饰简化，保留单足/四目/九尾/翼虎/十身/巨口等原典特征）。Q 版每只 **10 帧**：idle 2 帧 + 四向行走各 2 帧，共 300 张 PNG；画布三档与脚底锚点沿用，左向由右向逐像素镜像，上/下分别画背面与正脸。
+- **规则集中在一处**：`scripts/art/creature_forms.gd` 的 `CreatureForms.form_for(id, level)`——Boss（九尾狐/鲲/凤凰）恒 `full`；等级 ≥ `meta.level_cap`（60）解锁 `full`；其余 `q`。`SpriteBank.creature_frames(id, form)` 支持 `creature`（完整，数组）与 `creature_q`（字典 `{idle, walk_down/up/left/right}`），缺 Q 版回落完整形态。
+- **世界与演出只出 Q 版**：`world_creature.gd` 按速度主方向切 `walk_*`、停下回 `idle`（6fps），Boss 明雷保持完整形态待机；`encounter_cutscene.gd` 同一口径。
+- **战斗 / 队伍 / 图鉴 / 图标同规则**：`CreatureIcon.setup(id, wash, framed, level)` 按等级取形态；战斗队伍行、队伍与图鉴详情都传实际等级。未解锁的详情显示**墨色剪影 + 「未解锁 · 满级后显露完整形态」**（`ui.creature.form_locked`，中英文都已编译）；满级后换成彩色完整形态并去掉提示。
+- **自检**：`slice_test` 新增 `_test_forms_1_12()` 18 条断言（30 只 × 5 段动画 × 2 帧、`creature` 段不变、1 级/满级/Boss 的 `form_for`、世界明雷动画集合、图标形态切换、剪影标记、锁定文案中英文）。
+- 验收截图：`docs/screenshots/1.12/`（1280 与 1920 各 13 张）+ `creatures_q_30.png`（1716×900）、`creatures_forms_pair.png`（1280×492）、`creatures_q_walk.png`（3000×708）。

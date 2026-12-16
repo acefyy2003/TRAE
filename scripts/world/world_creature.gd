@@ -1,13 +1,16 @@
 class_name WorldCreature
 extends Node2D
 ## 明雷：地图上直接看得见的野生灵兽。
-## 用 SpriteBank.creature_frames(id) 的像素立绘（2 帧待机）+ 半径 40 内随机游荡，
-## 出界就往回走。节点原点就是脚底，挂在 y-sort 容器里，玩家 y 小于它时会被它挡住。
-## 玩家靠近 WILD_PROXIMITY 或撞上时触发战斗（不再走草丛遇敌判定）。
+## 1.12 起明雷只出 Q 版（Boss 仍是完整形态）：像素立绘 + 半径 40 内随机游荡，
+## 行走时按实际朝向播四向行走帧，停下回 idle。节点原点就是脚底，挂在 y-sort 容器里，
+## 玩家 y 小于它时会被它挡住。玩家靠近 WILD_PROXIMITY 或撞上时触发战斗
+## （不再走草丛遇敌判定）。
 
 ## 游荡半径与移动速度。
 const WANDER_RADIUS := 40.0
 const WALK_SPEED := 14.0
+## Q 版行走帧的播放速度（帧/秒）；比清单默认 9fps 慢一点，小短腿才不显得抽搐。
+const WALK_ANIM_FPS := 6.0
 ## 脚底接触矩形：与玩家贴身重合就算“撞上”。
 const CONTACT_RECT := Rect2(-6.0, -10.0, 12.0, 10.0)
 
@@ -42,9 +45,11 @@ func _ready() -> void:
 	set_physics_process(true)
 
 
-## 像素立绘：2 帧待机，脚底锚点对齐节点原点；缺贴图时回退到程序化墨点。
+## 像素立绘：明雷恒取 Q 版（Boss 由 CreatureForms 判为完整形态），
+## 脚底锚点对齐节点原点；缺贴图时回退到程序化墨点。
 func _apply_sprite() -> void:
-	var frames: SpriteFrames = SpriteBank.creature_frames(creature_id)
+	var frames: SpriteFrames = SpriteBank.creature_frames(
+		creature_id, CreatureForms.form_for(creature_id, 0))
 	if frames == null:
 		return
 	_sprite = AnimatedSprite2D.new()
@@ -95,16 +100,54 @@ func _physics_process(delta: float) -> void:
 			offset.y = signf(offset.y) * WANDER_RADIUS
 			_velocity.y = -_velocity.y
 		position = home + offset
-		if _sprite != null:
-			_sprite.flip_h = _velocity.x < -0.01
+		_sync_animation(true)
 		if _walk_left <= 0.0:
 			_velocity = Vector2.ZERO
 			_idle_left = _rng.randf_range(0.5, 1.4)
+			_sync_animation(false)
 		return
 	_idle_left -= delta
 	if _idle_left > 0.0:
 		return
 	_pick_direction()
+	_sync_animation(true)
+
+
+## 1.12：行走按主速度轴切四向帧，停下回 idle。
+## Q 版走 walk_down/up/left/right（左向帧美术已镜像，直接播、不翻面）；
+## 完整形态（Boss）只有 idle，就保持待机、沿用 flip_h 表示左右。
+func _sync_animation(moving: bool) -> void:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return
+	if not moving:
+		_play_animation("idle")
+		return
+	var direction: String = _facing_direction()
+	var anim: String = "walk_" + direction
+	if _sprite.sprite_frames.has_animation(anim):
+		_sprite.flip_h = false
+		_play_animation(anim)
+		return
+	_sprite.flip_h = _velocity.x < -0.01
+	_play_animation("idle")
+
+
+## 主速度轴决定朝向：横向优先（|vx| >= |vy|），否则上下。
+func _facing_direction() -> String:
+	if absf(_velocity.x) >= absf(_velocity.y):
+		return "left" if _velocity.x < 0.0 else "right"
+	return "up" if _velocity.y < 0.0 else "down"
+
+
+## 切到指定动画；行走帧按 WALK_ANIM_FPS 放，待机沿用清单速度。
+func _play_animation(anim: String) -> void:
+	if _sprite.sprite_frames == null or not _sprite.sprite_frames.has_animation(anim):
+		return
+	if String(_sprite.animation) == anim and _sprite.is_playing():
+		return
+	_sprite.speed_scale = WALK_ANIM_FPS / SpriteBank.WALK_FPS \
+		if anim.begins_with("walk") else 1.0
+	_sprite.play(anim)
 
 
 func _pick_direction() -> void:

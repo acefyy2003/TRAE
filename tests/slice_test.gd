@@ -63,6 +63,7 @@ func _run() -> void:
 	await _test_hud_1_9_1()
 	await _test_world_boundary_1_10()
 	await _test_creatures_1_11()
+	_test_forms_1_12()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -2267,6 +2268,121 @@ func _test_creatures_1_11() -> void:
 			overlay_detail += "%s z=%d; " % [label.text, label.z_index]
 	_assert(overlay_ok, "NPC 名牌 z_index=5，压在地形与道具之上", overlay_detail)
 	world.queue_free()
+
+
+## 1.12：异兽双形态显示规则（Q 版明雷 + 满级完整形态 + 未解锁剪影）。
+func _test_forms_1_12() -> void:
+	var q_table: Dictionary = SpriteBank.manifest().get("creature_q", {})
+	_assert(q_table.size() == 30, "30 只异兽都有 Q 版帧表", str(q_table.size()))
+	var anims: Array[String] = ["idle", "walk_down", "walk_up", "walk_left", "walk_right"]
+	var q_bad: String = ""
+	for id: String in q_table:
+		var entry: Variant = q_table[id]
+		if typeof(entry) != TYPE_DICTIONARY:
+			q_bad = id + " 不是动画字典"
+			continue
+		for anim: String in anims:
+			var files: Variant = (entry as Dictionary).get(anim, [])
+			if typeof(files) != TYPE_ARRAY or (files as Array).size() != 2:
+				q_bad = "%s %s=%s" % [id, anim, str(files)]
+				break
+		if not q_bad.is_empty():
+			break
+	_assert(q_bad.is_empty(), "Q 版都是 idle+四向行走、每个 2 帧", q_bad)
+
+	var full_table: Dictionary = SpriteBank.manifest().get("creature", {})
+	var full_bad: String = ""
+	for id: String in full_table:
+		var files: Variant = full_table[id]
+		if typeof(files) != TYPE_ARRAY or (files as Array).size() != 2:
+			full_bad = id
+			break
+	_assert(full_bad.is_empty(), "完整形态仍是 2 帧待机数组", full_bad)
+
+	var cap: int = MetaProgression.level_cap()
+	_assert(cap > 1, "等级上限可读", str(cap))
+	_assert(CreatureForms.form_for("creature.bifang", 1) == "q", "1 级是 Q 版")
+	_assert(CreatureForms.form_for("creature.bifang", cap) == "full", "满级是完整形态")
+	var boss_bad: String = ""
+	for boss_id: String in CreatureForms.BOSS_IDS:
+		if CreatureForms.form_for(boss_id, 1) != "full":
+			boss_bad = boss_id
+	_assert(boss_bad.is_empty(), "Boss 1 级也是完整形态", boss_bad)
+
+	# 世界明雷：非 Boss 用 Q 版，含四向行走帧；Boss 只有 idle。
+	var wild: WorldCreature = WorldCreature.new()
+	wild.setup("creature.bifang", 5, Vector2.ZERO, 11)
+	add_child(wild)
+	var wild_sprite: AnimatedSprite2D = wild.get_node("Sprite")
+	var walk_missing: String = ""
+	for anim: String in ["walk_down", "walk_up", "walk_left", "walk_right"]:
+		if not wild_sprite.sprite_frames.has_animation(anim):
+			walk_missing = anim
+	_assert(walk_missing.is_empty() and wild_sprite.sprite_frames.get_frame_count("idle") == 2,
+		"世界明雷是 Q 版且带四向行走帧", walk_missing)
+	wild.set("_velocity", Vector2(0.0, -WorldCreature.WALK_SPEED))
+	wild.set("_walk_left", 0.5)
+	wild.call("_physics_process", 0.016)
+	_assert(String(wild_sprite.animation) == "walk_up", "明雷向上走播 walk_up",
+		String(wild_sprite.animation))
+	wild.set("_velocity", Vector2(-WorldCreature.WALK_SPEED, 0.0))
+	wild.set("_walk_left", 0.5)
+	wild.call("_physics_process", 0.016)
+	_assert(String(wild_sprite.animation) == "walk_left" and not wild_sprite.flip_h,
+		"明雷向左走播 walk_left（镜像由美术负责，不再翻面）", String(wild_sprite.animation))
+	wild.set("_velocity", Vector2(WorldCreature.WALK_SPEED, 0.0))
+	wild.set("_walk_left", 0.5)
+	wild.call("_physics_process", 0.016)
+	_assert(String(wild_sprite.animation) == "walk_right", "明雷向右走播 walk_right",
+		String(wild_sprite.animation))
+	wild.set("_walk_left", 0.001)
+	wild.call("_physics_process", 0.016)
+	_assert(String(wild_sprite.animation) == "idle", "明雷停下回 idle",
+		String(wild_sprite.animation))
+	wild.queue_free()
+
+	var boss: WorldCreature = WorldCreature.new()
+	boss.setup("creature.jiuweihu", 5, Vector2.ZERO, 12)
+	add_child(boss)
+	var boss_sprite: AnimatedSprite2D = boss.get_node("Sprite")
+	var boss_walk: String = ""
+	for anim: String in ["walk_down", "walk_up", "walk_left", "walk_right"]:
+		if boss_sprite.sprite_frames.has_animation(anim):
+			boss_walk = anim
+	_assert(boss_walk.is_empty() and boss_sprite.sprite_frames.has_animation("idle"),
+		"Boss 明雷是完整形态（只有 idle）", boss_walk)
+	boss.queue_free()
+
+	# 图标：未满级/满级取到不同形态与贴图，可标记剪影。
+	var icon_low: CreatureIcon = CreatureIcon.new()
+	icon_low.size = Vector2(64.0, 64.0)
+	icon_low.setup("creature.bifang", Color(0, 0, 0, 0), false, 1)
+	var icon_cap: CreatureIcon = CreatureIcon.new()
+	icon_cap.size = Vector2(64.0, 64.0)
+	icon_cap.setup("creature.bifang", Color(0, 0, 0, 0), false, cap)
+	_assert(icon_low.form == "q" and icon_cap.form == "full", "图标按等级取形态",
+		"%s/%s" % [icon_low.form, icon_cap.form])
+	_assert(icon_low.frame_texture() != icon_cap.frame_texture(), "1 级与满级取到不同贴图")
+	var boss_icon: CreatureIcon = CreatureIcon.new()
+	boss_icon.setup("creature.kun", Color(0, 0, 0, 0), false, 1)
+	_assert(boss_icon.form == "full", "Boss 图标恒完整形态", boss_icon.form)
+	icon_low.silhouette = true
+	_assert(icon_low.silhouette and icon_low._used.size.x > 0.0,
+		"未解锁位置可标剪影且内容矩形已缓存", str(icon_low._used))
+	icon_low.queue_free()
+	icon_cap.queue_free()
+	boss_icon.queue_free()
+
+	# 锁定提示文案中英文都不能是 key 本身。
+	var key: String = CreatureForms.unlock_hint_key()
+	var saved: String = LocaleManager.current_locale()
+	LocaleManager.set_locale("zh")
+	var zh_text: String = tr(key)
+	LocaleManager.set_locale("en")
+	var en_text: String = tr(key)
+	LocaleManager.set_locale(saved)
+	_assert(zh_text != key and en_text != key and zh_text != en_text,
+		"未解锁提示中英文都有文案", "zh=%s en=%s" % [zh_text, en_text])
 
 
 func _collect_labels(node: Node, result: Array[Label]) -> void:
