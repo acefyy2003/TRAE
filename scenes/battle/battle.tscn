@@ -20,9 +20,9 @@ color = Color(0.11, 0.1, 0.09, 1)
 [node name="LogPanel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 16.0
-offset_right = 312.0
-offset_bottom = 166.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 168.0
 
 [node name="Margin" type="MarginContainer" parent="LogPanel"]
 layout_mode = 2
@@ -38,70 +38,76 @@ bbcode_enabled = false
 
 [node name="EnemyPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 328.0
-offset_top = 16.0
+offset_left = 312.0
+offset_top = 10.0
 offset_right = 624.0
-offset_bottom = 126.0
+offset_bottom = 168.0
 
-[node name="VBox" type="VBoxContainer" parent="EnemyPanel"]
+[node name="Margin" type="MarginContainer" parent="EnemyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="EnemyPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="EnemyPanel/Margin/VBox"]
+layout_mode = 2
+text = "enemies"
+
+[node name="Team" type="VBoxContainer" parent="EnemyPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
-
-[node name="Name" type="Label" parent="EnemyPanel/VBox"]
-layout_mode = 2
-text = "enemy"
-
-[node name="Hp" type="ProgressBar" parent="EnemyPanel/VBox"]
-layout_mode = 2
-max_value = 1.0
-value = 1.0
-show_percentage = false
-
-[node name="Status" type="Label" parent="EnemyPanel/VBox"]
-layout_mode = 2
-text = "-"
 
 [node name="PlayerPanel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 176.0
-offset_right = 312.0
-offset_bottom = 344.0
+offset_top = 178.0
+offset_right = 300.0
+offset_bottom = 346.0
 
-[node name="VBox" type="VBoxContainer" parent="PlayerPanel"]
+[node name="Margin" type="MarginContainer" parent="PlayerPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="PlayerPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="PlayerPanel/Margin/VBox"]
+layout_mode = 2
+text = "team"
+
+[node name="Team" type="VBoxContainer" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Name" type="Label" parent="PlayerPanel/VBox"]
+[node name="SpiritText" type="Label" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
-text = "player"
+text = "spirit"
 
-[node name="Hp" type="ProgressBar" parent="PlayerPanel/VBox"]
-layout_mode = 2
-max_value = 1.0
-value = 1.0
-show_percentage = false
-
-[node name="Spirit" type="ProgressBar" parent="PlayerPanel/VBox"]
+[node name="Spirit" type="ProgressBar" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
 max_value = 1.0
 value = 1.0
 show_percentage = false
 
-[node name="Status" type="Label" parent="PlayerPanel/VBox"]
-layout_mode = 2
-text = "-"
-
-[node name="Talismans" type="Label" parent="PlayerPanel/VBox"]
+[node name="Talismans" type="Label" parent="PlayerPanel/Margin/VBox"]
 layout_mode = 2
 text = "-"
 
 [node name="CommandPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 328.0
-offset_top = 136.0
+offset_left = 312.0
+offset_top = 178.0
 offset_right = 624.0
-offset_bottom = 344.0
+offset_bottom = 346.0
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
 layout_mode = 2
@@ -123,32 +129,37 @@ layout_mode = 2
 columns = 2
 
 [node name="AttackButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(136, 40)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 text = "attack"
 
 [node name="SkillButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(136, 40)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 text = "skill"
 
 [node name="CaptureButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(136, 40)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 text = "capture"
 
+[node name="SwitchButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+text = "switch"
+
 [node name="FleeButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(136, 40)
+custom_minimum_size = Vector2(140, 36)
 layout_mode = 2
 text = "flee"
 
 [node name="SkillPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 328.0
-offset_top = 136.0
+offset_left = 312.0
+offset_top = 178.0
 offset_right = 624.0
-offset_bottom = 344.0
+offset_bottom = 346.0
 
 [node name="Margin" type="MarginContainer" parent="SkillPanel"]
 layout_mode = 2
@@ -173,13 +184,44 @@ theme_override_constants/separation = 4
 layout_mode = 2
 text = "back"
 
+[node name="SwitchPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 312.0
+offset_top = 178.0
+offset_right = 624.0
+offset_bottom = 346.0
+
+[node name="Margin" type="MarginContainer" parent="SwitchPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="SwitchPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="SwitchPanel/Margin/VBox"]
+layout_mode = 2
+text = "switch"
+
+[node name="List" type="VBoxContainer" parent="SwitchPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Back" type="Button" parent="SwitchPanel/Margin/VBox"]
+layout_mode = 2
+text = "back"
+
 [node name="TalismanPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 328.0
-offset_top = 136.0
+offset_left = 312.0
+offset_top = 178.0
 offset_right = 624.0
-offset_bottom = 344.0
+offset_bottom = 346.0
 
 [node name="Margin" type="MarginContainer" parent="TalismanPanel"]
 layout_mode = 2
@@ -208,9 +250,9 @@ text = "back"
 visible = false
 layout_mode = 0
 offset_left = 160.0
-offset_top = 100.0
+offset_top = 88.0
 offset_right = 480.0
-offset_bottom = 268.0
+offset_bottom = 280.0
 
 [node name="Margin" type="MarginContainer" parent="ResultPanel"]
 layout_mode = 2

@@ -1,0 +1,16 @@
+{
+  "id": "skill.ember_burst",
+  "name_key": "skill.ember_burst.name",
+  "desc_key": "skill.ember_burst.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 26,
+  "accuracy": 95,
+  "cost": { "spirit": 5 },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    { "type": "status", "id": "status.burn", "chance": 20, "turns": 2 }
+  ],
+  "fx": "fx.ember_burst"
+}

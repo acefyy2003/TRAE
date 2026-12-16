@@ -105,8 +105,8 @@ func _start_encounter() -> void:
 	_battle_layer.add_child(battle)
 	battle.closed.connect(_on_battle_closed)
 	battle.begin({
-		"creature_id": str(entry.get("creature_id", "creature.bifang")),
-		"level": int(entry.get("level", 5)),
+		"members": entry.get("members", []),
+		"tier": str(entry.get("tier", "normal")),
 		"weather": WorldClock.weather_id,
 		"phase": WorldClock.phase,
 	})
@@ -144,6 +144,23 @@ func _roll_encounter() -> Dictionary:
 	var pool: Array = zone.get("creatures", [])
 	if pool.is_empty():
 		return {}
+	var level_range: Array = zone.get("level", [5, 5])
+	# 敌方队伍数量由区域配置决定，最多 3 只，与玩家出战上限对齐。
+	var team_range: Array = zone.get("team", [1, 1])
+	var min_team: int = int(team_range[0]) if team_range.size() > 0 else 1
+	var max_team: int = int(team_range[1]) if team_range.size() > 1 else min_team
+	var count: int = _rng.randi_range(maxi(1, min_team), maxi(1, max_team))
+	var members: Array = []
+	for index: int in count:
+		members.append(_roll_member(pool, level_range))
+	return {
+		"members": members,
+		"tier": str(zone.get("tier", "normal")),
+	}
+
+
+## 按权重抽一只生物，并在区域等级区间内取等级。
+func _roll_member(pool: Array, level_range: Array) -> Dictionary:
 	var total_weight: float = 0.0
 	for slot: Dictionary in pool:
 		total_weight += maxf(0.0, float(slot.get("w", 1)))
@@ -155,7 +172,6 @@ func _roll_encounter() -> Dictionary:
 			chosen = slot
 			break
 
-	var level_range: Array = zone.get("level", [5, 5])
 	var min_level: int = int(level_range[0]) if level_range.size() > 0 else 5
 	var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
 	return {

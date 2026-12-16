@@ -1,0 +1,15 @@
+{
+  "id": "ai.elite",
+  "name_key": "ai.elite.name",
+  "knowledge": "partial",
+  "noise": 0.12,
+  "weights": {
+    "lethal": 35,
+    "damage": 30,
+    "element_advantage": 20,
+    "status": 15,
+    "cleanse": 15,
+    "self_preserve": 15,
+    "resource_save": 10
+  }
+}

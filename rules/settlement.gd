@@ -5,7 +5,8 @@ extends RefCounted
 const CombatRules = preload("res://rules/combat_rules.gd")
 
 
-## 把战斗结果写回局外状态，返回 {exp, level, level_up, caught, stored, saved}。
+## 把战斗结果写回局外状态。
+## 返回 {exp, level, level_up, caught, stored, stored_all, levels, saved}。
 static func apply(result: Dictionary) -> Dictionary:
 	var summary: Dictionary = {
 		"exp": 0,
@@ -13,32 +14,48 @@ static func apply(result: Dictionary) -> Dictionary:
 		"level_up": false,
 		"caught": false,
 		"stored": "",
+		"stored_all": [],
+		"levels": [],
 		"saved": false,
 	}
-	var enemy_id: String = str(result.get("enemy", ""))
 	var outcome: String = str(result.get("outcome", ""))
-	if enemy_id.is_empty():
+	if outcome.is_empty():
 		return summary
 
-	if outcome == "captured":
-		GameState.mark_caught(enemy_id)
-		GameState.ensure_roster(enemy_id, int(result.get("enemy_level", 5)))
-		# 队伍只放 1 只（本切片），其余进背包。
-		if GameState.party.is_empty():
-			GameState.party.append(enemy_id)
-			summary["stored"] = "party"
-		else:
-			GameState.box.append(enemy_id)
-			summary["stored"] = "box"
-		summary["caught"] = true
+	# 捕获名单：3v3 一场可能收多只，老单只结果仍然兼容。
+	var captured: Array = result.get("captured", [])
+	if captured.is_empty() and bool(result.get("caught", false)) and not str(result.get("enemy", "")).is_empty():
+		captured = [str(result.get("enemy", ""))]
+	var enemy_levels: Dictionary = result.get("enemy_levels", {})
 
+	for creature_id: String in captured:
+		GameState.mark_caught(creature_id)
+		var captured_level: int = int(enemy_levels.get(creature_id, int(result.get("enemy_level", 5))))
+		var where: String = GameState.recruit(creature_id, captured_level)
+		summary["stored_all"].append({"id": creature_id, "where": where})
+	summary["caught"] = not captured.is_empty()
+	if not summary["stored_all"].is_empty():
+		summary["stored"] = str(summary["stored_all"][0].get("where", ""))
+
+	# 经验按队伍均摊到每只成员，升级逐只结算。
 	if (outcome == "win" or outcome == "captured") and not GameState.party.is_empty():
-		var leader: String = GameState.party[0]
-		var growth: Dictionary = GameState.add_exp(leader, int(result.get("exp", 0)))
-		summary["exp"] = int(growth.get("gained", 0))
-		summary["level"] = int(growth.get("level", 0))
-		summary["level_up"] = bool(growth.get("level_up", false))
-		summary["player"] = leader
+		var total_exp: int = int(result.get("exp", 0))
+		var any_level_up: bool = false
+		var leader_level: int = 0
+		for member: String in GameState.party:
+			var growth: Dictionary = GameState.add_exp(member, total_exp)
+			var grew: bool = bool(growth.get("level_up", false))
+			any_level_up = any_level_up or grew
+			leader_level = int(growth.get("level", 1))
+			summary["levels"].append({
+				"id": member,
+				"level": leader_level,
+				"level_up": grew,
+			})
+		summary["exp"] = total_exp
+		summary["level"] = leader_level
+		summary["level_up"] = any_level_up
+		summary["player"] = GameState.party[0]
 
 	summary["saved"] = SaveManager.save_meta()
 	return summary

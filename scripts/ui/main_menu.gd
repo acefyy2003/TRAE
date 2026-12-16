@@ -3,7 +3,8 @@ extends Control
 
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 const START_SLOT := 1
-const STARTER_CREATURE := "creature.bifang"
+## 新游戏的三只初始队伍，覆盖木/土/火三系，方便直接体验 3v3 换宠。
+const STARTER_CREATURES: Array[String] = ["creature.bifang", "creature.baize", "creature.qiongqi"]
 const STARTER_LEVEL := 5
 
 @onready var _title: Label = $Center/Panel/Margin/VBox/Title
@@ -40,8 +41,9 @@ func _on_new_game() -> void:
 	GameState.map_id = "map.kunlun"
 	GameState.player_pos = Vector2(256.0, 256.0)
 	GameState.party.clear()
-	GameState.party.append(STARTER_CREATURE)
-	GameState.ensure_roster(STARTER_CREATURE, STARTER_LEVEL)
+	for creature_id: String in STARTER_CREATURES:
+		GameState.party.append(creature_id)
+		GameState.ensure_roster(creature_id, STARTER_LEVEL)
 	GameState.add_talisman("talisman.bind", 5)
 	GameState.add_talisman("talisman.seal", 2)
 	SaveManager.save_meta()

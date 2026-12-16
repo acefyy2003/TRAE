@@ -5,6 +5,9 @@ extends Node
 ## 经验曲线与结算规则放在 rules/，状态层只负责读写。
 const CombatRules = preload("res://rules/combat_rules.gd")
 
+## 出战队伍上限，与 data/balance.json 的 battle.party_size 一致。
+const PARTY_MAX := 3
+
 var slot: int = 0
 var play_time: float = 0.0
 var map_id: String = ""
@@ -61,6 +64,16 @@ func ensure_roster(creature_id: String, level: int = 5) -> Dictionary:
 
 func creature_level(creature_id: String) -> int:
 	return int(ensure_roster(creature_id).get("lv", 5))
+
+
+## 收编新成员：队伍未满进队伍，否则进背包。返回 "party" 或 "box"。
+func recruit(creature_id: String, level: int = 5) -> String:
+	ensure_roster(creature_id, level)
+	if party.size() < PARTY_MAX:
+		party.append(creature_id)
+		return "party"
+	box.append(creature_id)
+	return "box"
 
 
 ## 加经验并逐级升级，返回 {level, exp, level_up, gained}。

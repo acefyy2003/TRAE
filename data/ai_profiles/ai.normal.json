@@ -1,0 +1,15 @@
+{
+  "id": "ai.normal",
+  "name_key": "ai.normal.name",
+  "knowledge": "partial",
+  "noise": 0.2,
+  "weights": {
+    "lethal": 25,
+    "damage": 30,
+    "element_advantage": 15,
+    "status": 8,
+    "cleanse": 8,
+    "self_preserve": 5,
+    "resource_save": 5
+  }
+}

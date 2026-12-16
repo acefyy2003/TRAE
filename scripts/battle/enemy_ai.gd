@@ -4,6 +4,20 @@ extends RefCounted
 
 const CombatRules = preload("res://rules/combat_rules.gd")
 
+## 难度档位 -> 权重配置。普通 / 精英 / BOSS 三档在 data/ai_profiles 里各自调参；
+## 档位缺失时回落到生物自带的 ai_profile，再回落到 ai.normal。
+const TIER_FALLBACK := "ai.normal"
+
+
+static func resolve_profile(actor: RefCounted, tier: String) -> String:
+	var tier_id: String = "ai.%s" % tier
+	if not DataRegistry.get_ai_profile(tier_id).is_empty():
+		return tier_id
+	var own: String = str(actor.data().get("ai_profile", ""))
+	if not own.is_empty() and not DataRegistry.get_ai_profile(own).is_empty():
+		return own
+	return TIER_FALLBACK
+
 
 ## 选择一个行动：{"action": "attack"|"skill", "skill": 技能 id 或空串, "score": 分值}
 static func choose(
@@ -72,9 +86,13 @@ static func _score(
 		score += float(weights.get("lethal", 30.0))
 	# 属性克制。
 	score += (mult - 1.0) * float(weights.get("element_advantage", 20.0))
-	# 挂状态：对手已有同名状态时收益递减。
+	# 挂状态：对手已有同名状态时收益递减；驱散类招式按自身负面状态数量计价。
 	var effects: Array = move.get("effects", [])
 	for effect: Dictionary in effects:
+		if str(effect.get("type", "status")) == "dispel":
+			if self_target:
+				score += float(weights.get("cleanse", 10.0)) * float(actor.status_count()) * 0.5
+			continue
 		var status_id: String = str(effect.get("id", ""))
 		if status_id.is_empty():
 			continue

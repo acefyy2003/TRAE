@@ -28,7 +28,8 @@
 | `rarity` | int | 是 | 1–5，影响图鉴展示与遇敌权重参考 |
 | `stats` | object | 是 | 初始五维：`hp/atk/def/spd/spirit` |
 | `growth` | object | 是 | 每级成长，键同 `stats` |
-| `skill_pool` | object[] | 是 | `{id, lv}`，`lv` 为可学等级 |
+| `skill_pool` | object[] | 是 | `{id, lv}`，`lv` 为可学等级；战斗最多取前 3 个已解锁技能 |
+| `passive` | object | 否 | 被动：`{id, name_key, modifiers}`，`modifiers` 结构同状态，整场生效且不可驱散 |
 | `capture.base` | int | 是 | 基础捕获难度 0–255，越大越难 |
 | `capture.prefer_talisman` | string[] | 否 | 对它更有效的符 id |
 | `capture.prefer_weather` | string[] | 否 | 提升捕获率的天气 |
@@ -48,8 +49,14 @@
   "growth": { "hp": 5.0, "atk": 3.8, "def": 3.2, "spd": 4.8, "spirit": 3.6 },
   "skill_pool": [
     { "id": "skill.vine_snare", "lv": 1 },
-    { "id": "skill.wind_howl", "lv": 6 }
+    { "id": "skill.swift_claw", "lv": 1 },
+    { "id": "skill.wind_howl", "lv": 5 }
   ],
+  "passive": {
+    "id": "passive.bifang.windstep",
+    "name_key": "passive.bifang.windstep.name",
+    "modifiers": [{ "stat": "spd", "mode": "percent", "value": 12 }]
+  },
   "capture": { "base": 55, "prefer_talisman": ["talisman.bind"], "prefer_weather": ["fog"] },
   "evolution": [],
   "ai_profile": "ai.aggressive",
@@ -70,7 +77,7 @@
 | `cost.spirit` | int | 是 | 灵力消耗 |
 | `priority` | int | 是 | 越大越先行动 |
 | `target` | string | 是 | `single` / `self` / `all_enemies` / `all_allies` |
-| `effects` | object[] | 是 | `{type:"status", id, chance, turns}`，`id` 必须是已有状态 |
+| `effects` | object[] | 是 | `{type:"status", id, chance, turns}` 或 `{type:"dispel", tags, chance}`；`status.id` 必须是已有状态，`dispel.tags` 命中状态的 `dispel` 字段即被驱散 |
 | `fx` | string | 否 | 表现层资源标识，不参与结算 |
 
 ## 3. 属性 `data/elements/`
@@ -194,6 +201,8 @@
 | `zones[].id` | string | 区域标识，表内唯一 |
 | `zones[].creatures` | object[] | `{id, w}`，权重 >0 |
 | `zones[].level` | int[2] | `[最小等级, 最大等级]` |
+| `zones[].team` | int[2] | `[最少只数, 最多只数]`，取值 1..3，决定敌方出场数量 |
+| `zones[].tier` | string | `normal` / `elite` / `boss`，对应 `ai.<tier>` 权重 |
 | `zones[].time` | string[] | `dawn` / `day` / `dusk` / `night` |
 | `zones[].weather` | string[] | `clear` / `rain` / `fog` / `storm` / `snow` |
 
@@ -201,12 +210,14 @@
 
 第一版用效用打分，不引入行为树。难度差异靠权重与信息可见度。
 
+三档预留配置：`ai.normal`（普通）、`ai.elite`（精英）、`ai.boss`（BOSS），由遇敌区的 `tier` 决定；档位缺失时回落到生物自带的 `ai_profile`，再回落到 `ai.normal`。
+
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `id` / `name_key` | string | `ai.*` |
-| `knowledge` | string | `full` / `partial` / `none`：AI 知道多少玩家信息 |
+| `knowledge` | string | `full` / `partial` / `none`：AI 知道多少玩家信息（暂未参与打分） |
 | `noise` | float | 0–1，随机扰动，避免出招呆板 |
-| `weights` | object | `lethal/damage/element_advantage/status/self_preserve/resource_save` 的评分权重 |
+| `weights` | object | `lethal/damage/element_advantage/status/cleanse/self_preserve/resource_save` 的评分权重 |
 
 ## 10. 全局平衡 `data/balance.json`
 
@@ -219,6 +230,7 @@
 | `damage` | 伤害：等级系数、随机浮动区间 |
 | `growth` | 经验曲线类型与基数 |
 | `element` | 属性倍率：默认值、克制 `advantage`、被克 `disadvantage` |
+| `battle` | 队伍配置：`party_size`（3）、`skill_slots`（3） |
 
 捕获率 = 基础捕获率 `1 - capture.base / 255` × 血量系数（满血取 `hp_factor_min`，残血逼近 `hp_factor_max`）× 状态系数（`1 + status_bonus × 状态数`）× 符品系数，最后钳制在 `clamp_min..clamp_max`。
 
@@ -242,8 +254,8 @@
     "play_time": 1264.5,
     "map": "map.kunlun",
     "pos": [256, 256],
-    "party": ["creature.bifang"],
-    "box": ["creature.baize"],
+    "party": ["creature.bifang", "creature.baize", "creature.qiongqi"],
+    "box": ["creature.qiongqi_king"],
     "talismans": { "talisman.bind": 4 },
     "items": { "item.herb": 2 },
     "currency": 120,

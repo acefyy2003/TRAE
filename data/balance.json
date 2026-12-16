@@ -26,5 +26,9 @@
     "default_mult": 1.0,
     "advantage": 1.5,
     "disadvantage": 0.75
+  },
+  "battle": {
+    "party_size": 3,
+    "skill_slots": 3
   }
 }

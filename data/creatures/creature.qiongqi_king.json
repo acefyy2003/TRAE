@@ -8,8 +8,16 @@
   "growth": { "hp": 8.0, "atk": 6.4, "def": 5.0, "spd": 4.6, "spirit": 4.0 },
   "skill_pool": [
     { "id": "skill.flame_breath", "lv": 1 },
-    { "id": "skill.wind_howl", "lv": 1 }
+    { "id": "skill.ember_burst", "lv": 1 },
+    { "id": "skill.rock_throw", "lv": 1 }
   ],
+  "passive": {
+    "id": "passive.qiongqi_king.flameheart",
+    "name_key": "passive.qiongqi_king.flameheart.name",
+    "modifiers": [
+      { "stat": "atk", "mode": "percent", "value": 15 }
+    ]
+  },
   "capture": {
     "base": 12,
     "prefer_talisman": ["talisman.seal"],

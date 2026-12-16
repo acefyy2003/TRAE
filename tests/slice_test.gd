@@ -1,10 +1,12 @@
 extends Node
-## 垂直切片 headless 自检：数据、克制、画符评分、战斗、捕捉、结算、存读档、界面实例化。
+## 3v3 切片 headless 自检：数据、克制、画符、队伍与共享灵力、换宠、状态驱散、
+## 群体技能、逐只捕捉、结算、存读档、界面实例化。
 ## 运行：godot --headless --path . res://tests/slice_test.tscn
 ## 全部通过返回 0，否则返回 1。
 
 const BattleUnit = preload("res://scripts/battle/battle_unit.gd")
 const BattleController = preload("res://scripts/battle/battle_controller.gd")
+const EnemyAI = preload("res://scripts/battle/enemy_ai.gd")
 const BattleScene = preload("res://scenes/battle/battle.tscn")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
@@ -12,6 +14,7 @@ const CombatRules = preload("res://rules/combat_rules.gd")
 const Settlement = preload("res://rules/settlement.gd")
 
 const SLOT := 3
+const STARTERS := ["creature.bifang", "creature.baize", "creature.qiongqi"]
 
 var _passed: int = 0
 var _failed: int = 0
@@ -27,8 +30,13 @@ func _run() -> void:
 	_test_elements()
 	_test_capture_formula()
 	_test_talisman_scoring()
+	_test_team_data()
+	_test_ai_tiers()
 	_test_battle_flow()
-	_test_capture_battle()
+	_test_switch_and_auto_switch()
+	_test_status_and_dispel()
+	_test_multi_target_skill()
+	_test_capture_team()
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
 	await _test_battle_ui()
@@ -52,10 +60,34 @@ func _prepare_save(slot: int = SLOT) -> void:
 	GameState.slot = slot
 	GameState.map_id = "map.kunlun"
 	GameState.party.clear()
-	GameState.party.append("creature.bifang")
-	GameState.ensure_roster("creature.bifang", 5)
+	for creature_id: String in STARTERS:
+		GameState.party.append(creature_id)
+		GameState.ensure_roster(creature_id, 5)
 	GameState.add_talisman("talisman.bind", 99)
 	GameState.add_talisman("talisman.seal", 99)
+
+
+func _perfect_scoring() -> Dictionary:
+	var template: Dictionary = DataRegistry.get_pattern("pattern.bind_01")
+	var talisman: Dictionary = DataRegistry.get_talisman("talisman.bind")
+	var perfect: Array = []
+	for stroke: Dictionary in template.get("strokes", []):
+		perfect.append(stroke.get("points", []))
+	return TalismanScoring.evaluate(template, talisman, perfect, false)
+
+
+func _new_controller(player_ids: Array, player_level: int, enemy_ids: Array, enemy_level: int, seed_value: int) -> Node:
+	var players: Array = []
+	for creature_id: String in player_ids:
+		players.append(BattleUnit.new(creature_id, player_level, true))
+	var enemies: Array = []
+	for creature_id: String in enemy_ids:
+		enemies.append(BattleUnit.new(creature_id, enemy_level, false))
+	var controller: Node = BattleController.new()
+	add_child(controller)
+	controller.setup(players, enemies, seed_value)
+	controller.begin()
+	return controller
 
 
 func _test_data() -> void:
@@ -103,22 +135,49 @@ func _test_talisman_scoring() -> void:
 	_assert(bool(simple["success"]) and bool(simple["simple_mode"]), "简易模式直接通过")
 
 
+## 每只生物都要有 1 个被动 + 3 个可出战主动技能。
+func _test_team_data() -> void:
+	for creature_id: String in ["creature.bifang", "creature.baize", "creature.qiongqi", "creature.qiongqi_king"]:
+		var data: Dictionary = DataRegistry.get_creature(creature_id)
+		_assert(not data.get("passive", {}).is_empty(), "%s 配置了被动" % creature_id)
+		var unit: RefCounted = BattleUnit.new(creature_id, 5, true)
+		_assert(unit.skill_ids().size() == 3, "%s 出战带 3 个技能" % creature_id,
+			str(unit.skill_ids()))
+		_assert(not unit.passive_name().is_empty(), "%s 被动有本地化名" % creature_id)
+	_assert(float(CombatRules.section("battle").get("party_size", 0)) == 3.0, "balance 配置 3 人队伍")
+	var bifang: RefCounted = BattleUnit.new("creature.bifang", 5, true)
+	_assert(bifang.stat("spd") > float(bifang.stats["spd"]), "被动加成进入属性计算",
+		"%.1f vs %.1f" % [bifang.stat("spd"), float(bifang.stats["spd"])])
+
+
+func _test_ai_tiers() -> void:
+	var unit: RefCounted = BattleUnit.new("creature.bifang", 5, false)
+	_assert(EnemyAI.resolve_profile(unit, "normal") == "ai.normal", "普通档位用 ai.normal")
+	_assert(EnemyAI.resolve_profile(unit, "elite") == "ai.elite", "精英档位用 ai.elite")
+	_assert(EnemyAI.resolve_profile(unit, "boss") == "ai.boss", "BOSS 档位用 ai.boss")
+	_assert(EnemyAI.resolve_profile(unit, "unknown") == "ai.aggressive", "未知档位回落到生物配置")
+	var decision: Dictionary = EnemyAI.choose(unit, BattleUnit.new("creature.baize", 5, true), "ai.normal", RandomNumberGenerator.new())
+	_assert(decision.has("action") and decision.has("score"), "AI 能给出带评分的行动")
+
+
 func _test_battle_flow() -> void:
 	_prepare_save()
-	var controller: Node = BattleController.new()
-	add_child(controller)
-	controller.setup(
-		BattleUnit.new("creature.bifang", 5, true),
-		BattleUnit.new("creature.bifang", 4, false),
-		12345
+	var controller: Node = _new_controller(
+		STARTERS, 5, ["creature.bifang"], 4, 12345
 	)
-	controller.begin()
-	_assert(controller.player != null and controller.enemy != null, "战斗双方已创建")
+	_assert(controller.player_team.size() == 3 and controller.enemy_team.size() == 1,
+		"玩家 3 只、敌方 1 只", "%d vs %d" % [controller.player_team.size(), controller.enemy_team.size()])
 
-	var spirit_before: int = controller.player.spirit
+	var pool_expected: int = 0
+	for unit: RefCounted in controller.player_team:
+		pool_expected += unit.max_spirit
+	_assert(controller.player_spirit == pool_expected and controller.player_spirit_max == pool_expected,
+		"灵力共享 = 全队灵力总和", "%d / %d" % [controller.player_spirit, controller.player_spirit_max])
+
+	var spirit_before: int = controller.player_spirit
 	controller.player_skill("skill.vine_snare")
-	_assert(controller.player.spirit == spirit_before - 2, "技能消耗灵力",
-		"%d -> %d" % [spirit_before, controller.player.spirit])
+	_assert(controller.player_spirit == spirit_before - 2, "技能从共享灵力池扣除",
+		"%d -> %d" % [spirit_before, controller.player_spirit])
 
 	var guard: int = 0
 	while controller.state == controller.STATE_AWAITING and guard < 60:
@@ -131,37 +190,74 @@ func _test_battle_flow() -> void:
 	controller.queue_free()
 
 
-func _test_capture_battle() -> void:
+func _test_switch_and_auto_switch() -> void:
 	_prepare_save()
-	var template: Dictionary = DataRegistry.get_pattern("pattern.bind_01")
-	var talisman: Dictionary = DataRegistry.get_talisman("talisman.bind")
-	var perfect: Array = []
-	for stroke: Dictionary in template.get("strokes", []):
-		perfect.append(stroke.get("points", []))
-	var scoring: Dictionary = TalismanScoring.evaluate(template, talisman, perfect, false)
+	var controller: Node = _new_controller(STARTERS, 5, ["creature.bifang"], 5, 777)
+	_assert(controller.player_switch(1), "可以手动换宠")
+	_assert(controller.player_index == 1, "换宠后出战下标更新")
+	_assert(controller.turn_index >= 2, "换宠消耗一回合", "turn=%d" % controller.turn_index)
 
-	var captured: bool = false
-	for attempt: int in 40:
-		var controller: Node = BattleController.new()
-		add_child(controller)
-		controller.setup(
-			BattleUnit.new("creature.bifang", 5, true),
-			BattleUnit.new("creature.bifang", 4, false),
-			1000 + attempt
-		)
-		controller.begin()
-		controller.enemy.hp = 1
-		var owned_before: int = int(GameState.talismans.get("talisman.bind", 0))
-		var ok: bool = controller.player_capture(scoring, "talisman.bind")
-		if int(GameState.talismans.get("talisman.bind", 0)) != owned_before - 1:
-			_assert(false, "画符消耗符纸", "数量未变化")
-		controller.queue_free()
-		if ok:
-			captured = true
-			_assert(float(controller.last_capture_chance) > 0.5, "残血捕获率偏高",
-				str(controller.last_capture_chance))
+	controller.player_team[1].hp = 0
+	var standing: bool = controller._ensure_player_standing()
+	_assert(standing and controller.player_index != 1, "出战倒下后自动换下一只",
+		"index=%d" % controller.player_index)
+	controller.queue_free()
+
+
+func _test_status_and_dispel() -> void:
+	_prepare_save()
+	var controller: Node = _new_controller(["creature.baize", "creature.bifang"], 5, ["creature.baize"], 4, 4242)
+	controller.player.add_status("status.burn", 3)
+	_assert(controller.player.has_status("status.burn"), "可挂上灼烧")
+	var spirit_before: int = controller.player_spirit
+	controller.player_skill("skill.dispel_ward")
+	_assert(not controller.player.has_status("status.burn"), "净灵符驱散灼烧")
+	_assert(controller.player_spirit == spirit_before - 3, "驱散消耗灵力",
+		"%d -> %d" % [spirit_before, controller.player_spirit])
+	controller.queue_free()
+
+
+func _test_multi_target_skill() -> void:
+	_prepare_save()
+	var controller: Node = _new_controller(
+		["creature.qiongqi"], 15, ["creature.baize", "creature.bifang"], 10, 909
+	)
+	var damaged_both: bool = false
+	for attempt: int in 8:
+		if controller.state != controller.STATE_AWAITING or controller.enemy_team.size() < 2:
 			break
-	_assert(captured, "画符捕捉可成功（40 次内）")
+		var hp_first: int = controller.enemy_team[0].hp
+		var hp_second: int = controller.enemy_team[1].hp
+		controller.player_skill("skill.ember_burst")
+		if controller.enemy_team.size() >= 2 \
+			and controller.enemy_team[0].hp < hp_first \
+			and controller.enemy_team[1].hp < hp_second:
+			damaged_both = true
+			break
+	_assert(damaged_both, "群体技能命中全体敌人")
+	controller.queue_free()
+
+
+func _test_capture_team() -> void:
+	_prepare_save()
+	var controller: Node = _new_controller(
+		["creature.bifang", "creature.baize"], 20,
+		["creature.bifang", "creature.baize", "creature.qiongqi"], 3, 2024
+	)
+	var scoring: Dictionary = _perfect_scoring()
+	var guard: int = 0
+	while controller.captured_ids.size() < 3 and guard < 80 and controller.state == controller.STATE_AWAITING:
+		if controller.enemy != null:
+			controller.enemy.hp = 1
+		controller.player_capture(scoring, "talisman.bind")
+		guard += 1
+	_assert(controller.captured_ids.size() == 3, "3v3 可逐只画符收服", str(controller.captured_ids))
+	_assert(controller.state == controller.STATE_FINISHED
+		and str(controller.last_result.get("outcome", "")) == "captured",
+		"收服全部敌人后结束战斗")
+	_assert(int(controller.last_result.get("exp", 0)) > 0, "多只敌人累计经验",
+		str(controller.last_result.get("exp", 0)))
+	controller.queue_free()
 
 
 func _test_settlement_and_save() -> void:
@@ -169,14 +265,17 @@ func _test_settlement_and_save() -> void:
 	var exp_before: int = int(GameState.roster["creature.bifang"].get("exp", 0))
 	var summary: Dictionary = Settlement.apply({
 		"outcome": "captured",
+		"captured": ["creature.baize"],
 		"enemy": "creature.baize",
 		"enemy_level": 4,
+		"enemy_levels": {"creature.baize": 4},
 		"exp": 200,
 		"caught": true,
 	})
 	_assert(bool(summary.get("caught", false)), "捕获写入结算")
 	_assert(bool(GameState.dex.get("creature.baize", {}).get("caught", false)), "图鉴记录捕获")
-	_assert(GameState.box.has("creature.baize"), "捕获生物进背包")
+	_assert(GameState.box.has("creature.baize"), "队伍满 3 只后捕获进背包")
+	_assert(int(summary.get("levels", []).size()) == 3, "全队都结算经验")
 	_assert(int(GameState.roster["creature.bifang"].get("exp", -1)) != exp_before
 		or int(GameState.roster["creature.bifang"].get("lv", 5)) > 5, "出战成员获得经验")
 	_assert(bool(summary.get("saved", false)), "结算后自动存档")
@@ -190,6 +289,7 @@ func _test_settlement_and_save() -> void:
 	GameState.reset_new_game()
 	var loaded: bool = SaveManager.load_meta(SLOT)
 	_assert(loaded, "存档可读回")
+	_assert(GameState.party.size() == 3, "3 人队伍存读档一致", str(GameState.party))
 	_assert(GameState.creature_level("creature.bifang") == level_after, "等级存读档一致",
 		"%d vs %d" % [GameState.creature_level("creature.bifang"), level_after])
 	_assert(GameState.dex.has("creature.baize"), "图鉴存读档一致")
@@ -217,14 +317,29 @@ func _test_battle_ui() -> void:
 	var battle: Control = BattleScene.instantiate()
 	add_child(battle)
 	await get_tree().process_frame
-	battle.begin({"creature_id": "creature.bifang", "level": 4})
+	battle.begin({
+		"members": [
+			{"creature_id": "creature.bifang", "level": 4},
+			{"creature_id": "creature.baize", "level": 4},
+		],
+		"tier": "normal",
+	})
 	await get_tree().process_frame
+
+	_assert(battle.controller.player_team.size() == 3, "界面按存档队伍出战 3 只")
+	_assert(battle.controller.enemy_team.size() == 2, "界面支持多只敌人")
+	_assert(battle.get_node("PlayerPanel/Margin/VBox/Team").get_child_count() == 3, "玩家队伍行 3 行")
+	_assert(battle.get_node("EnemyPanel/Margin/VBox/Team").get_child_count() == 2, "敌人队伍行 2 行")
 
 	var attack_button: Button = battle.get_node("CommandPanel/Margin/VBox/Grid/AttackButton")
 	var log_label: RichTextLabel = battle.get_node("LogPanel/Margin/Log")
 	attack_button.pressed.emit()
 	await get_tree().process_frame
 	_assert(log_label.get_parsed_text().length() > 0, "战斗界面输出日志")
+
+	battle._on_switch_menu()
+	await get_tree().process_frame
+	_assert(battle.get_node("SwitchPanel/Margin/VBox/List").get_child_count() == 3, "换宠面板列出 3 只")
 
 	battle.controller.enemy.hp = 1
 	var owned_before: int = int(GameState.talismans.get("talisman.bind", 0))

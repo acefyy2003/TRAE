@@ -115,3 +115,37 @@ log.flee_success,你带着同伴退走了。,You retreat with your companion.
 log.flee_fail,没能脱身。,You fail to escape.
 log.enemy_down,{target} 倒下了。,{target} is defeated.
 log.player_down,{actor} 失去意识……,{actor} blacks out...
+ui.battle.switch,换宠,Switch
+ui.battle.switch_panel,换上哪一只？,Send out which one?
+ui.battle.team,我方队伍,Your Team
+ui.battle.enemies,敌方队伍,Enemies
+ui.battle.spirit_pool,灵力池,Spirit Pool
+ui.battle.active,出战,Active
+ui.battle.down,倒下,Down
+ui.result.captured_list,收服：{names},Captured: {names}
+ui.result.exp_party,全队获得经验 {exp}。,Whole party gained {exp} EXP.
+skill.swift_claw.name,疾爪,Swift Claw
+skill.swift_claw.desc,迅捷的一爪，灵力消耗极低。,A swift claw strike that barely costs any spirit.
+skill.rock_throw.name,落石,Rock Throw
+skill.rock_throw.desc,掷出山石砸向目标，有概率将其缠住。,Hurls a boulder that may entangle the target.
+skill.dispel_ward.name,净灵符,Cleansing Ward
+skill.dispel_ward.desc,以土灵之气驱散自身的不良状态。,Earth-spirit breath that dispels harmful states on the user.
+skill.ember_burst.name,燎原,Ember Burst
+skill.ember_burst.desc,火星四散，灼烧全体敌人。,Scattering embers that sear all enemies.
+passive.bifang.windstep.name,风行,Windstep
+passive.baize.stoneheart.name,石心,Stoneheart
+passive.qiongqi.rage.name,凶焰,Fierce Flame
+passive.qiongqi_king.flameheart.name,焰心,Flame Heart
+ai.normal.name,寻常,Common
+ai.elite.name,精英,Elite
+ai.boss.name,首领,Boss
+log.team_appear,{names} 拦住了去路。,{names} block your way.
+log.switch_in,你换上了 {actor}。,You send out {actor}.
+log.enemy_switch,{actor} 替换上场。,{actor} steps in.
+log.auto_switch,{actor} 倒下了，{next} 自动接替。,{actor} falls; {next} takes over.
+log.enemy_auto_switch,{actor} 倒下了，{next} 接替上场。,{actor} falls; {next} steps in.
+log.dispel,{target} 的「{status}」被驱散了。,{target}'s {status} is dispelled.
+log.dispel_none,{target} 没有可驱散的状态。,{target} has nothing to dispel.
+log.all_down,队伍全员倒下……,Your whole party has fallen...
+log.enemies_clear,敌方全部倒下。,All enemies are down.
+log.capture_team_left,{target} 被收服，敌方还剩 {count} 只。,{target} is captured; {count} enemies remain.

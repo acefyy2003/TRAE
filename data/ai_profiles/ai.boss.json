@@ -1,0 +1,15 @@
+{
+  "id": "ai.boss",
+  "name_key": "ai.boss.name",
+  "knowledge": "full",
+  "noise": 0.05,
+  "weights": {
+    "lethal": 45,
+    "damage": 35,
+    "element_advantage": 25,
+    "status": 20,
+    "cleanse": 25,
+    "self_preserve": 25,
+    "resource_save": 15
+  }
+}

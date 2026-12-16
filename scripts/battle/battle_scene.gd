@@ -1,5 +1,5 @@
 extends Control
-## 战斗界面：占位色块 + 指令按钮 + 日志 + 画符弹层。
+## 战斗界面（3v3）：占位色块 + 队伍行 + 指令按钮 + 日志 + 画符弹层。
 ## 规则全在 BattleController，这里只做输入与显示。
 
 signal closed()
@@ -10,24 +10,28 @@ const Settlement = preload("res://rules/settlement.gd")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 
 @onready var _log: RichTextLabel = $LogPanel/Margin/Log
-@onready var _enemy_name: Label = $EnemyPanel/VBox/Name
-@onready var _enemy_hp: ProgressBar = $EnemyPanel/VBox/Hp
-@onready var _enemy_status: Label = $EnemyPanel/VBox/Status
-@onready var _player_name: Label = $PlayerPanel/VBox/Name
-@onready var _player_hp: ProgressBar = $PlayerPanel/VBox/Hp
-@onready var _player_spirit: ProgressBar = $PlayerPanel/VBox/Spirit
-@onready var _player_status: Label = $PlayerPanel/VBox/Status
-@onready var _talisman_label: Label = $PlayerPanel/VBox/Talismans
+@onready var _enemy_title: Label = $EnemyPanel/Margin/VBox/Title
+@onready var _enemy_rows: VBoxContainer = $EnemyPanel/Margin/VBox/Team
+@onready var _player_title: Label = $PlayerPanel/Margin/VBox/Title
+@onready var _player_rows: VBoxContainer = $PlayerPanel/Margin/VBox/Team
+@onready var _spirit_text: Label = $PlayerPanel/Margin/VBox/SpiritText
+@onready var _player_spirit: ProgressBar = $PlayerPanel/Margin/VBox/Spirit
+@onready var _talisman_label: Label = $PlayerPanel/Margin/VBox/Talismans
 @onready var _command_panel: PanelContainer = $CommandPanel
 @onready var _command_title: Label = $CommandPanel/Margin/VBox/Title
 @onready var _attack_button: Button = $CommandPanel/Margin/VBox/Grid/AttackButton
 @onready var _skill_button: Button = $CommandPanel/Margin/VBox/Grid/SkillButton
 @onready var _capture_button: Button = $CommandPanel/Margin/VBox/Grid/CaptureButton
+@onready var _switch_button: Button = $CommandPanel/Margin/VBox/Grid/SwitchButton
 @onready var _flee_button: Button = $CommandPanel/Margin/VBox/Grid/FleeButton
 @onready var _skill_panel: PanelContainer = $SkillPanel
 @onready var _skill_title: Label = $SkillPanel/Margin/VBox/Title
 @onready var _skill_list: VBoxContainer = $SkillPanel/Margin/VBox/List
 @onready var _skill_back: Button = $SkillPanel/Margin/VBox/Back
+@onready var _switch_panel: PanelContainer = $SwitchPanel
+@onready var _switch_title: Label = $SwitchPanel/Margin/VBox/Title
+@onready var _switch_list: VBoxContainer = $SwitchPanel/Margin/VBox/List
+@onready var _switch_back: Button = $SwitchPanel/Margin/VBox/Back
 @onready var _talisman_panel: PanelContainer = $TalismanPanel
 @onready var _talisman_title: Label = $TalismanPanel/Margin/VBox/Title
 @onready var _talisman_list: VBoxContainer = $TalismanPanel/Margin/VBox/List
@@ -47,8 +51,10 @@ func _ready() -> void:
 	_attack_button.pressed.connect(_on_attack)
 	_skill_button.pressed.connect(_on_skill_menu)
 	_capture_button.pressed.connect(_on_capture_menu)
+	_switch_button.pressed.connect(_on_switch_menu)
 	_flee_button.pressed.connect(_on_flee)
 	_skill_back.pressed.connect(_show_commands)
+	_switch_back.pressed.connect(_show_commands)
 	_talisman_back.pressed.connect(_show_commands)
 	_continue_button.pressed.connect(_on_continue)
 	EventBus.locale_changed.connect(_on_locale_changed)
@@ -61,18 +67,37 @@ func _ready() -> void:
 	_refresh_static_text()
 
 
-## 由世界场景调用：payload = {creature_id, level, weather, phase}
+## 由世界场景调用：payload = {members: [{creature_id, level}], tier, weather, phase}
+## 兼容旧的单只敌人写法（creature_id / level）。
 func begin(payload: Dictionary) -> void:
 	encounter = payload
-	var creature_id: String = str(payload.get("creature_id", "creature.bifang"))
-	var enemy_level: int = int(payload.get("level", 5))
-	var player_id: String = GameState.party[0] if not GameState.party.is_empty() else "creature.bifang"
-	var player_level: int = GameState.creature_level(player_id)
-	GameState.ensure_roster(player_id, player_level)
-	GameState.mark_seen(creature_id)
+	var tier: String = str(payload.get("tier", "normal"))
+	var player_units: Array = []
+	for creature_id: String in GameState.party:
+		if DataRegistry.get_creature(creature_id).is_empty():
+			continue
+		var level: int = GameState.creature_level(creature_id)
+		GameState.ensure_roster(creature_id, level)
+		player_units.append(BattleUnit.new(creature_id, level, true))
+	if player_units.is_empty():
+		player_units.append(BattleUnit.new("creature.bifang", 5, true))
 
-	var player_unit: RefCounted = BattleUnit.new(player_id, player_level, true)
-	var enemy_unit: RefCounted = BattleUnit.new(creature_id, enemy_level, false)
+	var members: Array = payload.get("members", [])
+	if members.is_empty() and payload.has("creature_id"):
+		members = [{
+			"creature_id": str(payload.get("creature_id", "creature.bifang")),
+			"level": int(payload.get("level", 5)),
+		}]
+	var enemy_units: Array = []
+	for member: Dictionary in members:
+		var creature_id: String = str(member.get("creature_id", "creature.bifang"))
+		if DataRegistry.get_creature(creature_id).is_empty():
+			continue
+		GameState.mark_seen(creature_id)
+		enemy_units.append(BattleUnit.new(creature_id, int(member.get("level", 5)), false))
+	if enemy_units.is_empty():
+		GameState.mark_seen("creature.bifang")
+		enemy_units.append(BattleUnit.new("creature.bifang", 5, false))
 
 	controller = BattleController.new()
 	add_child(controller)
@@ -80,7 +105,7 @@ func begin(payload: Dictionary) -> void:
 	controller.hud_changed.connect(_refresh_hud)
 	controller.state_changed.connect(_on_state_changed)
 	controller.battle_finished.connect(_on_battle_finished)
-	controller.setup(player_unit, enemy_unit)
+	controller.setup(player_units, enemy_units, 0, tier)
 	controller.begin()
 
 	_show_commands()
@@ -110,13 +135,14 @@ func _on_skill_menu() -> void:
 	_skill_title.text = tr("ui.battle.skill")
 	_skill_back.text = tr("ui.battle.back")
 	for child: Node in _skill_list.get_children():
+		_skill_list.remove_child(child)
 		child.queue_free()
 	for skill_id: String in controller.player.skill_ids():
 		var skill: Dictionary = DataRegistry.get_skill(skill_id)
 		var cost: int = int(skill.get("cost", {}).get("spirit", 0))
 		var button: Button = Button.new()
 		button.text = "%s（%s %d）" % [tr(str(skill.get("name_key", skill_id))), tr("ui.battle.spirit_cost"), cost]
-		button.disabled = controller.player.spirit < cost
+		button.disabled = controller.player_spirit < cost
 		button.pressed.connect(_on_skill_selected.bind(skill_id))
 		_skill_list.add_child(button)
 	_skill_panel.visible = true
@@ -129,6 +155,38 @@ func _on_skill_selected(skill_id: String) -> void:
 	_after_action()
 
 
+func _on_switch_menu() -> void:
+	if controller == null:
+		return
+	_hide_panels()
+	_switch_title.text = tr("ui.battle.switch_panel")
+	_switch_back.text = tr("ui.battle.back")
+	for child: Node in _switch_list.get_children():
+		_switch_list.remove_child(child)
+		child.queue_free()
+	for index: int in controller.player_team.size():
+		var unit: RefCounted = controller.player_team[index]
+		var button: Button = Button.new()
+		button.text = "%s Lv.%d  %d/%d" % [unit.display_name(), unit.level, unit.hp, unit.max_hp]
+		if index == controller.player_index:
+			button.text += "（%s）" % tr("ui.battle.active")
+			button.disabled = true
+		elif unit.is_down():
+			button.text += "（%s）" % tr("ui.battle.down")
+			button.disabled = true
+		else:
+			button.pressed.connect(_on_switch_selected.bind(index))
+		_switch_list.add_child(button)
+	_switch_panel.visible = true
+
+
+func _on_switch_selected(index: int) -> void:
+	if controller == null:
+		return
+	controller.player_switch(index)
+	_after_action()
+
+
 func _on_capture_menu() -> void:
 	if controller == null:
 		return
@@ -136,6 +194,7 @@ func _on_capture_menu() -> void:
 	_talisman_title.text = tr("ui.battle.capture")
 	_talisman_back.text = tr("ui.battle.back")
 	for child: Node in _talisman_list.get_children():
+		_talisman_list.remove_child(child)
 		child.queue_free()
 	var any: bool = false
 	for talisman_id: String in GameState.talismans:
@@ -188,6 +247,7 @@ func _show_commands() -> void:
 func _hide_panels() -> void:
 	_command_panel.visible = false
 	_skill_panel.visible = false
+	_switch_panel.visible = false
 	_talisman_panel.visible = false
 
 
@@ -199,25 +259,66 @@ func _on_state_changed(state: String) -> void:
 func _refresh_hud() -> void:
 	if controller == null:
 		return
-	_enemy_name.text = "%s Lv.%d" % [controller.enemy.display_name(), controller.enemy.level]
-	_enemy_hp.max_value = float(controller.enemy.max_hp)
-	_enemy_hp.value = float(controller.enemy.hp)
-	_enemy_status.text = _status_text(controller.enemy)
-
-	_player_name.text = "%s Lv.%d" % [controller.player.display_name(), controller.player.level]
-	_player_hp.max_value = float(controller.player.max_hp)
-	_player_hp.value = float(controller.player.hp)
-	_player_spirit.max_value = float(maxi(controller.player.max_spirit, 1))
-	_player_spirit.value = float(controller.player.spirit)
-	_player_status.text = _status_text(controller.player)
+	_fill_rows(_enemy_rows, controller.enemy_team, controller.enemy_index)
+	_fill_rows(_player_rows, controller.player_team, controller.player_index)
+	_player_spirit.max_value = float(maxi(controller.player_spirit_max, 1))
+	_player_spirit.value = float(controller.player_spirit)
+	_spirit_text.text = "%s %d/%d" % [
+		tr("ui.battle.spirit_pool"), controller.player_spirit, controller.player_spirit_max,
+	]
 	_talisman_label.text = _talisman_text()
+	_switch_button.disabled = _switchable_count() <= 0
 
 
-func _status_text(unit: RefCounted) -> String:
-	var names: Array = unit.status_names()
-	if names.is_empty():
-		return tr("ui.battle.no_status")
-	return ", ".join(names)
+## 队伍行：名字 + 血条 + 状态，出战的加箭头并高亮。
+func _fill_rows(container: VBoxContainer, team: Array, active_index: int) -> void:
+	for child: Node in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+	for index: int in team.size():
+		container.add_child(_make_row(team[index], index == active_index))
+
+
+func _make_row(unit: RefCounted, is_active: bool) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+
+	var name_label: Label = Label.new()
+	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", unit.display_name(), unit.level]
+	name_label.custom_minimum_size = Vector2(104.0, 0.0)
+	row.add_child(name_label)
+
+	var bar: ProgressBar = ProgressBar.new()
+	bar.max_value = float(maxi(unit.max_hp, 1))
+	bar.value = float(unit.hp)
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(64.0, 10.0)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(bar)
+
+	var status: Label = Label.new()
+	status.text = "-" if unit.statuses.is_empty() else ", ".join(unit.status_names())
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(status)
+
+	if unit.is_down():
+		row.modulate = Color(0.45, 0.45, 0.45)
+	elif is_active:
+		row.modulate = Color(1.0, 0.95, 0.7)
+	return row
+
+
+func _switchable_count() -> int:
+	if controller == null:
+		return 0
+	var count: int = 0
+	for index: int in controller.player_team.size():
+		if index == controller.player_index:
+			continue
+		if not controller.player_team[index].is_down():
+			count += 1
+	return count
 
 
 func _talisman_text() -> String:
@@ -239,15 +340,26 @@ func _on_battle_finished(result: Dictionary) -> void:
 	last_summary = Settlement.apply(result)
 	_hide_panels()
 	_result_title.text = tr("ui.result.%s" % str(result.get("outcome", "win")))
-	var enemy_name: String = tr(str(DataRegistry.get_creature(str(result.get("enemy", ""))).get("name_key", "")))
+
+	var captured_names: Array = []
+	for creature_id: String in result.get("captured", []):
+		captured_names.append(_creature_name(creature_id))
+	if captured_names.is_empty() and bool(result.get("caught", false)):
+		captured_names.append(_creature_name(str(result.get("enemy", ""))))
+
 	var lines: Array = []
-	if bool(result.get("caught", false)):
-		lines.append(tr("ui.result.caught").format({"name": enemy_name}))
-		if str(last_summary.get("stored", "")) == "box":
-			lines.append(tr("ui.result.sent_to_box").format({"name": enemy_name}))
-	lines.append(tr("ui.result.exp").format({"exp": int(last_summary.get("exp", 0))}))
-	if bool(last_summary.get("level_up", false)):
-		lines.append(tr("ui.result.level_up").format({"lv": int(last_summary.get("level", 1))}))
+	if not captured_names.is_empty():
+		lines.append(tr("ui.result.caught").format({"name": "、".join(captured_names)}))
+		for entry: Dictionary in last_summary.get("stored_all", []):
+			if str(entry.get("where", "")) == "box":
+				lines.append(tr("ui.result.sent_to_box").format({"name": _creature_name(str(entry.get("id", "")))}))
+	lines.append(tr("ui.result.exp_party").format({"exp": int(last_summary.get("exp", 0))}))
+	for growth: Dictionary in last_summary.get("levels", []):
+		if bool(growth.get("level_up", false)):
+			lines.append("%s %s" % [
+				_creature_name(str(growth.get("id", ""))),
+				tr("ui.result.level_up").format({"lv": int(growth.get("level", 1))}),
+			])
 	lines.append(tr("ui.dex.progress").format({
 		"seen": GameState.dex.size(),
 		"caught": _caught_count(),
@@ -255,6 +367,11 @@ func _on_battle_finished(result: Dictionary) -> void:
 	_result_detail.text = "\n".join(lines)
 	_continue_button.text = tr("ui.result.continue")
 	_result_panel.visible = true
+
+
+func _creature_name(creature_id: String) -> String:
+	var data: Dictionary = DataRegistry.get_creature(creature_id)
+	return tr(str(data.get("name_key", creature_id)))
 
 
 func _caught_count() -> int:
@@ -276,10 +393,13 @@ func _on_locale_changed(_locale: String) -> void:
 
 
 func _refresh_static_text() -> void:
+	_enemy_title.text = tr("ui.battle.enemies")
+	_player_title.text = tr("ui.battle.team")
 	_command_title.text = tr("ui.battle.command")
 	_attack_button.text = tr("ui.battle.attack")
 	_skill_button.text = tr("ui.battle.skill")
 	_capture_button.text = tr("ui.battle.capture")
+	_switch_button.text = tr("ui.battle.switch")
 	_flee_button.text = tr("ui.battle.flee")
-	_skill_back.text = tr("ui.battle.back")
-	_talisman_back.text = tr("ui.battle.back")
+	for back: Button in [_skill_back, _switch_back, _talisman_back]:
+		back.text = tr("ui.battle.back")

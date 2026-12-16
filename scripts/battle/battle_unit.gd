@@ -5,6 +5,8 @@ extends RefCounted
 const CombatRules = preload("res://rules/combat_rules.gd")
 
 const STAT_KEYS := ["hp", "atk", "def", "spd", "spirit"]
+## 出战最多带 3 个主动技能（data/balance.json 的 battle.skill_slots 与之对应）。
+const SKILL_SLOTS := 3
 
 var creature_id: String = ""
 var level: int = 1
@@ -49,31 +51,59 @@ func element_keys() -> Array:
 	return data().get("elements", [])
 
 
-## 当前属性值：基础五维 + 状态修饰（百分比按 100 归一）。
+## 当前属性值：基础五维 + 被动修饰 + 状态修饰（百分比按 100 归一）。
 func stat(stat_name: String) -> float:
 	var base_value: float = float(stats.get(stat_name, 0.0))
 	var flat: float = 0.0
 	var percent: float = 0.0
+	var passive_values: Vector2 = _collect_modifiers(passive().get("modifiers", []), stat_name)
+	flat += passive_values.x
+	percent += passive_values.y
 	for status: Dictionary in statuses:
 		var modifiers: Array = DataRegistry.get_status(str(status.get("id", ""))).get("modifiers", [])
-		for modifier: Dictionary in modifiers:
-			if str(modifier.get("stat", "")) != stat_name:
-				continue
-			if str(modifier.get("mode", "flat")) == "percent":
-				percent += float(modifier.get("value", 0.0))
-			else:
-				flat += float(modifier.get("value", 0.0))
+		var status_values: Vector2 = _collect_modifiers(modifiers, stat_name)
+		flat += status_values.x
+		percent += status_values.y
 	return maxf(0.0, (base_value + flat) * (1.0 + percent / 100.0))
 
 
-## 已解锁技能：skill_pool 里 lv <= 当前等级的。
+## 把一组 modifier 汇总成 (固定值, 百分比)，供 stat() 叠加。
+func _collect_modifiers(modifiers: Array, stat_name: String) -> Vector2:
+	var flat: float = 0.0
+	var percent: float = 0.0
+	for modifier: Dictionary in modifiers:
+		if str(modifier.get("stat", "")) != stat_name:
+			continue
+		if str(modifier.get("mode", "flat")) == "percent":
+			percent += float(modifier.get("value", 0.0))
+		else:
+			flat += float(modifier.get("value", 0.0))
+	return Vector2(flat, percent)
+
+
+## 被动：生物自带、整场生效，不进状态列表也无法被驱散。
+func passive() -> Dictionary:
+	var value: Variant = data().get("passive", {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
+
+
+func passive_name() -> String:
+	var key: String = str(passive().get("name_key", ""))
+	return tr(key) if not key.is_empty() else ""
+
+
+## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能。
 func skill_ids() -> Array:
 	var result: Array = []
 	for slot: Dictionary in data().get("skill_pool", []):
-		if int(slot.get("lv", 1)) <= level:
-			var skill_id: String = str(slot.get("id", ""))
-			if not skill_id.is_empty():
-				result.append(skill_id)
+		if int(slot.get("lv", 1)) > level:
+			continue
+		var skill_id: String = str(slot.get("id", ""))
+		if skill_id.is_empty():
+			continue
+		result.append(skill_id)
+		if result.size() >= SKILL_SLOTS:
+			break
 	return result
 
 
@@ -139,6 +169,27 @@ func tick_damage(when: String) -> Dictionary:
 	if total_damage > 0:
 		hp = maxi(0, hp - total_damage)
 	return {"damage": total_damage, "status_ids": status_ids}
+
+
+## 驱散：移除 dispel 标签命中的状态，返回被移除的状态 id 列表。
+## 标签写在状态的 dispel 字段里，技能只声明自己能驱散哪一类。
+func dispel(tags: Array) -> Array:
+	var removed: Array = []
+	var remaining: Array[Dictionary] = []
+	for status: Dictionary in statuses:
+		var status_id: String = str(status.get("id", ""))
+		var allowed: Array = DataRegistry.get_status(status_id).get("dispel", [])
+		var matched: bool = false
+		for tag: String in tags:
+			if allowed.has(tag):
+				matched = true
+				break
+		if matched:
+			removed.append(status_id)
+		else:
+			remaining.append(status)
+	statuses = remaining
+	return removed
 
 
 ## 回合末递减状态回合数，到期的移除。

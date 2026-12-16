@@ -8,8 +8,16 @@
   "growth": { "hp": 6.2, "atk": 4.8, "def": 3.4, "spd": 3.6, "spirit": 2.8 },
   "skill_pool": [
     { "id": "skill.flame_breath", "lv": 1 },
-    { "id": "skill.wind_howl", "lv": 8 }
+    { "id": "skill.ember_burst", "lv": 1 },
+    { "id": "skill.swift_claw", "lv": 1 }
   ],
+  "passive": {
+    "id": "passive.qiongqi.rage",
+    "name_key": "passive.qiongqi.rage.name",
+    "modifiers": [
+      { "stat": "atk", "mode": "percent", "value": 12 }
+    ]
+  },
   "capture": {
     "base": 32,
     "prefer_talisman": ["talisman.bind"],

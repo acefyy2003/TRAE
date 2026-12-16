@@ -160,6 +160,23 @@ def check_creatures(table, elements, skills, talismans, ai_profiles) -> None:
                 error(f"{ctx}.skill_pool: 不存在的技能 {skill_id}")
             if not isinstance(slot.get("lv"), int) or slot.get("lv", 0) < 1:
                 error(f"{ctx}.skill_pool: lv 必须 >= 1")
+        passive = entry.get("passive")
+        if passive is not None:
+            if not isinstance(passive, dict):
+                error(f"{ctx}.passive: 必须是对象")
+            else:
+                need(passive, "id", str, f"{ctx}.passive")
+                need(passive, "name_key", str, f"{ctx}.passive")
+                for modifier in opt(passive, "modifiers", list, []):
+                    if not isinstance(modifier, dict):
+                        error(f"{ctx}.passive.modifiers: 每项必须是对象")
+                        continue
+                    if modifier.get("stat") not in STAT_KEYS:
+                        error(f"{ctx}.passive.modifiers: 未知属性 {modifier.get('stat')}")
+                    if modifier.get("mode") not in {"flat", "percent"}:
+                        error(f"{ctx}.passive.modifiers: mode 应为 flat / percent")
+                    if not isinstance(modifier.get("value"), (int, float)):
+                        error(f"{ctx}.passive.modifiers: value 必须是数字")
         capture = need(entry, "capture", dict, ctx)
         if capture:
             base = need(capture, "base", int, f"{ctx}.capture")
@@ -466,6 +483,16 @@ def check_encounters(table, creatures) -> None:
                 or level_range[0] > level_range[1]
             ):
                 error(f"{ctx}.{zone_id}.level: 应为 [最小等级, 最大等级]")
+            team_range = zone.get("team", [1, 1])
+            if (
+                len(team_range) != 2
+                or not all(isinstance(v, int) for v in team_range)
+                or not 1 <= team_range[0] <= team_range[1] <= 3
+            ):
+                error(f"{ctx}.{zone_id}.team: 应为 [最小只数, 最大只数]，取值 1..3")
+            tier = zone.get("tier", "normal")
+            if tier not in {"normal", "elite", "boss"}:
+                error(f"{ctx}.{zone_id}.tier: 应为 normal / elite / boss")
             for phase in opt(zone, "time", list, []):
                 if phase not in PHASES:
                     error(f"{ctx}.{zone_id}.time: 未知时段 {phase}")
@@ -500,9 +527,15 @@ def check_balance() -> None:
     except json.JSONDecodeError as exc:
         error(f"data/balance.json: JSON 语法错误 -> {exc}")
         return
-    for section in ("capture", "talisman", "damage", "growth", "element"):
+    for section in ("capture", "talisman", "damage", "growth", "element", "battle"):
         if section not in payload:
             error(f"data/balance.json: 缺少 {section} 段")
+    battle = payload.get("battle", {})
+    if battle:
+        if battle.get("party_size") != 3:
+            error("data/balance.json: battle.party_size 当前应为 3")
+        if battle.get("skill_slots") != 3:
+            error("data/balance.json: battle.skill_slots 当前应为 3")
 
 
 def check_save_sample(i18n_keys) -> None:
