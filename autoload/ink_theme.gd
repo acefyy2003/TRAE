@@ -106,7 +106,7 @@ func _make_paper_texture() -> ImageTexture:
 				clampf(paper.r + shade, 0.0, 1.0),
 				clampf(paper.g + shade, 0.0, 1.0),
 				clampf(paper.b + shade, 0.0, 1.0),
-				0.9
+				1.0
 			)
 			if x == 0 or y == 0 or x == dimension - 1 or y == dimension - 1:
 				color = Color(InkPalette.INK.r, InkPalette.INK.g, InkPalette.INK.b, 0.5)

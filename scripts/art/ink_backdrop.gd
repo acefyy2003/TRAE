@@ -200,6 +200,7 @@ func _seal(canvas_size: Vector2) -> void:
 		Color(InkPalette.VERMILION.r, InkPalette.VERMILION.g, InkPalette.VERMILION.b, 0.9))
 	draw_rect(Rect2(origin + Vector2(3, 3), Vector2(seal_size - 6, seal_size - 6)),
 		Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.9), false, 1.0)
+	# 印章纹样固定用汉字，属于水墨美术，不随界面语言切换。
 	var text: String = "山"
 	var font_size: int = 14
 	var text_size: Vector2 = SEAL_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size)

@@ -14,6 +14,7 @@ const FX_COLORS := {
 const ELEMENT_REGIONS := {
 	"fire": "danxue", "water": "guixu", "wood": "qingqiu", "metal": "kunlun", "earth": "youdu",
 }
+## 五行符字是水墨纹样，固定用汉字，不随界面语言切换。
 const ELEMENT_GLYPHS := {
 	"fire": "火", "water": "水", "wood": "木", "metal": "金", "earth": "土",
 }

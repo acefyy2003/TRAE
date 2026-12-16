@@ -55,14 +55,14 @@ level.floor_02.name,昆仑·赤崖,Kunlun Red Cliff
 map.kunlun.name,昆仑,Kunlun
 enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
 quest.first_bind.name,初缚,A First Binding
-quest.first_bind.desc,隐者要你亲手画符拘住一只毕方。,The hermit asks you to bind a Bifang with your own hand-drawn talisman.
+quest.first_bind.desc,隐者要你亲手画符，在青丘草丛拘住一只野生毕方。,The hermit wants you to bind a wild Bifang in the Qingqiu grass with your own talisman.
 quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
 quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,Climb the Kunlun path, tame Qiongqi, and report back to the hermit.
 quest.dex_baize.name,图鉴·白泽,Codex: Baize
 quest.dex_baize.desc,记录一只白泽，补全图鉴。,Record one Baize to complete its codex entry.
 ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
-dlg.first_bind_s1,画符讲究一笔不散、气脉相连。先缚一只毕方给我看看。,A talisman lives in one unbroken stroke. Bind a Bifang and show me.
+dlg.first_bind_s1,画符讲究一笔不散、气脉相连。你身边那只毕方还野着——去青丘草丛引一只同族，亲手画符拘住它。,A talisman lives in one unbroken stroke. Your Bifang is still wild—lure another of its kin from the Qingqiu grass and bind it with your own hand.
 dlg.first_bind_s2,符成而不散，你已入门。往赤崖去吧，那里有更凶的东西。,"Your talisman holds. You have begun. Go to the Red Cliff, where fiercer things wait."
 dlg.hermit_ask,可愿一试？,Will you try?
 dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
@@ -924,16 +924,16 @@ dialogue.npc.flamekeeper.name,守焰人·祝余,Flamekeeper Zhuyu
 boss_phase.jiuweihu.p1,九尾狐·狐影,Nine-Tailed Fox: Fox Shadow
 boss_phase.jiuweihu.p2,九尾狐·三尾,Nine-Tailed Fox: Three Tails
 boss_phase.jiuweihu.p3,九尾狐·九尾,Nine-Tailed Fox: Nine Tails
-boss_phase.jiuweihu.name,九尾狐（青丘异境）,Nine-Tailed Fox (青丘异境)
+boss_phase.jiuweihu.name,九尾狐（青丘异境）,Nine-Tailed Fox (Qingqiu Rogue)
 boss_phase.kun.p1,鲲·潜渊,Kun: Sunken Abyss
 boss_phase.kun.p2,鲲·覆海,Kun: Sea Overturned
 boss_phase.kun.p3,鲲·化鹏,Kun: Peng Ascendant
-boss_phase.kun.name,鲲（归墟异境）,Kun (归墟异境)
+boss_phase.kun.name,鲲（归墟异境）,Kun (Guixu Rogue)
 boss_phase.fenghuang.p1,凤凰·栖火,Fenghuang: Roosting Flame
 boss_phase.fenghuang.p2,凤凰·涅槃,Fenghuang: Nirvana
 boss_phase.fenghuang.p3,凤凰·焚天,Fenghuang: Sky Ablaze
 boss_phase.fenghuang.p4,凤凰·余烬,Fenghuang: Embers
-boss_phase.fenghuang.name,凤凰（丹穴异境）,Fenghuang (丹穴异境)
+boss_phase.fenghuang.name,凤凰（丹穴异境）,Fenghuang (Danxue Rogue)
 cutscene.evo_wood_1.a,旧羽落地，林间气息忽然清亮。,The old feathers fall; the grove brightens at once.
 cutscene.evo_wood_1.b,青鸾振翅，风过三匝。,"Qingluan spreads its wings, and the wind turns three times."
 cutscene.evo_wood_1.name,灌灌→青鸾,Guanguan to Qingluan
@@ -981,29 +981,29 @@ npc.danxue.flamekeeper.desc,看火的人，只在夜半开口。,"The keeper of 
 shop.qingqiu.name,青丘货摊,Qingqiu Stall
 shop.guixu.name,归墟珠肆,Guixu Pearl Shop
 shop.kunlun.name,昆仑炉铺,Kunlun Forge Stall
-sigil_recipe.xuanyu_3.name,铸造·玄玉髓·丙,Craft: 玄玉髓 III
+sigil_recipe.xuanyu_3.name,铸造·玄玉髓·丙,Forging: Black Jade Marrow III
 sigil_recipe.xuanyu_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
-sigil_recipe.cangwu_3.name,铸造·苍梧叶·丙,Craft: 苍梧叶 III
+sigil_recipe.cangwu_3.name,铸造·苍梧叶·丙,Forging: Cangwu Leaf III
 sigil_recipe.cangwu_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
-sigil_recipe.canglang_3.name,铸造·沧浪珠·丙,Craft: 沧浪珠 III
+sigil_recipe.canglang_3.name,铸造·沧浪珠·丙,Forging: Canglang Pearl III
 sigil_recipe.canglang_3.desc,以水精与同套甲件铸出第三件。,Cast the third piece from water essence and the first piece of the set.
-sigil_recipe.chixiao_3.name,铸造·赤霄羽·丙,Craft: 赤霄羽 III
+sigil_recipe.chixiao_3.name,铸造·赤霄羽·丙,Forging: Crimson Sky Feather III
 sigil_recipe.chixiao_3.desc,以火精与同套甲件铸出第三件。,Cast the third piece from fire essence and the first piece of the set.
-sigil_recipe.kunlun_guard_3.name,铸造·昆吾铁·丙,Craft: 昆吾铁 III
+sigil_recipe.kunlun_guard_3.name,铸造·昆吾铁·丙,Forging: Kunwu Iron III
 sigil_recipe.kunlun_guard_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
-sigil_recipe.jiuwei_3.name,铸造·九尾毫·丙,Craft: 九尾毫 III
+sigil_recipe.jiuwei_3.name,铸造·九尾毫·丙,Forging: Nine-tail Fur III
 sigil_recipe.jiuwei_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
-sigil_recipe.youdu_3.name,铸造·幽都骨·丙,Craft: 幽都骨 III
+sigil_recipe.youdu_3.name,铸造·幽都骨·丙,Forging: Youdu Bone III
 sigil_recipe.youdu_3.desc,以土精与同套甲件铸出第三件。,Cast the third piece from earth essence and the first piece of the set.
-sigil_recipe.guixu_3.name,铸造·归墟鳞·丙,Craft: 归墟鳞 III
+sigil_recipe.guixu_3.name,铸造·归墟鳞·丙,Forging: Guixu Scale III
 sigil_recipe.guixu_3.desc,以水精与同套甲件铸出第三件。,Cast the third piece from water essence and the first piece of the set.
-sigil_recipe.baize_3.name,铸造·白泽简·丙,Craft: 白泽简 III
+sigil_recipe.baize_3.name,铸造·白泽简·丙,Forging: Baize Slip III
 sigil_recipe.baize_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
-sigil_recipe.danxue_3.name,铸造·丹穴焰·丙,Craft: 丹穴焰 III
+sigil_recipe.danxue_3.name,铸造·丹穴焰·丙,Forging: Danxue Flame III
 sigil_recipe.danxue_3.desc,以火精与同套甲件铸出第三件。,Cast the third piece from fire essence and the first piece of the set.
-sigil_recipe.shangui_3.name,铸造·山鬼藤·丙,Craft: 山鬼藤 III
+sigil_recipe.shangui_3.name,铸造·山鬼藤·丙,Forging: Mountain Spirit Vine III
 sigil_recipe.shangui_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
-sigil_recipe.shaohao_3.name,铸造·少昊铃·丙,Craft: 少昊铃 III
+sigil_recipe.shaohao_3.name,铸造·少昊铃·丙,Forging: Shaohao Bell III
 sigil_recipe.shaohao_3.desc,以土精与同套甲件铸出第三件。,Cast the third piece from earth essence and the first piece of the set.
 passive.earth_mount.name,山岳,Mountain
 passive.earth_mount.desc,每次受击 +4% 防御，最多 3 层。,Mountain
@@ -1070,6 +1070,7 @@ ui.talisman.hint,按住鼠标左键沿灰色引导线描画，松开一笔再画
 ui.talisman.hint_simple,简易模式：不用描画，点“结符”直接结算。,Simple mode: skip tracing and press Finish.
 ui.talisman.info,已画 {drawn}/{expected} 笔 · 剩余 {time}s,Strokes {drawn}/{expected} · {time}s left
 ui.talisman.info_simple,简易模式：直接结符,Simple mode: press Finish
+ui.talisman.timeout,时间到！符力将散，正在结符……,Time's up! The talisman is fading—finishing now…
 ui.talisman.result,覆盖率 {coverage}% · 笔顺 {order}% · 符品 {quality}%,Coverage {coverage}% · Stroke order {order}% · Quality {quality}%
 ui.talisman.clear,重画,Clear
 ui.talisman.submit,结符,Finish
@@ -1166,6 +1167,8 @@ stat.spd,速度,SPD
 stat.spirit,灵力,Spirit
 ui.rogue.title,异境 · 昆仑残塔,Otherworld · Kunlun Tower
 ui.rogue.floor,第 {n} 层,Floor {n}
+ui.rogue.current_floor,第 {n} 层 · 可前往,Floor {n} · routes
+ui.rogue.no_route,本层暂无可前往节点,No route on this floor
 ui.rogue.status,第 {floor} 层 · 已过 {nodes} 节点 · 种子 {seed},Floor {floor} · {nodes} cleared · seed {seed}
 ui.rogue.node.battle,战斗,Battle
 ui.rogue.node.elite,精英,Elite
@@ -1194,6 +1197,10 @@ ui.team.affinity,亲密度 {n},Affinity {n}
 ui.team.affinity_up,亲密 +10,Affinity +10
 ui.team.sigil_bonus,契印加成：{text},Sigil bonus: {text}
 ui.team.train,特训（升 1 级）,Train (1 level)
+ui.team.train_cost,特训（{n} 灵币）,Train ({n} coins)
+ui.team.affinity_cost,亲密 +10（{n} 灵币）,Affinity +10 ({n} coins)
+ui.team.no_currency,灵币不足，需要 {n},Not enough coins: {n} needed
+ui.team.unlock_level,（{lv} 级解锁）,(unlocks at Lv.{lv})
 ui.team.evolve,进化,Evolve
 ui.team.not_evolvable,暂时无法进化,Cannot evolve yet
 ui.team.skills,技能,Skills

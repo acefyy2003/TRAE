@@ -8,7 +8,7 @@
 z_index = -10
 script = ExtResource("1_ink")
 region = "kunlun"
-size = 512.0
+size = Vector2(512, 512)
 
 [node name="Ground" type="Polygon2D" parent="."]
 z_index = -20

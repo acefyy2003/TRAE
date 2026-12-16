@@ -8,10 +8,11 @@
 z_index = -10
 script = ExtResource("1_ink")
 region = "qingqiu"
+size = Vector2(1024, 5120)
 
 [node name="Ground" type="Polygon2D" parent="."]
 z_index = -20
-polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 1024, 0, 1024)
+polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 5120, 0, 5120)
 color = Color(0, 0, 0, 0)
 
 [node name="Grass1" type="Polygon2D" parent="."]

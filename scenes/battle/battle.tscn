@@ -43,6 +43,7 @@ theme_override_constants/margin_bottom = 6
 layout_mode = 2
 scroll_following = true
 bbcode_enabled = false
+autowrap_mode = 3
 
 [node name="EnemyPanel" type="PanelContainer" parent="."]
 layout_mode = 0

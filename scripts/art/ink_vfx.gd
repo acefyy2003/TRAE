@@ -65,6 +65,7 @@ func _draw() -> void:
 				var seal: float = 26.0 + 16.0 * t
 				draw_rect(Rect2(at - Vector2(seal, seal) * 0.5, Vector2(seal, seal)),
 					Color(color.r, color.g, color.b, fade * 0.55), false, 2.0)
+				# 符箓印章纹样固定用汉字，属于水墨美术。
 				_draw_glyph(effect, "封", at, fade, color)
 			"heal":
 				draw_arc(at, 18.0 + 26.0 * t, 0.0, TAU, 24,

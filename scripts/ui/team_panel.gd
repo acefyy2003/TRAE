@@ -117,7 +117,7 @@ func _build_detail() -> void:
 		"text": _sigil_bonus_text(),
 	}), 9))
 
-	_detail.add_child(_button(tr("ui.team.train"), _on_train))
+	_detail.add_child(_button(tr("ui.team.train_cost").format({"n": _train_cost(level)}), _on_train))
 	var evolve_check: Dictionary = MetaProgression.can_evolve(_selected)
 	var evolve_button: Button = _button(
 		tr("ui.team.evolve") if bool(evolve_check.get("ready", false)) else tr("ui.team.not_evolvable"),
@@ -125,7 +125,7 @@ func _build_detail() -> void:
 	)
 	evolve_button.disabled = not bool(evolve_check.get("ready", false))
 	_detail.add_child(evolve_button)
-	_detail.add_child(_button(tr("ui.team.affinity_up"), _on_affinity))
+	_detail.add_child(_button(tr("ui.team.affinity_cost").format({"n": _affinity_cost()}), _on_affinity))
 
 	_detail.add_child(_label(tr("ui.team.skills"), 11))
 	_build_skill_rows(species)
@@ -173,7 +173,7 @@ func _build_skill_rows(species: Dictionary) -> void:
 		var unlock: int = int(slot.get("lv", 1))
 		var label: String = "%s  Lv.%d%s" % [
 			tr(str(skill.get("name_key", skill_id))), learned,
-			"" if learned > 0 else ("（%d 级解锁）" % unlock),
+			"" if learned > 0 else tr("ui.team.unlock_level").format({"lv": unlock}),
 		]
 		_detail.add_child(_button("%s  %s" % [label, tr("ui.team.upgrade" if learned > 0 else "ui.team.learn")],
 			_on_skill.bind(skill_id)))
@@ -242,6 +242,11 @@ func _build_craft_rows() -> void:
 
 func _on_train() -> void:
 	var level: int = int(GameState.instance(_selected).get("level", 1))
+	var cost: int = _train_cost(level)
+	if GameState.currency < cost:
+		_status.text = tr("ui.team.no_currency").format({"n": cost})
+		return
+	GameState.currency -= cost
 	var result: Dictionary = MetaProgression.gain_exp(_selected, MetaProgression.exp_required(level))
 	_status.text = tr("ui.team.status_level").format({"lv": int(result.get("level", level))})
 	_refresh()
@@ -272,9 +277,27 @@ func _on_evolve() -> void:
 
 
 func _on_affinity() -> void:
+	var cost: int = _affinity_cost()
+	if GameState.currency < cost:
+		_status.text = tr("ui.team.no_currency").format({"n": cost})
+		return
+	GameState.currency -= cost
 	var value: int = MetaProgression.add_affinity(_selected, 10)
 	_status.text = tr("ui.team.affinity_up").format({"n": value})
 	_refresh()
+
+
+## 特训费用：等级越高越贵，避免低等级一键满级把经济打穿。
+func _train_cost(level: int) -> int:
+	var rules: Dictionary = DataRegistry.balance_section("team")
+	var base: int = int(rules.get("train_cost_base", 12))
+	var per_level: int = int(rules.get("train_cost_per_level", 6))
+	return maxi(1, base + per_level * maxi(level - 1, 0))
+
+
+## 亲密费用：固定单价，配合每日灵币产出做回收。
+func _affinity_cost() -> int:
+	return maxi(1, int(DataRegistry.balance_section("team").get("affinity_cost", 20)))
 
 
 func _on_skill(skill_id: String) -> void:

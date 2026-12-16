@@ -90,10 +90,11 @@ text = "tracker"
 [node name="Hint" type="Label" parent="HUD/Root"]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 328.0
-offset_right = 520.0
+offset_top = 320.0
+offset_right = 760.0
 offset_bottom = 348.0
 text = "hint"
+autowrap_mode = 3
 
 [node name="Save" type="Button" parent="HUD/Root"]
 layout_mode = 0

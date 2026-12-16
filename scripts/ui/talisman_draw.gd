@@ -11,6 +11,8 @@ const CANVAS_SIZE := Vector2(280.0, 240.0)
 const INK_COLOR := Color(0.16, 0.12, 0.1, 1.0)
 const GUIDE_COLOR := Color(0.55, 0.5, 0.42, 0.85)
 const CURRENT_COLOR := Color(0.75, 0.2, 0.15, 1.0)
+## 超时后先亮提示，延迟这么久再结算，给玩家看清反馈的时间。
+const TIMEOUT_DELAY := 1.2
 
 @onready var _canvas: Control = $Center/Panel/Margin/VBox/Body/Canvas
 @onready var _title_label: Label = $Center/Panel/Margin/VBox/Title
@@ -30,6 +32,9 @@ var _drawing: bool = false
 var _time_left: float = 0.0
 var _active: bool = false
 var _simple_mode: bool = false
+## 超时状态：先显示提示，延迟 TIMEOUT_DELAY 后才真正提交并扣符。
+var _timed_out: bool = false
+var _timeout_delay: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +60,8 @@ func open(target_talisman_id: String) -> void:
 	_current = PackedVector2Array()
 	_drawing = false
 	_time_left = float(_pattern.get("time_limit", 5.0))
+	_timed_out = false
+	_timeout_delay = 0.0
 	_active = true
 	visible = true
 	set_process(true)
@@ -135,14 +142,32 @@ func stroke_count() -> int:
 func _process(delta: float) -> void:
 	if not _active or _simple_mode:
 		return
+	if _timed_out:
+		_timeout_delay = maxf(0.0, _timeout_delay - delta)
+		if _timeout_delay <= 0.0:
+			submit()
+		return
 	_time_left = maxf(0.0, _time_left - delta)
 	_refresh_info()
 	if _time_left <= 0.0:
-		submit()
+		_trigger_timeout()
+
+
+## 超时：先给出明确提示，再延迟结算，避免玩家没看清就被扣符。
+func _trigger_timeout() -> void:
+	if _timed_out:
+		return
+	_timed_out = true
+	_timeout_delay = TIMEOUT_DELAY
+	_drawing = false
+	_current = PackedVector2Array()
+	_info_label.text = tr("ui.talisman.timeout")
+	AudioManager.play_sfx("ui")
+	_canvas.queue_redraw()
 
 
 func _on_canvas_gui_input(event: InputEvent) -> void:
-	if not _active:
+	if not _active or _timed_out:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -231,6 +256,9 @@ func _refresh_text() -> void:
 
 func _refresh_info() -> void:
 	var expected: int = _pattern.get("strokes", []).size()
+	if _timed_out:
+		_info_label.text = tr("ui.talisman.timeout")
+		return
 	if _simple_mode:
 		_info_label.text = tr("ui.talisman.info_simple")
 		return

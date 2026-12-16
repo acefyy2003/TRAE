@@ -7,6 +7,10 @@
       "name_key": "enc.shanhai_world.qingqiu.dawn.name",
       "creatures": [
         {
+          "id": "creature.bifang",
+          "w": 20
+        },
+        {
           "id": "creature.guanguan",
           "w": 32
         },
@@ -44,6 +48,10 @@
       "id": "qingqiu.day",
       "name_key": "enc.shanhai_world.qingqiu.day.name",
       "creatures": [
+        {
+          "id": "creature.bifang",
+          "w": 24
+        },
         {
           "id": "creature.guanguan",
           "w": 30
@@ -84,6 +92,10 @@
       "name_key": "enc.shanhai_world.qingqiu.dusk.name",
       "creatures": [
         {
+          "id": "creature.bifang",
+          "w": 22
+        },
+        {
           "id": "creature.guanguan",
           "w": 26
         },
@@ -120,6 +132,10 @@
       "id": "qingqiu.night",
       "name_key": "enc.shanhai_world.qingqiu.night.name",
       "creatures": [
+        {
+          "id": "creature.bifang",
+          "w": 20
+        },
         {
           "id": "creature.guanguan",
           "w": 22

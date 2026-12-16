@@ -62,6 +62,11 @@
     ],
     "sigil_slots": 3
   },
+  "team": {
+    "train_cost_base": 12,
+    "train_cost_per_level": 6,
+    "affinity_cost": 20
+  },
   "weather_time": {
     "weather_min_sec": 120,
     "weather_max_sec": 420,

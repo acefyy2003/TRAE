@@ -4,8 +4,8 @@ extends Node2D
 ## 只做表现；遇敌草丛仍由场景里的 Grass 色块提供矩形。
 
 @export_enum("qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai") var region: String = "qingqiu"
-## 区块边长（大地图为 1024，旧昆仑小图为 512），绘制坐标按 1024 设计后整体缩放。
-@export var size: float = 1024.0
+## 区块尺寸：大地图为 1024×5120（整区），旧昆仑小图为 512×512。
+@export var size: Vector2 = Vector2(1024.0, 1024.0)
 
 ## 从同区块的 Grass 占位色块收集矩形，改画成不规则草甸；遇敌判定仍用原节点。
 var _patches: Array[Rect2] = []
@@ -43,40 +43,58 @@ func _draw() -> void:
 	var ground: Color = palette.get("ground", InkPalette.PAPER)
 	var hill: Color = palette.get("hill", InkPalette.INK_SOFT)
 	var accent: Color = palette.get("accent", InkPalette.OCHRE)
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash(region) + 31
-	var area: float = 1024.0
-	var scale_factor: float = maxf(0.01, size / area)
+	var scale_factor: float = maxf(0.01, size.x / 1024.0)
+	var design_height: float = maxf(1024.0, size.y / scale_factor)
+	var rows: int = maxi(1, int(round(design_height / 1024.0)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(scale_factor, scale_factor))
 
-	# 纸底与淡彩地貌。
-	draw_rect(Rect2(0, 0, area, area), ground)
-	for index: int in 14:
-		var center: Vector2 = Vector2(rng.randf() * area, rng.randf() * area)
+	# 整块纸底覆盖本区全部高度（大地图每区 1024×5120）。
+	draw_rect(Rect2(0, 0, 1024, rows * 1024), ground)
+	for row: int in rows:
+		_draw_band(row, accent, hill)
+
+	# 草甸：把场景里的 Grass 占位矩形画成不规则淡彩，边缘带墨点。
+	var patch_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	patch_rng.seed = hash(region) + 53
+	for patch: Rect2 in _patches:
+		var scaled: Rect2 = Rect2(patch.position / scale_factor, patch.size / scale_factor)
+		_grass_field(scaled, accent, patch_rng)
+
+	# 区块边界墨线。
+	draw_rect(Rect2(0, 0, 1024, rows * 1024), InkPalette.ink_alpha(0.12), false, 1.0)
+
+
+## 每 1024 高画一条地景带，保证 5120 高的区域从北到南都有纸底、草木与山石。
+func _draw_band(row: int, accent: Color, hill: Color) -> void:
+	var offset_y: float = float(row) * 1024.0
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(region) + 31 + row * 97
+	var area: float = 1024.0
+
+	# 淡彩地貌。
+	for index: int in 6:
+		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var radius: float = rng.randf_range(60.0, 160.0)
 		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.03, 0.06)))
 
-	# 草甸：把场景里的 Grass 占位矩形画成不规则淡彩，边缘带墨点。
-	for patch: Rect2 in _patches:
-		_grass_field(patch, accent, rng)
-
 	# 纸纤维颗粒。
-	for index: int in 320:
-		var point: Vector2 = Vector2(rng.randf() * area, rng.randf() * area)
-		var alpha: float = rng.randf_range(0.03, 0.09)
-		draw_rect(Rect2(point, Vector2(1.0 + rng.randf() * 2.0, 1.0)), InkPalette.ink_alpha(alpha))
+	for index: int in 90:
+		var point: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
+		draw_rect(Rect2(point, Vector2(1.0 + rng.randf() * 2.0, 1.0)),
+			InkPalette.ink_alpha(rng.randf_range(0.03, 0.09)))
 
-	# 小径：从左侧蜿蜒到右下。
+	# 小径：每带一条南北向的蜿蜒土路，串联全区。
 	var path: PackedVector2Array = PackedVector2Array()
-	for step: int in 12:
-		var t: float = float(step) / 11.0
-		path.append(Vector2(t * area, 620.0 + sin(t * 6.0) * 90.0 + t * 260.0))
-	draw_polyline(path, Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g, InkPalette.PAPER_DEEP.b, 0.85), 18.0)
-	draw_polyline(path, InkPalette.ink_alpha(0.18), 1.0)
+	for step: int in 8:
+		var t: float = float(step) / 7.0
+		path.append(Vector2(420.0 + sin(float(row) * 1.7 + t * 4.0) * 150.0,
+			offset_y + t * 1024.0))
+	draw_polyline(path, Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
+		InkPalette.PAPER_DEEP.b, 0.75), 14.0)
 
 	# 草簇。
-	for index: int in 260:
-		var base: Vector2 = Vector2(rng.randf() * area, rng.randf() * area)
+	for index: int in 130:
+		var base: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		var height: float = rng.randf_range(3.0, 7.0)
 		var sway: float = rng.randf_range(-2.0, 2.0)
 		draw_line(base, base + Vector2(sway, -height), Color(accent.r, accent.g, accent.b, 0.45), 1.0)
@@ -85,33 +103,31 @@ func _draw() -> void:
 				Color(accent.r, accent.g, accent.b, 0.3), 1.0)
 
 	# 山石。
-	for index: int in 26:
-		var center: Vector2 = Vector2(rng.randf() * area, rng.randf() * area)
+	for index: int in 13:
+		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
 		_rock(center, rng.randf_range(8.0, 20.0), hill)
 
 	# 区域特色。
+	_pines(rng, accent, region in ["kunlun", "danxue"], offset_y)
 	match region:
 		"guixu":
-			_pond(Vector2(620, 700), Vector2(260, 140), accent)
-			_reeds(rng, accent)
+			if row % 2 == 0:
+				_pond(Vector2(620, offset_y + 700), Vector2(260, 140), accent)
+			_reeds(rng, accent, offset_y)
 		"youdu":
-			_dead_trees(rng)
+			_dead_trees(rng, offset_y)
 		"kunlun":
-			_pines(rng, accent, true)
-			_gate(Vector2(760, 420), accent)
+			if row == 0:
+				_gate(Vector2(760, 420), accent)
 		"danxue":
-			_pines(rng, InkPalette.INK_SOFT, true)
-			_embers(rng, accent)
+			_embers(rng, accent, offset_y)
 		"qingqiu":
-			_pines(rng, accent, false)
-			_hut(Vector2(210, 470), accent)
-			_hut(Vector2(300, 520), accent)
+			if row == 0:
+				_hut(Vector2(210, 470), accent)
+				_hut(Vector2(300, 520), accent)
 		_:
-			_pines(rng, accent, false)
-			_hut(Vector2(240, 480), accent)
-
-	# 区块边界墨线。
-	draw_rect(Rect2(0, 0, area, area), InkPalette.ink_alpha(0.12), false, 1.0)
+			if row == 0:
+				_hut(Vector2(240, 480), accent)
 
 
 ## 草甸淡彩：矩形边缘抖动成不规则墨wash，再点几簇草。
@@ -162,9 +178,9 @@ func _rock(center: Vector2, radius: float, hill: Color) -> void:
 	]), InkPalette.ink_alpha(0.35), 1.0)
 
 
-func _pines(rng: RandomNumberGenerator, accent: Color, snowy: bool) -> void:
-	for index: int in 30:
-		var base: Vector2 = Vector2(rng.randf() * 1024.0, rng.randf() * 1024.0)
+func _pines(rng: RandomNumberGenerator, accent: Color, snowy: bool, offset_y: float = 0.0) -> void:
+	for index: int in 12:
+		var base: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
 		var height: float = rng.randf_range(26.0, 52.0)
 		var trunk_color: Color = InkPalette.ink_alpha(0.55)
 		draw_line(base, base + Vector2(0, -height * 0.55), trunk_color, 2.0)
@@ -195,9 +211,9 @@ func _pines(rng: RandomNumberGenerator, accent: Color, snowy: bool) -> void:
 					Vector2(base.x + width * 0.5, y - height * 0.06), Color(1, 1, 1, 0.6), 2.0)
 
 
-func _dead_trees(rng: RandomNumberGenerator) -> void:
+func _dead_trees(rng: RandomNumberGenerator, offset_y: float = 0.0) -> void:
 	for index: int in 9:
-		var base: Vector2 = Vector2(rng.randf() * 1024.0, rng.randf() * 1024.0)
+		var base: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
 		var height: float = rng.randf_range(30.0, 60.0)
 		draw_line(base, base + Vector2(0, -height), InkPalette.ink_alpha(0.55), 2.0)
 		for branch: int in 2:
@@ -215,16 +231,16 @@ func _pond(center: Vector2, size_value: Vector2, accent: Color) -> void:
 		]), Color(accent.r, accent.g, accent.b, 0.35), 1.0)
 
 
-func _reeds(rng: RandomNumberGenerator, accent: Color) -> void:
+func _reeds(rng: RandomNumberGenerator, accent: Color, offset_y: float = 0.0) -> void:
 	for index: int in 20:
-		var base: Vector2 = Vector2(480.0 + rng.randf() * 300.0, 600.0 + rng.randf() * 200.0)
+		var base: Vector2 = Vector2(480.0 + rng.randf() * 300.0, offset_y + 600.0 + rng.randf() * 200.0)
 		draw_line(base, base + Vector2(rng.randf_range(-3, 3), -rng.randf_range(8, 18)),
 			Color(accent.r, accent.g, accent.b, 0.4), 1.0)
 
 
-func _embers(rng: RandomNumberGenerator, accent: Color) -> void:
+func _embers(rng: RandomNumberGenerator, accent: Color, offset_y: float = 0.0) -> void:
 	for index: int in 24:
-		var point: Vector2 = Vector2(rng.randf() * 1024.0, rng.randf() * 1024.0)
+		var point: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
 		draw_circle(point, rng.randf_range(1.0, 2.0), Color(accent.r, accent.g, accent.b, 0.35))
 
 

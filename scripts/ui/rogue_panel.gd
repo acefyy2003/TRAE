@@ -20,11 +20,22 @@ var _battle: Control
 
 func _ready() -> void:
 	_close_button.pressed.connect(close_panel)
+	var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(14.0, 0.0)
 	EventBus.run_started.connect(func(_seed: int) -> void: _refresh())
 	EventBus.run_node_entered.connect(func(_id: String, _type: String) -> void: _refresh())
 	EventBus.run_rewards_offered.connect(func(_options: Array) -> void: _refresh())
 	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_if_open())
 	visible = false
+
+
+## Esc 关闭：战斗层存在时不响应，避免误关。
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or _battle != null:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		close_panel()
+		get_viewport().set_input_as_handled()
 
 
 func is_open() -> bool:
@@ -45,8 +56,9 @@ func open_run(map_id: String = ROGUE_MAP_ID) -> void:
 
 
 func close_panel() -> void:
+	# 关闭即放弃本局，按失败比例结算，避免面板把人锁死。
 	if RunManager.is_running():
-		return
+		RunManager.fail("abandon")
 	visible = false
 	AudioManager.play_bgm("region")
 	AudioManager.play_sfx("ui")
@@ -61,7 +73,7 @@ func _refresh_if_open() -> void:
 func _refresh() -> void:
 	_title.text = tr("ui.rogue.title")
 	_close_button.text = tr("ui.common.close")
-	_close_button.disabled = RunManager.is_running()
+	_close_button.disabled = false
 	_clear(_map_list)
 	_clear(_options)
 	if not RunManager.is_running():
@@ -69,7 +81,7 @@ func _refresh() -> void:
 		_status.text = tr("ui.rogue.ended")
 		return
 	_status.text = tr("ui.rogue.status").format({
-		"floor": RunContext.floor_index,
+		"floor": maxi(1, int(RunContext.floor_index)),
 		"nodes": RunContext.visited.size(),
 		"seed": RunContext.run_seed,
 	})
@@ -78,34 +90,44 @@ func _refresh() -> void:
 	_build_options()
 
 
-## 节点图：三层全列出，只有 RunManager.available_nodes() 里的可点。
+## 节点图：默认聚焦当前层，可前往节点排在最前并可直接点击。
 func _build_map() -> void:
 	var available: Array = RunManager.available_nodes()
-	var layers: int = int(RunManager.rogue_map().get("layers", 3))
 	var nodes: Array = RunManager.nodes()
-	for layer: int in range(1, layers + 1):
-		_map_list.add_child(_label(tr("ui.rogue.floor").format({"n": layer}), 11))
-		for node: Variant in nodes:
-			if typeof(node) != TYPE_DICTIONARY or int(node.get("layer", 0)) != layer:
-				continue
-			var node_id: String = str(node.get("id", ""))
-			var node_type: String = str(node.get("type", ""))
-			var type_name: String = tr("ui.rogue.node.%s" % node_type)
-			var suffix: String = node_id.get_slice("_", 1) if node_id.contains("_") else node_id
-			var button: Button = Button.new()
-			button.text = "%s · %s" % [type_name, suffix]
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_font_size_override("font_size", 10)
-			button.disabled = not available.has(node_id)
-			if RunContext.visited.has(node_id):
-				button.text = "✓ " + button.text
-			elif available.has(node_id):
-				button.text = "▸ " + button.text
-			button.pressed.connect(_on_node_pressed.bind(node_id))
-			_map_list.add_child(button)
-	if not RunManager.available_nodes().is_empty():
-		var hint: Label = _label(tr("ui.rogue.boss_hint"), 9)
-		_map_list.add_child(hint)
+	var focus_layer: int = int(RunContext.floor_index)
+	if not available.is_empty():
+		var first: Dictionary = RunManager.node_data(str(available[0]))
+		focus_layer = int(first.get("layer", focus_layer))
+	if focus_layer <= 0:
+		focus_layer = 1
+	_map_list.add_child(_label(tr("ui.rogue.current_floor").format({"n": focus_layer}), 11))
+	var pending: bool = not RunContext.pending_options.is_empty()
+	var layer_nodes: Array = []
+	for node: Variant in nodes:
+		if typeof(node) == TYPE_DICTIONARY and int(node.get("layer", 0)) == focus_layer:
+			layer_nodes.append(node)
+	# 可前往的节点排到本层最上面，保证首屏就能点。
+	layer_nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return available.has(str(a.get("id", ""))) and not available.has(str(b.get("id", "")))
+	)
+	for node: Variant in layer_nodes:
+		var node_id: String = str(node.get("id", ""))
+		var node_type: String = str(node.get("type", ""))
+		var type_name: String = tr("ui.rogue.node.%s" % node_type)
+		var suffix: String = node_id.get_slice("_", 1) if node_id.contains("_") else node_id
+		var button: Button = Button.new()
+		button.text = "%s · %s" % [type_name, suffix]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_font_size_override("font_size", 10)
+		button.disabled = pending or not available.has(node_id)
+		if RunContext.visited.has(node_id):
+			button.text = "✓ " + button.text
+		elif available.has(node_id):
+			button.text = "▸ " + button.text
+		button.pressed.connect(_on_node_pressed.bind(node_id))
+		_map_list.add_child(button)
+	if available.is_empty() and not pending:
+		_map_list.add_child(_label(tr("ui.rogue.no_route"), 9))
 
 
 func _build_relics() -> void:

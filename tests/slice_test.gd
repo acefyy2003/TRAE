@@ -53,6 +53,7 @@ func _run() -> void:
 	_test_cutscene()
 	await _test_quest_acceptance()
 	_test_quest_chains()
+	await _test_blocker_fixes()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -478,6 +479,16 @@ func _test_world_chunks() -> void:
 	_assert(world.get_node("Player").position != Vector2.ZERO, "玩家按区域出生点落位")
 	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "青丘至少 2 个 NPC",
 		str(world.npc_ids_in_zone("qingqiu")))
+	# 跨区地表：每区一整块 1024×5120 的地面，NPC 在 y=1250-1500 也踩在地表上。
+	var tile: Node = world.get_node_or_null("Chunk_qingqiu/Tile_0_0")
+	_assert(tile != null, "青丘只平铺 1 块整区地表")
+	if tile != null:
+		var ground: Polygon2D = tile.get_node_or_null("Ground")
+		var ground_rect: Rect2 = Rect2()
+		if ground != null:
+			ground_rect = world.call("_polygon_rect", ground.polygon)
+		_assert(ground_rect.size.y >= 5120.0 and ground_rect.size.x >= 1024.0,
+			"地表覆盖整区高度", str(ground_rect.size))
 
 	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
 	await get_tree().process_frame
@@ -855,6 +866,53 @@ func _mark_dex_objective(objective: Dictionary) -> void:
 	ids.sort()
 	for index: int in mini(distinct, ids.size()):
 		GameState.dex[str(ids[index])] = {"caught": true, "seen": true}
+
+
+## 阻断回归：异境面板首屏可点 / 关闭可用 / 滚动条加宽，画符超时先提示，读档不改语言。
+func _test_blocker_fixes() -> void:
+	_prepare_save()
+	RunContext.end_run({})
+	var panel: Control = RoguePanelScene.instantiate()
+	add_child(panel)
+	await get_tree().process_frame
+	panel.open_run("rogue_map.kunlun_tower")
+	await get_tree().process_frame
+	var map_list: Node = panel.get_node("Panel/Margin/VBox/Scroll/MapList")
+	var clickable: int = 0
+	for child: Node in map_list.get_children():
+		if child is Button and not (child as Button).disabled:
+			clickable += 1
+	_assert(clickable >= 2, "异境首屏有可点节点", str(clickable))
+	var close: Button = panel.get_node("Panel/Margin/VBox/Close")
+	_assert(not close.disabled, "异境关闭按钮可用")
+	var scroll: ScrollContainer = panel.get_node("Panel/Margin/VBox/Scroll")
+	_assert(scroll.get_v_scroll_bar().custom_minimum_size.x >= 12.0, "异境滚动条已加宽",
+		str(scroll.get_v_scroll_bar().custom_minimum_size.x))
+	panel.close_panel()
+	_assert(not panel.visible and not RunManager.is_running(), "关闭异境面板会退出本局")
+	panel.queue_free()
+	await get_tree().process_frame
+
+	var draw: Control = TalismanDrawScene.instantiate()
+	add_child(draw)
+	await get_tree().process_frame
+	draw.open("talisman.bind")
+	draw.set("_time_left", 0.01)
+	draw.call("_process", 0.02)
+	var info: Label = draw.get_node("Center/Panel/Margin/VBox/Body/Side/Info")
+	_assert(draw.visible and info.text == tr("ui.talisman.timeout"),
+		"画符超时先提示、不立即扣符", info.text)
+	draw.call("_process", 2.0)
+	_assert(not draw.visible, "超时提示后再结算关闭")
+	draw.queue_free()
+	await get_tree().process_frame
+
+	LocaleManager.set_locale("en")
+	SaveManager.save_meta()
+	LocaleManager.set_locale("zh")
+	SaveManager.load_meta(SLOT)
+	_assert(LocaleManager.current_locale() == "zh", "读档不覆盖当前语言",
+		LocaleManager.current_locale())
 
 
 func _prereq_closure(quest_id: String) -> Array:

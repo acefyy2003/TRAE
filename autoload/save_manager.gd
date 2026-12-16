@@ -36,9 +36,7 @@ func load_meta(slot: int) -> bool:
 	GameState.from_dict(data.get("meta", {}))
 	GameState.slot = slot
 	WorldClock.from_dict(data.get("world", {}))
-	var locale: String = str(data.get("locale", ""))
-	if not locale.is_empty():
-		LocaleManager.set_locale(locale)
+	# 语言由玩家当前选择决定，读档不覆盖界面语言。
 	EventBus.game_loaded.emit(slot)
 	return true
 

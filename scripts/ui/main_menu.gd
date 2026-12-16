@@ -38,6 +38,10 @@ func _refresh_text() -> void:
 func _on_new_game() -> void:
 	GameState.reset_new_game()
 	GameState.slot = START_SLOT
+	# 新游戏把时钟与天气重置到第 1 天早上，避免沿用上一档的时间。
+	WorldClock.set_time(1, 480.0)
+	WorldClock.set_weather("clear")
+	WorldClock.paused = false
 	GameState.map_id = "map.shanhai"
 	GameState.player_pos = Vector2(300.0, 110.0)
 	GameState.party.clear()

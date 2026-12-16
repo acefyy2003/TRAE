@@ -9,7 +9,7 @@ const BattleUnit = preload("res://scripts/battle/battle_unit.gd")
 const Settlement = preload("res://rules/settlement.gd")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 
-## 五行技能符字，用于水墨特效。
+## 五行技能符字是水墨纹样，固定用汉字，不随界面语言切换。
 const ELEMENT_GLYPHS := {
 	"fire": "火", "water": "水", "wood": "木", "metal": "金", "earth": "土",
 }
@@ -56,7 +56,6 @@ var _talisman_draw: Control
 
 
 func _ready() -> void:
-	_make_translucent_panels()
 	_attack_button.pressed.connect(_on_attack)
 	_skill_button.pressed.connect(_on_skill_menu)
 	_capture_button.pressed.connect(_on_capture_menu)
@@ -379,8 +378,11 @@ func _on_battle_finished(result: Dictionary) -> void:
 	lines.append(tr("ui.result.exp_party").format({"exp": int(last_summary.get("exp", 0))}))
 	for growth: Dictionary in last_summary.get("levels", []):
 		if bool(growth.get("level_up", false)):
+			# growth.id 是个体 id，显示名字要先取回物种。
+			var member: Dictionary = GameState.instance(str(growth.get("id", "")))
+			var species_id: String = str(member.get("species", ""))
 			lines.append("%s %s" % [
-				_creature_name(str(growth.get("id", ""))),
+				_creature_name(species_id if not species_id.is_empty() else str(growth.get("id", ""))),
 				tr("ui.result.level_up").format({"lv": int(growth.get("level", 1))}),
 			])
 	lines.append(tr("ui.dex.progress").format({
@@ -413,23 +415,6 @@ func _on_continue() -> void:
 func _on_locale_changed(_locale: String) -> void:
 	_refresh_static_text()
 	_refresh_hud()
-
-
-## 战斗面板略透明，让纸底远山透出来，避免整屏糊死背景。
-func _make_translucent_panels() -> void:
-	var style: StyleBox = get_theme_stylebox("panel", "PanelContainer")
-	if style == null:
-		return
-	var translucent: StyleBox = style.duplicate()
-	if translucent is StyleBoxTexture:
-		(translucent as StyleBoxTexture).modulate_color = Color(1.0, 1.0, 1.0, 0.76)
-	else:
-		return
-	for path: String in ["LogPanel", "EnemyPanel", "PlayerPanel", "CommandPanel",
-			"SkillPanel", "SwitchPanel", "TalismanPanel", "ResultPanel"]:
-		var panel: Control = get_node_or_null(path) as Control
-		if panel != null:
-			panel.add_theme_stylebox_override("panel", translucent)
 
 
 func _refresh_static_text() -> void:
