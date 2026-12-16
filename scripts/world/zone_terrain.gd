@@ -2,7 +2,7 @@ class_name ZoneTerrain
 extends Node2D
 ## 每区地形：水面（高度 0）/ 平地（高度 1）/ 高台（高度 2）。
 ## 高台四边是悬崖，用 StaticBody2D 挡住；只在南侧留一段坡道可以走上去。
-## 严格俯视：高台用“提亮的台面 + 南侧崖壁阴影带”表现高差，不画立面。
+## 3/4 斜俯视：台面提亮、南侧画一道有高度的挡土墙（石缝 + 苔痕），坡道画成真台阶。
 
 const HEIGHT_WATER := 0
 const HEIGHT_GROUND := 1
@@ -218,8 +218,8 @@ func _draw_plateau(hill: Color, accent: Color, rng: RandomNumberGenerator) -> vo
 	var face_color: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.62)
 	# 高台投在地面的影子：整体向右下偏移，越靠南越深，表达“台子在上面”。
 	draw_rect(Rect2(plate.position + Vector2(6.0, 8.0), plate.size), InkPalette.ink_alpha(0.12))
-	# 南侧崖壁：台子边缘外 16px 的暗带 + 竖向皴笔；坡道缺口处断开。
-	var face_height: float = 16.0
+	# 南侧崖壁：3/4 斜俯视下就是一道有高度的挡土墙，外挑 30px 并画石缝与苔痕。
+	var face_height: float = 30.0
 	var gap_left: float = _ramp.position.x if _ramp.size.x > 0.0 else plate.end.x
 	var gap_right: float = _ramp.end.x if _ramp.size.x > 0.0 else plate.end.x
 	var spans: Array[Vector2] = [
@@ -230,12 +230,25 @@ func _draw_plateau(hill: Color, accent: Color, rng: RandomNumberGenerator) -> vo
 		if span.y - span.x <= 1.0:
 			continue
 		draw_rect(Rect2(span.x, plate.end.y, span.y - span.x, face_height), face_color)
-		draw_rect(Rect2(span.x, plate.end.y, span.y - span.x, 2.0), InkPalette.ink_alpha(0.35))
+		# 石缝：横向两层 + 竖向错缝。
+		for row: int in 2:
+			var y: float = plate.end.y + face_height * float(row + 1) / 3.0
+			draw_line(Vector2(span.x, y), Vector2(span.y, y), InkPalette.ink_alpha(0.22), 1.2)
+		var blocks: int = int((span.y - span.x) / 22.0)
+		for index: int in blocks:
+			var x: float = span.x + 11.0 + float(index) * 22.0
+			var y: float = plate.end.y + face_height * (0.5 if index % 2 == 0 else 0.05)
+			draw_line(Vector2(x, y), Vector2(x, y + face_height / 3.0),
+				InkPalette.ink_alpha(0.16), 1.0)
 		for index: int in int((span.y - span.x) / 9.0):
 			var x: float = span.x + 4.0 + float(index) * 9.0
 			draw_line(Vector2(x, plate.end.y + 3.0),
 				Vector2(x + rng.randf_range(-1.5, 1.5), plate.end.y + face_height - 2.0),
-				InkPalette.ink_alpha(rng.randf_range(0.08, 0.18)), 1.2)
+				InkPalette.ink_alpha(rng.randf_range(0.06, 0.14)), 1.0)
+		# 墙顶压线与墙脚阴影。
+		draw_rect(Rect2(span.x, plate.end.y, span.y - span.x, 3.0), InkPalette.ink_alpha(0.4))
+		draw_rect(Rect2(span.x, plate.end.y + face_height - 3.0, span.y - span.x, 3.0),
+			InkPalette.ink_alpha(0.2))
 	# 台面。
 	draw_rect(plate, top_color)
 	# 台面上的草簇与碎石：比地面更稀疏，避免看起来像地毯。
@@ -265,17 +278,23 @@ func _draw_plateau(hill: Color, accent: Color, rng: RandomNumberGenerator) -> vo
 func _draw_ramp(accent: Color) -> void:
 	var ramp: Rect2 = _ramp
 	draw_rect(ramp, Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35))
-	var steps: int = 4
+	# 3/4 视角的台阶：每级一条踏面 + 一条竖向踢面，越靠上越窄，像往上走。
+	var steps: int = 5
 	for index: int in steps:
-		var y: float = ramp.position.y + ramp.size.y * float(index) / float(steps)
-		var inset: float = 6.0 * float(index) / float(steps)
-		draw_line(Vector2(ramp.position.x + inset, y), Vector2(ramp.end.x - inset, y),
-			InkPalette.ink_alpha(0.22), 1.6)
-		draw_line(Vector2(ramp.position.x + inset, y + 2.0), Vector2(ramp.end.x - inset, y + 2.0),
-			Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.6), 1.4)
+		var t: float = float(index) / float(steps)
+		var y: float = ramp.position.y + ramp.size.y * t
+		var inset: float = 5.0 * t
+		var tread: Rect2 = Rect2(ramp.position.x + inset, y,
+			ramp.size.x - inset * 2.0, ramp.size.y / float(steps) * 0.55)
+		draw_rect(tread, Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b,
+			0.5 - 0.06 * float(index)))
+		draw_line(Vector2(tread.position.x, tread.end.y), Vector2(tread.end.x, tread.end.y),
+			InkPalette.ink_alpha(0.3), 1.6)
+		draw_rect(Rect2(tread.position.x, tread.end.y, tread.size.x,
+			ramp.size.y / float(steps) * 0.32), InkPalette.ink_alpha(0.12))
 	# 坡道两侧矮栏墨线。
-	draw_line(ramp.position, Vector2(ramp.position.x, ramp.end.y), InkPalette.ink_alpha(0.2), 1.6)
-	draw_line(Vector2(ramp.end.x, ramp.position.y), ramp.end, InkPalette.ink_alpha(0.2), 1.6)
+	draw_line(ramp.position, Vector2(ramp.position.x, ramp.end.y), InkPalette.ink_alpha(0.24), 1.8)
+	draw_line(Vector2(ramp.end.x, ramp.position.y), ramp.end, InkPalette.ink_alpha(0.24), 1.8)
 	draw_line(ramp.position, Vector2(ramp.end.x, ramp.position.y),
 		Color(accent.r, accent.g, accent.b, 0.3), 1.4)
 

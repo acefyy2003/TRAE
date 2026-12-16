@@ -448,9 +448,11 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 		nodes.append(house)
 
 	for index: int in houses.size():
+		# 围栏摆在屋前两侧，不要压在墙上。
 		for side: int in 2:
-			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), side == 0)
-			var offset: Vector2 = Vector2(rng.randf_range(-30.0, 30.0), 22.0 + side * 12.0)
+			var fence: WorldProp = _make_prop("fence", zone_id, rng.randf(), true)
+			var spread: float = 104.0
+			var offset: Vector2 = Vector2(spread * (1.0 if side == 0 else -1.0), 26.0)
 			fence.position = houses[index] + offset
 			fence.position.x = clampf(fence.position.x, rect.position.x + 40.0, rect.end.x - 40.0)
 			fence.position.y = clampf(fence.position.y, rect.position.y + 40.0, rect.end.y - 40.0)
@@ -639,16 +641,17 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	npc_node.add_to_group("npc")
 	npc_node.set_meta("npc_id", npc_id)
 
+	# 3/4 斜俯视：NPC 站在坐标点上，身体向上画，脚底正好落在原点。
 	var body: Polygon2D = Polygon2D.new()
 	body.polygon = PackedVector2Array([
-		Vector2(-9.0, -11.0), Vector2(9.0, -11.0), Vector2(9.0, 11.0), Vector2(-9.0, 11.0),
+		Vector2(-8.0, -26.0), Vector2(8.0, -26.0), Vector2(8.0, 0.0), Vector2(-8.0, 0.0),
 	])
 	body.color = ROLE_COLORS.get(str(npc.get("role", "quest_giver")), Color.WHITE)
 	npc_node.add_child(body)
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
-	label.position = Vector2(-50.0, -30.0)
+	label.position = Vector2(-50.0, -46.0)
 	label.size = Vector2(100.0, 16.0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", 10)
@@ -657,7 +660,7 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
 		marker.text = "!"
-		marker.position = Vector2(-3.0, -46.0)
+		marker.position = Vector2(-3.0, -62.0)
 		marker.add_theme_font_size_override("font_size", 12)
 		npc_node.add_child(marker)
 	return npc_node

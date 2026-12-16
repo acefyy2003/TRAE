@@ -1,7 +1,7 @@
 class_name InkBackdrop
 extends Control
 ## 宣纸背景（俯视版）：纸纹、墨色晕染、区域地气与朱砂印章。
-## 1.1 起世界是严格 2D 俯视角，背景不再画地平线/远山，只留平铺的纸面与地表意象。
+## 1.1 起世界是 3/4 斜俯视角，背景不再画地平线/远山，只留平铺的纸面与地表意象。
 
 ## 印章文字用项目内置像素字体，保证中文可见（不依赖系统字体）。
 const SEAL_FONT := preload("res://assets/fonts/fusion-pixel-12px-proportional-zh_hans.ttf")

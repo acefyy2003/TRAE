@@ -1,7 +1,8 @@
 class_name InkChunk
 extends Node2D
-## 大地图区块的**地表**绘制（1.1 严格俯视）：宣纸底 + 淡彩地貌 + 土路 + 草簇 + 砂砾。
-## 只画平铺的地面；树/石/屋/水/围栏由 world 生成的独立道具节点负责（带碰撞与 y-sort）。
+## 大地图区块的**地表**绘制（1.1 3/4 斜俯视的地面层）：宣纸底 + 淡彩地貌 + 土路 + 草簇 + 砂砾。
+## 地面在斜俯视下仍是平铺平面的，所以这里只画贴地的东西；树/石/屋/水/围栏由 world 生成的
+## 独立道具节点负责（带碰撞与 y-sort，可被角色绕到后面）。
 ## 遇敌草丛仍由场景里的 Grass 色块提供矩形。
 
 @export_enum("qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai") var region: String = "qingqiu"
