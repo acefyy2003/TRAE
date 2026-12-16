@@ -53,7 +53,7 @@ func _apply_sprite() -> void:
 	_sprite.centered = false
 	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
 	var texture: Texture2D = frames.get_frame_texture("idle", 0) if frames.has_animation("idle") else null
-	_sprite.position = -SpriteBank.anchor_in_texture(texture) * SpriteBank.SPRITE_SCALE
+	_sprite.position = -SpriteBank.creature_anchor(texture) * SpriteBank.SPRITE_SCALE
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if frames.has_animation("idle"):
 		_sprite.animation = "idle"

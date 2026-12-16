@@ -62,6 +62,7 @@ func _run() -> void:
 	await _test_hud_1_9()
 	await _test_hud_1_9_1()
 	await _test_world_boundary_1_10()
+	await _test_creatures_1_11()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -2182,3 +2183,111 @@ func _test_i18n() -> void:
 	var chinese: String = tr("ui.battle.attack")
 	_assert(english != chinese and english != "ui.battle.attack", "中英文案均生效",
 		"en=%s zh=%s" % [english, chinese])
+
+
+## 1.11：30 只异兽人形化 + 名牌 z_index。
+func _test_creatures_1_11() -> void:
+	var manifest: Dictionary = SpriteBank.manifest().get("creature", {})
+	_assert(manifest.size() == 30, "30 只异兽都有立绘", str(manifest.size()))
+	var frames_ok: bool = true
+	var feet_ok: bool = true
+	var expr_ok: bool = true
+	var human_ok: bool = true
+	var detail: String = ""
+	for id: String in manifest:
+		var files: Array = manifest[id]
+		if files.size() != 2:
+			frames_ok = false
+			detail = "%s 帧数 %d" % [id, files.size()]
+			continue
+		var a: Image = Image.load_from_file(
+			ProjectSettings.globalize_path("res://assets/sprites/" + str(files[0])))
+		var b: Image = Image.load_from_file(
+			ProjectSettings.globalize_path("res://assets/sprites/" + str(files[1])))
+		if a == null or b == null:
+			frames_ok = false
+			continue
+		var box_a: Rect2i = _image_bbox(a)
+		var box_b: Rect2i = _image_bbox(b)
+		# 脚底贴画布最下一行，顶部与左右都留出 1px，说明没有越界裁切。
+		if box_a.position.y + box_a.size.y != a.get_height() \
+			or box_b.position.y + box_b.size.y != b.get_height() \
+			or box_a.position.y < 1 or box_b.position.y < 1 \
+			or box_a.position.x < 1 or box_b.position.x < 1:
+			feet_ok = false
+			detail = "%s bbox %s/%s" % [id, box_a, box_b]
+		# 两帧轮廓一致（不整体抖动），但头部区域必须有像素差（表情/眨眼）。
+		if box_a.position.y != box_b.position.y or box_a.end.y != box_b.end.y:
+			feet_ok = false
+			detail = "%s 两帧轮廓不一致" % id
+		var diff: int = 0
+		var head_bottom: int = box_a.position.y + int(box_a.size.y * 0.45)
+		for y: int in range(box_a.position.y, head_bottom):
+			for x: int in range(a.get_width()):
+				if a.get_pixel(x, y) != b.get_pixel(x, y):
+					diff += 1
+		if diff < 2:
+			expr_ok = false
+			detail = "%s 头部两帧差 %d 像素" % [id, diff]
+		# 人形：高度明显大于宽度；翼/尾展开时允许略宽，但不该倒挂。
+		if box_a.size.y < int(box_a.size.x * 0.8) or box_a.size.y > a.get_height():
+			human_ok = false
+			detail = "%s 比例 %s" % [id, box_a.size]
+	_assert(frames_ok, "每只异兽都有 2 帧待机立绘", detail)
+	_assert(feet_ok, "立绘脚底贴画布底部、两帧轮廓一致", detail)
+	_assert(expr_ok, "两帧在头部有表情差异（眨眼/口型）", detail)
+	_assert(human_ok, "30 只都是直立人形（高大于宽）", detail)
+
+	# 名牌：挂在 y-sort 小人节点下，z_index=5 才不会被房屋/树盖住。
+	_prepare_save(11)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+	var labels: Array[Label] = []
+	_collect_labels(world, labels)
+	var name_labels: Array[Label] = []
+	for label: Label in labels:
+		# NPC 名牌挂在带 PlayerArt 的小人节点下；异境入口等提示牌不算。
+		var has_art: bool = false
+		for sibling: Node in label.get_parent().get_children():
+			if sibling is PlayerArt:
+				has_art = true
+		if has_art and label.get_theme_font_size("font_size") == 12 \
+			and label.position.y <= -60.0:
+			name_labels.append(label)
+	_assert(name_labels.size() > 0, "世界里有 NPC 名牌", str(name_labels.size()))
+	var overlay_ok: bool = true
+	var overlay_detail: String = ""
+	for label: Label in name_labels:
+		if label.z_index != 5:
+			overlay_ok = false
+			overlay_detail += "%s z=%d; " % [label.text, label.z_index]
+	_assert(overlay_ok, "NPC 名牌 z_index=5，压在地形与道具之上", overlay_detail)
+	world.queue_free()
+
+
+func _collect_labels(node: Node, result: Array[Label]) -> void:
+	for child: Node in node.get_children():
+		if child is Label:
+			result.append(child)
+		_collect_labels(child, result)
+
+
+func _image_bbox(img: Image) -> Rect2i:
+	var min_x: int = img.get_width()
+	var min_y: int = img.get_height()
+	var max_x: int = -1
+	var max_y: int = -1
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			if img.get_pixel(x, y).a > 0.01:
+				min_x = mini(min_x, x)
+				max_x = maxi(max_x, x)
+				min_y = mini(min_y, y)
+				max_y = maxi(max_y, y)
+	if max_x < 0:
+		return Rect2i()
+	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)

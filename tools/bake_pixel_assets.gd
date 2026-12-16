@@ -58,7 +58,7 @@ func _ready() -> void:
 	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.10.1 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
+	print("1.11 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区"
 		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
 			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
 	get_tree().quit()
@@ -373,51 +373,11 @@ func _tile_image(region: String, kind: String) -> Image:
 
 # ================================================================ 灵兽
 
-## 立绘画布统一 112×88：体型靠“占画布的比例”拉开，小兽留白多、巨兽几乎顶满。
-const CREATURE_CANVAS := Vector2i(224, 176)
-## 形态 + 特征表（feature-driven）：form 决定骨架，feat 决定辨识点，scale 微调体型。
-## 依据 data/creatures/*.json 的 name_key / desc 逐条落实《山海经》标志特征。
-const CREATURE_SPECS := {
-	"creature.baize": {"form": "beast", "feat": ["antler", "four_eyes", "mane", "white"],
-		"scale": 1.20},
-	"creature.bifang": {"form": "bird", "feat": ["one_leg", "crest", "flame_tail"],
-		"scale": 0.98},
-	"creature.boyi": {"form": "beast", "feat": ["long_tail", "white_head"], "scale": 0.84},
-	"creature.chenghuang": {"form": "beast", "feat": ["horn", "mane"], "scale": 1.12},
-	"creature.chiru": {"form": "fish", "feat": ["human_face", "fins"], "scale": 0.88},
-	"creature.fenghuang": {"form": "bird", "feat": ["plume_tail", "crest", "five_color"],
-		"scale": 1.14},
-	"creature.guanguan": {"form": "bird", "feat": ["crest"], "scale": 0.82},
-	"creature.heluo": {"form": "fish", "feat": ["many_bodies", "fins"], "scale": 0.95},
-	"creature.jiao": {"form": "beast", "feat": ["horn", "spots", "dog"], "scale": 0.90},
-	"creature.jiaoren": {"form": "fish", "feat": ["human_face", "human_hands", "long_hair"],
-		"scale": 1.06},
-	"creature.jiuweihu": {"form": "beast", "feat": ["nine_tails", "fox_ear"], "scale": 1.04},
-	"creature.kun": {"form": "fish", "feat": ["scales", "fins"], "scale": 1.22},
-	"creature.lingyu": {"form": "fish", "feat": ["human_face", "human_hands"], "scale": 0.94},
-	"creature.lushu": {"form": "beast", "feat": ["white_head", "stripes", "mane"], "scale": 1.00},
-	"creature.luwu": {"form": "beast", "feat": ["nine_tails", "stripes", "human_face", "fangs"],
-		"scale": 1.16},
-	"creature.qingluan": {"form": "bird", "feat": ["plume_tail", "crest"], "scale": 1.08},
-	"creature.qinyuan": {"form": "bird", "feat": ["stinger"], "scale": 0.80},
-	"creature.qiongqi": {"form": "beast", "feat": ["wings", "stripes", "fangs"], "scale": 1.06},
-	"creature.qiongqi_king": {"form": "beast",
-		"feat": ["wings", "stripes", "fangs", "flame"], "scale": 1.14},
-	"creature.shangao": {"form": "beast", "feat": ["tusk", "pig", "short_legs", "short_tail"],
-		"scale": 1.00},
-	"creature.taotie": {"form": "beast", "feat": ["big_head", "fangs", "no_body"], "scale": 1.16},
-	"creature.tiangou": {"form": "beast", "feat": ["white_head", "fangs", "dog"], "scale": 0.94},
-	"creature.tulou": {"form": "beast", "feat": ["shell", "beetle", "short_legs"], "scale": 0.88},
-	"creature.wangxiang": {"form": "serpent", "feat": ["specter", "scales", "horn"],
-		"scale": 0.95},
-	"creature.wenyao": {"form": "fish", "feat": ["wings", "fins"], "scale": 0.90},
-	"creature.xuanfeng": {"form": "bird", "feat": ["stinger", "stripes", "wings"], "scale": 0.78},
-	"creature.yingzhao": {"form": "beast", "feat": ["wings", "stripes", "human_face"],
-		"scale": 1.08},
-	"creature.yu": {"form": "beast", "feat": ["short_tail", "spots", "dog"], "scale": 0.80},
-	"creature.zhen": {"form": "bird", "feat": ["plume_tail", "owl_eyes"], "scale": 0.90},
-	"creature.zhu": {"form": "bird", "feat": ["owl_eyes", "human_feet"], "scale": 0.86},
-}
+## 立绘画布的最大一档（预览拼图按它算格子；实际画布由 art_creatures.canvas_for 按体型给）。
+const CREATURE_CANVAS := Vector2i(160, 144)
+## 30 只的形态与特征表已挪到 tools/art_creatures.gd 的 HUMAN_SPECS：
+## 1.11 起全部改画「拟人化精灵」，参数（身高/头身比/服饰/头冠/尾翼/纹样/表情）写在那边，
+## 绘制也只有一套 _humanoid()，这里不再重复一份特征表。
 
 
 ## 每只灵兽两帧：统一画布 + 按体型缩放，第二帧整体上浮 1px、尾/翼再偏 1px 当呼吸。

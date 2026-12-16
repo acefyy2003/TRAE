@@ -40,6 +40,13 @@ static func anchor_in_texture(tex: Texture2D) -> Vector2:
 	var ratio: Vector2 = Vector2(anchor().x / frame.x, anchor().y / frame.y)
 	return Vector2(float(tex.get_width()), float(tex.get_height())) * ratio
 
+## 灵兽立绘的脚底锚点：一张画布就是一只的直立立绘，脚底落在贴图最下一行，
+## 水平居中。人形精灵比旧兽形更高更瘦，锚点不能再按主角的 60/64 比例换算。
+static func creature_anchor(tex: Texture2D) -> Vector2:
+	if tex == null:
+		return anchor()
+	return Vector2(float(tex.get_width()) * 0.5, float(tex.get_height()))
+
 ## 行走 / 待机 / 战斗的播放速度（帧/秒）。
 const WALK_FPS := 9.0
 const IDLE_FPS := 3.0

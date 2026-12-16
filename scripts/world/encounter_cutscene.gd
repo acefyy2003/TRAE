@@ -127,7 +127,7 @@ func _build_beast(creature_id: String) -> void:
 	_beast.centered = false
 	_beast.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
 	var texture: Texture2D = frames.get_frame_texture("idle", 0) if frames.has_animation("idle") else null
-	_beast_offset = -SpriteBank.anchor_in_texture(texture) * SpriteBank.SPRITE_SCALE
+	_beast_offset = -SpriteBank.creature_anchor(texture) * SpriteBank.SPRITE_SCALE
 	_beast.position = _origin + _beast_offset
 	_beast.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if frames.has_animation("idle"):
