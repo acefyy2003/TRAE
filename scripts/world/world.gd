@@ -29,14 +29,8 @@ const WEATHER_TINTS := {
 const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
 ## 传送点距区域右边界的距离。
 const PORTAL_MARGIN := 72.0
-## 占位 NPC 按职责用统一水墨点色区分（v3.1 角色名）。
-const ROLE_COLORS := {
-	"quest_giver": Color("c39a2e"),
-	"merchant": Color("35657f"),
-	"dex_keeper": Color("a5643c"),
-	"wanderer": Color("5c7a58"),
-	"boss_gate": Color("b23a2b"),
-}
+## 占位 NPC 按职责用统一水墨点色区分（1.3 起配色与烘焙贴图共用一份）。
+const ROLE_COLORS := SpriteBank.ROLE_COLORS
 
 @onready var _player: CharacterBody2D = $YSortWorld/Player
 @onready var _camera: Camera2D = $YSortWorld/Player/Camera2D
@@ -702,6 +696,7 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	var art: PlayerArt = PlayerArt.new()
 	art.name = "Art"
 	art.set_palette(role_color, role_color.darkened(0.45))
+	art.set_sprite_profile("npc", npc_id)
 	art.set_state("down", false)
 	npc_node.add_child(art)
 
@@ -1195,7 +1190,8 @@ func _back_to_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
-func _refresh_text() -> void:
+## locale_changed 会带一个 locale 参数，这里用默认值兼容两处调用。
+func _refresh_text(_locale: String = "") -> void:
 	_save_button.text = tr("ui.world.save")
 	_menu_button.text = tr("ui.world.menu")
 	_quest_button.text = tr("ui.world.quest_log")

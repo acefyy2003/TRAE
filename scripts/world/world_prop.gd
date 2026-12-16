@@ -30,20 +30,49 @@ var visual_offset: Vector2 = Vector2(-20.0, -40.0)
 var visual_size: Vector2 = Vector2(40.0, 40.0)
 
 var _seed_value: int = 0
+## 1.3：有烘焙 PNG 贴图时由 Sprite2D 显示，程序化绘制关闭。
+var _sprite: Sprite2D
 
 
 func setup(prop_kind: String, prop_region: String, prop_variant: float,
 		prop_horizontal: bool = true, prop_shape: int = 0) -> void:
 	kind = prop_kind
 	region = prop_region
-	variant = clampf(prop_variant, 0.0, 1.0)
+	# 房屋/松/阔叶/石改由固定尺寸的烘焙贴图显示，variant 统一取 0.5，
+	# 保证贴图与碰撞体、遮挡框严格对齐；其余种类仍按随机 variant 绘制。
+	if SpriteBank.PROP_SHAPES.has(kind):
+		variant = 0.5
+	else:
+		variant = clampf(prop_variant, 0.0, 1.0)
 	horizontal = prop_horizontal
 	shape = maxi(0, prop_shape)
 	_seed_value = int(variant * 10000.0) + hash(prop_kind) + shape * 37
 	collision_layer = 1
 	collision_mask = 0
 	_build_shape()
+	_apply_sprite()
 	queue_redraw()
+
+
+## 1.3：把烘焙好的 PNG 贴到节点上；缺图则继续走程序化绘制。
+func _apply_sprite() -> void:
+	var info: Dictionary = SpriteBank.prop_sprite(region, kind, shape)
+	if info.is_empty():
+		return
+	_sprite = Sprite2D.new()
+	_sprite.name = "Sprite"
+	_sprite.texture = info.get("texture")
+	_sprite.centered = false
+	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
+	# 帧内脚底锚点对齐节点原点，和程序化绘制的落点一致。
+	_sprite.position = -Vector2(info.get("anchor", Vector2.ZERO))
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_sprite)
+
+
+## 自检用：是否已用 PNG 贴图替代程序化绘制。
+func has_sprite() -> bool:
+	return _sprite != null
 
 
 ## 会挡住角色的物件：树、房、石、山神龛。围栏与灌木太矮，不算遮挡。
@@ -124,6 +153,9 @@ func _add_rect(size: Vector2, offset: Vector2) -> void:
 
 
 func _draw() -> void:
+	# 1.3：有 PNG 贴图时不再程序化绘制。
+	if _sprite != null:
+		return
 	var palette: Dictionary = InkPalette.region_colors(region)
 	var accent: Color = palette.get("accent", InkPalette.OCHRE)
 	var hill: Color = palette.get("hill", InkPalette.INK_SOFT)

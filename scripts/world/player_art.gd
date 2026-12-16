@@ -5,15 +5,21 @@ extends Node2D
 ## 配色沿用项目水墨点色：白袍 + 石青腰带 + 朱砂符笔 + 墨线描边。
 
 const DIRS := ["down", "up", "left", "right"]
-## 每个方向的行走帧数。
-const FRAMES := 4
-## 行走播放速度（帧/秒）。
-const WALK_FPS := 7.5
+## 每个方向的行走帧数（1.3 起 6 帧，步子更连贯）。
+const FRAMES := 6
+## 待机帧数与战斗帧数。
+const IDLE_FRAMES := 4
+const BATTLE_FRAMES := 3
+## 行走播放速度（帧/秒），6 帧 ≈ 0.67 秒一个循环。
+const WALK_FPS := 9.0
 ## 整体放大系数：3/4 视角下人物要和门、窗、树保持合理比例。
 const ART_SCALE := 1.42
-## 四帧行走的重心起伏与摆动。
-const BOB_PER_FRAME := [0.0, -1.0, 0.0, -1.0]
-const SWING_PER_FRAME := [1.0, 0.0, -1.0, 0.0]
+## 六帧行走的重心起伏与摆动：接触—过渡—接触—接触—过渡—接触。
+const BOB_PER_FRAME := [0.0, -1.3, -0.5, 0.0, -1.3, -0.5]
+const SWING_PER_FRAME := [1.0, 0.45, -1.0, -1.0, -0.45, 1.0]
+## 战斗三帧的手部起伏与拂尘倾角。
+const BATTLE_LIFT := [0.0, -1.6, -0.6]
+const BATTLE_TILT := [0.0, 1.6, -1.4]
 
 ## 白袍与墨线。
 const ROBE := Color(0.972, 0.955, 0.905)
@@ -36,28 +42,47 @@ var _dir: String = "down"
 var _moving: bool = false
 var _battle: bool = false
 var _frame: int = 0
+var _battle_frame: int = 0
+var _idle_phase: float = 0.0
 var _timer: float = 0.0
 var _clock: float = 0.0
+## 烘焙时冻结时钟，保证同一姿势稳定出一张图。
+var _bake: bool = false
+## 有 PNG 序列帧时由 AnimatedSprite2D 播放，程序化绘制自动关闭。
+var _sprite: AnimatedSprite2D
+var _profile_kind: String = "player"
+var _profile_key: String = ""
 
 
 func _ready() -> void:
 	set_process(true)
+	_apply_sprite()
 
 
 func _process(delta: float) -> void:
+	if _bake:
+		return
 	_clock += delta
+	if _sprite != null and not _moving and not _battle:
+		# 待机时只有动画在动，不需要重绘程序化图层。
+		_sync_anim()
+		return
 	var previous: int = _frame
-	if _moving:
+	if _battle:
+		_battle_frame = int(_clock * SpriteBank.BATTLE_FPS) % BATTLE_FRAMES
+	elif _moving:
 		_timer += delta
 		_frame = int(_timer * WALK_FPS) % FRAMES
 	else:
 		_timer = 0.0
 		_frame = 0
-	if _frame != previous:
+		# 待机呼吸相位：4 帧一个循环。
+		_idle_phase = fmod(_clock * 0.32, 1.0)
+	if _frame != previous or _battle:
 		queue_redraw()
-	elif not _moving and not _battle:
-		# 待机时轻微呼吸，靠重绘刷新。
+	elif not _moving:
 		queue_redraw()
+	_sync_anim()
 
 
 ## world 每帧把移动方向与是否在走动喂进来。
@@ -67,6 +92,7 @@ func set_state(direction: String, moving: bool) -> void:
 		_dir = normalized
 		_moving = moving
 		queue_redraw()
+		_sync_anim()
 
 
 ## 战斗姿势：站定、抬手持拂尘。
@@ -74,12 +100,74 @@ func set_battle(on: bool) -> void:
 	if _battle != on:
 		_battle = on
 		queue_redraw()
+		_sync_anim()
 
 
-## NPC 用：把袍色与腰带换成职责色。
+## NPC 用：把袍色与腰带换成职责色（无 PNG 时的程序化回退）。
 func set_palette(robe: Color, sash: Color) -> void:
 	robe_color = robe
 	sash_color = sash
+	queue_redraw()
+
+
+## 指定 PNG 序列帧档案：玩家用 "player"，NPC 传 "npc" + npc id。
+## 找不到贴图时保持程序化绘制，不影响测试与老存档。
+func set_sprite_profile(kind: String, key: String = "") -> void:
+	_profile_kind = kind
+	_profile_key = key
+	if not is_inside_tree():
+		return
+	_apply_sprite()
+
+
+func _apply_sprite() -> void:
+	var frames: SpriteFrames = null
+	if _profile_kind == "npc" and not _profile_key.is_empty():
+		frames = SpriteBank.npc_frames(_profile_key)
+	else:
+		frames = SpriteBank.player_frames()
+	if frames == null:
+		return
+	if _sprite != null:
+		_sprite.queue_free()
+		_sprite = null
+	_sprite = AnimatedSprite2D.new()
+	_sprite.name = "Sprite"
+	_sprite.sprite_frames = frames
+	_sprite.centered = false
+	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
+	# 帧内脚底锚点 (96,176) 对齐节点原点，保证和程序化绘制的落点一致。
+	_sprite.position = -SpriteBank.ANCHOR * SpriteBank.SPRITE_SCALE
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(_sprite)
+	_sync_anim()
+
+
+## 按当前状态切动画；缺少对应动画时退回待机。
+func _sync_anim() -> void:
+	if _sprite == null:
+		return
+	var anim: String = SpriteBank.anim_name(_moving, _battle, _dir)
+	if not _sprite.sprite_frames.has_animation(anim):
+		anim = "idle_down"
+		if not _sprite.sprite_frames.has_animation(anim):
+			return
+	if _sprite.animation != anim or not _sprite.is_playing():
+		_sprite.animation = anim
+		_sprite.play(anim)
+
+
+## 烘焙工具用：把外观固定在某一帧，不随时钟漂移。
+func bake_pose(direction: String, frame: int, mode: String) -> void:
+	_bake = true
+	_dir = direction if DIRS.has(direction) else "down"
+	_moving = mode == "walk"
+	_battle = mode == "battle"
+	_frame = frame
+	_battle_frame = frame
+	_idle_phase = float(frame) / float(IDLE_FRAMES)
+	if _sprite != null:
+		_sprite.visible = false
 	queue_redraw()
 
 
@@ -95,15 +183,31 @@ func frame_count() -> int:
 	return FRAMES
 
 
+func idle_frame_count() -> int:
+	return IDLE_FRAMES
+
+
+func battle_frame_count() -> int:
+	return BATTLE_FRAMES
+
+
+## 有 PNG 序列帧时返回 AnimatedSprite2D，自检用。
+func sprite_node() -> AnimatedSprite2D:
+	return _sprite
+
+
 func _draw() -> void:
-	# 行走相位：0 接触、1 过渡、2 接触、3 过渡。
+	# 有 PNG 序列帧时由 AnimatedSprite2D 负责显示，程序化图层不再绘制。
+	if _sprite != null:
+		return
+	# 行走相位：六帧循环，接触与过渡交替。
 	var swing: float = 0.0
 	var bob: float = 0.0
 	if _moving and not _battle:
-		swing = float(SWING_PER_FRAME[_frame])
-		bob = float(BOB_PER_FRAME[_frame])
+		swing = float(SWING_PER_FRAME[_frame % SWING_PER_FRAME.size()])
+		bob = float(BOB_PER_FRAME[_frame % BOB_PER_FRAME.size()])
 	elif not _battle:
-		bob = sin(_clock * 2.2) * 0.5
+		bob = sin(_idle_phase * TAU) * 0.9
 	# 脚下的淡墨投影，让人物“站”在地上。
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(ART_SCALE, ART_SCALE))
 	draw_colored_polygon(_ellipse(Vector2(2.0, 0.0), Vector2(9.0, 3.4), 18),
@@ -285,6 +389,9 @@ func _draw_side(bob: float, swing: float) -> void:
 # ---------------------------------------------------------------- 战斗姿势
 
 func _draw_battle() -> void:
+	# 三帧战斗姿势：抬手、符笔倾角轻微变化，形成蓄势呼吸。
+	var lift: float = float(BATTLE_LIFT[clampi(_battle_frame, 0, BATTLE_LIFT.size() - 1)])
+	var tilt: float = float(BATTLE_TILT[clampi(_battle_frame, 0, BATTLE_TILT.size() - 1)])
 	var y: float = 0.0
 	# 马步：两脚分开，袍摆撑开。
 	draw_rect(Rect2(-7.4, y - 3.4, 5.0, 3.4), Color(0.2, 0.19, 0.17))
@@ -303,7 +410,7 @@ func _draw_battle() -> void:
 		draw_line(Vector2(offset * 0.8, y - 16.0), Vector2(offset * 1.3, y - 2.0), INK_SOFT, 1.0)
 	# 左袖垂、右袖抬到胸前画符。
 	_draw_sleeve(Vector2(-10.6, y - 19.0), -1.0, 0.6, y)
-	var hand: Vector2 = Vector2(9.0, y - 17.0)
+	var hand: Vector2 = Vector2(9.0, y - 17.0 + lift)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-6.0, y - 20.4), Vector2(6.4, y - 20.0),
 		Vector2(10.4, y - 15.4), Vector2(-2.0, y - 14.4),
@@ -322,9 +429,9 @@ func _draw_battle() -> void:
 	# 抬起的右手 + 符笔。
 	draw_circle(hand, 2.2, SKIN)
 	draw_arc(hand, 2.2, 0.0, TAU, 12, SKIN_LINE, 1.0)
-	draw_line(hand + Vector2(0.4, 0.6), Vector2(14.6, y - 28.0), Color(0.42, 0.32, 0.22), 2.2)
-	draw_circle(Vector2(15.2, y - 28.8), 2.4, HAIR)
-	draw_circle(Vector2(15.0, y - 28.6), 1.2, SEAL)
+	draw_line(hand + Vector2(0.4, 0.6), Vector2(14.6 + tilt, y - 28.0 + lift), Color(0.42, 0.32, 0.22), 2.2)
+	draw_circle(Vector2(15.2 + tilt, y - 28.8 + lift), 2.4, HAIR)
+	draw_circle(Vector2(15.0 + tilt, y - 28.6 + lift), 1.2, SEAL)
 	# 护体符环。
 	draw_arc(Vector2(0.0, y - 12.0), 17.0, -PI * 0.2, PI * 1.2, 24,
 		Color(0.7, 0.23, 0.17, 0.35), 1.6)

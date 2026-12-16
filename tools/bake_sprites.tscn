@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bake13sprites01"]
+
+[ext_resource type="Script" path="res://tools/bake_sprites.gd" id="1_bake"]
+
+[node name="BakeSprites" type="Node2D"]
+script = ExtResource("1_bake")

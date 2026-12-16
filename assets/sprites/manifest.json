@@ -1,0 +1,1019 @@
+{
+  "creature": {
+    "creature.bifang": [
+      "creature/bifang_idle_0.png",
+      "creature/bifang_idle_1.png"
+    ],
+    "creature.guanguan": [
+      "creature/guanguan_idle_0.png",
+      "creature/guanguan_idle_1.png"
+    ],
+    "creature.heluo": [
+      "creature/heluo_idle_0.png",
+      "creature/heluo_idle_1.png"
+    ],
+    "creature.lushu": [
+      "creature/lushu_idle_0.png",
+      "creature/lushu_idle_1.png"
+    ],
+    "creature.qinyuan": [
+      "creature/qinyuan_idle_0.png",
+      "creature/qinyuan_idle_1.png"
+    ],
+    "creature.tulou": [
+      "creature/tulou_idle_0.png",
+      "creature/tulou_idle_1.png"
+    ],
+    "creature.wenyao": [
+      "creature/wenyao_idle_0.png",
+      "creature/wenyao_idle_1.png"
+    ],
+    "creature.xuanfeng": [
+      "creature/xuanfeng_idle_0.png",
+      "creature/xuanfeng_idle_1.png"
+    ],
+    "creature.zhen": [
+      "creature/zhen_idle_0.png",
+      "creature/zhen_idle_1.png"
+    ],
+    "creature.zhu": [
+      "creature/zhu_idle_0.png",
+      "creature/zhu_idle_1.png"
+    ]
+  },
+  "frame": {
+    "anchor": [
+      96.0,
+      176.0
+    ],
+    "h": 192,
+    "scale": 2,
+    "w": 192
+  },
+  "npc": {
+    "npc.danxue.flamekeeper": {
+      "idle_down": [
+        "npc/danxue_flamekeeper/idle_0.png",
+        "npc/danxue_flamekeeper/idle_1.png"
+      ]
+    },
+    "npc.danxue.priest": {
+      "idle_down": [
+        "npc/danxue_priest/idle_0.png",
+        "npc/danxue_priest/idle_1.png"
+      ]
+    },
+    "npc.dex.keeper": {
+      "idle_down": [
+        "npc/dex_keeper/idle_0.png",
+        "npc/dex_keeper/idle_1.png"
+      ]
+    },
+    "npc.guixu.ferryman": {
+      "idle_down": [
+        "npc/guixu_ferryman/idle_0.png",
+        "npc/guixu_ferryman/idle_1.png"
+      ]
+    },
+    "npc.guixu.pearlwright": {
+      "idle_down": [
+        "npc/guixu_pearlwright/idle_0.png",
+        "npc/guixu_pearlwright/idle_1.png"
+      ]
+    },
+    "npc.hermit": {
+      "idle_down": [
+        "npc/hermit/idle_0.png",
+        "npc/hermit/idle_1.png"
+      ]
+    },
+    "npc.kunlun.guard": {
+      "idle_down": [
+        "npc/kunlun_guard/idle_0.png",
+        "npc/kunlun_guard/idle_1.png"
+      ]
+    },
+    "npc.kunlun.smith": {
+      "idle_down": [
+        "npc/kunlun_smith/idle_0.png",
+        "npc/kunlun_smith/idle_1.png"
+      ]
+    },
+    "npc.qingqiu.child": {
+      "idle_down": [
+        "npc/qingqiu_child/idle_0.png",
+        "npc/qingqiu_child/idle_1.png"
+      ]
+    },
+    "npc.qingqiu.warden": {
+      "idle_down": [
+        "npc/qingqiu_warden/idle_0.png",
+        "npc/qingqiu_warden/idle_1.png"
+      ]
+    },
+    "npc.shop.qingqiu": {
+      "idle_down": [
+        "npc/shop_qingqiu/idle_0.png",
+        "npc/shop_qingqiu/idle_1.png"
+      ]
+    },
+    "npc.youdu.bonesmith": {
+      "idle_down": [
+        "npc/youdu_bonesmith/idle_0.png",
+        "npc/youdu_bonesmith/idle_1.png"
+      ]
+    },
+    "npc.youdu.shaman": {
+      "idle_down": [
+        "npc/youdu_shaman/idle_0.png",
+        "npc/youdu_shaman/idle_1.png"
+      ]
+    }
+  },
+  "player": {
+    "battle": [
+      "player/battle_0.png",
+      "player/battle_1.png",
+      "player/battle_2.png"
+    ],
+    "idle_down": [
+      "player/idle_down_0.png",
+      "player/idle_down_1.png",
+      "player/idle_down_2.png",
+      "player/idle_down_3.png"
+    ],
+    "idle_left": [
+      "player/idle_left_0.png",
+      "player/idle_left_1.png",
+      "player/idle_left_2.png",
+      "player/idle_left_3.png"
+    ],
+    "idle_right": [
+      "player/idle_right_0.png",
+      "player/idle_right_1.png",
+      "player/idle_right_2.png",
+      "player/idle_right_3.png"
+    ],
+    "idle_up": [
+      "player/idle_up_0.png",
+      "player/idle_up_1.png",
+      "player/idle_up_2.png",
+      "player/idle_up_3.png"
+    ],
+    "walk_down": [
+      "player/walk_down_0.png",
+      "player/walk_down_1.png",
+      "player/walk_down_2.png",
+      "player/walk_down_3.png",
+      "player/walk_down_4.png",
+      "player/walk_down_5.png"
+    ],
+    "walk_left": [
+      "player/walk_left_0.png",
+      "player/walk_left_1.png",
+      "player/walk_left_2.png",
+      "player/walk_left_3.png",
+      "player/walk_left_4.png",
+      "player/walk_left_5.png"
+    ],
+    "walk_right": [
+      "player/walk_right_0.png",
+      "player/walk_right_1.png",
+      "player/walk_right_2.png",
+      "player/walk_right_3.png",
+      "player/walk_right_4.png",
+      "player/walk_right_5.png"
+    ],
+    "walk_up": [
+      "player/walk_up_0.png",
+      "player/walk_up_1.png",
+      "player/walk_up_2.png",
+      "player/walk_up_3.png",
+      "player/walk_up_4.png",
+      "player/walk_up_5.png"
+    ]
+  },
+  "prop": {
+    "danxue": {
+      "broadleaf": [
+        {
+          "anchor": [
+            35.0,
+            71.0
+          ],
+          "file": "prop/danxue/broadleaf_0.png",
+          "size": [
+            72.0,
+            83.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            72.0
+          ],
+          "file": "prop/danxue/broadleaf_1.png",
+          "size": [
+            72.0,
+            84.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            78.0
+          ],
+          "file": "prop/danxue/broadleaf_2.png",
+          "size": [
+            69.0,
+            90.0
+          ]
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/danxue/house_0.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/danxue/house_1.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            109.0
+          ],
+          "file": "prop/danxue/house_2.png",
+          "size": [
+            135.0,
+            133.0
+          ]
+        },
+        {
+          "anchor": [
+            77.5,
+            83.0
+          ],
+          "file": "prop/danxue/house_3.png",
+          "size": [
+            155.0,
+            111.5
+          ]
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            19.0,
+            64.0
+          ],
+          "file": "prop/danxue/pine_0.png",
+          "size": [
+            42.0,
+            73.0
+          ]
+        },
+        {
+          "anchor": [
+            22.0,
+            77.0
+          ],
+          "file": "prop/danxue/pine_1.png",
+          "size": [
+            48.0,
+            87.5
+          ]
+        },
+        {
+          "anchor": [
+            22.5,
+            56.0
+          ],
+          "file": "prop/danxue/pine_2.png",
+          "size": [
+            49.0,
+            66.5
+          ]
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            11.0,
+            20.5
+          ],
+          "file": "prop/danxue/rock_0.png",
+          "size": [
+            22.0,
+            25.0
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            9.5
+          ],
+          "file": "prop/danxue/rock_1.png",
+          "size": [
+            24.5,
+            14.0
+          ]
+        },
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "prop/danxue/rock_2.png",
+          "size": [
+            28.0,
+            26.5
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            19.5
+          ],
+          "file": "prop/danxue/rock_3.png",
+          "size": [
+            22.5,
+            24.0
+          ]
+        }
+      ]
+    },
+    "guixu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            35.0,
+            71.0
+          ],
+          "file": "prop/guixu/broadleaf_0.png",
+          "size": [
+            72.0,
+            83.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            72.0
+          ],
+          "file": "prop/guixu/broadleaf_1.png",
+          "size": [
+            72.0,
+            84.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            78.0
+          ],
+          "file": "prop/guixu/broadleaf_2.png",
+          "size": [
+            69.0,
+            90.0
+          ]
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/guixu/house_0.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/guixu/house_1.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            109.0
+          ],
+          "file": "prop/guixu/house_2.png",
+          "size": [
+            135.0,
+            133.0
+          ]
+        },
+        {
+          "anchor": [
+            77.5,
+            83.0
+          ],
+          "file": "prop/guixu/house_3.png",
+          "size": [
+            155.0,
+            111.5
+          ]
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            19.0,
+            64.0
+          ],
+          "file": "prop/guixu/pine_0.png",
+          "size": [
+            42.0,
+            73.0
+          ]
+        },
+        {
+          "anchor": [
+            22.0,
+            77.0
+          ],
+          "file": "prop/guixu/pine_1.png",
+          "size": [
+            48.0,
+            87.5
+          ]
+        },
+        {
+          "anchor": [
+            22.5,
+            56.0
+          ],
+          "file": "prop/guixu/pine_2.png",
+          "size": [
+            49.0,
+            66.5
+          ]
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            11.0,
+            20.5
+          ],
+          "file": "prop/guixu/rock_0.png",
+          "size": [
+            22.0,
+            25.0
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            9.5
+          ],
+          "file": "prop/guixu/rock_1.png",
+          "size": [
+            24.5,
+            14.0
+          ]
+        },
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "prop/guixu/rock_2.png",
+          "size": [
+            28.0,
+            26.5
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            19.5
+          ],
+          "file": "prop/guixu/rock_3.png",
+          "size": [
+            22.5,
+            24.0
+          ]
+        }
+      ]
+    },
+    "kunlun": {
+      "broadleaf": [
+        {
+          "anchor": [
+            35.0,
+            71.0
+          ],
+          "file": "prop/kunlun/broadleaf_0.png",
+          "size": [
+            72.0,
+            83.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            72.0
+          ],
+          "file": "prop/kunlun/broadleaf_1.png",
+          "size": [
+            72.0,
+            84.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            78.0
+          ],
+          "file": "prop/kunlun/broadleaf_2.png",
+          "size": [
+            69.0,
+            90.0
+          ]
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/kunlun/house_0.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/kunlun/house_1.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            109.0
+          ],
+          "file": "prop/kunlun/house_2.png",
+          "size": [
+            135.0,
+            133.0
+          ]
+        },
+        {
+          "anchor": [
+            77.5,
+            83.0
+          ],
+          "file": "prop/kunlun/house_3.png",
+          "size": [
+            155.0,
+            111.5
+          ]
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            19.0,
+            64.0
+          ],
+          "file": "prop/kunlun/pine_0.png",
+          "size": [
+            42.0,
+            73.0
+          ]
+        },
+        {
+          "anchor": [
+            22.0,
+            77.0
+          ],
+          "file": "prop/kunlun/pine_1.png",
+          "size": [
+            48.0,
+            87.5
+          ]
+        },
+        {
+          "anchor": [
+            22.5,
+            56.0
+          ],
+          "file": "prop/kunlun/pine_2.png",
+          "size": [
+            49.0,
+            66.5
+          ]
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            11.0,
+            20.5
+          ],
+          "file": "prop/kunlun/rock_0.png",
+          "size": [
+            22.0,
+            25.0
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            9.5
+          ],
+          "file": "prop/kunlun/rock_1.png",
+          "size": [
+            24.5,
+            14.0
+          ]
+        },
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "prop/kunlun/rock_2.png",
+          "size": [
+            28.0,
+            26.5
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            19.5
+          ],
+          "file": "prop/kunlun/rock_3.png",
+          "size": [
+            22.5,
+            24.0
+          ]
+        }
+      ]
+    },
+    "qingqiu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            35.0,
+            71.0
+          ],
+          "file": "prop/qingqiu/broadleaf_0.png",
+          "size": [
+            72.0,
+            83.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            72.0
+          ],
+          "file": "prop/qingqiu/broadleaf_1.png",
+          "size": [
+            72.0,
+            84.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            78.0
+          ],
+          "file": "prop/qingqiu/broadleaf_2.png",
+          "size": [
+            69.0,
+            90.0
+          ]
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/qingqiu/house_0.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/qingqiu/house_1.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            109.0
+          ],
+          "file": "prop/qingqiu/house_2.png",
+          "size": [
+            135.0,
+            133.0
+          ]
+        },
+        {
+          "anchor": [
+            77.5,
+            83.0
+          ],
+          "file": "prop/qingqiu/house_3.png",
+          "size": [
+            155.0,
+            111.5
+          ]
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            19.0,
+            64.0
+          ],
+          "file": "prop/qingqiu/pine_0.png",
+          "size": [
+            42.0,
+            73.0
+          ]
+        },
+        {
+          "anchor": [
+            22.0,
+            77.0
+          ],
+          "file": "prop/qingqiu/pine_1.png",
+          "size": [
+            48.0,
+            87.5
+          ]
+        },
+        {
+          "anchor": [
+            22.5,
+            56.0
+          ],
+          "file": "prop/qingqiu/pine_2.png",
+          "size": [
+            49.0,
+            66.5
+          ]
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            11.0,
+            20.5
+          ],
+          "file": "prop/qingqiu/rock_0.png",
+          "size": [
+            22.0,
+            25.0
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            9.5
+          ],
+          "file": "prop/qingqiu/rock_1.png",
+          "size": [
+            24.5,
+            14.0
+          ]
+        },
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "prop/qingqiu/rock_2.png",
+          "size": [
+            28.0,
+            26.5
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            19.5
+          ],
+          "file": "prop/qingqiu/rock_3.png",
+          "size": [
+            22.5,
+            24.0
+          ]
+        }
+      ]
+    },
+    "youdu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            35.0,
+            71.0
+          ],
+          "file": "prop/youdu/broadleaf_0.png",
+          "size": [
+            72.0,
+            83.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            72.0
+          ],
+          "file": "prop/youdu/broadleaf_1.png",
+          "size": [
+            72.0,
+            84.0
+          ]
+        },
+        {
+          "anchor": [
+            35.5,
+            78.0
+          ],
+          "file": "prop/youdu/broadleaf_2.png",
+          "size": [
+            69.0,
+            90.0
+          ]
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/youdu/house_0.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            83.0
+          ],
+          "file": "prop/youdu/house_1.png",
+          "size": [
+            135.0,
+            107.0
+          ]
+        },
+        {
+          "anchor": [
+            67.5,
+            109.0
+          ],
+          "file": "prop/youdu/house_2.png",
+          "size": [
+            135.0,
+            133.0
+          ]
+        },
+        {
+          "anchor": [
+            77.5,
+            83.0
+          ],
+          "file": "prop/youdu/house_3.png",
+          "size": [
+            155.0,
+            111.5
+          ]
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            19.0,
+            64.0
+          ],
+          "file": "prop/youdu/pine_0.png",
+          "size": [
+            42.0,
+            73.0
+          ]
+        },
+        {
+          "anchor": [
+            22.0,
+            77.0
+          ],
+          "file": "prop/youdu/pine_1.png",
+          "size": [
+            48.0,
+            87.5
+          ]
+        },
+        {
+          "anchor": [
+            22.5,
+            56.0
+          ],
+          "file": "prop/youdu/pine_2.png",
+          "size": [
+            49.0,
+            66.5
+          ]
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            11.0,
+            20.5
+          ],
+          "file": "prop/youdu/rock_0.png",
+          "size": [
+            22.0,
+            25.0
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            9.5
+          ],
+          "file": "prop/youdu/rock_1.png",
+          "size": [
+            24.5,
+            14.0
+          ]
+        },
+        {
+          "anchor": [
+            12.0,
+            20.0
+          ],
+          "file": "prop/youdu/rock_2.png",
+          "size": [
+            28.0,
+            26.5
+          ]
+        },
+        {
+          "anchor": [
+            11.5,
+            19.5
+          ],
+          "file": "prop/youdu/rock_3.png",
+          "size": [
+            22.5,
+            24.0
+          ]
+        }
+      ]
+    }
+  },
+  "version": 1
+}

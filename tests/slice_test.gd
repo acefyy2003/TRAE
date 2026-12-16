@@ -550,9 +550,62 @@ func _test_world_chunks() -> void:
 					on_plateau += 1
 					break
 		_assert(on_plateau >= 12, "高台上有房屋树石等布景", str(on_plateau))
-		# 主角外观：四方向行走各 4 帧，能切待机与战斗姿势。
+		# 主角外观：四方向行走各 6 帧，另有 4 帧待机与 3 帧战斗姿势。
 		var art: PlayerArt = world.get_node("YSortWorld/Player/Art")
-		_assert(art.frame_count() == 4, "主角每方向 4 帧行走")
+		_assert(art.frame_count() == 6, "主角每方向 6 帧行走")
+		_assert(art.idle_frame_count() == 4, "主角待机 4 帧")
+		_assert(art.battle_frame_count() == 3, "主角战斗 3 帧")
+		# 1.3：PNG 序列帧由 AnimatedSprite2D 播放，脚底锚点统一。
+		_assert(art.sprite_node() != null, "主角用 AnimatedSprite2D 播放 PNG 序列帧")
+		var sheets: SpriteFrames = art.sprite_node().sprite_frames
+		for walk_dir: String in PlayerArt.DIRS:
+			_assert(sheets.get_frame_count("walk_" + walk_dir) == 6,
+				"PNG 行走帧 6 张：" + walk_dir)
+			_assert(sheets.get_frame_count("idle_" + walk_dir) == 4,
+				"PNG 待机帧 4 张：" + walk_dir)
+		_assert(sheets.get_frame_count("battle") == 3, "PNG 战斗帧 3 张")
+		var anchor_raw: Array = SpriteBank.manifest().get("frame", {}).get("anchor", [])
+		_assert(anchor_raw.size() == 2 and is_equal_approx(float(anchor_raw[0]), SpriteBank.ANCHOR.x)
+			and is_equal_approx(float(anchor_raw[1]), SpriteBank.ANCHOR.y),
+			"序列帧清单脚底锚点统一为 (96,176)", str(anchor_raw))
+		# NPC 12+ 个：各 2 帧待机 PNG。
+		var npc_missing: String = ""
+		for npc_id: String in DataRegistry.get_table("npc").keys():
+			var npc_sheet: SpriteFrames = SpriteBank.npc_frames(npc_id)
+			if npc_sheet == null or npc_sheet.get_frame_count("idle_down") != 2:
+				npc_missing = npc_id
+				break
+		_assert(npc_missing.is_empty(), "每个 NPC 都有 2 帧待机 PNG", npc_missing)
+		# 道具：房屋 4 / 松 3 / 阔叶 3 / 石 4 的 PNG 变体。
+		for expected: Array in [["house", 4], ["pine", 3], ["broadleaf", 3], ["rock", 4]]:
+			for shape_index: int in int(expected[1]):
+				_assert(not SpriteBank.prop_sprite("qingqiu", str(expected[0]), shape_index).is_empty(),
+					"PNG 道具变体存在：%s_%d" % [str(expected[0]), shape_index])
+		_assert(not SpriteBank.prop_sprite("kunlun", "pine", 0).is_empty(),
+			"道具贴图按区域配色分目录")
+		# 第一批 10 只主要战斗灵兽：各 2 帧立绘。
+		for species: String in ["creature.bifang", "creature.guanguan", "creature.lushu",
+				"creature.zhen", "creature.xuanfeng", "creature.tulou", "creature.wenyao",
+				"creature.heluo", "creature.qinyuan", "creature.zhu"]:
+			var beast_sheet: SpriteFrames = SpriteBank.creature_frames(species)
+			_assert(beast_sheet != null and beast_sheet.get_frame_count("idle") == 2,
+				"灵兽 2 帧立绘：" + species)
+		# 已加载的 NPC 立姿也要走 PNG 序列帧，而不是回退到程序化绘制。
+		var npc_sprite_missing: String = ""
+		for entry: Dictionary in world.get("_npc_nodes"):
+			var npc_node: Node2D = entry.get("node")
+			var npc_art: PlayerArt = npc_node.get_node_or_null("Art")
+			if npc_art == null or npc_art.sprite_node() == null:
+				npc_sprite_missing = str(entry.get("id"))
+				break
+		_assert(npc_sprite_missing.is_empty(), "NPC 立姿用 2 帧 PNG 序列帧", npc_sprite_missing)
+		# 房屋 / 松 / 阔叶 / 石：全部由 PNG 贴图显示，程序化绘制已关闭。
+		var prop_sprite_missing: int = 0
+		for prop: Node in world.props_in_sort_root():
+			var body: WorldProp = prop
+			if SpriteBank.PROP_SHAPES.has(body.kind) and not body.has_sprite():
+				prop_sprite_missing += 1
+		_assert(prop_sprite_missing == 0, "房屋/树/石全部用 PNG 贴图", str(prop_sprite_missing))
 		art.set_state("left", true)
 		_assert(art.direction() == "left", "主角可切左向行走")
 		art.set_state("down", false)

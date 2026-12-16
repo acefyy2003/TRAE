@@ -1,0 +1,178 @@
+class_name SpriteBank
+extends RefCounted
+## 1.3 PNG 序列帧资源库：从 assets/sprites/manifest.json 读取清单，
+## 把烘焙好的 PNG 转成 ImageTexture / SpriteFrames，供主角、NPC、道具、灵兽使用。
+## 目录与命名固定，手绘图按同名覆盖即可生效，不需要改代码。
+## 清单缺失或单张图缺失时返回 null / 空字典，调用方回退到程序化绘制。
+
+## 单帧逻辑尺寸与脚底锚点（1x 世界像素）。
+const FRAME := 192
+const ANCHOR := Vector2(96.0, 176.0)
+## 2× 烘焙图在世界里的缩小系数：贴图 384px -> 192 世界像素。
+const SPRITE_SCALE := 0.5
+## 行走 / 待机 / 战斗的播放速度（帧/秒）。
+const WALK_FPS := 9.0
+const IDLE_FPS := 3.0
+const BATTLE_FPS := 3.5
+## NPC 职责配色：袍色 + 腰带色，烘焙时写进 PNG。
+const ROLE_COLORS := {
+	"quest_giver": Color("c39a2e"),
+	"merchant": Color("35657f"),
+	"dex_keeper": Color("a5643c"),
+	"wanderer": Color("5c7a58"),
+	"boss_gate": Color("b23a2b"),
+}
+## 道具贴图覆盖的种类与变体数量。
+const PROP_SHAPES := {"house": 4, "pine": 3, "broadleaf": 3, "rock": 4}
+
+static var _manifest: Dictionary = {}
+static var _loaded: bool = false
+static var _textures: Dictionary = {}
+static var _player_frames: SpriteFrames
+static var _npc_frames: Dictionary = {}
+static var _creature_frames: Dictionary = {}
+
+
+## 清单根节点；文件不存在时返回空字典。
+static func manifest() -> Dictionary:
+	if not _loaded:
+		_loaded = true
+		var path: String = "res://assets/sprites/manifest.json"
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if typeof(parsed) == TYPE_DICTIONARY:
+				_manifest = parsed
+	return _manifest
+
+
+static func has_assets() -> bool:
+	return not manifest().is_empty()
+
+
+## 单帧逻辑尺寸（清单优先）。
+static func frame_size() -> int:
+	return int(manifest().get("frame", {}).get("w", FRAME))
+
+
+## 清单里的路径相对 assets/sprites；也接受完整 res:// 路径。
+const ASSET_ROOT := "res://assets/sprites/"
+
+
+## 按路径取贴图，带缓存；缺图返回 null。
+## 直接读 PNG 字节解码，不依赖 Godot 的导入缓存，源码目录与无头环境都能用。
+static func texture(path: String) -> Texture2D:
+	if _textures.has(path):
+		return _textures[path]
+	var tex: Texture2D = null
+	var full: String = path if path.begins_with("res://") else ASSET_ROOT + path
+	if FileAccess.file_exists(full):
+		var img: Image = Image.new()
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(full)) == OK and not img.is_empty():
+			tex = ImageTexture.create_from_image(img)
+	_textures[path] = tex
+	return tex
+
+
+## 主角：walk_down/up/left/right 各 6 帧，idle_* 各 4 帧，battle 3 帧。
+static func player_frames() -> SpriteFrames:
+	if _player_frames != null:
+		return _player_frames
+	var data: Dictionary = manifest().get("player", {})
+	if data.is_empty():
+		return null
+	_player_frames = _build_frames(data)
+	return _player_frames
+
+
+## NPC：按 id 取 2 帧待机（idle_down）。
+static func npc_frames(npc_id: String) -> SpriteFrames:
+	if _npc_frames.has(npc_id):
+		return _npc_frames[npc_id]
+	var table: Dictionary = manifest().get("npc", {})
+	var data: Dictionary = table.get(npc_id, {})
+	var frames: SpriteFrames = _build_frames(data) if not data.is_empty() else null
+	_npc_frames[npc_id] = frames
+	return frames
+
+
+## 灵兽：2 帧待机立绘。
+static func creature_frames(species_id: String) -> SpriteFrames:
+	if _creature_frames.has(species_id):
+		return _creature_frames[species_id]
+	var files: Array = manifest().get("creature", {}).get(species_id, [])
+	var data: Dictionary = {}
+	if not files.is_empty():
+		data = {"idle": files}
+	var frames: SpriteFrames = _build_frames(data) if not data.is_empty() else null
+	_creature_frames[species_id] = frames
+	return frames
+
+
+## 道具：返回 {texture, anchor, size}（1x 世界像素），缺图返回空字典。
+static func prop_sprite(region: String, kind: String, shape: int) -> Dictionary:
+	var table: Dictionary = manifest().get("prop", {})
+	if table.is_empty():
+		return {}
+	var key: String = region.trim_prefix("zone.")
+	for candidate: String in [key, "shanhai"]:
+		var shapes: Variant = table.get(candidate, {}).get(kind, null)
+		if typeof(shapes) != TYPE_ARRAY:
+			continue
+		var list: Array = shapes
+		if list.is_empty():
+			continue
+		var entry: Variant = list[clampi(shape, 0, list.size() - 1)]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var info: Dictionary = entry
+		var tex: Texture2D = texture(str(info.get("file", "")))
+		if tex == null:
+			continue
+		var anchor_raw: Array = info.get("anchor", [ANCHOR.x, ANCHOR.y])
+		return {
+			"texture": tex,
+			"anchor": Vector2(float(anchor_raw[0]), float(anchor_raw[1])),
+		}
+	return {}
+
+
+## 角色当前帧在动画里的名字（供设计期核对）。
+static func anim_name(moving: bool, battle: bool, direction: String) -> String:
+	if battle:
+		return "battle"
+	if moving:
+		return "walk_" + direction
+	return "idle_" + direction
+
+
+## 把一个 {动画名: [文件...]} 的字典编成 SpriteFrames。
+static func _build_frames(data: Dictionary) -> SpriteFrames:
+	if data.is_empty():
+		return null
+	var frames: SpriteFrames = SpriteFrames.new()
+	frames.remove_animation("default")
+	for anim: String in data.keys():
+		var files: Array = data[anim]
+		var textures: Array[Texture2D] = []
+		for file: String in files:
+			var tex: Texture2D = texture(str(file))
+			if tex != null:
+				textures.append(tex)
+		if textures.is_empty():
+			continue
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, _speed_for(anim))
+		frames.set_animation_loop(anim, true)
+		for tex: Texture2D in textures:
+			frames.add_frame(anim, tex)
+	if frames.get_animation_names().is_empty():
+		return null
+	return frames
+
+
+static func _speed_for(anim: String) -> float:
+	if anim.begins_with("walk"):
+		return WALK_FPS
+	if anim == "battle":
+		return BATTLE_FPS
+	return IDLE_FPS
