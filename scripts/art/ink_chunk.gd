@@ -51,7 +51,13 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(scale_factor, scale_factor))
 
 	# 整块纸底覆盖本区全部高度（大地图每区 1024×5120）。
-	draw_rect(Rect2(0, 0, 1024, rows * 1024), ground)
+	# 1.4.1：有烘焙 tile 的区域用可平铺像素贴图打底（一次绘制命令），没烘的区域仍铺纯色。
+	var ground_tiles: Array = SpriteBank.tiles(region).get("ground", [])
+	if ground_tiles.is_empty():
+		draw_rect(Rect2(0, 0, 1024, rows * 1024), ground)
+	else:
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		draw_texture_rect(ground_tiles[0], Rect2(0, 0, 1024, rows * 1024), true)
 	for row: int in rows:
 		_draw_band(row, accent, hill, ground)
 

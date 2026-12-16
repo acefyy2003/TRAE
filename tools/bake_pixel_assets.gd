@@ -35,9 +35,11 @@ func _ready() -> void:
 	var npc_manifest: Dictionary = _save_npcs(npcs)
 	var prop_manifest: Dictionary = _save_props()
 	var creature_manifest: Dictionary = _save_creatures(creatures)
-	_write_manifest(npc_manifest, prop_manifest, creature_manifest)
-	print("1.4 像素资产烘焙完成：主角 26 帧 / NPC %d 个 / 道具 %d 张 / 灵兽 %d 只"
-		% [npc_manifest.size(), _prop_count(prop_manifest), creature_manifest.size()])
+	var tile_manifest: Dictionary = _save_tiles()
+	_write_manifest(npc_manifest, prop_manifest, creature_manifest, tile_manifest)
+	print("1.4 像素资产烘焙完成：主角 26 帧 / NPC %d 个 / 道具 %d 张 / 灵兽 %d 只 / 地表 %d 区"
+		% [npc_manifest.size(), _prop_count(prop_manifest), creature_manifest.size(),
+			tile_manifest.size()])
 	get_tree().quit()
 
 
@@ -503,7 +505,102 @@ func _px_solid(img: Image, x: int, y: int) -> bool:
 	return img.get_pixel(x, y).a > 0.5
 
 
+# ================================================================ 地表 tile
+
+## 1.4.1：地表/水面/高台烘成可平铺的像素 tile（先做青丘一块），
+## 运行时用 draw_texture_rect(..., tile=true) 平铺，比逐块程序化绘制省绘制命令。
+## tile 四边图案按取模绘制，保证上下左右接缝对得上。
+const TILE := 32
+
+
+func _save_tiles() -> Dictionary:
+	var regions: Array = ["qingqiu"]
+	var table: Dictionary = {}
+	for region: String in regions:
+		var files: Dictionary = {}
+		for kind: String in ["ground", "water", "plateau"]:
+			var rel: String = "terrain/%s_%s.png" % [region, kind]
+			_save(_tile_image(region, kind), rel)
+			files[kind] = ["pixel/" + rel]
+		table[region] = files
+	return table
+
+
+func _tile_image(region: String, kind: String) -> Image:
+	var palette: Dictionary = InkPalette.region_colors(region)
+	var ground: Color = palette.get("ground", InkPalette.PAPER)
+	var hill: Color = palette.get("hill", InkPalette.INK_SOFT)
+	var accent: Color = palette.get("accent", InkPalette.OCHRE)
+	var img: Image = _new_image(TILE, TILE)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash(region + kind)
+	var base: Color = ground
+	match kind:
+		"water":
+			base = InkPalette.AZURITE.lerp(InkPalette.PAPER, 0.42)
+		"plateau":
+			base = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.34)
+		_:
+			base = InkPalette.wash(ground, hill, 0.12)
+	_rect(img, 0, 0, TILE, TILE, base)
+
+	if kind == "water":
+		# 水纹：三道横向白色短线 + 两道深色涟漪，取模保证平铺连续。
+		for index: int in 3:
+			var y: int = 5 + index * 10
+			var x0: int = index * 9
+			for step: int in 9:
+				_px(img, (x0 + step) % TILE, y, Color(1, 1, 1, 0.3))
+				_px(img, (x0 + step) % TILE, y + 1, Color(1, 1, 1, 0.14))
+		for index: int in 2:
+			var y: int = 12 + index * 12
+			for step: int in 6:
+				_px(img, (18 + index * 7 + step) % TILE, y,
+					InkPalette.ink_alpha(0.16))
+	elif kind == "plateau":
+		# 石板：两行错缝，横缝在下沿，竖缝错开半块。
+		for row: int in 2:
+			var bottom: int = row * 16 + 15
+			_hline(img, 0, TILE - 1, bottom, InkPalette.ink_alpha(0.16))
+			var seam: int = 0 if row == 0 else 8
+			for col: int in 2:
+				var x: int = (seam + col * 16) % TILE
+				_vline(img, x, row * 16, bottom, InkPalette.ink_alpha(0.12))
+		for index: int in 5:
+			_px(img, rng.randi_range(0, TILE - 1), rng.randi_range(0, TILE - 1),
+				InkPalette.ink_alpha(0.1))
+	else:
+		# 草地：纸纤维 + 草簇 + 砂砾，草簇用点色压低饱和度。
+		for index: int in 46:
+			_px(img, rng.randi_range(0, TILE - 1), rng.randi_range(0, TILE - 1),
+				InkPalette.ink_alpha(rng.randf_range(0.05, 0.13)))
+		for index: int in 7:
+			var x: int = rng.randi_range(0, TILE - 1)
+			var y: int = rng.randi_range(2, TILE - 3)
+			var height: int = rng.randi_range(2, 4)
+			for step: int in height:
+				_px(img, x, (y - step + TILE) % TILE,
+					Color(accent.r, accent.g, accent.b, 0.42 - 0.06 * float(step)))
+			_px(img, (x + 1) % TILE, y - height + 1, Color(accent.r, accent.g, accent.b, 0.3))
+		for index: int in 4:
+			_px(img, rng.randi_range(0, TILE - 1), rng.randi_range(0, TILE - 1),
+				InkPalette.ink_alpha(0.18))
+	return img
+
+
 # ================================================================ 灵兽
+
+## 立绘形态：默认四足走兽；毕方是“一足赤纹”的灾火之鸟，用鸟形轮廓区分。
+const CREATURE_FORMS := {
+	"creature.bifang": "bird",
+}
+## 1.4.1：主宠体型再拉开一档，白泽 > 穷奇 > 毕方，同屏一眼分得出。
+const CREATURE_SCALE := {
+	"creature.baize": 1.20,
+	"creature.qiongqi": 1.10,
+	"creature.bifang": 0.95,
+}
+
 
 ## 每只灵兽两帧待机立绘：按五行取色、按体型取尺寸，形状由 id 哈希决定。
 func _save_creatures(creatures: Dictionary) -> Dictionary:
@@ -512,10 +609,14 @@ func _save_creatures(creatures: Dictionary) -> Dictionary:
 		var data: Dictionary = creatures[species_id]
 		var elements: Array = data.get("elements", [])
 		var size_id: int = clampi(int(data.get("body_size", 1)), 1, 3)
+		var factor: float = [0.85, 1.0, 1.15][size_id - 1] \
+			* float(CREATURE_SCALE.get(species_id, 1.0))
+		var form: String = str(CREATURE_FORMS.get(species_id, "beast"))
 		var seed_value: int = hash(species_id)
 		var files: Array = []
 		for frame: int in 2:
-			var img: Image = _beast_image(elements, size_id, seed_value, frame)
+			var img: Image = _bird_image(elements, seed_value, frame, factor) \
+				if form == "bird" else _beast_image(elements, size_id, seed_value, frame, factor)
 			var rel: String = "creature/%s_idle_%d.png" % [species_id.trim_prefix("creature."), frame]
 			_save(img, rel)
 			files.append("pixel/" + rel)
@@ -525,14 +626,15 @@ func _save_creatures(creatures: Dictionary) -> Dictionary:
 
 ## 灵兽立绘：五行取色 + 体型决定尺寸，统一是“四足走兽”骨架（颈、吻、耳、尾、蹄），
 ## 形状细节按 id 哈希变化，保证同屏多只不会完全一样。第二帧整体上浮一像素当呼吸。
-func _beast_image(elements: Array, size_id: int, seed_value: int, frame: int) -> Image:
+func _beast_image(elements: Array, size_id: int, seed_value: int, frame: int,
+		factor: float = 1.0) -> Image:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var body: Color = InkPalette.element_color(elements).lerp(InkPalette.PAPER, 0.12)
 	var belly: Color = body.lerp(InkPalette.PAPER, 0.42)
 	var dark: Color = body.lerp(INK, 0.4)
-	var w: int = 56 + size_id * 8
-	var h: int = 44 + size_id * 6
+	var w: int = int(round(float(56 + size_id * 8) * factor))
+	var h: int = int(round(float(44 + size_id * 6) * factor))
 	var img: Image = _new_image(w, h)
 	var bob: int = 1 if frame == 1 else 0
 	var ground: int = h - 1 - bob
@@ -576,10 +678,59 @@ func _beast_image(elements: Array, size_id: int, seed_value: int, frame: int) ->
 	return img
 
 
+## 火鸟轮廓（毕方）：单足站立、三根朱砂尾羽、冠羽与藤黄尖喙，与四足走兽一眼分得开。
+func _bird_image(elements: Array, seed_value: int, frame: int, factor: float) -> Image:
+	var body: Color = InkPalette.element_color(elements).lerp(InkPalette.PAPER, 0.1)
+	var belly: Color = body.lerp(InkPalette.PAPER, 0.46)
+	var dark: Color = body.lerp(INK, 0.35)
+	var flame: Color = InkPalette.VERMILION
+	var w: int = int(round(58.0 * factor))
+	var h: int = int(round(56.0 * factor))
+	var img: Image = _new_image(w, h)
+	var bob: int = 1 if frame == 1 else 0
+	var ground: int = h - 1 - bob
+	var cx: int = w / 2
+	# 单足：毕方只有一足，落地三趾。
+	var leg_x: int = cx - 1
+	_rect(img, leg_x, ground - 9, 2, 10, dark)
+	_hline(img, leg_x - 3, leg_x + 3, ground, dark)
+	_px(img, leg_x - 3, ground - 1, dark)
+	# 尾羽：三根朱砂长羽从臀部向后下方散开，第二帧略抬。
+	var cy: int = ground - 18
+	for index: int in 3:
+		var spread: int = index * 3
+		_line(img, cx - 6, cy + 2 - index * 2, cx - 14 - spread,
+			cy + 10 + spread - (2 if frame == 1 else 0), flame)
+	# 身体与腹羽。
+	_ellipse(img, cx, cy, 9, 8, body)
+	_ellipse(img, cx + 1, cy + 2, 7, 5, belly)
+	# 贴身羽翼：暗色一片 + 一道羽缘。
+	_ellipse(img, cx - 3, cy - 1, 6, 5, dark)
+	_line(img, cx - 8, cy + 1, cx - 1, cy + 4, body)
+	# 颈与头：朝右上，冠羽三根朱砂，喙尖藤黄。
+	var head_x: int = cx + 7
+	var head_y: int = cy - 11
+	_line(img, cx + 5, cy - 4, head_x - 1, head_y + 3, body)
+	_line(img, cx + 6, cy - 4, head_x, head_y + 4, body)
+	_ellipse(img, head_x, head_y, 5, 5, body)
+	_ellipse(img, head_x + 1, head_y + 1, 3, 3, belly)
+	_rect(img, head_x + 4, head_y, 4, 2, InkPalette.GAMBOGE)
+	_px(img, head_x + 8, head_y + 1, InkPalette.GAMBOGE)
+	for index: int in 3:
+		var offset: int = index * 2
+		_line(img, head_x - 1 + offset, head_y - 4, head_x - 2 + offset,
+			head_y - 8 - index, flame)
+	# 眼：纸白 + 墨瞳。
+	_rect(img, head_x + 1, head_y - 2, 3, 3, InkPalette.PAPER)
+	_px(img, head_x + 2, head_y - 1, INK)
+	_outline(img, INK)
+	return img
+
+
 # ================================================================ 清单
 
 func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
-		creature_table: Dictionary) -> void:
+		creature_table: Dictionary, tile_table: Dictionary) -> void:
 	var player: Dictionary = {}
 	for dir: String in ["down", "up", "left", "right"]:
 		player["walk_" + dir] = _file_list("player/walk_%s_%%d.png" % dir,
@@ -593,6 +744,7 @@ func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
 		"npc": npc_table,
 		"prop": prop_table,
 		"creature": creature_table,
+		"tile": tile_table,
 	}
 	var file: FileAccess = FileAccess.open(ProjectSettings.globalize_path(MANIFEST_PATH),
 		FileAccess.WRITE)

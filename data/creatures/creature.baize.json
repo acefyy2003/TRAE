@@ -51,7 +51,7 @@
     "plain",
     "day"
   ],
-  "body_size": 2,
+  "body_size": 3,
   "defense": {
     "evasion": 2,
     "crit_resist": 16,

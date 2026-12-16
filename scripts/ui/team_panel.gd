@@ -5,6 +5,8 @@ extends Control
 @onready var _title: Label = $Panel/Margin/VBox/Title
 @onready var _roster_list: VBoxContainer = $Panel/Margin/VBox/Body/RosterScroll/RosterList
 @onready var _detail: VBoxContainer = $Panel/Margin/VBox/Body/DetailScroll/Detail
+## 特训/进化/亲密度固定在滚动区外，避免被详情滚动裁掉半行。
+@onready var _actions: HBoxContainer = $Panel/Margin/VBox/Actions
 @onready var _status: Label = $Panel/Margin/VBox/Status
 @onready var _close_button: Button = $Panel/Margin/VBox/Close
 
@@ -57,6 +59,7 @@ func _refresh() -> void:
 	_close_button.text = tr("ui.common.close")
 	_clear(_roster_list)
 	_clear(_detail)
+	_clear(_actions)
 	_build_roster()
 	if _selected.is_empty():
 		_detail.add_child(_label(tr("ui.team.empty"), 11))
@@ -119,15 +122,17 @@ func _build_detail() -> void:
 		"text": _sigil_bonus_text(),
 	}), 11))
 
-	_detail.add_child(_button(tr("ui.team.train_cost").format({"n": _train_cost(level)}), _on_train))
+	# 三个养成操作放在滚动区外的固定行，任何时候都完整可见。
+	_clear(_actions)
+	_actions.add_child(_action_button(tr("ui.team.train_cost").format({"n": _train_cost(level)}), _on_train))
 	var evolve_check: Dictionary = MetaProgression.can_evolve(_selected)
-	var evolve_button: Button = _button(
+	var evolve_button: Button = _action_button(
 		tr("ui.team.evolve") if bool(evolve_check.get("ready", false)) else tr("ui.team.not_evolvable"),
 		_on_evolve
 	)
 	evolve_button.disabled = not bool(evolve_check.get("ready", false))
-	_detail.add_child(evolve_button)
-	_detail.add_child(_button(tr("ui.team.affinity_cost").format({"n": _affinity_cost()}), _on_affinity))
+	_actions.add_child(evolve_button)
+	_actions.add_child(_action_button(tr("ui.team.affinity_cost").format({"n": _affinity_cost()}), _on_affinity))
 
 	_detail.add_child(_label(tr("ui.team.skills"), 11))
 	_build_skill_rows(species)
@@ -373,4 +378,13 @@ func _button(text_value: String, handler: Callable) -> Button:
 	# 特训 / 技能解锁与正文同号，避免关键信息看不清。
 	button.add_theme_font_size_override("font_size", InkTheme.font_px(13))
 	button.pressed.connect(handler)
+	return button
+
+
+## 底部固定操作行用：等宽居中，与右侧详情区的列表按钮区分开。
+func _action_button(text_value: String, handler: Callable) -> Button:
+	var button: Button = _button(text_value, handler)
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0.0, 44.0)
 	return button

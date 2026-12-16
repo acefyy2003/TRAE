@@ -49,6 +49,12 @@ func _build_theme() -> Theme:
 	var panel: StyleBoxTexture = _paper_box()
 	built.set_stylebox("panel", "Panel", panel)
 	built.set_stylebox("panel", "PanelContainer", panel)
+	# 弹出确认框：AcceptDialog 的面板与内嵌窗口边框也走纸纹，别露出 Godot 默认灰底。
+	built.set_stylebox("panel", "AcceptDialog", panel)
+	built.set_stylebox("embedded_border", "Window", _flat_box(
+		InkPalette.PAPER, InkPalette.ink_alpha(0.8), 0))
+	built.set_color("title_color", "Window", InkPalette.INK)
+	built.set_constant("title_height", "Window", 0)
 
 	# 印章按钮：朱砂底、纸白字、墨边；悬停描藤黄边，按下下沉 1px。
 	var hover_box: StyleBoxFlat = _seal_box(InkPalette.VERMILION.lightened(0.12), false)
@@ -60,7 +66,8 @@ func _build_theme() -> Theme:
 	built.set_stylebox("focus", "Button", _focus_box())
 	for key: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 		built.set_color(key, "Button", InkPalette.PAPER)
-	built.set_color("font_disabled_color", "Button", InkPalette.INK_FAINT)
+	# 1.4.1：禁用态用墨色字 + 实边，避免灰底灰字看不清（异境不可前往节点尤其明显）。
+	built.set_color("font_disabled_color", "Button", InkPalette.INK_SOFT)
 
 	# 进度条：纸槽 + 朱砂墨柱。
 	var track: StyleBoxFlat = _flat_box(InkPalette.PAPER_DEEP, InkPalette.ink_alpha(0.35), 0)
@@ -171,8 +178,8 @@ func _seal_box(color: Color, pressed: bool) -> StyleBoxFlat:
 
 func _disabled_box() -> StyleBoxFlat:
 	var box: StyleBoxFlat = StyleBoxFlat.new()
-	box.bg_color = Color(InkPalette.PAPER_SHADE.r, InkPalette.PAPER_SHADE.g, InkPalette.PAPER_SHADE.b, 0.7)
-	box.border_color = InkPalette.ink_alpha(0.25)
+	box.bg_color = Color(InkPalette.PAPER_SHADE.r, InkPalette.PAPER_SHADE.g, InkPalette.PAPER_SHADE.b, 0.92)
+	box.border_color = InkPalette.ink_alpha(0.5)
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(2)
 	box.content_margin_left = 16

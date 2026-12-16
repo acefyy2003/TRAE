@@ -323,7 +323,7 @@ func _is_same_species_as_team(creature_id: String) -> bool:
 
 func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", 6)
 
 	var icon: CreatureIcon = CreatureIcon.new()
 	icon.custom_minimum_size = Vector2(44.0, 44.0)
@@ -331,35 +331,54 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBo
 	icon.setup(str(unit.creature_id))
 	row.add_child(icon)
 
+	# 1.4.1：名字与状态占上一行，血条独占下一行，状态再长也压不到血条。
+	var info: VBoxContainer = VBoxContainer.new()
+	info.name = "Info"
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	info.add_theme_constant_override("separation", 2)
+	row.add_child(info)
+
+	var top: HBoxContainer = HBoxContainer.new()
+	top.name = "Top"
+	top.add_theme_constant_override("separation", 6)
+	info.add_child(top)
+
 	var name_label: Label = Label.new()
+	name_label.name = "Name"
 	var display_name: String = unit.display_name()
 	if is_enemy and _is_same_species_as_team(str(unit.creature_id)):
 		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
 	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", display_name, unit.level]
-	name_label.custom_minimum_size = Vector2(172.0, 0.0)
-	row.add_child(name_label)
-
-	var bar: ProgressBar = ProgressBar.new()
-	bar.max_value = float(maxi(unit.max_hp, 1))
-	bar.value = float(unit.hp)
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(128.0, 20.0)
-	# 血条固定宽度，剩余空间全给状态文字，避免两者互相挤压。
-	bar.size_flags_horizontal = Control.SIZE_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(bar)
+	name_label.tooltip_text = name_label.text
+	# 名字过长时裁切，不再把状态挤到面板外。
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(name_label)
 
 	var status: Label = Label.new()
+	status.name = "Status"
 	status.text = "-" if unit.statuses.is_empty() else ", ".join(unit.status_names())
 	status.tooltip_text = status.text
-	status.custom_minimum_size = Vector2(96.0, 0.0)
-	# 状态多时裁切并加省略号，绝不压到血条上。
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status.custom_minimum_size = Vector2(76.0, 0.0)
+	# 状态多时裁切并加省略号，悬停看全名。
 	status.clip_text = true
 	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(status)
+	status.size_flags_horizontal = Control.SIZE_SHRINK_END
+	top.add_child(status)
+
+	var bar: ProgressBar = ProgressBar.new()
+	bar.name = "HpBar"
+	bar.max_value = float(maxi(unit.max_hp, 1))
+	bar.value = float(unit.hp)
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0.0, 16.0)
+	bar.size_flags_horizontal = Control.SIZE_FILL
+	info.add_child(bar)
 
 	if unit.is_down():
 		row.modulate = Color(0.45, 0.45, 0.45)

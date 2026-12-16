@@ -164,6 +164,32 @@ static func prop_sprite(region: String, kind: String, shape: int) -> Dictionary:
 	return {}
 
 
+## 地表 tile：32×32 可平铺贴图，按区域取 {ground/water/plateau: [Texture2D]}。
+## 1.4.1 先烘青丘一块，其余区域返回空字典，运行时回退到程序化绘制。
+const TILE := 32
+static var _tiles: Dictionary = {}
+
+
+static func tiles(region: String) -> Dictionary:
+	var key: String = region.trim_prefix("zone.")
+	if _tiles.has(key):
+		return _tiles[key]
+	var table: Dictionary = manifest().get("tile", {})
+	var entry: Variant = table.get(key, null)
+	var out: Dictionary = {}
+	if typeof(entry) == TYPE_DICTIONARY:
+		for kind: String in (entry as Dictionary).keys():
+			var list: Array[Texture2D] = []
+			for file: Variant in (entry as Dictionary)[kind]:
+				var tex: Texture2D = texture(str(file))
+				if tex != null:
+					list.append(tex)
+			if not list.is_empty():
+				out[kind] = list
+	_tiles[key] = out
+	return out
+
+
 ## 角色当前帧在动画里的名字（供设计期核对）。
 static func anim_name(moving: bool, battle: bool, direction: String) -> String:
 	if battle:

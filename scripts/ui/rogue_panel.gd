@@ -23,11 +23,14 @@ var _confirm: ConfirmationDialog
 func _ready() -> void:
 	_close_button.pressed.connect(request_close)
 	_confirm = ConfirmationDialog.new()
+	# 1.4.1：确认框也套宣纸主题，别用引擎默认灰框。
+	_confirm.theme = InkTheme.theme()
 	_confirm.title = tr("ui.rogue.confirm_close_title")
 	_confirm.ok_button_text = tr("ui.common.confirm")
 	_confirm.cancel_button_text = tr("ui.common.cancel")
 	_confirm.confirmed.connect(close_panel)
 	add_child(_confirm)
+	InkTheme.style_secondary(_confirm.get_cancel_button())
 	var scroll: ScrollContainer = $Panel/Margin/VBox/Scroll
 	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(28.0, 0.0)
 	EventBus.run_started.connect(func(_seed: int) -> void: _refresh())
@@ -82,7 +85,8 @@ func request_close() -> void:
 	_confirm.dialog_text = tr("ui.rogue.confirm_close_body")
 	_confirm.ok_button_text = tr("ui.common.confirm")
 	_confirm.cancel_button_text = tr("ui.common.cancel")
-	_confirm.popup_centered(Vector2i(240, 100))
+	# 主题字号是 28，弹框要留够宽高，否则正文被裁。
+	_confirm.popup_centered(Vector2i(520, 220))
 
 
 func _refresh_if_open() -> void:
@@ -153,6 +157,10 @@ func _build_map() -> void:
 			button.text = "✓ " + button.text
 		elif available.has(node_id):
 			button.text = "▸ " + button.text
+		else:
+			# 1.4.1：不可前往的节点加“·”前缀并提亮禁用语，一眼分清可点与不可点。
+			button.text = "· " + button.text
+			button.add_theme_color_override("font_disabled_color", InkPalette.INK_SOFT)
 		button.pressed.connect(_on_node_pressed.bind(node_id))
 		_map_list.add_child(button)
 	if available.is_empty() and not pending:

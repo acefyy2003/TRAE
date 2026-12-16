@@ -71,6 +71,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
+[node name="Actions" type="HBoxContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
 [node name="Status" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 36)
