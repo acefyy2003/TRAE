@@ -317,7 +317,7 @@ func _test_legacy_save_migration() -> void:
 	file.close()
 	var loaded: bool = SaveManager.load_meta(4)
 	_assert(loaded, "v1 老档可加载")
-	_assert(GameState.roster is Dictionary, "v1 -> v2 迁移补出 roster")
+	_assert(GameState.roster is Dictionary, "v1 -> v3 迁移补出 roster")
 
 
 func _test_battle_ui() -> void:
