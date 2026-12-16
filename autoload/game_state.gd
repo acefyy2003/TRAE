@@ -7,6 +7,9 @@ const MAX_PARTY := 3
 
 var slot: int = 0
 var play_time: float = 0.0
+## 世界时间（秒）：驱动顶部条 HH:MM，随 meta 一起存档；读档后接着上次的时刻继续累加。
+## 1.9 的老档没有这个字段，读档时回退到 play_time（两者语义相同：本次进度累计的真实秒）。
+var world_time: float = 0.0
 var map_id: String = ""
 ## 当前子区域 id（地图 zones 里的 id，如 qingqiu）。存档 meta 里写作 zone。
 var zone_id: String = ""
@@ -35,6 +38,7 @@ var _instance_counter: int = 0
 func reset_new_game() -> void:
 	slot = 0
 	play_time = 0.0
+	world_time = 0.0
 	map_id = ""
 	zone_id = ""
 	player_pos = Vector2.ZERO
@@ -214,6 +218,7 @@ func to_dict() -> Dictionary:
 	return {
 		"slot": slot,
 		"play_time": play_time,
+		"world_time": world_time,
 		"map": map_id,
 		"zone": zone_id,
 		"pos": [player_pos.x, player_pos.y],
@@ -233,6 +238,8 @@ func to_dict() -> Dictionary:
 func from_dict(data: Dictionary) -> void:
 	slot = int(data.get("slot", 0))
 	play_time = float(data.get("play_time", 0.0))
+	# 1.9.1：世界时间进了存档；旧档没有 world_time 时回退到 play_time，再缺就是 0。
+	world_time = float(data.get("world_time", data.get("play_time", 0.0)))
 	map_id = str(data.get("map", ""))
 	# 旧档没有 zone 字段：留空，界面只显示区域名。
 	zone_id = str(data.get("zone", ""))

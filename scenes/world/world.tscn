@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="8_prompt"]
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="9_slots"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
+[ext_resource type="Script" path="res://scripts/ui/weather_icon.gd" id="11_weather_icon"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -84,26 +85,24 @@ alignment = 1
 [node name="Time" type="Label" parent="HUD/Root/TopBar"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
-theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
-theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 28
 text = "00:00"
 vertical_alignment = 1
 
-[node name="Weather" type="Label" parent="HUD/Root/TopBar"]
+[node name="Weather" type="Control" parent="HUD/Root/TopBar"]
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
-theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 28
-text = "晴"
-vertical_alignment = 1
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("11_weather_icon")
 
 [node name="Region" type="Label" parent="HUD/Root/TopBar"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
-theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
-theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 24
 text = "region"
 vertical_alignment = 1

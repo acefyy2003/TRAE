@@ -60,6 +60,7 @@ func _run() -> void:
 	_test_quest_chains()
 	await _test_blocker_fixes()
 	await _test_hud_1_9()
+	await _test_hud_1_9_1()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -1772,6 +1773,7 @@ func _test_hud_1_9() -> void:
 	GameState.player_pos = Vector2.ZERO
 	# 3900 秒 = 65 游戏小时 = 第 3 天 17:00，用来验证 HH:MM 换算与“去掉第 X 天”。
 	GameState.play_time = 3900.0
+	GameState.world_time = 3900.0
 	var old_weather: String = WorldClock.weather_id
 	var world: Node2D = WorldScene.instantiate()
 	add_child(world)
@@ -1797,23 +1799,23 @@ func _test_hud_1_9() -> void:
 	world.call("_refresh_hud")
 	var top_bar: HBoxContainer = world.get_node("HUD/Root/TopBar")
 	var time_label: Label = top_bar.get_node("Time")
-	var weather_label: Label = top_bar.get_node("Weather")
+	var weather_icon: Control = top_bar.get_node("Weather")
 	var region_label: Label = top_bar.get_node("Region")
 	_assert(time_label.text == "17:00", "顶部条时间按 play_time 显示 HH:MM", time_label.text)
 	_assert(not time_label.text.contains("第"), "顶部条不再显示天数", time_label.text)
 	_assert(top_bar.get_child_count() == 3, "顶部条只有三项", str(top_bar.get_child_count()))
 	WorldClock.set_weather("rain")
 	world.call("_refresh_hud")
-	_assert(weather_label.text == tr("ui.hud.wicon.rain")
-		and weather_label.text.length() == 1, "天气只留一个字当图标", weather_label.text)
+	# 1.9.1：天气位不再是文字，换成按天气切换的像素图标控件。
+	_assert(weather_icon != null and weather_icon.has_method("icon_kind")
+		and str(weather_icon.call("icon_kind")) == "rain", "天气位跟随天气图标", str(weather_icon))
 	_assert(region_label.text.contains(tr("map.shanhai.name"))
 		and region_label.text.contains(tr("zone.qingqiu.name"))
 		and not region_label.text.contains("区域")
 		and not region_label.text.begins_with("Region"), "区域名不带前缀", region_label.text)
 	_assert(world.get_node_or_null("HUD/Root/Dex") == null
 		and world.get_node_or_null("HUD/Root/InfoPanel") == null, "图鉴行与纸纹底板已删除")
-	_assert(time_label.get_theme_constant("outline_size") > 0
-		and weather_label.get_theme_constant("outline_size") > 0, "顶部条文字带描边")
+	_assert(time_label.get_theme_constant("outline_size") > 0, "顶部条文字带描边")
 
 	# 右上只剩任务 / 队伍，顺次上移不留空槽，且顶部条不压按钮。
 	_assert(world.get_node_or_null("HUD/Root/Save") == null
@@ -1867,6 +1869,94 @@ func _test_hud_1_9() -> void:
 	esc.pressed = true
 	menu.call("_unhandled_input", esc)
 	_assert(not bool(menu.call("is_open")) and not WorldClock.paused, "再按 Esc 关闭菜单")
+
+	WorldClock.set_weather(old_weather)
+	world.queue_free()
+	await get_tree().process_frame
+
+
+## 1.9.1：天气改像素图标（无汉字）、世界时间写进存档、顶部条 1px 墨色描边。
+func _test_hud_1_9_1() -> void:
+	_prepare_save()
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var old_weather: String = WorldClock.weather_id
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+
+	var top_bar: HBoxContainer = world.get_node("HUD/Root/TopBar")
+	var time_label: Label = top_bar.get_node("Time")
+	var weather_icon: Control = top_bar.get_node("Weather")
+	var region_label: Label = top_bar.get_node("Region")
+
+	# ① 天气图标：控件、28px、最近邻、无文字。
+	_assert(not (weather_icon is Label) and weather_icon.has_method("set_kind")
+		and weather_icon.has_method("icon_kind"), "天气位是图标控件而不是文字")
+	_assert(is_equal_approx(weather_icon.custom_minimum_size.x, 28.0)
+		and is_equal_approx(weather_icon.size.x, 28.0), "天气图标 28px 与时间同高",
+		str(weather_icon.size))
+	_assert(weather_icon.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+		"天气图标最近邻取样", str(weather_icon.texture_filter))
+	# 单字图标的中英 key 已删掉，tr 只会回显 key：天气位不会再出现汉字。
+	_assert(tr("ui.hud.wicon.rain") == "ui.hud.wicon.rain", "天气单字 i18n key 已删除",
+		tr("ui.hud.wicon.rain"))
+
+	var signatures: Dictionary = {}
+	for kind: String in ["clear", "rain", "fog", "storm", "snow"]:
+		WorldClock.set_weather(kind)
+		weather_icon.call("set_kind", kind)
+		world.call("_refresh_hud")
+		_assert(str(weather_icon.call("icon_kind")) == kind, "图标类型跟随天气：%s" % kind)
+		var count: int = int(weather_icon.call("icon_cell_count"))
+		_assert(weather_icon.visible and count >= 20, "图标可见且有像素内容：%s" % kind, str(count))
+		var signature: String = str(weather_icon.call("cell_signature"))
+		_assert(not signature.is_empty() and not signatures.has(signature),
+			"五种图标绘制结果互不相同：%s" % kind, signatures.keys().size())
+		signatures[signature] = kind
+	_assert(signatures.size() == 5, "五种天气图标两两不同", str(signatures.size()))
+
+	# ③ 顶部条：1px 墨色描边（outline_size 2 = 1 逻辑像素），仍不加底板。
+	_assert(time_label.get_theme_constant("outline_size") == 2
+		and region_label.get_theme_constant("outline_size") == 2, "顶部条描边收到 1 逻辑像素",
+		"%s / %s" % [str(time_label.get_theme_constant("outline_size")),
+			str(region_label.get_theme_constant("outline_size"))])
+	_assert(time_label.get_theme_color("font_outline_color").a >= 0.8
+		and region_label.get_theme_color("font_outline_color").a >= 0.8, "描边是墨色")
+	_assert(top_bar is HBoxContainer and top_bar.get_node_or_null("Panel") == null,
+		"顶部条不加 Panel / 底板")
+
+	# ② 世界时间进存档：3900 秒 = 17:00，存 → 新游戏 → 读档，仍是 17:00 并继续累加。
+	GameState.world_time = 3900.0
+	GameState.play_time = 3900.0
+	_assert(SaveManager.save_meta(SLOT), "写入含世界时间的存档")
+	var raw: String = FileAccess.get_file_as_string(SaveManager.slot_path(SLOT))
+	_assert(raw.contains("\"world_time\": 3900") and raw.contains("\"play_time\": 3900"),
+		"存档 meta 写入 world_time 且保留 play_time")
+	GameState.reset_new_game()
+	_assert(GameState.world_time == 0.0, "新游戏世界时间归零", str(GameState.world_time))
+	world.call("_refresh_hud")
+	_assert(time_label.text == "00:00", "新游戏顶部条回到 00:00", time_label.text)
+	_assert(SaveManager.load_meta(SLOT), "读档成功")
+	_assert(is_equal_approx(GameState.world_time, 3900.0), "读档恢复世界时间",
+		str(GameState.world_time))
+	world.call("_refresh_hud")
+	_assert(time_label.text == "17:00", "读档后顶部条不从 00:00 重来", time_label.text)
+	# 接着累加：再过 60 秒（1 游戏小时）到 18:00。
+	GameState.world_time += 60.0
+	GameState.play_time += 60.0
+	world.call("_refresh_hud_clock")
+	_assert(time_label.text == "18:00", "读档后时间继续累加", time_label.text)
+	# 旧档兼容：缺 world_time 回退 play_time，两者都缺就从 0 开始，不报错。
+	GameState.from_dict({"play_time": 7200.0})
+	_assert(is_equal_approx(GameState.world_time, 7200.0), "旧档缺 world_time 回退 play_time",
+		str(GameState.world_time))
+	_assert(str(world.call("hud_clock_text", GameState.world_time)) == "02:00",
+		"回退值按世界时间换算", str(world.call("hud_clock_text", GameState.world_time)))
+	GameState.from_dict({})
+	_assert(GameState.world_time == 0.0, "旧档两者都缺时世界时间从 0 开始",
+		str(GameState.world_time))
 
 	WorldClock.set_weather(old_weather)
 	world.queue_free()

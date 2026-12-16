@@ -7,6 +7,8 @@ const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 const SaveSlotsPanel = preload("res://scripts/ui/save_slots.gd")
 ## 1.9 Esc 功能菜单。
 const PauseMenuPanel = preload("res://scripts/ui/pause_menu.gd")
+## 1.9.1 顶部条天气图标（像素图，按天气 id 切换）。
+const WeatherIconScript = preload("res://scripts/ui/weather_icon.gd")
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 
 const DEFAULT_MAP := "map.shanhai"
@@ -80,7 +82,8 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 ## 主角外观：白袍道士，四方向行走动画。
 @onready var _player_art: PlayerArt = $WorldView/SubViewport/YSortWorld/Player/Art
 @onready var _time_label: Label = $HUD/Root/TopBar/Time
-@onready var _weather_label: Label = $HUD/Root/TopBar/Weather
+## 1.9.1：天气位换成代码绘制的像素图标，不再显示单个汉字。
+@onready var _weather_icon: WeatherIconScript = $HUD/Root/TopBar/Weather
 @onready var _region_label: Label = $HUD/Root/TopBar/Region
 @onready var _tracker_label: Label = $HUD/Root/Tracker
 @onready var _status_label: Label = $HUD/Root/Status
@@ -337,6 +340,8 @@ func _add_wall(body: StaticBody2D, center: Vector2, size: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	# 累计游玩时长（写进槽位元信息，显示成“1小时23分”）。
 	GameState.play_time += delta
+	# 1.9.1：世界时间单独累计并随存档持久化，读档后顶部条接着上次的时刻走。
+	GameState.world_time += delta
 	_sync_hud_visibility()
 	_refresh_hud_clock()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
@@ -2090,8 +2095,8 @@ func _refresh_text(_locale: String = "") -> void:
 ## 顶部横向条只有三项：时间 HH:MM / 天气图标 / 区域名，全部压在世界画面上。
 func _refresh_hud() -> void:
 	_refresh_hud_clock()
-	# 天气只留一个字符当图标（晴/雨/雾/雷/雪），不再显示“天象”与天气名。
-	_weather_label.text = tr("ui.hud.wicon.%s" % WorldClock.weather_id)
+	# 1.9.1：天气位只画像素图标（日/云雨/雾带/雷/雪），中英界面都不出现汉字。
+	_weather_icon.set_kind(WorldClock.weather_id)
 	var zone: Dictionary = _current_zone()
 	_region_label.text = tr("ui.hud.region_short").format({
 		"map": tr(str(_map.get("name_key", _map_id()))),
@@ -2100,10 +2105,11 @@ func _refresh_hud() -> void:
 	_refresh_tracker()
 
 
-## 时间条：1 真实分钟 = 1 游戏小时（1 真实秒 = 1 游戏分钟），由 play_time 直接换算。
+## 时间条：1 真实分钟 = 1 游戏小时（1 真实秒 = 1 游戏分钟），由世界时间秒数换算。
+## 世界时间（GameState.world_time）会写进存档，读档后接着上次的 HH:MM 继续走。
 ## 每秒都会变，所以单独缓存，数值没变就不动 Label。
 func _refresh_hud_clock() -> void:
-	var text: String = hud_clock_text(GameState.play_time)
+	var text: String = hud_clock_text(GameState.world_time)
 	if text == _hud_clock_cache:
 		return
 	_hud_clock_cache = text

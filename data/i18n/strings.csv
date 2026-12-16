@@ -1277,11 +1277,6 @@ dialogue.npc.guard.name,巡山守卫,Mountain Guard
 dialogue.npc.guard.n1,山道风大，过了残塔就别回头。,"Winds are strong. Past the tower, do not look back."
 ui.world.in_grass,草丛中,In grass
 ui.hud.region_short,{map} · {zone},{map} · {zone}
-ui.hud.wicon.clear,晴,晴
-ui.hud.wicon.rain,雨,雨
-ui.hud.wicon.fog,雾,雾
-ui.hud.wicon.storm,雷,雷
-ui.hud.wicon.snow,雪,雪
 ui.pause.title,暂停,Paused
 ui.pause.resume,继续,Continue
 ui.pause.save,存档,Save
