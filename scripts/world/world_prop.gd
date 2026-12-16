@@ -150,7 +150,7 @@ func _draw() -> void:
 func _pine(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 	var trunk_h: float = 14.0 + variant * 6.0
 	var crown: float = (30.0 + variant * 12.0) * (1.15 if shape == 1 else 1.0)
-	_shadow(crown * (0.72 if shape != 2 else 0.85), 0.16)
+	_shadow(crown * (0.58 if shape != 2 else 0.68), 0.1)
 	draw_rect(Rect2(-3.2, -trunk_h, 6.4, trunk_h), InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.5))
 	draw_line(Vector2(-3.2, -trunk_h), Vector2(-3.2, 0.0), InkPalette.ink_alpha(0.3), 1.0)
 	draw_line(Vector2(3.2, -trunk_h), Vector2(3.2, 0.0), InkPalette.ink_alpha(0.3), 1.0)
@@ -160,7 +160,7 @@ func _pine(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 		for index: int in 3:
 			var center: Vector2 = Vector2(0.0, -trunk_h - crown * (0.28 + 0.24 * float(index)))
 			var radius: float = crown * (0.46 - 0.08 * float(index))
-			draw_circle(center, radius, InkPalette.wash(InkPalette.PAPER, hill, 0.52 + 0.08 * float(index)))
+			draw_circle(center, radius, InkPalette.wash(InkPalette.PAPER, hill.lerp(accent, 0.42), 0.66 + 0.06 * float(index)))
 			draw_arc(center, radius, 0.0, TAU, 22, InkPalette.ink_alpha(0.34), 1.4)
 			draw_arc(center + Vector2(-radius * 0.16, -radius * 0.16), radius * 0.7,
 				PI * 0.9, PI * 1.9, 10, Color(1, 1, 1, 0.22), 2.0)
@@ -170,7 +170,7 @@ func _pine(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 	for tier: int in tiers:
 		var base_y: float = -trunk_h - crown * (0.18 + 0.22 * float(tier))
 		var half_width: float = crown * 0.5 * (1.0 - 0.19 * float(tier))
-		var body: Color = InkPalette.wash(InkPalette.PAPER, hill, 0.5 + 0.08 * float(tier))
+		var body: Color = InkPalette.wash(InkPalette.PAPER, hill.lerp(accent, 0.42), 0.62 + 0.06 * float(tier))
 		var points: PackedVector2Array = PackedVector2Array([
 			Vector2(0.0, base_y - tier_height),
 			Vector2(half_width, base_y),
@@ -195,7 +195,7 @@ func _pine(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 func _broadleaf(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 	var trunk_h: float = (20.0 + variant * 8.0) * (1.3 if shape == 2 else 1.0)
 	var crown: float = 30.0 + variant * 12.0
-	_shadow(crown * 0.95, 0.16)
+	_shadow(crown * 0.78, 0.1)
 	draw_rect(Rect2(-3.6, -trunk_h, 7.2, trunk_h), InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.55))
 	draw_line(Vector2(-3.6, -trunk_h), Vector2(-3.6, 0.0), InkPalette.ink_alpha(0.32), 1.0)
 	draw_line(Vector2(3.6, -trunk_h), Vector2(3.6, 0.0), InkPalette.ink_alpha(0.32), 1.0)
@@ -204,9 +204,9 @@ func _broadleaf(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 	draw_line(Vector2(0.0, -trunk_h * 0.7), Vector2(crown * 0.25, -trunk_h - crown * 0.2),
 		InkPalette.ink_alpha(0.35), 1.6)
 	var center_y: float = -trunk_h - crown * 0.45
-	var body: Color = InkPalette.wash(InkPalette.PAPER, accent, 0.34)
+	var body: Color = InkPalette.wash(InkPalette.PAPER, accent, 0.46)
 	if shape == 1:
-		body = InkPalette.wash(InkPalette.PAPER, Color(0.86, 0.62, 0.66), 0.34)
+		body = InkPalette.wash(InkPalette.PAPER, Color(0.86, 0.62, 0.66), 0.44)
 	var lobes: Array[Vector2] = [
 		Vector2(0.0, 0.0), Vector2(-crown * 0.42, crown * 0.12),
 		Vector2(crown * 0.42, crown * 0.14), Vector2(-crown * 0.18, -crown * 0.3),
@@ -244,7 +244,7 @@ func _broadleaf(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 func _rock(hill: Color, rng: RandomNumberGenerator) -> void:
 	var radius: float = footprint.x * 0.5
 	var height: float = 6.0 if shape == 1 else 10.0 + variant * 10.0
-	_shadow(radius * (1.7 if shape == 2 else 1.1), 0.18)
+	_shadow(radius * (1.3 if shape == 2 else 0.85), 0.12)
 	_draw_boulder(Vector2.ZERO, radius, height, hill, rng)
 	if shape == 2:
 		_draw_boulder(Vector2(radius * 0.85, -radius * 0.25), radius * 0.62, height * 0.72, hill, rng)
@@ -263,14 +263,14 @@ func _draw_boulder(origin: Vector2, radius: float, height: float, hill: Color,
 		origin + Vector2(-radius, 0.0), origin + Vector2(-radius * 0.86, -height * 0.5),
 		origin + Vector2(radius * 0.86, -height * 0.5), origin + Vector2(radius, 0.0),
 		origin + Vector2(radius * 0.5, 3.0), origin + Vector2(-radius * 0.5, 3.0),
-	]), InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.6))
+	]), InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.72))
 	var top: PackedVector2Array = PackedVector2Array()
 	var sides: int = 8 if shape != 1 else 6
 	for index: int in sides:
 		var angle: float = TAU * float(index) / float(sides)
 		top.append(origin + Vector2(cos(angle) * radius * rng.randf_range(0.85, 1.05),
 			-height + sin(angle) * radius * (0.28 if shape == 1 else 0.42) * rng.randf_range(0.85, 1.05)))
-	draw_colored_polygon(top, InkPalette.wash(InkPalette.PAPER, hill, 0.45))
+	draw_colored_polygon(top, InkPalette.wash(InkPalette.PAPER, hill, 0.56))
 	draw_polyline(_closed(top), InkPalette.ink_alpha(0.4), 1.4)
 	draw_colored_polygon(PackedVector2Array([
 		top[sides - 3], top[sides - 2], top[sides - 1], top[0],
@@ -444,12 +444,12 @@ func _shrine(accent: Color, hill: Color, rng: RandomNumberGenerator) -> void:
 ## 灌木：贴地的小叶团，不挡路，只增加地表层次。
 func _shrub(accent: Color, rng: RandomNumberGenerator) -> void:
 	var radius: float = footprint.x * 0.5
-	_shadow(radius * 1.1, 0.14)
+	_shadow(radius * 0.9, 0.1)
 	for index: int in 3:
 		var offset: Vector2 = Vector2(rng.randf_range(-radius * 0.5, radius * 0.5),
 			-rng.randf_range(2.0, radius * 0.7))
 		draw_circle(offset, radius * rng.randf_range(0.5, 0.72),
-			Color(accent.r, accent.g, accent.b, 0.3))
+			Color(accent.r, accent.g, accent.b, 0.42))
 	for index: int in 6:
 		var point: Vector2 = Vector2(rng.randf_range(-radius, radius), -rng.randf_range(1.0, radius))
 		draw_line(point, point + Vector2(rng.randf_range(-2.0, 2.0), -rng.randf_range(2.0, 5.0)),

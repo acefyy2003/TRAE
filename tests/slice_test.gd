@@ -506,7 +506,7 @@ func _test_world_chunks() -> void:
 	var terrain: ZoneTerrain = world.terrain_for("qingqiu")
 	_assert(terrain != null, "青丘有地形节点")
 	if terrain != null:
-		var plateau: Rect2 = terrain.plateau_rect()
+		var plateau: Rect2 = terrain.plateau_rects()[0]
 		var spawn_point: Vector2 = world.get_node("YSortWorld/Player").position
 		_assert(terrain.height_at(spawn_point) == ZoneTerrain.HEIGHT_GROUND, "出生点在平地")
 		_assert(terrain.height_at(plateau.get_center()) == ZoneTerrain.HEIGHT_PLATEAU,
@@ -531,7 +531,7 @@ func _test_world_chunks() -> void:
 			await get_tree().physics_frame
 		_assert(terrain.height_at(player.position) != ZoneTerrain.HEIGHT_WATER,
 			"水面碰撞：走不进水里", str(player.position))
-		var ramp: Rect2 = terrain.ramp_rect()
+		var ramp: Rect2 = terrain.ramp_rects()[0]
 		player.position = Vector2(ramp.get_center().x, ramp.end.y + 8.0)
 		for step: int in 90:
 			player.velocity = Vector2(0.0, -190.0)
@@ -539,19 +539,84 @@ func _test_world_chunks() -> void:
 			await get_tree().physics_frame
 		_assert(terrain.height_at(player.position) == ZoneTerrain.HEIGHT_PLATEAU,
 			"坡道可走上高台", str(player.position))
+		# 1.2：两块高台，台面上有布景（房屋/树/石/围栏/神龛）。
+		var plateaus: Array[Rect2] = terrain.plateau_rects()
+		_assert(plateaus.size() >= 2, "每区至少两块高台", str(plateaus.size()))
+		var on_plateau: int = 0
+		for prop: Node in world.props_in_sort_root():
+			var body: WorldProp = prop
+			for plate: Rect2 in plateaus:
+				if plate.has_point(body.position):
+					on_plateau += 1
+					break
+		_assert(on_plateau >= 12, "高台上有房屋树石等布景", str(on_plateau))
+		# 主角外观：四方向行走各 4 帧，能切待机与战斗姿势。
+		var art: PlayerArt = world.get_node("YSortWorld/Player/Art")
+		_assert(art.frame_count() == 4, "主角每方向 4 帧行走")
+		art.set_state("left", true)
+		_assert(art.direction() == "left", "主角可切左向行走")
+		art.set_state("down", false)
+		art.set_battle(true)
+		_assert(art.direction() == "down", "主角可切战斗姿势前的朝向")
+		art.set_battle(false)
+		# 遮挡：把角色放到一棵树后面，遮挡物应渐变到半透明。
+		var occluder: WorldProp = null
+		for prop: Node in world.props_in_sort_root():
+			var candidate: WorldProp = prop
+			if candidate.kind == WorldProp.KIND_PINE and candidate.position.y > plateau.position.y:
+				occluder = candidate
+				break
+		if occluder != null:
+			player.position = occluder.position + Vector2(0.0, -10.0)
+			for step: int in 12:
+				world.call("_update_occlusion")
+				await get_tree().physics_frame
+			_assert(occluder.modulate.a < 0.9, "走到树后遮挡物变半透明",
+				str(occluder.modulate.a))
+			player.position = occluder.position + Vector2(0.0, 60.0)
+			for step: int in 16:
+				world.call("_update_occlusion")
+				await get_tree().physics_frame
+			_assert(occluder.modulate.a > 0.98, "离开后遮挡物恢复不透明",
+				str(occluder.modulate.a))
 		world.set_physics_process(true)
 
-	# 首只保底：没捕获毕方前，青丘遇敌第一只必为毕方。
+	# 首只保底（1.2 降级）：第一场不再强制毕方，连遇两场没抓到才保底。
 	var saved_dex: Variant = GameState.dex.get("creature.bifang", null)
+	var saved_battles: Variant = GameState.flags.get("battle_count", null)
 	GameState.dex["creature.bifang"] = {"seen": false, "caught": false, "count": 0}
+	GameState.flags["battle_count"] = 0
+	_assert(str(world.call("_pity_species")).is_empty(), "首战不再强制毕方（降级）")
+	GameState.flags["battle_count"] = 1
+	_assert(str(world.call("_pity_species")).is_empty(), "第二场仍不强制毕方")
+	GameState.flags["battle_count"] = 2
 	_assert(str(world.call("_pity_species")) == "creature.bifang",
-		"青丘未捕获毕方时首只保底")
+		"连遇两场未捕获后保底毕方")
 	GameState.dex["creature.bifang"]["caught"] = true
 	_assert(str(world.call("_pity_species")).is_empty(), "捕获毕方后取消保底")
 	if saved_dex == null:
 		GameState.dex.erase("creature.bifang")
 	else:
 		GameState.dex["creature.bifang"] = saved_dex
+	if saved_battles == null:
+		GameState.flags.erase("battle_count")
+	else:
+		GameState.flags["battle_count"] = saved_battles
+
+	# 战报：同种对同种时敌方名字加“野生”前缀（伤害行同样生效）。
+	var mirror: Node = _new_controller(["creature.bifang"], 5, ["creature.bifang"], 5, 424242)
+	var enemy_name: String = str(mirror.enemy_team[0].display_name())
+	_assert(str(mirror.call("_wild_label", enemy_name)).begins_with("野生"),
+		"同种对同种战报名字加野生前缀")
+	mirror.queue_free()
+
+	# 全屏面板打开时收起 HUD，避免压住 HUD 按钮（1920 下尤其明显）。
+	world.toggle_quest_log()
+	world.call("_sync_hud_visibility")
+	_assert(not (world.get_node("HUD/Root") as CanvasItem).visible, "任务日志打开时收起 HUD")
+	world.toggle_quest_log()
+	world.call("_sync_hud_visibility")
+	_assert((world.get_node("HUD/Root") as CanvasItem).visible, "关闭任务日志后恢复 HUD")
 
 	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
 	await get_tree().process_frame

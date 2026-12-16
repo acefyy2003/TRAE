@@ -248,6 +248,7 @@ func _add_wall(body: StaticBody2D, center: Vector2, size: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_sync_hud_visibility()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
 	var e_pressed: bool = e_down and not _e_was_down
 	_e_was_down = e_down
@@ -696,13 +697,13 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	npc_node.add_to_group("npc")
 	npc_node.set_meta("npc_id", npc_id)
 
-	# 3/4 斜俯视：NPC 站在坐标点上，身体向上画，脚底正好落在原点。
-	var body: Polygon2D = Polygon2D.new()
-	body.polygon = PackedVector2Array([
-		Vector2(-8.0, -26.0), Vector2(8.0, -26.0), Vector2(8.0, 0.0), Vector2(-8.0, 0.0),
-	])
-	body.color = ROLE_COLORS.get(str(npc.get("role", "quest_giver")), Color.WHITE)
-	npc_node.add_child(body)
+	# 3/4 斜俯视：NPC 也是立姿小人，脚底落在原点，长袍按职责换色。
+	var role_color: Color = ROLE_COLORS.get(str(npc.get("role", "quest_giver")), Color.WHITE)
+	var art: PlayerArt = PlayerArt.new()
+	art.name = "Art"
+	art.set_palette(role_color, role_color.darkened(0.45))
+	art.set_state("down", false)
+	npc_node.add_child(art)
 
 	var label: Label = Label.new()
 	label.text = tr(str(npc.get("name_key", npc_id)))
@@ -885,21 +886,25 @@ func _update_player_art(direction: Vector2) -> void:
 
 
 ## 遮挡处理：走到树/房/大石/神龛后面时，把这些遮挡物渐变为半透明；离开后恢复。
+## 顺带按昼夜给道具提亮：夜间/黄昏环境光压暗后，树与房屋仍要和地面拉开对比。
 func _update_occlusion() -> void:
+	var lift: float = 1.0
+	if WorldClock.phase == "night":
+		lift = 1.26
+	elif WorldClock.phase == "dusk":
+		lift = 1.12
 	var body: Rect2 = Rect2(_player.position + Vector2(-9.0, -30.0), Vector2(18.0, 34.0))
 	for child: Node in _sort_root.get_children():
 		if not (child is WorldProp):
 			continue
 		var prop: WorldProp = child
-		if not prop.is_occluder():
-			continue
-		# 只有排在角色前面（y 更大）的物件才会挡住角色。
+		# 只有排在角色前面（y 更大）的遮挡物才会挡住角色。
 		var in_front: bool = prop.global_position.y >= _player.position.y - 1.0
-		var covering: bool = in_front and prop.visual_rect().intersects(body)
+		var covering: bool = prop.is_occluder() and in_front \
+			and prop.visual_rect().intersects(body)
 		var target: float = 0.42 if covering else 1.0
-		var current: float = prop.modulate.a
-		if not is_equal_approx(current, target):
-			prop.modulate.a = move_toward(current, target, 0.12)
+		var alpha: float = move_toward(prop.modulate.a, target, 0.12)
+		prop.modulate = Color(lift, lift, lift * 1.03, alpha)
 
 
 ## 与 NPC 对话：有进行中的交付目标时优先走交付对话。
@@ -1044,10 +1049,19 @@ func toggle_quest_log() -> void:
 	_update_interaction_hint()
 
 
+## 任务日志 / 队伍 / 异境这类全屏面板打开时，收起世界 HUD，避免面板压住 HUD 按钮。
+func _sync_hud_visibility() -> void:
+	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() or _rogue_panel.is_open()
+	var root: CanvasItem = $HUD/Root
+	root.visible = not (modal_open or _in_battle)
+
+
 func _start_encounter() -> void:
 	var entry: Dictionary = _roll_encounter()
 	if entry.is_empty():
 		return
+	# 记录已开战次数：首只保底与“连败补偿”都靠它判定。
+	GameState.flags["battle_count"] = int(GameState.flags.get("battle_count", 0)) + 1
 	_in_battle = true
 	GameState.player_pos = _player.position
 	AudioManager.play_bgm("battle")
@@ -1137,11 +1151,14 @@ func _roll_encounter() -> Dictionary:
 	}
 
 
-## 首只保底物种：青丘且尚未捕获毕方时返回毕方，否则空。
+## 首只保底物种：1.2 起不再让第一场战斗必出毕方（新手第一战太硬），
+## 改成“连遇两场都没捕获到毕方”才保底，既保主线可完成，又不卡第一场。
 func _pity_species() -> String:
 	if str(_current_zone().get("encounter", "")) != "qingqiu":
 		return ""
 	if bool(GameState.dex.get("creature.bifang", {}).get("caught", false)):
+		return ""
+	if int(GameState.flags.get("battle_count", 0)) < 2:
 		return ""
 	return "creature.bifang"
 
@@ -1239,6 +1256,16 @@ func _refresh_atmosphere() -> void:
 		minf(1.0, phase_tint.g * weather_tint.g),
 		minf(1.0, phase_tint.b * weather_tint.b))
 	_weather_fx.set_weather(WorldClock.weather_id)
+	# 夜间/黄昏：地表压暗一档，树与房屋由道具层提亮（见 _update_occlusion），拉开对比度。
+	var ground_tint: Color = Color.WHITE
+	if WorldClock.phase == "night":
+		ground_tint = Color(0.88, 0.9, 0.96)
+	elif WorldClock.phase == "dusk":
+		ground_tint = Color(0.96, 0.94, 0.92)
+	for holder: Node in _loaded_zones.values():
+		if holder is CanvasItem:
+			(holder as CanvasItem).modulate = ground_tint
+	_update_occlusion()
 
 
 ## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。

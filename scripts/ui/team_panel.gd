@@ -22,6 +22,8 @@ func _ready() -> void:
 	EventBus.sigil_equipped.connect(func(_id: String, _sigil: String) -> void: _refresh_if_open())
 	EventBus.sigil_upgraded.connect(func(_id: String, _level: int) -> void: _refresh_if_open())
 	visible = false
+	# 状态行可能很长（特训/技能解锁/契印结果），开启换行避免被裁切。
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func is_open() -> bool:
@@ -102,20 +104,20 @@ func _build_detail() -> void:
 	_detail.add_child(_label(tr("ui.team.exp").format({
 		"exp": int(instance.get("exp", 0)),
 		"need": MetaProgression.exp_required(level),
-	}), 10))
+	}), 11))
 	var record: Dictionary = GameState.dex.get(species_id, {})
 	_detail.add_child(_label(tr("ui.team.dex").format({
 		"seen": 1 if bool(record.get("seen", false)) else 0,
 		"caught": 1 if bool(record.get("caught", false)) else 0,
-	}), 10))
-	_detail.add_child(_label(tr(str(species.get("desc_key", ""))), 9))
-	_detail.add_child(_label(_stats_text(instance), 10))
+	}), 11))
+	_detail.add_child(_label(tr(str(species.get("desc_key", ""))), 11))
+	_detail.add_child(_label(_stats_text(instance), 11))
 	_detail.add_child(_label(tr("ui.team.affinity").format({
 		"n": int(instance.get("affinity", 0)),
-	}), 10))
+	}), 11))
 	_detail.add_child(_label(tr("ui.team.sigil_bonus").format({
 		"text": _sigil_bonus_text(),
-	}), 9))
+	}), 11))
 
 	_detail.add_child(_button(tr("ui.team.train_cost").format({"n": _train_cost(level)}), _on_train))
 	var evolve_check: Dictionary = MetaProgression.can_evolve(_selected)
@@ -178,7 +180,7 @@ func _build_skill_rows(species: Dictionary) -> void:
 		_detail.add_child(_button("%s  %s" % [label, tr("ui.team.upgrade" if learned > 0 else "ui.team.learn")],
 			_on_skill.bind(skill_id)))
 	if not added:
-		_detail.add_child(_label(tr("ui.team.no_skill"), 9))
+		_detail.add_child(_label(tr("ui.team.no_skill"), 11))
 
 
 func _build_sigil_rows() -> void:
@@ -190,7 +192,7 @@ func _build_sigil_rows() -> void:
 			and not owned.has(item_id):
 			owned.append(item_id)
 	if owned.is_empty():
-		_detail.add_child(_label(tr("ui.team.no_sigil"), 9))
+		_detail.add_child(_label(tr("ui.team.no_sigil"), 11))
 		return
 	for sigil_id: String in owned:
 		var sigil: Dictionary = DataRegistry.get_sigil(sigil_id)
@@ -203,7 +205,7 @@ func _build_sigil_rows() -> void:
 			tr(str(sigil.get("name_key", sigil_id))),
 			SigilSystem.sigil_level(sigil_id),
 			(" [%s]" % tr("ui.team.equipped")) if is_equipped else "",
-		], 9)
+		], 11)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		if not is_equipped:
@@ -226,7 +228,7 @@ func _build_craft_rows() -> void:
 		var text: Label = _label("%s  %s" % [
 			tr(str(recipe.get("name_key", recipe_id))),
 			tr("ui.team.craft_ready") if bool(check.get("ok", false)) else tr("ui.team.craft_missing"),
-		], 9)
+		], 11)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		var button: Button = _button(tr("ui.team.craft"), _on_craft.bind(recipe_id))
@@ -368,6 +370,6 @@ func _button(text_value: String, handler: Callable) -> Button:
 	var button: Button = Button.new()
 	button.text = text_value
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_size_override("font_size", 9)
+	button.add_theme_font_size_override("font_size", InkTheme.font_px(11))
 	button.pressed.connect(handler)
 	return button

@@ -623,7 +623,23 @@ func _finish(outcome: String, extra: Dictionary = {}) -> void:
 
 
 func _log(key: String, args: Dictionary = {}) -> void:
+	var resolved: Dictionary = {}
+	for arg_key: String in args:
+		resolved[arg_key] = _wild_label(str(args[arg_key]))
 	var text: String = tr(key)
-	if not args.is_empty():
-		text = text.format(args)
+	if not resolved.is_empty():
+		text = text.format(resolved)
 	log_line.emit(text)
+
+
+## 同种对同种时给敌方名字加“野生”前缀，伤害行也要能分清谁是谁。
+func _wild_label(display: String) -> String:
+	if display.is_empty():
+		return display
+	for enemy_unit: RefCounted in enemy_team:
+		if str(enemy_unit.display_name()) != display:
+			continue
+		for ally: RefCounted in player_team:
+			if str(ally.creature_id) == str(enemy_unit.creature_id):
+				return tr("ui.battle.wild_prefix").format({"name": display})
+	return display

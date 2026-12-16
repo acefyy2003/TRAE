@@ -228,7 +228,7 @@ func _draw_water(accent: Color, rng: RandomNumberGenerator) -> void:
 ## 高台：提亮台面 + 南侧挡土墙 + 边缘墨线 + 台阶。
 func _draw_plateau(plate: Rect2, ramp: Rect2, hill: Color, accent: Color,
 		rng: RandomNumberGenerator) -> void:
-	var top_color: Color = InkPalette.wash(InkPalette.PAPER, accent, 0.08).lightened(0.14)
+	var top_color: Color = InkPalette.wash(InkPalette.PAPER, accent, 0.06).lightened(0.22)
 	var face_color: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.62)
 	draw_rect(Rect2(plate.position + Vector2(6.0, 8.0), plate.size), InkPalette.ink_alpha(0.12))
 	# 南侧挡土墙：有高度的立面，石缝错缝。

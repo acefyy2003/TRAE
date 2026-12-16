@@ -9,6 +9,8 @@ const DIRS := ["down", "up", "left", "right"]
 const FRAMES := 4
 ## 行走播放速度（帧/秒）。
 const WALK_FPS := 7.5
+## 整体放大系数：3/4 视角下人物要和门、窗、树保持合理比例。
+const ART_SCALE := 1.42
 ## 四帧行走的重心起伏与摆动。
 const BOB_PER_FRAME := [0.0, -1.0, 0.0, -1.0]
 const SWING_PER_FRAME := [1.0, 0.0, -1.0, 0.0]
@@ -25,6 +27,10 @@ const SASH := Color(0.29, 0.42, 0.5)
 const SASH_DARK := Color(0.2, 0.3, 0.37)
 const SEAL := Color(0.7, 0.23, 0.17)
 const WHISK := Color(0.93, 0.93, 0.89)
+
+## 袍色与腰带色：主角用白袍，NPC 由 world 按职责换色，保持同一套 3/4 立姿。
+var robe_color: Color = ROBE
+var sash_color: Color = SASH
 
 var _dir: String = "down"
 var _moving: bool = false
@@ -70,6 +76,13 @@ func set_battle(on: bool) -> void:
 		queue_redraw()
 
 
+## NPC 用：把袍色与腰带换成职责色。
+func set_palette(robe: Color, sash: Color) -> void:
+	robe_color = robe
+	sash_color = sash
+	queue_redraw()
+
+
 func direction() -> String:
 	return _dir
 
@@ -92,7 +105,7 @@ func _draw() -> void:
 	elif not _battle:
 		bob = sin(_clock * 2.2) * 0.5
 	# 脚下的淡墨投影，让人物“站”在地上。
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(ART_SCALE, ART_SCALE))
 	draw_colored_polygon(_ellipse(Vector2(2.0, 0.0), Vector2(9.0, 3.4), 18),
 		Color(0.22, 0.21, 0.19, 0.18))
 	if _battle:
@@ -102,9 +115,9 @@ func _draw() -> void:
 		"up":
 			_draw_back(bob, swing)
 		"left":
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-ART_SCALE, ART_SCALE))
 			_draw_side(bob, swing)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(ART_SCALE, ART_SCALE))
 		"right":
 			_draw_side(bob, swing)
 		_:
@@ -119,7 +132,7 @@ func _draw_front(bob: float, swing: float) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-9.5, y - 13.0), Vector2(9.5, y - 13.0),
 		Vector2(12.0 + swing, y - 0.5), Vector2(-12.0 + swing, y - 0.5),
-	]), ROBE_SHADE)
+	]), robe_color.darkened(0.12))
 	# 双脚：行走时前后交替露出。
 	var foot_a: float = -swing * 1.6
 	var foot_b: float = swing * 1.6
@@ -130,7 +143,7 @@ func _draw_front(bob: float, swing: float) -> void:
 		Vector2(-7.4, y - 22.0), Vector2(7.4, y - 22.0),
 		Vector2(10.6 + swing * 0.8, y - 1.0), Vector2(-10.6 + swing * 0.8, y - 1.0),
 	])
-	draw_colored_polygon(robe, ROBE)
+	draw_colored_polygon(robe, robe_color)
 	draw_polyline(_closed(robe), OUTLINE, 1.6)
 	# 衣褶：三道竖向墨线，右半压暗。
 	draw_colored_polygon(PackedVector2Array([
@@ -143,9 +156,9 @@ func _draw_front(bob: float, swing: float) -> void:
 	_draw_sleeve(Vector2(-10.4, y - 20.0), -1.0, swing, y)
 	_draw_sleeve(Vector2(10.4, y - 20.0), 1.0, -swing, y)
 	# 腰带：石青底 + 朱砂结。
-	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), SASH)
+	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), sash_color)
 	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), OUTLINE, false, 1.0)
-	draw_rect(Rect2(-1.8, y - 14.2, 3.6, 4.6), SASH_DARK)
+	draw_rect(Rect2(-1.8, y - 14.2, 3.6, 4.6), sash_color.darkened(0.3))
 	draw_rect(Rect2(-1.2, y - 13.9, 2.4, 1.4), SEAL)
 	# 交领：两道斜襟墨线。
 	draw_line(Vector2(-5.4, y - 21.6), Vector2(0.0, y - 15.4), OUTLINE, 1.4)
@@ -164,7 +177,7 @@ func _draw_sleeve(origin: Vector2, side: float, swing: float, y: float) -> void:
 		tip + Vector2(side * 3.6, 0.0),
 		tip + Vector2(side * -2.2, 1.0),
 	])
-	draw_colored_polygon(sleeve, ROBE)
+	draw_colored_polygon(sleeve, robe_color)
 	draw_polyline(_closed(sleeve), OUTLINE, 1.4)
 	# 袖口：一道墨线 + 一点暗色。
 	draw_line(tip + Vector2(side * -2.0, 0.6), tip + Vector2(side * 3.4, 0.4), OUTLINE, 1.2)
@@ -201,7 +214,7 @@ func _draw_back(bob: float, swing: float) -> void:
 		Vector2(-7.4, y - 22.0), Vector2(7.4, y - 22.0),
 		Vector2(10.6 - swing * 0.8, y - 1.0), Vector2(-10.6 - swing * 0.8, y - 1.0),
 	])
-	draw_colored_polygon(robe, ROBE)
+	draw_colored_polygon(robe, robe_color)
 	draw_polyline(_closed(robe), OUTLINE, 1.6)
 	# 背缝与下摆压暗。
 	draw_rect(Rect2(-1.2, y - 22.0, 2.4, 21.0), Color(0.8, 0.79, 0.75, 0.5))
@@ -209,7 +222,7 @@ func _draw_back(bob: float, swing: float) -> void:
 	draw_line(Vector2(7.0, y - 20.0), Vector2(9.6, y - 1.5), INK_SOFT, 1.0)
 	_draw_sleeve(Vector2(-10.4, y - 20.0), -1.0, -swing, y)
 	_draw_sleeve(Vector2(10.4, y - 20.0), 1.0, swing, y)
-	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), SASH)
+	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), sash_color)
 	draw_rect(Rect2(-7.6, y - 13.6, 15.2, 3.6), OUTLINE, false, 1.0)
 	# 后脑：整片黑发 + 发髻 + 冠。
 	var center: Vector2 = Vector2(0.0, y - 27.2)
@@ -235,7 +248,7 @@ func _draw_side(bob: float, swing: float) -> void:
 		Vector2(-6.2, y - 22.0), Vector2(6.2, y - 22.0),
 		Vector2(8.2 + swing * 1.4, y - 1.0), Vector2(-8.0 - swing * 1.4, y - 1.0),
 	])
-	draw_colored_polygon(robe, ROBE)
+	draw_colored_polygon(robe, robe_color)
 	draw_polyline(_closed(robe), OUTLINE, 1.6)
 	# 侧面衣褶：靠背侧压暗，靠前侧留白。
 	draw_colored_polygon(PackedVector2Array([
@@ -249,8 +262,8 @@ func _draw_side(bob: float, swing: float) -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-6.4, y - 20.0), Vector2(-3.0, y - 19.4),
 		Vector2(-3.6, y - 12.0), Vector2(-7.4, y - 12.6),
-	]), ROBE_SHADE)
-	draw_rect(Rect2(-6.6, y - 13.8, 13.4, 3.6), SASH)
+	]), robe_color.darkened(0.12))
+	draw_rect(Rect2(-6.6, y - 13.8, 13.4, 3.6), sash_color)
 	draw_rect(Rect2(-6.6, y - 13.8, 13.4, 3.6), OUTLINE, false, 1.0)
 	# 头：侧脸朝右。
 	var center: Vector2 = Vector2(1.0, y - 27.2)
@@ -280,7 +293,7 @@ func _draw_battle() -> void:
 		Vector2(-7.8, y - 21.0), Vector2(7.8, y - 21.0),
 		Vector2(12.4, y - 1.0), Vector2(-12.4, y - 1.0),
 	])
-	draw_colored_polygon(robe, ROBE)
+	draw_colored_polygon(robe, robe_color)
 	draw_polyline(_closed(robe), OUTLINE, 1.6)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(1.6, y - 20.0), Vector2(7.6, y - 20.0),
@@ -294,14 +307,14 @@ func _draw_battle() -> void:
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-6.0, y - 20.4), Vector2(6.4, y - 20.0),
 		Vector2(10.4, y - 15.4), Vector2(-2.0, y - 14.4),
-	]), ROBE)
+	]), robe_color)
 	draw_polyline(_closed(PackedVector2Array([
 		Vector2(-6.0, y - 20.4), Vector2(6.4, y - 20.0),
 		Vector2(10.4, y - 15.4), Vector2(-2.0, y - 14.4),
 	])), OUTLINE, 1.4)
-	draw_rect(Rect2(-7.8, y - 13.8, 15.6, 3.8), SASH)
+	draw_rect(Rect2(-7.8, y - 13.8, 15.6, 3.8), sash_color)
 	draw_rect(Rect2(-7.8, y - 13.8, 15.6, 3.8), OUTLINE, false, 1.0)
-	draw_rect(Rect2(-1.8, y - 14.4, 3.6, 4.8), SASH_DARK)
+	draw_rect(Rect2(-1.8, y - 14.4, 3.6, 4.8), sash_color.darkened(0.3))
 	draw_rect(Rect2(-1.2, y - 14.1, 2.4, 1.4), SEAL)
 	draw_line(Vector2(-5.6, y - 20.6), Vector2(0.0, y - 15.0), OUTLINE, 1.4)
 	draw_line(Vector2(5.6, y - 20.6), Vector2(0.0, y - 15.0), OUTLINE, 1.4)
@@ -326,6 +339,8 @@ func _draw_whisk(hand: Vector2, side: float, swing: float) -> void:
 	for index: int in 5:
 		var spread: float = (float(index) - 2.0) * 1.5
 		var tip: Vector2 = handle_end + Vector2(spread + side * 1.2, -5.6 - absf(spread) * 0.3)
+		# 拂尘白丝：先描一道淡墨，保证在浅色地面上也看得见。
+		draw_line(handle_end, tip, Color(0.55, 0.55, 0.52, 0.5), 1.8)
 		draw_line(handle_end, tip, WHISK, 1.0)
 	draw_circle(handle_end, 1.4, Color(0.85, 0.72, 0.45))
 

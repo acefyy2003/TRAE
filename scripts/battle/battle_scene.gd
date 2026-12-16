@@ -73,6 +73,13 @@ func _ready() -> void:
 	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
 	_refresh_static_text()
+	# 战斗里也保留白袍道士：在玩家面板右侧立一个缩小版的自己。
+	var portrait: PlayerArt = PlayerArt.new()
+	portrait.name = "PlayerPortrait"
+	portrait.position = Vector2(498.0, 132.0)
+	portrait.scale = Vector2(1.25, 1.25)
+	$PlayerPanel.add_child(portrait)
+	portrait.set_state("down", false)
 
 
 ## 由世界场景调用：payload = {members: [{creature_id, level}], tier, weather, phase}

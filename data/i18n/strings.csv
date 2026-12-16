@@ -1046,7 +1046,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,国风水墨 · 画符捕灵（1.1）,Ink-wash spirit taming (1.1)
+ui.menu.subtitle,国风水墨 · 画符捕灵（1.2）,Ink-wash spirit taming (1.2)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.language,语言：{name},Language: {name}
