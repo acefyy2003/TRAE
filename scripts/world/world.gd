@@ -769,6 +769,7 @@ func _start_encounter() -> void:
 	_in_battle = true
 	GameState.player_pos = _player.position
 	AudioManager.play_bgm("battle")
+	$HUD.visible = false
 	var battle: Control = BATTLE_SCENE.instantiate()
 	_battle_layer = CanvasLayer.new()
 	_battle_layer.layer = 10
@@ -790,6 +791,7 @@ func _on_battle_closed() -> void:
 		_battle_layer.queue_free()
 		_battle_layer = null
 	_in_battle = false
+	$HUD.visible = true
 	AudioManager.play_bgm("rogue" if _rogue_panel.is_open() else "region")
 	_distance_since_roll = 0.0
 	_save_game()

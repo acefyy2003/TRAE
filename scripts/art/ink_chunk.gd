@@ -54,7 +54,7 @@ func _draw() -> void:
 	for index: int in 14:
 		var center: Vector2 = Vector2(rng.randf() * area, rng.randf() * area)
 		var radius: float = rng.randf_range(60.0, 160.0)
-		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.05, 0.1)))
+		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.03, 0.06)))
 
 	# 草甸：把场景里的 Grass 占位矩形画成不规则淡彩，边缘带墨点。
 	for patch: Rect2 in _patches:
