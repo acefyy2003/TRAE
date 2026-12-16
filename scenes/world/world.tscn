@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/world/player_art.gd" id="7_player_art"]
 [ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="8_prompt"]
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="9_slots"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -67,53 +68,60 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="InfoPanel" type="Panel" parent="HUD/Root"]
-modulate = Color(1, 1, 1, 0.93)
+[node name="TopBar" type="HBoxContainer" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 400.0
-offset_bottom = 196.0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 10.0
+offset_right = 360.0
+offset_bottom = 46.0
+grow_horizontal = 2
 mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
 
-[node name="Time" type="Label" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 24
-offset_top = 16
-offset_right = 640
-offset_bottom = 56
-text = "time"
+[node name="Time" type="Label" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "00:00"
+vertical_alignment = 1
 
-[node name="Weather" type="Label" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 24
-offset_top = 56
-offset_right = 640
-offset_bottom = 96
-text = "weather"
+[node name="Weather" type="Label" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "晴"
+vertical_alignment = 1
 
-[node name="Region" type="Label" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 24
-offset_top = 96
-offset_right = 840
-offset_bottom = 136
+[node name="Region" type="Label" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.85)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
 text = "region"
-
-[node name="Dex" type="Label" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 24
-offset_top = 136
-offset_right = 840
-offset_bottom = 176
-text = "dex"
+vertical_alignment = 1
 
 [node name="Tracker" type="Label" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 24
-offset_top = 176
-offset_right = 840
-offset_bottom = 216
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 48.0
+offset_right = 360.0
+offset_bottom = 78.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.925, 0.894, 0.831, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.8)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
 text = "tracker"
 
 [node name="Status" type="Label" parent="HUD/Root"]
@@ -130,36 +138,20 @@ offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("8_prompt")
 
-[node name="Save" type="Button" parent="HUD/Root"]
+[node name="Quest" type="Button" parent="HUD/Root"]
 layout_mode = 0
 offset_left = 1128
 offset_top = 16
 offset_right = 1256
 offset_bottom = 72
-text = "save"
-
-[node name="Menu" type="Button" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 1128
-offset_top = 84
-offset_right = 1256
-offset_bottom = 140
-text = "menu"
-
-[node name="Quest" type="Button" parent="HUD/Root"]
-layout_mode = 0
-offset_left = 1128
-offset_top = 152
-offset_right = 1256
-offset_bottom = 208
 text = "quest"
 
 [node name="Team" type="Button" parent="HUD/Root"]
 layout_mode = 0
 offset_left = 1128
-offset_top = 220
+offset_top = 84
 offset_right = 1256
-offset_bottom = 276
+offset_bottom = 140
 text = "team"
 
 [node name="DialogueBox" parent="HUD" instance=ExtResource("2_dialogue")]
@@ -171,3 +163,5 @@ text = "team"
 [node name="TeamPanel" parent="HUD" instance=ExtResource("5_team")]
 
 [node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("10_pause")]

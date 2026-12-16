@@ -5,6 +5,8 @@ extends Node2D
 const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 ## 存档槽位面板：与主菜单共用同一个面板。
 const SaveSlotsPanel = preload("res://scripts/ui/save_slots.gd")
+## 1.9 Esc 功能菜单。
+const PauseMenuPanel = preload("res://scripts/ui/pause_menu.gd")
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 
 const DEFAULT_MAP := "map.shanhai"
@@ -77,16 +79,12 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _sub_viewport: SubViewport = $WorldView/SubViewport
 ## 主角外观：白袍道士，四方向行走动画。
 @onready var _player_art: PlayerArt = $WorldView/SubViewport/YSortWorld/Player/Art
-@onready var _info_panel: Panel = $HUD/Root/InfoPanel
-@onready var _time_label: Label = $HUD/Root/Time
-@onready var _weather_label: Label = $HUD/Root/Weather
-@onready var _region_label: Label = $HUD/Root/Region
-@onready var _dex_label: Label = $HUD/Root/Dex
+@onready var _time_label: Label = $HUD/Root/TopBar/Time
+@onready var _weather_label: Label = $HUD/Root/TopBar/Weather
+@onready var _region_label: Label = $HUD/Root/TopBar/Region
 @onready var _tracker_label: Label = $HUD/Root/Tracker
 @onready var _status_label: Label = $HUD/Root/Status
 @onready var _interact_prompt: InteractPrompt = $HUD/Root/InteractPrompt
-@onready var _save_button: Button = $HUD/Root/Save
-@onready var _menu_button: Button = $HUD/Root/Menu
 @onready var _quest_button: Button = $HUD/Root/Quest
 @onready var _team_button: Button = $HUD/Root/Team
 @onready var _dialogue_box: Control = $HUD/DialogueBox
@@ -94,6 +92,7 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _rogue_panel: Control = $HUD/RoguePanel
 @onready var _team_panel: Control = $HUD/TeamPanel
 @onready var _save_panel: SaveSlotsPanel = $HUD/SaveSlots
+@onready var _pause_menu: PauseMenuPanel = $HUD/PauseMenu
 @onready var _atmosphere: CanvasModulate = $WorldView/SubViewport/Atmosphere
 @onready var _weather_fx: CanvasLayer = $WeatherFX
 
@@ -138,6 +137,8 @@ var _distance_since_roll: float = 0.0
 ## HUD 状态条上的临时提示（例如“已存档”）剩余显示时间。
 var _status_toast: String = ""
 var _status_toast_left: float = 0.0
+## 顶部条已显示的时间串（HH:MM），避免每帧重设 Label。
+var _hud_clock_cache: String = ""
 var _in_battle: bool = false
 var _battle_layer: CanvasLayer
 ## 遇敌演出节点（每次遇敌新建，播完释放）。
@@ -163,16 +164,18 @@ func _ready() -> void:
 	_map = _map_data()
 	_zones = _map.get("zones", [])
 	_world_size = _resolve_world_size()
-	_save_button.pressed.connect(_open_save_panel)
-	_menu_button.pressed.connect(_back_to_menu)
 	_quest_button.pressed.connect(toggle_quest_log)
 	_team_button.pressed.connect(toggle_team)
 	_save_panel.slot_loaded.connect(_on_slot_loaded)
 	_save_panel.menu_requested.connect(_back_to_menu)
+	# 1.9 Esc 功能菜单：继续 / 存档 / 回主菜单。
+	_pause_menu.resume_requested.connect(close_pause_menu)
+	_pause_menu.save_requested.connect(_on_pause_menu_save)
+	_pause_menu.menu_requested.connect(_back_to_menu)
 	# 鼠标点交互按钮等同按 E。
 	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
-	# HUD 四个入口是次级操作，统一用石青，和朱砂主按钮区分。
-	for button: Button in [_save_button, _menu_button, _quest_button, _team_button]:
+	# HUD 入口是次级操作，统一用石青，和朱砂主按钮区分。
+	for button: Button in [_quest_button, _team_button]:
 		InkTheme.style_secondary(button)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
@@ -335,6 +338,7 @@ func _physics_process(delta: float) -> void:
 	# 累计游玩时长（写进槽位元信息，显示成“1小时23分”）。
 	GameState.play_time += delta
 	_sync_hud_visibility()
+	_refresh_hud_clock()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
 	var e_pressed: bool = e_down and not _e_was_down
 	_e_was_down = e_down
@@ -350,7 +354,8 @@ func _physics_process(delta: float) -> void:
 	_t_was_down = t_down
 
 	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() \
-		or _rogue_panel.is_open() or _team_panel.is_open() or _save_panel.is_open():
+		or _rogue_panel.is_open() or _team_panel.is_open() or _save_panel.is_open() \
+		or _pause_menu.is_open():
 		_player.velocity = Vector2.ZERO
 		return
 	# 遇敌演出期间锁住玩家输入，只推进演出本身。
@@ -1433,7 +1438,8 @@ func enter_rogue() -> bool:
 
 
 func toggle_team() -> void:
-	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() or _rogue_panel.is_open():
+	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() or _rogue_panel.is_open() \
+		or _pause_menu.is_open():
 		return
 	if _team_panel.is_open():
 		_team_panel.close_panel()
@@ -1726,6 +1732,9 @@ func _creature_name(creature_id: String) -> String:
 
 
 func toggle_quest_log() -> void:
+	# Esc 菜单开着时锁住其它入口，避免面板叠在暂停菜单下面。
+	if _pause_menu.is_open():
+		return
 	_quest_log.toggle_log()
 	_update_interaction_hint()
 
@@ -1733,7 +1742,7 @@ func toggle_quest_log() -> void:
 ## 任务日志 / 队伍 / 异境这类全屏面板打开时，收起世界 HUD，避免面板压住 HUD 按钮。
 func _sync_hud_visibility() -> void:
 	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() \
-		or _rogue_panel.is_open() or _save_panel.is_open()
+		or _rogue_panel.is_open() or _save_panel.is_open() or _pause_menu.is_open()
 	var root: CanvasItem = $HUD/Root
 	root.visible = not (modal_open or _in_battle)
 
@@ -2009,18 +2018,49 @@ func _save_game() -> void:
 		_update_status()
 
 
-## HUD“存档”按钮：进入与主菜单共用的槽位面板（保存 / 读取 / 删除）。
+## 存档入口（1.9 起只在 Esc 菜单里）：进入与主菜单共用的槽位面板。
 func _open_save_panel() -> void:
 	if not _can_open_save_panel():
 		return
 	_save_panel.open_panel(SaveSlotsPanel.MODE_MANAGE)
 
 
-## Esc 暂停入口：没有其他弹层时打开同一个存档槽位面板。
+## Esc 菜单里的“继续”：收起菜单回到游戏。
+func close_pause_menu() -> void:
+	_pause_menu.close_menu()
+	# 菜单关掉后世界恢复推进（Esc 菜单是唯一的暂停入口）。
+	WorldClock.paused = false
+	_update_interaction_hint()
+
+
+## Esc 菜单里的“存档”：先收起菜单，再打开同一个槽位面板（保存 / 读取 / 删除）。
+func _on_pause_menu_save() -> void:
+	close_pause_menu()
+	_open_save_panel()
+
+
+## Esc 打开功能菜单；面板已打开时各自处理 Esc，不在这里抢。
+func open_pause_menu() -> void:
+	if not _can_open_pause_menu():
+		return
+	_pause_menu.open_menu()
+	WorldClock.paused = true
+	_update_interaction_hint()
+
+
+func _can_open_pause_menu() -> bool:
+	return not _in_battle and not _input_locked and not _pause_menu.is_open() \
+		and not _dialogue_box.is_open() and not _quest_log.is_open() \
+		and not _rogue_panel.is_open() and not _team_panel.is_open() \
+		and not _save_panel.is_open()
+
+
+## 存档面板只能从 Esc 菜单或主菜单进，任何其它弹层开着都不放行。
 func _can_open_save_panel() -> bool:
 	return not _in_battle and not _input_locked and not _save_panel.is_open() \
 		and not _dialogue_box.is_open() and not _quest_log.is_open() \
-		and not _rogue_panel.is_open() and not _team_panel.is_open()
+		and not _rogue_panel.is_open() and not _team_panel.is_open() \
+		and not _pause_menu.is_open()
 
 
 ## 面板里读到别的槽位：GameState 已换好，重进世界让地图/坐标/队伍整份生效。
@@ -2034,50 +2074,45 @@ func _back_to_menu() -> void:
 	# 当前槽位刚被删掉时不要再写回去，避免“删了又自己长出来”。
 	if SaveManager.has_save(GameState.slot):
 		SaveManager.save_meta()
+	# 从 Esc 菜单回主菜单：先把暂停解开，别把暂停态带给主菜单。
+	_pause_menu.close_menu()
+	WorldClock.paused = false
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
 ## locale_changed 会带一个 locale 参数，这里用默认值兼容两处调用。
 func _refresh_text(_locale: String = "") -> void:
-	_save_button.text = tr("ui.world.save")
-	_menu_button.text = tr("ui.world.menu")
 	_quest_button.text = tr("ui.world.quest_log")
 	_team_button.text = tr("ui.world.team")
 	_refresh_hud()
 
 
+## 顶部横向条只有三项：时间 HH:MM / 天气图标 / 区域名，全部压在世界画面上。
 func _refresh_hud() -> void:
-	_time_label.text = tr("ui.hud.time_line").format({
-		"day": WorldClock.day,
-		"clock": WorldClock.clock_text(),
-	})
-	_weather_label.text = "%s %s" % [tr("ui.hud.weather"), tr("weather.%s" % WorldClock.weather_id)]
+	_refresh_hud_clock()
+	# 天气只留一个字符当图标（晴/雨/雾/雷/雪），不再显示“天象”与天气名。
+	_weather_label.text = tr("ui.hud.wicon.%s" % WorldClock.weather_id)
 	var zone: Dictionary = _current_zone()
-	_region_label.text = tr("ui.world.region").format({
+	_region_label.text = tr("ui.hud.region_short").format({
 		"map": tr(str(_map.get("name_key", _map_id()))),
 		"zone": tr(str(zone.get("name_key", ""))),
 	})
-	_dex_label.text = tr("ui.dex.progress").format({
-		"seen": GameState.dex.size(),
-		"caught": _caught_count(),
-	})
 	_refresh_tracker()
-	_fit_info_panel()
 
 
-## 左上信息面板宽度：原来固定到 x=560，最长的一行只到 388，右侧空了 172px。
-## 现在按最长一行文字 + 左右各 12px 内边距收边；任务/语言变长时自动放宽，
-## 上限停在右侧入口按钮左边（按钮左边界 1128，留 24px 间距），文字不折行也不压按钮。
-func _fit_info_panel() -> void:
-	var content_right: float = 0.0
-	for label: Label in [_time_label, _weather_label, _region_label, _dex_label, _tracker_label]:
-		if label.text.is_empty():
-			continue
-		content_right = maxf(content_right, label.position.x + label.get_minimum_size().x)
-	var pad: float = 12.0
-	var width: float = content_right + pad - _info_panel.position.x
-	var limit: float = _save_button.position.x - 24.0 - _info_panel.position.x
-	_info_panel.size.x = clampf(width, 160.0, limit)
+## 时间条：1 真实分钟 = 1 游戏小时（1 真实秒 = 1 游戏分钟），由 play_time 直接换算。
+## 每秒都会变，所以单独缓存，数值没变就不动 Label。
+func _refresh_hud_clock() -> void:
+	var text: String = hud_clock_text(GameState.play_time)
+	if text == _hud_clock_cache:
+		return
+	_hud_clock_cache = text
+	_time_label.text = text
+
+
+func hud_clock_text(seconds: float) -> String:
+	var total: float = maxf(0.0, seconds)
+	return "%02d:%02d" % [int(total / 60.0) % 24, int(total) % 60]
 
 
 func _refresh_tracker() -> void:
@@ -2095,14 +2130,6 @@ func _refresh_tracker() -> void:
 		return
 	var quest_name: String = tr(str(QuestManager.quest_data(quest_id).get("name_key", quest_id)))
 	_tracker_label.text = tr("ui.quest.tracker").format({"name": quest_name})
-
-
-func _caught_count() -> int:
-	var total: int = 0
-	for creature_id: String in GameState.dex:
-		if bool(GameState.dex[creature_id].get("caught", false)):
-			total += 1
-	return total
 
 
 ## 昼夜 + 天气色调：两者按通道相乘，夜间偏蓝、雨雾偏灰。
@@ -2128,9 +2155,9 @@ func _refresh_atmosphere() -> void:
 
 ## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。
 func _unhandled_input(event: InputEvent) -> void:
-	# Esc 暂停：进与 HUD“存档”按钮同一个槽位面板，再按 Esc 关闭。
-	if event.is_action_pressed("ui_cancel") and _can_open_save_panel():
-		_open_save_panel()
+	# Esc 打开功能菜单（继续 / 存档 / 回主菜单）；菜单/其它面板自己处理 Esc。
+	if event.is_action_pressed("ui_cancel") and _can_open_pause_menu():
+		open_pause_menu()
 		get_viewport().set_input_as_handled()
 		return
 	if not OS.is_debug_build():

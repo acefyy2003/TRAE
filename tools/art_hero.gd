@@ -8,6 +8,9 @@ extends "res://tools/bake_pixel_sample_v2.gd"
 ## 1.8：摆上提到 50、靴筒 51..59（裤脚压深 1 行），袖管 11→13 行、手 2→3px；
 ##   侧发改成「后脑发团 3px + 髻 + 双层发（外层墨/内层浅一档）+ 鬓角」，额角/耳/后颈都由头发盖住，
 ##   立领上提到颈下、袖口压深收住手腕，整体少露肤。
+## 1.9：袖管 13→16 行（四方向同步，手落到 34..37，比 1.8 再长 3px）；
+##   侧视手臂从 x=21（贴前胸/下巴那侧）挪到 x=18，压在躯干中线 20 上，手不再探到脸前；
+##   侧面披风只从袍身后露出 3~5px（原来 5~8px），摆幅收到 0/−3/+2/0/+3/−2，下摆甩角收小。
 
 const W := 40
 const H := 64
@@ -27,8 +30,8 @@ const HEM_ROW := 50
 const BOOT_ROW := 50
 const FEET_ROW := 60
 
-## 袖管行数（含 1 行深袖口）与手的像素高：手臂整体比 1.7 长 3px。
-const SLEEVE_H := 13
+## 袖管行数（含 1 行深袖口）与手的像素高：1.8 是 13 行，1.9 再加长 3 行到 16 行。
+const SLEEVE_H := 16
 const HAND_H := 3
 
 ## 每套脸的头部宽度：脸型 w=5/6/7 → 8/9/10 像素（头收窄才读得出 6 头身）。
@@ -103,11 +106,7 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_cape_side(img, y, mode, index)
 	# 袍身：侧面腰 8 / 裙摆 10 / 下摆 12，背线直、腹线略鼓，不再是纸片人。
 	for row: int in range(SHOULDER_ROW, HEM_ROW + 1):
-		var half: int = 5
-		if row > WAIST_ROW:
-			half = 6
-		if row > HEM_ROW - 8:
-			half = 7
+		var half: int = _side_half(row)
 		var left: int = 20 - half + 1
 		_rect(img, left, row + y, half * 2 - 2, 1, ROBE)
 		if (row - SHOULDER_ROW) % 3 == 0:
@@ -117,8 +116,8 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_rect(img, 16, BELT_ROW + y, 8, 2, AZURITE)
 	_hline(img, 16, 23, BELT_ROW + 1 + y, AZURITE_DEEP)
 	_px(img, 16, BELT_ROW + y, CINNABAR)
-	# 靠前的一只袖 + 手。
-	_sleeve(img, 21, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
+	# 靠前的一只袖 + 手：1.9 起压在躯干中线（x=18..22，中心 20），不再贴着前胸那一侧。
+	_sleeve(img, 18, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
 	# 靴：靴筒 4px + 脚背前伸（后脚压暗），靴筒 51..56、脚背 57..58、靴底墨线 59；
@@ -135,6 +134,20 @@ func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_rect(img, 20, sole - 2 + y, toe, 2, BOOT)
 	_hline(img, 13, 16, sole + y, INK)
 	_hline(img, 20, 19 + toe, sole + y, INK)
+
+
+## 侧视袍身半宽：胸 5 / 裙 6 / 下摆 7（即腰 8、摆 10 宽）；披风后缘据此定位。
+func _side_half(row: int) -> int:
+	if row > HEM_ROW - 8:
+		return 7
+	if row > WAIST_ROW:
+		return 6
+	return 5
+
+
+## 侧视袍身后缘的 x：披风从这个值往左露 3~5px，既不被袍身吃掉也不甩到脸那边。
+func _side_body_left(row: int) -> int:
+	return 20 - _side_half(row) + 1
 
 
 ## 背面：整片头发、后领、腰带结与双袖。
@@ -157,30 +170,33 @@ func _draw_back(img: Image, y: int, step: int, swing: int, face: Dictionary,
 	_boots(img, y, step)
 
 
-## 1.7：侧面披风——只从袍身后面露出 4~9px，随步态三档摆动，下摆甩出一角。
+## 1.9：侧面披风——只从袍身后面露出 3~5px，随步态小幅后摆，下摆甩角收小（不抢眼、不压脸）。
 func _cape_side(img: Image, y: int, mode: String, index: int) -> void:
 	var sway: int = _cape_sway(mode, index)
 	var top: int = SHOULDER_ROW + 2
 	var bottom: int = HEM_ROW
 	for row: int in range(top, bottom + 1):
 		var t: float = float(row - top) / float(bottom - top)
-		# 上窄下宽；摆动只影响后缘，越往下越明显。后缘收在腿前面，腿加长也不穿帮。
-		var back: int = 10 - int(round(t * 1.0)) - int(round(t * float(sway)))
-		var front: int = 18
-		back = clampi(mini(back, front - 3), 4, 11)
+		# 后缘 = 袍身左缘再往后 3→5px；摆幅最多压/放 1px，越往下越明显。后缘收在腿前面，腿加长也不穿帮。
+		var edge_sway: int = clampi(int(round(t * float(sway) * 0.5)), -1, 1)
+		var wide: int = clampi(3 + int(round(t * 2.0)) + edge_sway, 3, 5)
+		var left: int = _side_body_left(row)
+		var back: int = left - wide
+		var front: int = left + 3
 		_rect(img, back, row + y, front - back, 1, S_BLUE)
 		_px(img, back, row + y, AZURITE_DEEP)
 		_px(img, front - 1, row + y, S_BLUE_LIGHT)
-	# 下摆甩角：后缘多垂两行、逐行收窄成一块布角，落在靴子后面。
+	# 下摆甩角：后缘多垂两行、逐行收窄成一块布角，落在靴子后面（描边吃掉 1px，仍留 2px 布色）。
 	if sway != 0:
-		var edge: int = clampi(9 - sway, 4, 11)
-		_rect(img, edge - 2, bottom + 1 + y, 3, 1, S_BLUE)
-		_rect(img, edge - 2, bottom + 2 + y, 2, 1, S_BLUE)
-		_px(img, edge - 2, bottom + 1 + y, AZURITE_DEEP)
-		_px(img, edge - 2, bottom + 2 + y, AZURITE_DEEP)
+		var edge: int = _side_body_left(bottom) - 5
+		_rect(img, edge, bottom + 1 + y, 3, 1, S_BLUE)
+		_px(img, edge, bottom + 1 + y, AZURITE_DEEP)
+		_rect(img, edge, bottom + 2 + y, 2, 1, S_BLUE)
+		_px(img, edge, bottom + 2 + y, AZURITE_DEEP)
 	# 领口：肩后一道石青缘 + 朱砂系带。
-	_rect(img, 11, top + y, 6, 1, AZURITE_DEEP)
-	_px(img, 15, top + 1 + y, CINNABAR)
+	var shoulder: int = _side_body_left(top)
+	_rect(img, shoulder - 3, top + y, 4, 1, AZURITE_DEEP)
+	_px(img, shoulder - 1, top + 1 + y, CINNABAR)
 
 
 ## 1.7：背面披风——罩住整个后背，下摆跟着步态左右甩，两侧各一条折线。
@@ -208,11 +224,11 @@ func _cape_back(img: Image, y: int, mode: String, index: int, step: int, swing: 
 	_rect(img, 17, top + y, 6, 1, AZURITE_DEEP)
 
 
-## 披风摆幅：行走三档最明显，待机轻摆，战斗只抖一下。
+## 披风摆幅：行走三档最明显（1.9 收到 ±3），待机轻摆，战斗只抖一下。
 func _cape_sway(mode: String, index: int) -> int:
 	match mode:
 		"walk":
-			return [0, -4, 3, 0, 4, -3][index]
+			return [0, -3, 2, 0, 3, -2][index]
 		"idle":
 			return [0, 1, 0, -1][index]
 		"battle":
@@ -271,7 +287,7 @@ func _belt(img: Image, y: int) -> void:
 	_px(img, 19, BELT_ROW + 6 + y, AZURITE_DEEP)
 
 
-## 一只窄袖：5px 袖管 13 行 + 1px 深袖口 + 3px 手；袖口压深一档，手腕不露白，lift 为负时抬臂。
+## 一只窄袖：5px 袖管 16 行 + 1px 深袖口 + 3px 手；袖口压深一档，手腕不露白，lift 为负时抬臂。
 func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
 		tone: Color = ROBE) -> void:
 	var sx: int = x + shift

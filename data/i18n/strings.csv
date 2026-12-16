@@ -1046,7 +1046,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,国风水墨 · 画符捕灵（1.8）,Ink-wash spirit taming (1.8)
+ui.menu.subtitle,国风水墨 · 画符捕灵（1.9）,Ink-wash spirit taming (1.9)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.load_slots,读取存档,Load Save
@@ -1276,3 +1276,13 @@ npc.kunlun.guard.desc,守在昆仑山道上的守卫。,A guard watching the Kun
 dialogue.npc.guard.name,巡山守卫,Mountain Guard
 dialogue.npc.guard.n1,山道风大，过了残塔就别回头。,"Winds are strong. Past the tower, do not look back."
 ui.world.in_grass,草丛中,In grass
+ui.hud.region_short,{map} · {zone},{map} · {zone}
+ui.hud.wicon.clear,晴,晴
+ui.hud.wicon.rain,雨,雨
+ui.hud.wicon.fog,雾,雾
+ui.hud.wicon.storm,雷,雷
+ui.hud.wicon.snow,雪,雪
+ui.pause.title,暂停,Paused
+ui.pause.resume,继续,Continue
+ui.pause.save,存档,Save
+ui.pause.menu,回主菜单,Main Menu

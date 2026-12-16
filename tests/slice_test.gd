@@ -59,6 +59,7 @@ func _run() -> void:
 	await _test_quest_acceptance()
 	_test_quest_chains()
 	await _test_blocker_fixes()
+	await _test_hud_1_9()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -1762,6 +1763,114 @@ func _test_blocker_fixes() -> void:
 	SaveManager.load_meta(SLOT)
 	_assert(LocaleManager.current_locale() == "zh", "读档不覆盖当前语言",
 		LocaleManager.current_locale())
+
+
+## 1.9：顶部横向条（时间 HH:MM / 天气图标 / 区域名）与 Esc 功能菜单。
+func _test_hud_1_9() -> void:
+	_prepare_save()
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	# 3900 秒 = 65 游戏小时 = 第 3 天 17:00，用来验证 HH:MM 换算与“去掉第 X 天”。
+	GameState.play_time = 3900.0
+	var old_weather: String = WorldClock.weather_id
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+
+	# 时间换算：1 真实分钟 = 1 游戏小时，HH = int(秒/60) % 24、MM = int(秒) % 60。
+	var cases: Dictionary = {
+		0.0: "00:00",
+		59.0: "00:59",
+		60.0: "01:00",
+		3599.0: "11:59",
+		3600.0: "12:00",
+		3900.0: "17:00",
+		86399.0: "23:59",
+	}
+	for seconds: float in cases:
+		var got: String = str(world.call("hud_clock_text", seconds))
+		_assert(got == str(cases[seconds]), "时间换算 %d 秒" % int(seconds),
+			"%s != %s" % [got, str(cases[seconds])])
+
+	# 顶部横向条：三项、无底板、无图鉴行、不带“第 X 天”与“区域：”前缀。
+	world.call("_refresh_hud")
+	var top_bar: HBoxContainer = world.get_node("HUD/Root/TopBar")
+	var time_label: Label = top_bar.get_node("Time")
+	var weather_label: Label = top_bar.get_node("Weather")
+	var region_label: Label = top_bar.get_node("Region")
+	_assert(time_label.text == "17:00", "顶部条时间按 play_time 显示 HH:MM", time_label.text)
+	_assert(not time_label.text.contains("第"), "顶部条不再显示天数", time_label.text)
+	_assert(top_bar.get_child_count() == 3, "顶部条只有三项", str(top_bar.get_child_count()))
+	WorldClock.set_weather("rain")
+	world.call("_refresh_hud")
+	_assert(weather_label.text == tr("ui.hud.wicon.rain")
+		and weather_label.text.length() == 1, "天气只留一个字当图标", weather_label.text)
+	_assert(region_label.text.contains(tr("map.shanhai.name"))
+		and region_label.text.contains(tr("zone.qingqiu.name"))
+		and not region_label.text.contains("区域")
+		and not region_label.text.begins_with("Region"), "区域名不带前缀", region_label.text)
+	_assert(world.get_node_or_null("HUD/Root/Dex") == null
+		and world.get_node_or_null("HUD/Root/InfoPanel") == null, "图鉴行与纸纹底板已删除")
+	_assert(time_label.get_theme_constant("outline_size") > 0
+		and weather_label.get_theme_constant("outline_size") > 0, "顶部条文字带描边")
+
+	# 右上只剩任务 / 队伍，顺次上移不留空槽，且顶部条不压按钮。
+	_assert(world.get_node_or_null("HUD/Root/Save") == null
+		and world.get_node_or_null("HUD/Root/Menu") == null, "右上不再有存档 / 主菜单按钮")
+	var quest_button: Button = world.get_node("HUD/Root/Quest")
+	var team_button: Button = world.get_node("HUD/Root/Team")
+	_assert(is_equal_approx(quest_button.offset_top, 16.0)
+		and is_equal_approx(team_button.offset_top, 84.0), "任务 / 队伍按钮顺次上移",
+		"%s / %s" % [str(quest_button.offset_top), str(team_button.offset_top)])
+	_assert(top_bar.position.x + top_bar.size.x < quest_button.offset_left,
+		"顶部条不压右侧按钮",
+		"%s < %s" % [str(top_bar.position.x + top_bar.size.x), str(quest_button.offset_left)])
+
+	# Esc 功能菜单：继续 / 存档 / 回主菜单三项。
+	var menu: Control = world.get_node("HUD/PauseMenu")
+	_assert(not bool(menu.call("is_open")), "进入世界时功能菜单关闭")
+	world.call("open_pause_menu")
+	_assert(bool(menu.call("is_open")), "Esc 打开功能菜单")
+	_assert(WorldClock.paused, "功能菜单打开时暂停世界推进")
+	world.toggle_quest_log()
+	_assert(not (world.get_node("HUD/QuestLog") as CanvasItem).visible,
+		"菜单打开时任务 / 队伍入口被锁")
+	var title: Label = menu.get_node("Panel/Margin/VBox/Title")
+	var resume: Button = menu.get_node("Panel/Margin/VBox/Resume")
+	var save_item: Button = menu.get_node("Panel/Margin/VBox/Save")
+	var menu_item: Button = menu.get_node("Panel/Margin/VBox/Menu")
+	_assert(title.text == tr("ui.pause.title"), "菜单标题走 i18n", title.text)
+	_assert(resume.text == tr("ui.pause.resume") and save_item.text == tr("ui.pause.save")
+		and menu_item.text == tr("ui.pause.menu"), "菜单三项文案",
+		"%s / %s / %s" % [resume.text, save_item.text, menu_item.text])
+	world.call("_sync_hud_visibility")
+	_assert(not (world.get_node("HUD/Root") as CanvasItem).visible, "菜单打开时收起 HUD")
+	_assert(not bool(world.call("_can_open_save_panel")), "菜单打开时不放行存档面板")
+
+	# 存档项：收起菜单 → 打开同一个存档面板（MODE_MANAGE）。
+	save_item.pressed.emit()
+	var save_panel: Control = world.get_node("HUD/SaveSlots")
+	_assert(not bool(menu.call("is_open")) and save_panel.visible, "菜单存档项打开存档面板")
+	_assert(not WorldClock.paused, "收起菜单后世界恢复推进")
+	save_panel.call("close_panel")
+
+	# 继续项：关闭菜单回到游戏。
+	world.call("open_pause_menu")
+	resume.pressed.emit()
+	_assert(not bool(menu.call("is_open")) and not WorldClock.paused, "继续项关闭菜单")
+
+	# 再按一次 Esc 关闭菜单（菜单自己吃掉这次按键）。
+	world.call("open_pause_menu")
+	var esc: InputEventAction = InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	menu.call("_unhandled_input", esc)
+	_assert(not bool(menu.call("is_open")) and not WorldClock.paused, "再按 Esc 关闭菜单")
+
+	WorldClock.set_weather(old_weather)
+	world.queue_free()
+	await get_tree().process_frame
 
 
 func _prereq_closure(quest_id: String) -> Array:
