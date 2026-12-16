@@ -1771,29 +1771,43 @@ func _test_hud_1_9() -> void:
 	_prepare_save()
 	GameState.map_id = "map.shanhai"
 	GameState.player_pos = Vector2.ZERO
-	# 3900 秒 = 65 游戏小时 = 第 3 天 17:00，用来验证 HH:MM 换算与“去掉第 X 天”。
-	GameState.play_time = 3900.0
-	GameState.world_time = 3900.0
+	# 世界时间是唯一时间源：第 3 天 17:00（1020 游戏分钟）。
+	# play_time 故意设成 3600 秒（旧算法会显示 12:00），用来证明顶部条不再读它。
+	GameState.play_time = 3600.0
+	WorldClock.set_time(3, 1020.0)
 	var old_weather: String = WorldClock.weather_id
 	var world: Node2D = WorldScene.instantiate()
 	add_child(world)
 	await get_tree().process_frame
 	world.set_physics_process(false)
 
-	# 时间换算：1 真实分钟 = 1 游戏小时，HH = int(秒/60) % 24、MM = int(秒) % 60。
-	var cases: Dictionary = {
+	# 24 真实分钟一天：1440 游戏分钟 / 1.0 分钟每秒 = 1440 秒。
+	_assert(is_equal_approx(WorldClock.minutes_per_second, 1.0), "1 真实秒 = 1 游戏分钟",
+		str(WorldClock.minutes_per_second))
+	_assert(is_equal_approx(WorldClock.MINUTES_PER_DAY / WorldClock.minutes_per_second, 1440.0)
+		and is_equal_approx(WorldClock.MINUTES_PER_DAY / WorldClock.minutes_per_second / 60.0, 24.0),
+		"24 真实分钟走完一天", str(WorldClock.MINUTES_PER_DAY / WorldClock.minutes_per_second))
+	# HH:MM 直接由 WorldClock 格式化，不存在第二条秒数换算。
+	var minute_cases: Dictionary = {
 		0.0: "00:00",
 		59.0: "00:59",
 		60.0: "01:00",
-		3599.0: "11:59",
-		3600.0: "12:00",
-		3900.0: "17:00",
-		86399.0: "23:59",
+		719.0: "11:59",
+		720.0: "12:00",
+		1020.0: "17:00",
+		1439.0: "23:59",
 	}
-	for seconds: float in cases:
-		var got: String = str(world.call("hud_clock_text", seconds))
-		_assert(got == str(cases[seconds]), "时间换算 %d 秒" % int(seconds),
-			"%s != %s" % [got, str(cases[seconds])])
+	for minute: float in minute_cases:
+		WorldClock.set_time(1, minute)
+		var got: String = WorldClock.clock_text()
+		_assert(got == str(minute_cases[minute]), "时间换算 %d 分" % int(minute),
+			"%s != %s" % [got, str(minute_cases[minute])])
+	# 跨午夜：23:59 再过 2 分钟进第 4 天 00:01。
+	WorldClock.set_time(3, 1439.0)
+	WorldClock.advance(2.0)
+	_assert(WorldClock.day == 4 and WorldClock.clock_text() == "00:01", "跨午夜翻到下一天",
+		"day=%d %s" % [WorldClock.day, WorldClock.clock_text()])
+	WorldClock.set_time(3, 1020.0)
 
 	# 顶部横向条：三项、无底板、无图鉴行、不带“第 X 天”与“区域：”前缀。
 	world.call("_refresh_hud")
@@ -1801,7 +1815,8 @@ func _test_hud_1_9() -> void:
 	var time_label: Label = top_bar.get_node("Time")
 	var weather_icon: Control = top_bar.get_node("Weather")
 	var region_label: Label = top_bar.get_node("Region")
-	_assert(time_label.text == "17:00", "顶部条时间按 play_time 显示 HH:MM", time_label.text)
+	_assert(time_label.text == "17:00" and time_label.text == WorldClock.clock_text(),
+		"顶部条时间只认 WorldClock，与 play_time 无关", time_label.text)
 	_assert(not time_label.text.contains("第"), "顶部条不再显示天数", time_label.text)
 	_assert(top_bar.get_child_count() == 3, "顶部条只有三项", str(top_bar.get_child_count()))
 	WorldClock.set_weather("rain")
@@ -1870,6 +1885,26 @@ func _test_hud_1_9() -> void:
 	menu.call("_unhandled_input", esc)
 	_assert(not bool(menu.call("is_open")) and not WorldClock.paused, "再按 Esc 关闭菜单")
 
+	# 1.9.1：Esc 也能收起队伍 / 任务面板，而不是直接弹功能菜单。
+	var panel_esc: InputEventAction = InputEventAction.new()
+	panel_esc.action = "ui_cancel"
+	panel_esc.pressed = true
+	var team_panel: Control = world.get_node("HUD/TeamPanel")
+	var quest_panel: Control = world.get_node("HUD/QuestLog")
+	world.call("toggle_team")
+	_assert(bool(team_panel.call("is_open")), "队伍面板已打开")
+	world.call("_unhandled_input", panel_esc)
+	_assert(not bool(team_panel.call("is_open")) and not bool(menu.call("is_open")),
+		"Esc 收起队伍面板且不抢开菜单")
+	world.call("toggle_quest_log")
+	_assert(bool(quest_panel.call("is_open")), "任务面板已打开")
+	world.call("_unhandled_input", panel_esc)
+	_assert(not bool(quest_panel.call("is_open")) and not bool(menu.call("is_open")),
+		"Esc 收起任务面板且不抢开菜单")
+	world.call("_unhandled_input", panel_esc)
+	_assert(bool(menu.call("is_open")), "面板都收起后 Esc 才打开功能菜单")
+	world.call("close_pause_menu")
+
 	WorldClock.set_weather(old_weather)
 	world.queue_free()
 	await get_tree().process_frame
@@ -1927,36 +1962,42 @@ func _test_hud_1_9_1() -> void:
 	_assert(top_bar is HBoxContainer and top_bar.get_node_or_null("Panel") == null,
 		"顶部条不加 Panel / 底板")
 
-	# ② 世界时间进存档：3900 秒 = 17:00，存 → 新游戏 → 读档，仍是 17:00 并继续累加。
-	GameState.world_time = 3900.0
-	GameState.play_time = 3900.0
+	# ② 世界时间进存档：唯一真源是 WorldClock，存 → 新游戏 → 读档接着走，暂停停表。
+	WorldClock.set_time(2, 1020.0)
 	_assert(SaveManager.save_meta(SLOT), "写入含世界时间的存档")
 	var raw: String = FileAccess.get_file_as_string(SaveManager.slot_path(SLOT))
-	_assert(raw.contains("\"world_time\": 3900") and raw.contains("\"play_time\": 3900"),
-		"存档 meta 写入 world_time 且保留 play_time")
+	_assert(raw.contains("\"minute\": 1020") and raw.contains("\"day\": 2"),
+		"存档 world 段写入世界时间", raw.substr(0, 200))
+	_assert(not raw.contains("world_time"), "meta 里不再有第二份时间字段")
+	# 新游戏：时钟回第 1 天 08:00，顶部条与清晨画面一致（不是 00:00）。
 	GameState.reset_new_game()
-	_assert(GameState.world_time == 0.0, "新游戏世界时间归零", str(GameState.world_time))
+	WorldClock.set_time(1, 480.0)
 	world.call("_refresh_hud")
-	_assert(time_label.text == "00:00", "新游戏顶部条回到 00:00", time_label.text)
+	_assert(time_label.text == "08:00", "新游戏顶部条 08:00，与画面一致", time_label.text)
 	_assert(SaveManager.load_meta(SLOT), "读档成功")
-	_assert(is_equal_approx(GameState.world_time, 3900.0), "读档恢复世界时间",
-		str(GameState.world_time))
+	_assert(WorldClock.day == 2 and is_equal_approx(WorldClock.minute_of_day, 1020.0),
+		"读档恢复世界时间", "day=%d minute=%f" % [WorldClock.day, WorldClock.minute_of_day])
 	world.call("_refresh_hud")
 	_assert(time_label.text == "17:00", "读档后顶部条不从 00:00 重来", time_label.text)
-	# 接着累加：再过 60 秒（1 游戏小时）到 18:00。
-	GameState.world_time += 60.0
-	GameState.play_time += 60.0
+	# 接着累加：再走 60 游戏分钟到 18:00。
+	WorldClock.advance(60.0)
 	world.call("_refresh_hud_clock")
-	_assert(time_label.text == "18:00", "读档后时间继续累加", time_label.text)
-	# 旧档兼容：缺 world_time 回退 play_time，两者都缺就从 0 开始，不报错。
-	GameState.from_dict({"play_time": 1800.0})
-	_assert(is_equal_approx(GameState.world_time, 1800.0), "旧档缺 world_time 回退 play_time",
-		str(GameState.world_time))
-	_assert(str(world.call("hud_clock_text", GameState.world_time)) == "06:00",
-		"回退值按世界时间换算", str(world.call("hud_clock_text", GameState.world_time)))
-	GameState.from_dict({})
-	_assert(GameState.world_time == 0.0, "旧档两者都缺时世界时间从 0 开始",
-		str(GameState.world_time))
+	_assert(time_label.text == "18:00", "读档后时间接着走", time_label.text)
+	# 暂停停表：_process 不再推进；恢复后继续。
+	WorldClock.paused = true
+	WorldClock._process(10.0)
+	_assert(is_equal_approx(WorldClock.minute_of_day, 1080.0), "暂停时停表",
+		str(WorldClock.minute_of_day))
+	WorldClock.paused = false
+	WorldClock._process(60.0)
+	_assert(is_equal_approx(WorldClock.minute_of_day, 1140.0), "恢复后继续走表",
+		str(WorldClock.minute_of_day))
+	# 旧档：world 段缺失时回落到第 1 天 08:00，不报错。
+	WorldClock.from_dict({})
+	_assert(WorldClock.day == 1 and is_equal_approx(WorldClock.minute_of_day, 480.0),
+		"缺 world 段的旧档回落第 1 天 08:00", WorldClock.clock_text())
+	# GameState 不再保留第二份时间。
+	_assert(GameState.get("world_time") == null, "GameState 不再有 world_time 字段")
 
 	WorldClock.set_weather(old_weather)
 	world.queue_free()

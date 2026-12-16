@@ -4,7 +4,6 @@
   "meta": {
     "slot": 1,
     "play_time": 1264.5,
-    "world_time": 1264.5,
     "map": "map.kunlun",
     "pos": [256, 256],
     "party": ["inst_0001"],

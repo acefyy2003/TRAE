@@ -339,9 +339,8 @@ func _add_wall(body: StaticBody2D, center: Vector2, size: Vector2) -> void:
 
 func _physics_process(delta: float) -> void:
 	# 累计游玩时长（写进槽位元信息，显示成“1小时23分”）。
+	# 世界时间不在这里累计：唯一时间源是 WorldClock，由它自己按 24 分钟一天推进。
 	GameState.play_time += delta
-	# 1.9.1：世界时间单独累计并随存档持久化，读档后顶部条接着上次的时刻走。
-	GameState.world_time += delta
 	_sync_hud_visibility()
 	_refresh_hud_clock()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
@@ -2105,20 +2104,15 @@ func _refresh_hud() -> void:
 	_refresh_tracker()
 
 
-## 时间条：1 真实分钟 = 1 游戏小时（1 真实秒 = 1 游戏分钟），由世界时间秒数换算。
-## 世界时间（GameState.world_time）会写进存档，读档后接着上次的 HH:MM 继续走。
+## 时间条：直接读 WorldClock（唯一时间源），1 真实分钟 = 1 游戏小时，24 分钟一天。
+## 世界时间随存档持久化，读档后接着上次的 HH:MM 继续走；Esc 暂停时 WorldClock 停表。
 ## 每秒都会变，所以单独缓存，数值没变就不动 Label。
 func _refresh_hud_clock() -> void:
-	var text: String = hud_clock_text(GameState.world_time)
+	var text: String = WorldClock.clock_text()
 	if text == _hud_clock_cache:
 		return
 	_hud_clock_cache = text
 	_time_label.text = text
-
-
-func hud_clock_text(seconds: float) -> String:
-	var total: float = maxf(0.0, seconds)
-	return "%02d:%02d" % [int(total / 60.0) % 24, int(total) % 60]
 
 
 func _refresh_tracker() -> void:
@@ -2161,11 +2155,20 @@ func _refresh_atmosphere() -> void:
 
 ## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。
 func _unhandled_input(event: InputEvent) -> void:
-	# Esc 打开功能菜单（继续 / 存档 / 回主菜单）；菜单/其它面板自己处理 Esc。
-	if event.is_action_pressed("ui_cancel") and _can_open_pause_menu():
-		open_pause_menu()
-		get_viewport().set_input_as_handled()
-		return
+	# Esc：先收起队伍 / 任务面板，其次开功能菜单（继续 / 存档 / 回主菜单）。
+	if event.is_action_pressed("ui_cancel"):
+		if _quest_log.is_open():
+			toggle_quest_log()
+			get_viewport().set_input_as_handled()
+			return
+		if _team_panel.is_open():
+			toggle_team()
+			get_viewport().set_input_as_handled()
+			return
+		if _can_open_pause_menu():
+			open_pause_menu()
+			get_viewport().set_input_as_handled()
+			return
 	if not OS.is_debug_build():
 		return
 	if event is InputEventKey and event.pressed and not event.echo \

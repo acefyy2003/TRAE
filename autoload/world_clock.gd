@@ -2,8 +2,9 @@ extends Node
 ## 世界时钟：时间与天气的唯一数据源。
 ## 表现层只监听信号（阴晴昼夜调色、雨雪粒子），不自己推进时间。
 
-## 游戏内分钟 / 现实秒。地图可以通过 set_minutes_per_second 覆盖。
-const DEFAULT_MINUTES_PER_SECOND := 1.2
+## 游戏内分钟 / 现实秒。1 真实分钟 = 1 游戏小时，1440 分钟 = 24 真实分钟一天。
+## 地图可以通过 set_minutes_per_second 覆盖；世界时间是全局唯一时间源。
+const DEFAULT_MINUTES_PER_SECOND := 1.0
 const MINUTES_PER_DAY := 1440.0
 
 var day: int = 1
