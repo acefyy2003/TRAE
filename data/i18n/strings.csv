@@ -1049,10 +1049,40 @@ ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
 ui.menu.subtitle,国风水墨 · 画符捕灵（1.5）,Ink-wash spirit taming (1.5)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
+ui.menu.load_slots,读取存档,Load Save
 ui.menu.language,语言：{name},Language: {name}
 ui.menu.language_zh,中文,Chinese
 ui.menu.language_en,English,English
 ui.menu.hint,WASD/方向键移动，走进草丛遇敌；战斗中画符捕捉。,Move with WASD / arrows; step into grass to meet creatures; draw talismans to capture.
+ui.saves.title,存档槽位,Save Slots
+ui.saves.hint_load,选择存档读取或删除,Choose a save to load or delete
+ui.saves.hint_manage,保存当前进度，或读取 / 删除其他存档,Save your progress or load / delete another save
+ui.saves.hint_new,选择槽位开始新游戏；非空槽位会先确认覆盖,Choose a slot to start; occupied slots ask before overwriting
+ui.saves.slot,槽位 {n},Slot {n}
+ui.saves.empty,空槽位,Empty slot
+ui.saves.no_saves,暂无存档，先开始新游戏,No saves yet - start a new game
+ui.saves.unknown_time,时间未知,Unknown time
+ui.saves.play_time,共 {hours}小时{minutes}分,{hours}h {minutes}m played
+ui.saves.play_time_short,共 {minutes}分,{minutes}m played
+ui.saves.party,队伍 {count} 只 · 最高 Lv{level},Party {count} · Max Lv{level}
+ui.saves.dex,图鉴 见 {seen} / 捕 {caught},Dex seen {seen} / caught {caught}
+ui.saves.leader,{name} Lv{level},{name} Lv{level}
+ui.saves.migrated,由旧存档迁移,Migrated from legacy save
+ui.saves.load,读取,Load
+ui.saves.save,覆盖保存,Overwrite
+ui.saves.save_new,新建存档,New Save
+ui.saves.delete,删除,Delete
+ui.saves.start,在此新游戏,Start Here
+ui.saves.overwrite_start,覆盖并新游戏,Overwrite & Start
+ui.saves.saved,已保存到槽位 {n},Saved to slot {n}
+ui.saves.save_failed,存档写入失败,Failed to save
+ui.saves.load_failed,存档读取失败,Failed to load save
+ui.saves.delete_done,已删除槽位 {n},Slot {n} deleted
+ui.saves.delete_failed,存档删除失败,Failed to delete save
+ui.saves.confirm_delete_title,删除存档,Delete Save
+ui.saves.confirm_delete_body,确定删除槽位 {n} 的存档吗？此操作不可撤销。,Delete the save in slot {n}? This cannot be undone.
+ui.saves.confirm_overwrite_title,覆盖存档,Overwrite Save
+ui.saves.confirm_overwrite_body,槽位 {n} 已有存档，确定覆盖并重新开始吗？,Slot {n} already has a save. Overwrite and start over?
 ui.world.hint,WASD/方向键移动 · E 交谈/传送 · J 任务日志 · 草丛遇敌,Move with WASD / arrows · E talk/portal · J journal · grass triggers encounters
 ui.world.save,存档,Save
 ui.world.saved,已存档,Saved

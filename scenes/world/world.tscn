@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/world/weather_fx.gd" id="6_weather"]
 [ext_resource type="Script" path="res://scripts/world/player_art.gd" id="7_player_art"]
 [ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="8_prompt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="9_slots"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -168,3 +169,5 @@ text = "team"
 [node name="RoguePanel" parent="HUD" instance=ExtResource("4_rogue")]
 
 [node name="TeamPanel" parent="HUD" instance=ExtResource("5_team")]
+
+[node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]

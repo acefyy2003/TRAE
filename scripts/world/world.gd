@@ -3,6 +3,9 @@ extends Node2D
 ## NPC 靠近提示与对话，草丛遇敌进战斗。区域切换会向任务系统上报 reach 目标。
 
 const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
+## 存档槽位面板：与主菜单共用同一个面板。
+const SaveSlotsPanel = preload("res://scripts/ui/save_slots.gd")
+const WORLD_SCENE := "res://scenes/world/world.tscn"
 
 const DEFAULT_MAP := "map.shanhai"
 ## 1.6：世界在 640×360 逻辑分辨率里跑（1280 下整数 2×、1920 下 3×），
@@ -89,6 +92,7 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _quest_log: Control = $HUD/QuestLog
 @onready var _rogue_panel: Control = $HUD/RoguePanel
 @onready var _team_panel: Control = $HUD/TeamPanel
+@onready var _save_panel: SaveSlotsPanel = $HUD/SaveSlots
 @onready var _atmosphere: CanvasModulate = $WorldView/SubViewport/Atmosphere
 @onready var _weather_fx: CanvasLayer = $WeatherFX
 
@@ -158,10 +162,12 @@ func _ready() -> void:
 	_map = _map_data()
 	_zones = _map.get("zones", [])
 	_world_size = _resolve_world_size()
-	_save_button.pressed.connect(_save_game)
+	_save_button.pressed.connect(_open_save_panel)
 	_menu_button.pressed.connect(_back_to_menu)
 	_quest_button.pressed.connect(toggle_quest_log)
 	_team_button.pressed.connect(toggle_team)
+	_save_panel.slot_loaded.connect(_on_slot_loaded)
+	_save_panel.menu_requested.connect(_back_to_menu)
 	# 鼠标点交互按钮等同按 E。
 	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
 	# HUD 四个入口是次级操作，统一用石青，和朱砂主按钮区分。
@@ -325,6 +331,8 @@ func _add_wall(body: StaticBody2D, center: Vector2, size: Vector2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# 累计游玩时长（写进槽位元信息，显示成“1小时23分”）。
+	GameState.play_time += delta
 	_sync_hud_visibility()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
 	var e_pressed: bool = e_down and not _e_was_down
@@ -341,7 +349,7 @@ func _physics_process(delta: float) -> void:
 	_t_was_down = t_down
 
 	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() \
-		or _rogue_panel.is_open() or _team_panel.is_open():
+		or _rogue_panel.is_open() or _team_panel.is_open() or _save_panel.is_open():
 		_player.velocity = Vector2.ZERO
 		return
 	# 遇敌演出期间锁住玩家输入，只推进演出本身。
@@ -1685,7 +1693,8 @@ func toggle_quest_log() -> void:
 
 ## 任务日志 / 队伍 / 异境这类全屏面板打开时，收起世界 HUD，避免面板压住 HUD 按钮。
 func _sync_hud_visibility() -> void:
-	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() or _rogue_panel.is_open()
+	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() \
+		or _rogue_panel.is_open() or _save_panel.is_open()
 	var root: CanvasItem = $HUD/Root
 	root.visible = not (modal_open or _in_battle)
 
@@ -1961,9 +1970,31 @@ func _save_game() -> void:
 		_update_status()
 
 
+## HUD“存档”按钮：进入与主菜单共用的槽位面板（保存 / 读取 / 删除）。
+func _open_save_panel() -> void:
+	if not _can_open_save_panel():
+		return
+	_save_panel.open_panel(SaveSlotsPanel.MODE_MANAGE)
+
+
+## Esc 暂停入口：没有其他弹层时打开同一个存档槽位面板。
+func _can_open_save_panel() -> bool:
+	return not _in_battle and not _input_locked and not _save_panel.is_open() \
+		and not _dialogue_box.is_open() and not _quest_log.is_open() \
+		and not _rogue_panel.is_open() and not _team_panel.is_open()
+
+
+## 面板里读到别的槽位：GameState 已换好，重进世界让地图/坐标/队伍整份生效。
+func _on_slot_loaded(_slot: int) -> void:
+	_save_panel.close_panel()
+	get_tree().change_scene_to_file(WORLD_SCENE)
+
+
 func _back_to_menu() -> void:
 	GameState.player_pos = _player.position
-	SaveManager.save_meta()
+	# 当前槽位刚被删掉时不要再写回去，避免“删了又自己长出来”。
+	if SaveManager.has_save(GameState.slot):
+		SaveManager.save_meta()
 	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
 
 
@@ -2042,6 +2073,11 @@ func _refresh_atmosphere() -> void:
 
 ## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。
 func _unhandled_input(event: InputEvent) -> void:
+	# Esc 暂停：进与 HUD“存档”按钮同一个槽位面板，再按 Esc 关闭。
+	if event.is_action_pressed("ui_cancel") and _can_open_save_panel():
+		_open_save_panel()
+		get_viewport().set_input_as_handled()
+		return
 	if not OS.is_debug_build():
 		return
 	if event is InputEventKey and event.pressed and not event.echo \

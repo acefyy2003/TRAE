@@ -44,6 +44,7 @@ func _run() -> void:
 	_test_capture_team()
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
+	_test_save_slots()
 	await _test_world_chunks()
 	await _test_world_play()
 	await _test_quest_loop()
@@ -59,6 +60,18 @@ func _run() -> void:
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
 	get_tree().quit(0 if _failed == 0 else 1)
+
+
+## 量一帧里不透明像素的横向跨度（左右各取最外一个不透明像素）。
+func _opaque_width(img: Image) -> int:
+	var left: int = img.get_width()
+	var right: int = -1
+	for y: int in img.get_height():
+		for x: int in img.get_width():
+			if img.get_pixel(x, y).a > 0.01:
+				left = mini(left, x)
+				right = maxi(right, x)
+	return right - left + 1 if right >= 0 else 0
 
 
 func _assert(condition: bool, name: String, detail: String = "") -> void:
@@ -466,6 +479,28 @@ func _test_legacy_save_migration() -> void:
 	_assert(GameState.roster is Dictionary, "v1 -> v3 迁移补出 roster")
 
 
+## 1.7：固定 3 槽——写满、逐个读回、删中间一槽、其余两槽不受影响。
+func _test_save_slots() -> void:
+	for slot: int in [1, 2, 3]:
+		_prepare_save(slot)
+		SaveManager.save_meta()
+	var bad: String = ""
+	for slot: int in [1, 2, 3]:
+		var summary: Dictionary = SaveManager.slot_summary(slot)
+		if not bool(summary.get("exists", false)) \
+				or str(summary.get("saved_at", "")).is_empty() \
+				or int(summary.get("party_size", 0)) < 1 \
+				or int(summary.get("party_max_level", 0)) < 1:
+			bad += "槽%d 元信息不全 " % slot
+	_assert(bad.is_empty(), "3 个槽位都能写出时间/队伍元信息", bad)
+	_assert(SaveManager.slot_summaries().size() == 3, "固定 3 个槽位")
+	_assert(SaveManager.delete_slot(2), "可删除指定槽位")
+	_assert(not bool(SaveManager.slot_summary(2).get("exists", true)), "删除后槽 2 变为空槽")
+	_assert(bool(SaveManager.slot_summary(1).get("exists", false))
+		and bool(SaveManager.slot_summary(3).get("exists", false)), "删槽 2 不影响槽 1/3")
+	_assert(SaveManager.load_meta(1) and SaveManager.load_meta(3), "槽 1/3 仍可读回")
+
+
 func _test_world_chunks() -> void:
 	_prepare_save(6)
 	GameState.map_id = "map.shanhai"
@@ -595,6 +630,33 @@ func _test_world_chunks() -> void:
 			str(player_sprite.scale))
 		_assert(player_sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
 			"主角最近邻采样")
+		# 1.7：侧面加宽 + 补发量 + 披风三档摆动。
+		var side_imgs: Array = []
+		for f: int in 3:
+			side_imgs.append((sheets.get_frame_texture("walk_right", f) as Texture2D).get_image())
+		var side_width: int = _opaque_width(side_imgs[0])
+		_assert(side_width >= 12, "侧面帧宽度 ≥12px（不再纸片人）", str(side_width))
+		var cape_moved: bool = false
+		for y: int in range(40, 59):
+			for x: int in range(0, 18):
+				if side_imgs[0].get_pixel(x, y) != side_imgs[1].get_pixel(x, y):
+					cape_moved = true
+					break
+			if cape_moved:
+				break
+		_assert(cape_moved, "侧面行走帧披风在下摆处有位移")
+		var back_imgs: Array = []
+		for f: int in 3:
+			back_imgs.append((sheets.get_frame_texture("walk_up", f) as Texture2D).get_image())
+		var back_cape_moved: bool = false
+		for y: int in range(36, 58):
+			for x: int in range(6, 34):
+				if back_imgs[0].get_pixel(x, y) != back_imgs[2].get_pixel(x, y):
+					back_cape_moved = true
+					break
+			if back_cape_moved:
+				break
+		_assert(back_cape_moved, "背面行走帧披风下摆有摆动")
 		# NPC 12+ 个：各 2 帧待机 PNG。
 		var npc_missing: String = ""
 		for npc_id: String in DataRegistry.get_table("npc").keys():

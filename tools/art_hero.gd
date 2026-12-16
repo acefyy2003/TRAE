@@ -51,7 +51,7 @@ func frame(dir: String, mode: String, index: int, face: Dictionary = {}) -> Imag
 			swing = [1, 0, -1][index]
 	match dir:
 		"up":
-			_draw_back(img, bob, step, swing, face)
+			_draw_back(img, bob, step, swing, face, mode, index)
 		"right":
 			_draw_side(img, bob, step, swing, face, mode, index)
 		_:
@@ -88,29 +88,35 @@ func _draw_front(img: Image, y: int, step: int, swing: int, face: Dictionary,
 func _draw_side(img: Image, y: int, step: int, swing: int, face: Dictionary,
 		mode: String, index: int) -> void:
 	var lift: int = [0, -7, -3][index] if mode == "battle" else 0
-	# 袍身：侧视收窄，背线直、腹线略鼓。
+	# 1.7：披风先落在身后，随步态三档摆动；身体再压在上面。
+	_cape_side(img, y, mode, index)
+	# 袍身：侧面加宽到腰 8 / 摆 10，背线直、腹线略鼓，不再像纸片人。
 	for row: int in range(SHOULDER_ROW, HEM_ROW + 1):
-		var half: int = 4 if row <= WAIST_ROW else 5
-		_rect(img, 20 - half + 1, row + y, half * 2 - 2, 1, ROBE)
-	for row: int in range(SHOULDER_ROW + 2, HEM_ROW + 1, 3):
-		_px(img, 14, row + y, ROBE_SHADE)
+		var half: int = 5 if row <= WAIST_ROW else 6
+		var left: int = 20 - half + 1
+		_rect(img, left, row + y, half * 2 - 2, 1, ROBE)
+		if (row - SHOULDER_ROW) % 3 == 0:
+			_px(img, left, row + y, ROBE_SHADE)
 	_px(img, 25, SHOULDER_ROW + 2 + y, ROBE_SHADE)
 	# 腰带与垂绦。
-	_rect(img, 15, BELT_ROW + y, 10, 2, AZURITE)
-	_hline(img, 15, 24, BELT_ROW + 1 + y, AZURITE_DEEP)
-	_px(img, 15, BELT_ROW + y, CINNABAR)
+	_rect(img, 16, BELT_ROW + y, 8, 2, AZURITE)
+	_hline(img, 16, 23, BELT_ROW + 1 + y, AZURITE_DEEP)
+	_px(img, 16, BELT_ROW + y, CINNABAR)
 	# 靠前的一只袖 + 手。
-	_sleeve(img, 22, SHOULDER_ROW + 1 + y, 1, swing, -lift)
+	_sleeve(img, 22, SHOULDER_ROW + 1 + y, 1, swing, -lift, ROBE_MID)
 	# 头：脸在右，后脑在左。
 	_head_side(img, y, face)
 	# 靴：前后各一只，靠内的一只压暗。
-	_rect(img, 15 + clampi(step, -1, 1), BOOT_ROW + y, 4, 5, BOOT)
+	_rect(img, 13 + clampi(step, -1, 1), BOOT_ROW + y, 4, 5, BOOT)
 	_rect(img, 20 - clampi(step, -1, 1), BOOT_ROW + y, 4, 5, BOOT.darkened(0.25))
 
 
 ## 背面：整片头发、后领、腰带结与双袖。
-func _draw_back(img: Image, y: int, step: int, swing: int, face: Dictionary) -> void:
+func _draw_back(img: Image, y: int, step: int, swing: int, face: Dictionary,
+		mode: String, index: int) -> void:
 	_robe(img, y, swing, true)
+	# 1.7：背面披风盖在袍身后，下摆按步态左右甩。
+	_cape_back(img, y, mode, index, step, swing)
 	# 后领：石青一道横缘。
 	_rect(img, 15, SHOULDER_ROW + y, 10, 1, AZURITE)
 	_belt(img, y)
@@ -122,6 +128,68 @@ func _draw_back(img: Image, y: int, step: int, swing: int, face: Dictionary) -> 
 	_sleeve(img, 26, SHOULDER_ROW + 1 + y, 1, -swing, 0)
 	_head_back(img, y, face)
 	_boots(img, y, step)
+
+
+## 1.7：侧面披风——只从袍身后面露出 4~9px，随步态三档摆动，下摆甩出一角。
+func _cape_side(img: Image, y: int, mode: String, index: int) -> void:
+	var sway: int = _cape_sway(mode, index)
+	var top: int = SHOULDER_ROW + 2
+	var bottom: int = HEM_ROW
+	for row: int in range(top, bottom + 1):
+		var t: float = float(row - top) / float(bottom - top)
+		# 上窄下宽；摆动只影响后缘，越往下越明显。
+		var back: int = 10 - int(round(t * 1.0)) - int(round(t * float(sway)))
+		var front: int = 18
+		back = mini(back, front - 3)
+		_rect(img, back, row + y, front - back, 1, S_BLUE)
+		_px(img, back, row + y, AZURITE_DEEP)
+		_px(img, front - 1, row + y, S_BLUE_LIGHT)
+	# 下摆甩角：摆动大的两档多垂 2px，正好压在靴子后面。
+	if sway != 0:
+		var tail: int = clampi(9 - sway, 5, 14)
+		_px(img, tail, bottom + 1 + y, S_BLUE)
+		_px(img, tail, bottom + 2 + y, AZURITE_DEEP)
+		_px(img, tail + 1, bottom + 1 + y, AZURITE_DEEP)
+	# 领口：肩后一道石青缘 + 朱砂系带。
+	_rect(img, 11, top + y, 6, 1, AZURITE_DEEP)
+	_px(img, 15, top + 1 + y, CINNABAR)
+
+
+## 1.7：背面披风——罩住整个后背，下摆跟着步态左右甩，两侧各一条折线。
+func _cape_back(img: Image, y: int, mode: String, index: int, step: int, swing: int) -> void:
+	var sway: int = _cape_sway(mode, index)
+	if step != 0:
+		sway += signi(step)
+	var top: int = SHOULDER_ROW + 1
+	var bottom: int = HEM_ROW
+	for row: int in range(top, bottom + 1):
+		var t: float = float(row - top) / float(bottom - top)
+		var half: int = 7 + int(round(t * 1.0))
+		var shift: int = int(round(t * float(sway)))
+		_rect(img, 20 - half + shift, row + y, half * 2, 1, S_BLUE)
+		_px(img, 20 - half + shift, row + y, AZURITE_DEEP)
+		_px(img, 20 + half - 1 + shift, row + y, AZURITE_DEEP)
+		# 两条纵向折线，读得出布料不是一块板。
+		_px(img, 20 - 3 + shift, row + y, AZURITE_DEEP if row % 4 == 0 else S_BLUE_LIGHT)
+		_px(img, 20 + 2 + shift, row + y, AZURITE_DEEP if row % 4 == 2 else S_BLUE_LIGHT)
+	# 下摆参差 + 两角压深。
+	_rect(img, 12 + sway, bottom + 1 + y, 16, 1, S_BLUE)
+	_px(img, 11 + sway, bottom + 1 + y, AZURITE_DEEP)
+	_px(img, 28 + sway, bottom + 1 + y, AZURITE_DEEP)
+	# 领扣：石青一道横缘。
+	_rect(img, 17, top + y, 6, 1, AZURITE_DEEP)
+
+
+## 披风摆幅：行走三档最明显，待机轻摆，战斗只抖一下。
+func _cape_sway(mode: String, index: int) -> int:
+	match mode:
+		"walk":
+			return [0, -4, 3, 0, 4, -3][index]
+		"idle":
+			return [0, 1, 0, -1][index]
+		"battle":
+			return [0, -2, 1][index]
+	return 0
 
 
 # ================================================================ 身体零件
@@ -176,20 +244,21 @@ func _belt(img: Image, y: int) -> void:
 
 
 ## 一只窄袖：4px 袖管 + 内缘墨线缝 + 2px 手；lift 为负时抬臂。
-func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int) -> void:
+func _sleeve(img: Image, x: int, top: int, side: int, shift: int, lift: int,
+		tone: Color = ROBE) -> void:
 	var sx: int = x + shift
 	var sy: int = top + lift
 	if lift < 0:
 		# 抬臂：袖子先横一段再垂，读得出“抬起来画符”。
-		_rect(img, sx, sy, 5, 4, ROBE)
+		_rect(img, sx, sy, 5, 4, tone)
 		_hline(img, sx, sx + 4, sy + 3, ROBE_SHADE)
-		_rect(img, sx + (4 if side > 0 else 0), sy + 2, 3, 5, ROBE)
+		_rect(img, sx + (4 if side > 0 else 0), sy + 2, 3, 5, tone)
 		_px(img, sx + (6 if side > 0 else 1), sy + 6, SKIN)
 		_px(img, sx + (6 if side > 0 else 1), sy + 7, SKIN_SHADE)
 		return
-	_rect(img, sx, sy, 5, 10, ROBE)
+	_rect(img, sx, sy, 5, 10, tone)
 	# 内缘墨线缝：袖与袍之间一道 1px 墨线，读成两只手臂而不是一块白。
-	_vline(img, sx + (4 if side < 0 else 0), sy, sy + 8, INK_MID)
+	_vline(img, sx + (4 if side < 0 else 0), sy, sy + 8, ROBE_DEEP if tone != ROBE else INK_MID)
 	_hline(img, sx, sx + 4, sy + 9, ROBE_SHADE)
 	# 袖口与手。
 	_rect(img, sx + (1 if side < 0 else 1), sy + 10, 3, 2, SKIN)
@@ -333,9 +402,12 @@ func _head_side(img: Image, y: int, face: Dictionary) -> void:
 	# 头骨：比正面窄 1px，鼻尖在前端。
 	_rect(img, left, HEAD_TOP + y, fw - 1, HEAD_BOTTOM - HEAD_TOP, skin)
 	_rect(img, left + 1, HEAD_BOTTOM + y, fw - 3, 1, skin)
-	# 后脑与鬓发。
-	_rect(img, left - 1, HEAD_TOP + 1 + y, 2, 6, hair)
-	_px(img, left - 1, HEAD_TOP + y, hair)
+	# 1.7：侧面补发量——后脑 3px 发团垂到颈后，头顶加发帽，侧看不再是一条黑边。
+	_rect(img, left - 2, HEAD_TOP + 1 + y, 3, HEAD_BOTTOM - HEAD_TOP + 2, hair)
+	_rect(img, left, HEAD_TOP + y, fw - 1, 1, hair)
+	_px(img, left - 2, HEAD_TOP + 2 + y, HAIR_LIGHT)
+	_px(img, left - 1, NECK_ROW + y, hair)
+	_px(img, left - 2, NECK_ROW - 1 + y, HAIR_LIGHT)
 	# 眼在前端，眉比眼高一格。
 	_px(img, left + fw - 3, BROW_ROW + y, hair)
 	_hline(img, left + fw - 4, left + fw - 3, EYE_ROW + y, INK)
