@@ -1865,12 +1865,18 @@ func _test_hud_1_9() -> void:
 	_assert(not (world.get_node("HUD/Root") as CanvasItem).visible, "菜单打开时收起 HUD")
 	_assert(not bool(world.call("_can_open_save_panel")), "菜单打开时不放行存档面板")
 
-	# 存档项：收起菜单 → 打开同一个存档面板（MODE_MANAGE）。
+	# 存档项：收起菜单 → 打开同一个存档面板（MODE_MANAGE），面板期间停表。
 	save_item.pressed.emit()
 	var save_panel: Control = world.get_node("HUD/SaveSlots")
 	_assert(not bool(menu.call("is_open")) and save_panel.visible, "菜单存档项打开存档面板")
-	_assert(not WorldClock.paused, "收起菜单后世界恢复推进")
+	_assert(WorldClock.paused, "存档面板打开时世界停表")
+	# 回归用户反馈：面板开着 8 秒，时间一分钟都不许走（原来会走 9 分钟）。
+	var frozen_minute: float = WorldClock.minute_of_day
+	WorldClock._process(8.0)
+	_assert(is_equal_approx(WorldClock.minute_of_day, frozen_minute),
+		"存档面板期间时间不推进", str(WorldClock.minute_of_day))
 	save_panel.call("close_panel")
+	_assert(not WorldClock.paused, "收起存档面板后恢复走表")
 
 	# 继续项：关闭菜单回到游戏。
 	world.call("open_pause_menu")
@@ -1952,9 +1958,9 @@ func _test_hud_1_9_1() -> void:
 		signatures[signature] = kind
 	_assert(signatures.size() == 5, "五种天气图标两两不同", str(signatures.size()))
 
-	# ③ 顶部条：1px 墨色描边（outline_size 2 = 1 逻辑像素），仍不加底板。
-	_assert(time_label.get_theme_constant("outline_size") == 2
-		and region_label.get_theme_constant("outline_size") == 2, "顶部条描边收到 1 逻辑像素",
+	# ③ 顶部条：4px 墨色描边（2 逻辑像素，亮路面/雾天也压得住），仍不加底板。
+	_assert(time_label.get_theme_constant("outline_size") == 4
+		and region_label.get_theme_constant("outline_size") == 4, "顶部条描边加到 4px",
 		"%s / %s" % [str(time_label.get_theme_constant("outline_size")),
 			str(region_label.get_theme_constant("outline_size"))])
 	_assert(time_label.get_theme_color("font_outline_color").a >= 0.8

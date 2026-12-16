@@ -14,6 +14,8 @@ signal slot_saved(slot: int)
 signal slot_deleted(slot: int)
 signal new_game_requested(slot: int)
 signal menu_requested()
+## 1.9.2：面板收起（按钮或 Esc）时通知外面，世界据此恢复时钟。
+signal panel_closed()
 
 @onready var _title: Label = $Panel/Margin/VBox/Title
 @onready var _hint: Label = $Panel/Margin/VBox/Hint
@@ -163,7 +165,10 @@ func close_panel() -> void:
 	_pending_slot = 0
 	if _confirm_layer != null:
 		_confirm_layer.visible = false
+	var was_visible: bool = visible
 	visible = false
+	if was_visible:
+		panel_closed.emit()
 
 
 ## Esc 关闭面板（确认弹窗打开时交给弹窗自己处理）。

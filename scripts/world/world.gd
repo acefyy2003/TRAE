@@ -171,6 +171,8 @@ func _ready() -> void:
 	_team_button.pressed.connect(toggle_team)
 	_save_panel.slot_loaded.connect(_on_slot_loaded)
 	_save_panel.menu_requested.connect(_back_to_menu)
+	# 1.9.2：存档面板也是弹层，开着时停表；关掉后按是否还有暂停菜单决定是否恢复。
+	_save_panel.panel_closed.connect(_on_save_panel_closed)
 	# 1.9 Esc 功能菜单：继续 / 存档 / 回主菜单。
 	_pause_menu.resume_requested.connect(close_pause_menu)
 	_pause_menu.save_requested.connect(_on_pause_menu_save)
@@ -2027,6 +2029,14 @@ func _open_save_panel() -> void:
 	if not _can_open_save_panel():
 		return
 	_save_panel.open_panel(SaveSlotsPanel.MODE_MANAGE)
+	# 1.9.2：面板开着时世界停表，避免“看存档 8 秒走了 9 分钟”。
+	WorldClock.paused = true
+
+
+## 存档面板收起（按钮 / Esc / 保存读档之外）：只有没有别的暂停弹层时才恢复走表。
+func _on_save_panel_closed() -> void:
+	if not _pause_menu.is_open():
+		WorldClock.paused = false
 
 
 ## Esc 菜单里的“继续”：收起菜单回到游戏。
@@ -2070,6 +2080,8 @@ func _can_open_save_panel() -> bool:
 ## 面板里读到别的槽位：GameState 已换好，重进世界让地图/坐标/队伍整份生效。
 func _on_slot_loaded(_slot: int) -> void:
 	_save_panel.close_panel()
+	# 换场景前确保时钟不被面板的暂停态带过去。
+	WorldClock.paused = false
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 

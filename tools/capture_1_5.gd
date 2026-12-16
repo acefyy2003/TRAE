@@ -4,7 +4,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . res://tools/capture_1_5.tscn --resolution 1280x720
 ## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
 
-const OUT := "res://docs/screenshots/1.9.1"
+const OUT := "res://docs/screenshots/1.9.2"
 const WORLD_SCENE := preload("res://scenes/world/world.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
