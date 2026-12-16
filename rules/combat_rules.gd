@@ -149,5 +149,6 @@ static func exp_to_next(level: int) -> int:
 
 
 ## 击败/捕获一只生物的经验奖励，随等级线性成长、稀有度额外加成。
+## 系数略高于早期版本，配合任务经验让 30 级主线不必长时间刷野。
 static func exp_reward(enemy_level: int, rarity: int) -> int:
-	return maxi(1, int(round(float(enemy_level) * 9.0 + float(rarity) * 14.0)))
+	return maxi(1, int(round(float(enemy_level) * 10.0 + float(rarity) * 15.0)))

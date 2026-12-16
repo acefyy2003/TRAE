@@ -41,6 +41,12 @@
       "type": "currency",
       "id": "",
       "n": 640
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 246,
+      "scope": "party"
     }
   ]
 }

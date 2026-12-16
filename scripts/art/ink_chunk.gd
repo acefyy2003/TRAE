@@ -71,17 +71,26 @@ func _draw_band(row: int, accent: Color, hill: Color) -> void:
 	rng.seed = hash(region) + 31 + row * 97
 	var area: float = 1024.0
 
-	# 淡彩地貌。
-	for index: int in 6:
-		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		var radius: float = rng.randf_range(60.0, 160.0)
-		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.03, 0.06)))
+	# 远景山脊：两层淡墨轮廓，给平地撑出纵深。
+	_far_hills(rng, offset_y, 0.10, 300.0)
+	_far_hills(rng, offset_y, 0.06, 210.0)
 
-	# 纸纤维颗粒。
-	for index: int in 90:
+	# 淡彩地貌。
+	for index: int in 8:
+		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
+		var radius: float = rng.randf_range(70.0, 190.0)
+		draw_circle(center, radius, Color(hill.r, hill.g, hill.b, rng.randf_range(0.03, 0.07)))
+
+	# 纸纤维颗粒与皴笔。
+	for index: int in 170:
 		var point: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		draw_rect(Rect2(point, Vector2(1.0 + rng.randf() * 2.0, 1.0)),
-			InkPalette.ink_alpha(rng.randf_range(0.03, 0.09)))
+		draw_rect(Rect2(point, Vector2(1.0 + rng.randf() * 2.5, 1.0)),
+			InkPalette.ink_alpha(rng.randf_range(0.03, 0.10)))
+	for index: int in 26:
+		var base: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
+		var length: float = rng.randf_range(10.0, 26.0)
+		draw_line(base, base + Vector2(length, rng.randf_range(-3.0, 3.0)),
+			InkPalette.ink_alpha(rng.randf_range(0.05, 0.10)), 1.0)
 
 	# 小径：每带一条南北向的蜿蜒土路，串联全区。
 	var path: PackedVector2Array = PackedVector2Array()
@@ -91,57 +100,154 @@ func _draw_band(row: int, accent: Color, hill: Color) -> void:
 			offset_y + t * 1024.0))
 	draw_polyline(path, Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
 		InkPalette.PAPER_DEEP.b, 0.75), 14.0)
+	draw_polyline(path, InkPalette.ink_alpha(0.06), 18.0)
 
-	# 草簇。
-	for index: int in 130:
+	# 草簇：加密并加粗，远看也能看见笔触。
+	for index: int in 260:
 		var base: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		var height: float = rng.randf_range(3.0, 7.0)
-		var sway: float = rng.randf_range(-2.0, 2.0)
-		draw_line(base, base + Vector2(sway, -height), Color(accent.r, accent.g, accent.b, 0.45), 1.0)
+		var height: float = rng.randf_range(4.0, 9.0)
+		var sway: float = rng.randf_range(-2.5, 2.5)
+		draw_line(base, base + Vector2(sway, -height),
+			Color(accent.r, accent.g, accent.b, 0.55), 1.6)
 		if index % 3 == 0:
-			draw_line(base, base + Vector2(-sway - 2.0, -height * 0.8),
-				Color(accent.r, accent.g, accent.b, 0.3), 1.0)
+			draw_line(base, base + Vector2(-sway - 2.5, -height * 0.8),
+				Color(accent.r, accent.g, accent.b, 0.35), 1.2)
+		if index % 7 == 0:
+			draw_circle(base + Vector2(sway, -height - 1.0), 1.0,
+				Color(accent.r, accent.g, accent.b, 0.5))
 
 	# 山石。
-	for index: int in 13:
+	for index: int in 18:
 		var center: Vector2 = Vector2(rng.randf() * area, offset_y + rng.randf() * area)
-		_rock(center, rng.randf_range(8.0, 20.0), hill)
+		_rock(center, rng.randf_range(7.0, 22.0), hill)
 
 	# 区域特色。
 	_pines(rng, accent, region in ["kunlun", "danxue"], offset_y)
 	match region:
-		"guixu":
-			if row % 2 == 0:
-				_pond(Vector2(620, offset_y + 700), Vector2(260, 140), accent)
-			_reeds(rng, accent, offset_y)
+		"qingqiu":
+			_peach_grove(rng, accent, offset_y)
+			if row == 0 or rng.randf() < 0.35:
+				_hut(Vector2(rng.randf_range(140.0, 320.0), offset_y + rng.randf_range(420.0, 640.0)), accent)
 		"youdu":
 			_dead_trees(rng, offset_y)
+			_ghost_fires(rng, offset_y)
+		"guixu":
+			_pond(Vector2(620, offset_y + 700), Vector2(300, 170), accent)
+			_reeds(rng, accent, offset_y)
+			_waves(rng, accent, offset_y)
 		"kunlun":
+			_snow_peaks(rng, offset_y)
 			if row == 0:
 				_gate(Vector2(760, 420), accent)
 		"danxue":
+			_lava_cracks(rng, accent, offset_y)
 			_embers(rng, accent, offset_y)
-		"qingqiu":
-			if row == 0:
-				_hut(Vector2(210, 470), accent)
-				_hut(Vector2(300, 520), accent)
 		_:
 			if row == 0:
 				_hut(Vector2(240, 480), accent)
 
 
+## 一层远景山脊：只画轮廓，不封底，避免在带边界出现横切面。
+func _far_hills(rng: RandomNumberGenerator, offset_y: float, alpha: float,
+		peak_height: float) -> void:
+	for layer: int in 2:
+		var points: PackedVector2Array = PackedVector2Array()
+		var base_y: float = offset_y + 60.0 + layer * 90.0
+		var steps: int = 12
+		for step: int in steps + 1:
+			var t: float = float(step) / float(steps)
+			var wave: float = sin(t * PI * (1.6 + layer * 0.5) + float(layer) * 2.2)
+			points.append(Vector2(t * 1024.0, base_y - (0.4 + 0.6 * wave) * peak_height
+				* (0.5 + 0.5 * sin(t * 9.0 + float(layer)))))
+		draw_polyline(points, InkPalette.ink_alpha(alpha / (layer + 1)), 1.2)
+
+
+## 青丘桃林：赭粉点花，给青丘一个暖色主景。
+func _peach_grove(rng: RandomNumberGenerator, accent: Color, offset_y: float) -> void:
+	for index: int in 7:
+		var base: Vector2 = Vector2(rng.randf_range(60.0, 964.0),
+			offset_y + rng.randf_range(80.0, 960.0))
+		var height: float = rng.randf_range(24.0, 40.0)
+		draw_line(base, base + Vector2(rng.randf_range(-3.0, 3.0), -height),
+			InkPalette.ink_alpha(0.45), 2.0)
+		for branch: int in 3:
+			draw_line(base + Vector2(0.0, -height * 0.6), base + Vector2(
+				rng.randf_range(-16.0, 16.0), -height * rng.randf_range(0.8, 1.1)),
+				InkPalette.ink_alpha(0.3), 1.0)
+		for blossom: int in 9:
+			var point: Vector2 = base + Vector2(
+				rng.randf_range(-18.0, 18.0), -height * rng.randf_range(0.55, 1.05))
+			draw_circle(point, rng.randf_range(1.5, 3.0),
+				Color(InkPalette.OCHRE.r, InkPalette.OCHRE.g, InkPalette.OCHRE.b, 0.5))
+
+
+## 幽都鬼火：冷紫小团，衬出荒寒。
+func _ghost_fires(rng: RandomNumberGenerator, offset_y: float) -> void:
+	for index: int in 14:
+		var point: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
+		var glow: Color = Color(0.56, 0.45, 0.62, rng.randf_range(0.12, 0.22))
+		draw_circle(point, rng.randf_range(5.0, 9.0), glow)
+		draw_circle(point, rng.randf_range(1.5, 2.5), Color(0.72, 0.66, 0.78, 0.45))
+
+
+## 归墟水纹：横向短线，强化水域。
+func _waves(rng: RandomNumberGenerator, accent: Color, offset_y: float) -> void:
+	for index: int in 18:
+		var base: Vector2 = Vector2(rng.randf_range(380.0, 900.0),
+			offset_y + rng.randf_range(560.0, 860.0))
+		var width: float = rng.randf_range(10.0, 26.0)
+		draw_polyline(PackedVector2Array([
+			base, base + Vector2(width * 0.5, 2.0), base + Vector2(width, 0.0),
+		]), Color(accent.r, accent.g, accent.b, 0.28), 1.0)
+
+
+## 昆仑雪峰：三角雪线 + 淡墨山体。
+func _snow_peaks(rng: RandomNumberGenerator, offset_y: float) -> void:
+	for index: int in 4:
+		var base: Vector2 = Vector2(rng.randf_range(120.0, 900.0),
+			offset_y + rng.randf_range(140.0, 420.0))
+		var height: float = rng.randf_range(60.0, 120.0)
+		var half: float = height * rng.randf_range(0.45, 0.7)
+		draw_colored_polygon(PackedVector2Array([
+			base + Vector2(-half, 0.0), base + Vector2(0.0, -height),
+			base + Vector2(half, 0.0),
+		]), Color(0.62, 0.68, 0.72, 0.18))
+		draw_polyline(PackedVector2Array([
+			base + Vector2(-half, 0.0), base + Vector2(0.0, -height),
+			base + Vector2(half, 0.0),
+		]), InkPalette.ink_alpha(0.22), 1.0)
+		draw_line(base + Vector2(-half * 0.3, -height * 0.62),
+			base + Vector2(0.0, -height), Color(1, 1, 1, 0.75), 2.0)
+		draw_line(base + Vector2(0.0, -height), base + Vector2(half * 0.35, -height * 0.6),
+			Color(1, 1, 1, 0.6), 2.0)
+
+
+## 丹穴地火：朱砂裂纹。
+func _lava_cracks(rng: RandomNumberGenerator, accent: Color, offset_y: float) -> void:
+	for index: int in 9:
+		var start: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
+		var points: PackedVector2Array = PackedVector2Array([start])
+		var cursor: Vector2 = start
+		for step: int in 3:
+			cursor += Vector2(rng.randf_range(-30.0, 30.0), rng.randf_range(8.0, 26.0))
+			points.append(cursor)
+		draw_polyline(points, Color(accent.r, accent.g, accent.b, 0.4), 2.0)
+		draw_polyline(points, Color(InkPalette.GAMBOGE.r, InkPalette.GAMBOGE.g,
+			InkPalette.GAMBOGE.b, 0.22), 4.0)
+
+
 ## 草甸淡彩：矩形边缘抖动成不规则墨wash，再点几簇草。
 func _grass_field(patch: Rect2, accent: Color, rng: RandomNumberGenerator) -> void:
 	var points: PackedVector2Array = _wobbly_rect(patch, 18.0, rng)
-	draw_colored_polygon(points, Color(accent.r, accent.g, accent.b, 0.16))
+	draw_colored_polygon(points, Color(accent.r, accent.g, accent.b, 0.2))
 	var outline: PackedVector2Array = points.duplicate()
 	outline.append(points[0])
-	draw_polyline(outline, InkPalette.ink_alpha(0.14), 1.0)
-	for index: int in 46:
+	draw_polyline(outline, InkPalette.ink_alpha(0.16), 1.2)
+	for index: int in 72:
 		var base: Vector2 = patch.position + Vector2(
 			rng.randf() * patch.size.x, rng.randf() * patch.size.y)
-		draw_line(base, base + Vector2(rng.randf_range(-2.0, 2.0), -rng.randf_range(3.0, 6.0)),
-			Color(accent.r, accent.g, accent.b, 0.35), 1.0)
+		draw_line(base, base + Vector2(rng.randf_range(-2.0, 2.0), -rng.randf_range(4.0, 8.0)),
+			Color(accent.r, accent.g, accent.b, 0.42), 1.3)
 
 
 ## 把矩形四边各切成 3 段并加随机偏移，得到手绘感的边界。
@@ -175,11 +281,16 @@ func _rock(center: Vector2, radius: float, hill: Color) -> void:
 	draw_colored_polygon(points, InkPalette.wash(InkPalette.PAPER, hill, 0.45))
 	draw_polyline(PackedVector2Array([
 		points[0], points[1], points[2], points[3], points[4], points[0],
-	]), InkPalette.ink_alpha(0.35), 1.0)
+	]), InkPalette.ink_alpha(0.35), 1.2)
+	# 皴笔：石面两三道短墨线。
+	draw_line(center + Vector2(-radius * 0.3, -radius * 0.2),
+		center + Vector2(radius * 0.2, -radius * 0.35), InkPalette.ink_alpha(0.2), 1.0)
+	draw_line(center + Vector2(-radius * 0.1, radius * 0.1),
+		center + Vector2(radius * 0.45, 0.0), InkPalette.ink_alpha(0.16), 1.0)
 
 
 func _pines(rng: RandomNumberGenerator, accent: Color, snowy: bool, offset_y: float = 0.0) -> void:
-	for index: int in 12:
+	for index: int in 17:
 		var base: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
 		var height: float = rng.randf_range(26.0, 52.0)
 		var trunk_color: Color = InkPalette.ink_alpha(0.55)
@@ -212,7 +323,7 @@ func _pines(rng: RandomNumberGenerator, accent: Color, snowy: bool, offset_y: fl
 
 
 func _dead_trees(rng: RandomNumberGenerator, offset_y: float = 0.0) -> void:
-	for index: int in 9:
+	for index: int in 13:
 		var base: Vector2 = Vector2(rng.randf() * 1024.0, offset_y + rng.randf() * 1024.0)
 		var height: float = rng.randf_range(30.0, 60.0)
 		draw_line(base, base + Vector2(0, -height), InkPalette.ink_alpha(0.55), 2.0)
@@ -232,7 +343,7 @@ func _pond(center: Vector2, size_value: Vector2, accent: Color) -> void:
 
 
 func _reeds(rng: RandomNumberGenerator, accent: Color, offset_y: float = 0.0) -> void:
-	for index: int in 20:
+	for index: int in 28:
 		var base: Vector2 = Vector2(480.0 + rng.randf() * 300.0, offset_y + 600.0 + rng.randf() * 200.0)
 		draw_line(base, base + Vector2(rng.randf_range(-3, 3), -rng.randf_range(8, 18)),
 			Color(accent.r, accent.g, accent.b, 0.4), 1.0)

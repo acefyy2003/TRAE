@@ -7,10 +7,12 @@ extends RefCounted
 ## 其余字段是辨识特征：horns 角数、tails 尾数、wings 翅、mane 鬃焰、spots 斑点、
 ## stripes 纹路、one_leg 独脚、human_face 人面、shell 甲、big 大体型、glow 点色眼。
 const SPECS := {
-	"baize": {"kind": "beast", "horns": 2, "mane": true, "eyes": 4, "big": true, "glow": true},
+	"baize": {"kind": "beast", "horns": 2, "mane": true, "eyes": 4, "big": true, "glow": true,
+		"body": [0.27, 0.18], "beard": true},
 	"bifang": {"kind": "bird", "one_leg": true, "long_tail": true, "crest": true},
-	"boyi": {"kind": "beast", "horns": 2, "ears": true, "spots": true, "back_eyes": true},
-	"chenghuang": {"kind": "fox", "horns": 2, "tails": 1, "mane": false},
+	"boyi": {"kind": "beast", "horns": 2, "ears": true, "spots": true, "back_eyes": true,
+		"body": [0.24, 0.14]},
+	"chenghuang": {"kind": "fox", "horns": 2, "tails": 1, "mane": false, "long_snout": true},
 	"chiru": {"kind": "fish", "human_face": true, "fins": true},
 	"fenghuang": {"kind": "bird", "long_tail": true, "crest": true, "wings": true, "glow": true},
 	"guanguan": {"kind": "bird", "crest": true, "long_tail": true},
@@ -21,19 +23,23 @@ const SPECS := {
 	"kun": {"kind": "fish", "big": true, "wings": true, "fins": true},
 	"lingyu": {"kind": "fish", "human_face": true, "fins": true, "long_tail": true},
 	"lushu": {"kind": "deer", "horns": 2, "stripes": true, "long_tail": false},
-	"luwu": {"kind": "beast", "tails": 9, "human_face": true, "big": true},
+	"luwu": {"kind": "beast", "tails": 9, "human_face": true, "big": true, "body": [0.27, 0.18]},
 	"qingluan": {"kind": "bird", "long_tail": true, "crest": true, "glow": true},
 	"qinyuan": {"kind": "insect", "wings": true, "stinger": true},
-	"qiongqi": {"kind": "beast", "wings": true, "horns": 2, "stripes": true, "mane": true},
-	"qiongqi_king": {"kind": "beast", "wings": true, "horns": 2, "stripes": true, "mane": true, "big": true, "glow": true},
+	"qiongqi": {"kind": "beast", "wings": true, "horns": 2, "stripes": true, "mane": true,
+		"body": [0.25, 0.17]},
+	"qiongqi_king": {"kind": "beast", "wings": true, "horns": 2, "stripes": true, "mane": true,
+		"big": true, "glow": true, "body": [0.29, 0.19]},
 	"shangao": {"kind": "boar", "tusks": true},
 	"taotie": {"kind": "mask", "horns": 2},
-	"tiangou": {"kind": "fox", "wings": false, "glow": true},
-	"tulou": {"kind": "beast", "horns": 4, "ears": true},
-	"wangxiang": {"kind": "beast", "big": true, "fins": true, "glow": true},
+	"tiangou": {"kind": "fox", "wings": false, "glow": true, "mane": true},
+	"tulou": {"kind": "beast", "horns": 4, "ears": true, "body": [0.23, 0.15]},
+	"wangxiang": {"kind": "beast", "big": true, "fins": true, "glow": true,
+		"body": [0.28, 0.2]},
 	"wenyao": {"kind": "fish", "wings": true, "fins": true, "long_tail": true},
 	"xuanfeng": {"kind": "insect", "wings": true, "stinger": true},
-	"yingzhao": {"kind": "beast", "wings": true, "horns": 1, "human_face": true},
+	"yingzhao": {"kind": "beast", "wings": true, "horns": 1, "human_face": true,
+		"body": [0.23, 0.14]},
 	"yu": {"kind": "insect", "toad": true},
 	"zhen": {"kind": "bird", "crest": true, "glow": true},
 	"zhu": {"kind": "bird", "human_face": true, "crest": true},
@@ -56,6 +62,12 @@ static func draw(canvas: CanvasItem, species_id: String, rect: Rect2,
 	var spec: Dictionary = spec_of(species_id)
 	var ink: Color = InkPalette.INK
 	var width: float = maxf(1.0, floorf(rect.size.y * 0.014))
+
+	# 灵光外圈：带 glow 的高阶灵兽背后一圈属性色淡环。
+	if bool(spec.get("glow", false)):
+		var aura: PackedVector2Array = _ellipse(rect, 0.48, 0.56, 0.31, 0.27)
+		aura.append(aura[0])
+		canvas.draw_polyline(aura, Color(accent.r, accent.g, accent.b, 0.3), 1.5)
 
 	# 地面淡影。
 	_fill(canvas, _ellipse(rect, 0.5, 0.88, 0.3, 0.045), InkPalette.ink_alpha(0.14))
@@ -96,11 +108,15 @@ static func _key(species_id: String) -> String:
 static func _draw_beast(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		ink: Color, accent: Color, width: float) -> void:
 	var scale_factor: float = 1.12 if bool(spec.get("big", false)) else 1.0
-	var body: PackedVector2Array = _ellipse(rect, 0.47, 0.6, 0.23 * scale_factor, 0.16 * scale_factor)
+	var body_size: Array = spec.get("body", [0.23, 0.16])
+	var rx: float = float(body_size[0]) * scale_factor
+	var ry: float = float(body_size[1]) * scale_factor
+	var body: PackedVector2Array = _ellipse(rect, 0.47, 0.6, rx, ry)
 	_fill(canvas, body, ink)
-	_stroke(canvas, body, InkPalette.INK_SOFT, width)
+	_stroke(canvas, body, _edge(accent), width)
 	# 纸色肚皮。
-	_fill(canvas, _ellipse(rect, 0.45, 0.68, 0.14 * scale_factor, 0.07), InkPalette.wash(InkPalette.PAPER, accent, 0.12))
+	_fill(canvas, _ellipse(rect, 0.45, 0.68, rx * 0.6, ry * 0.44),
+		InkPalette.wash(InkPalette.PAPER, accent, 0.12))
 	# 四肢。
 	for offset: float in [-0.13, -0.04, 0.1, 0.19]:
 		var leg: PackedVector2Array = _rect_poly(rect, 0.47 + offset, 0.7, 0.055, 0.16)
@@ -109,16 +125,28 @@ static func _draw_beast(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 	var head_center: Vector2 = Vector2(0.72, 0.43)
 	var head: PackedVector2Array = _ellipse(rect, head_center.x, head_center.y, 0.135, 0.11)
 	_fill(canvas, head, ink)
-	_stroke(canvas, head, InkPalette.INK_SOFT, width)
+	_stroke(canvas, head, _edge(accent), width)
 	_fill(canvas, _poly(rect, [
 		Vector2(0.78, 0.4), Vector2(0.92, 0.45), Vector2(0.8, 0.5),
 	]), ink)
+	# 长须（白泽）。
+	if bool(spec.get("beard", false)):
+		for index: int in 2:
+			_line(canvas, rect, [
+				Vector2(0.86, 0.5 + index * 0.02), Vector2(0.9, 0.62 + index * 0.03),
+			], accent, width * 0.8)
 	if bool(spec.get("human_face", false)):
 		_fill(canvas, _ellipse(rect, 0.74, 0.42, 0.075, 0.065), InkPalette.PAPER)
 		_dot(canvas, rect, 0.715, 0.41, 0.014, ink)
 		_dot(canvas, rect, 0.765, 0.41, 0.014, ink)
 	else:
-		_dot(canvas, rect, 0.76, 0.41, 0.018, accent if bool(spec.get("glow", false)) else InkPalette.PAPER)
+		# 多眼（白泽四眼）沿头部排两行。
+		var eye_count: int = maxi(1, int(spec.get("eyes", 1)))
+		for index: int in eye_count:
+			var ex: float = 0.735 + float(index % 2) * 0.04
+			var ey: float = 0.405 + float(int(index / 2.0)) * 0.035
+			_dot(canvas, rect, ex, ey, 0.018,
+				accent if bool(spec.get("glow", false)) else InkPalette.PAPER)
 	# 耳/角。
 	if int(spec.get("horns", 0)) > 0:
 		_draw_horns(canvas, rect, 0.72, 0.34, int(spec.get("horns", 2)), accent, width)
@@ -136,10 +164,17 @@ static func _draw_beast(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 			_fill(canvas, _poly(rect, [
 				Vector2(x, 0.44), Vector2(x + 0.02, 0.3 - 0.03 * (index % 2)), Vector2(x + 0.04, 0.45),
 			]), accent)
+	# 背鳍（蓐收/罔象一类水兽）。
+	if bool(spec.get("fins", false)):
+		_fill(canvas, _poly(rect, [
+			Vector2(0.3, 0.56), Vector2(0.24, 0.42), Vector2(0.38, 0.5),
+		]), Color(accent.r, accent.g, accent.b, 0.55))
 	# 尾。
 	_draw_tails(canvas, rect, spec, ink, accent, width, 0.26, 0.58)
 	# 纹路/斑点。
 	_draw_marks(canvas, rect, spec, accent)
+	# 背脊灵纹。
+	_spirit_mark(canvas, rect, accent, 0.34, 0.5)
 	# 翅。
 	if bool(spec.get("wings", false)):
 		_draw_wings(canvas, rect, ink, accent, width)
@@ -149,18 +184,29 @@ static func _draw_fox(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		ink: Color, accent: Color, width: float) -> void:
 	var body: PackedVector2Array = _ellipse(rect, 0.44, 0.62, 0.24, 0.13)
 	_fill(canvas, body, ink)
+	_stroke(canvas, body, _edge(accent), width)
 	_fill(canvas, _ellipse(rect, 0.43, 0.68, 0.15, 0.05), InkPalette.wash(InkPalette.PAPER, accent, 0.14))
 	for offset: float in [-0.14, -0.05, 0.09, 0.17]:
 		_fill(canvas, _rect_poly(rect, 0.44 + offset, 0.7, 0.05, 0.15), ink)
+	var snout: float = 0.94 if bool(spec.get("long_snout", false)) else 0.88
 	var head: PackedVector2Array = _poly(rect, [
-		Vector2(0.66, 0.36), Vector2(0.88, 0.44), Vector2(0.66, 0.55), Vector2(0.6, 0.46),
+		Vector2(0.66, 0.36), Vector2(snout, 0.44), Vector2(0.66, 0.55), Vector2(0.6, 0.46),
 	])
 	_fill(canvas, head, ink)
+	_stroke(canvas, head, _edge(accent), width)
 	_fill(canvas, _poly(rect, [Vector2(0.67, 0.37), Vector2(0.66, 0.25), Vector2(0.74, 0.35)]), ink)
 	_fill(canvas, _poly(rect, [Vector2(0.78, 0.36), Vector2(0.84, 0.26), Vector2(0.85, 0.39)]), ink)
 	_dot(canvas, rect, 0.76, 0.43, 0.017, accent if bool(spec.get("glow", false)) else InkPalette.PAPER)
 	if int(spec.get("horns", 0)) > 0:
 		_draw_horns(canvas, rect, 0.72, 0.33, int(spec.get("horns", 1)), accent, width)
+	# 鬃焰（天狗）。
+	if bool(spec.get("mane", false)):
+		for index: int in 4:
+			var x: float = 0.5 + index * 0.035
+			_fill(canvas, _poly(rect, [
+				Vector2(x, 0.5), Vector2(x + 0.02, 0.38 - 0.03 * (index % 2)), Vector2(x + 0.04, 0.51),
+			]), accent)
+	_spirit_mark(canvas, rect, accent, 0.34, 0.54)
 	_draw_tails(canvas, rect, spec, ink, accent, width, 0.22, 0.6)
 
 
@@ -168,6 +214,7 @@ static func _draw_deer(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		ink: Color, accent: Color, width: float) -> void:
 	var body: PackedVector2Array = _ellipse(rect, 0.46, 0.56, 0.22, 0.13)
 	_fill(canvas, body, ink)
+	_stroke(canvas, body, _edge(accent), width)
 	_fill(canvas, _ellipse(rect, 0.46, 0.62, 0.13, 0.05), InkPalette.wash(InkPalette.PAPER, accent, 0.14))
 	for offset: float in [-0.13, -0.03, 0.09, 0.18]:
 		_fill(canvas, _rect_poly(rect, 0.46 + offset, 0.62, 0.04, 0.24), ink)
@@ -189,11 +236,14 @@ static func _draw_deer(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		], accent, width)
 	_draw_tails(canvas, rect, spec, ink, accent, width, 0.24, 0.54)
 	_draw_marks(canvas, rect, spec, accent)
+	_spirit_mark(canvas, rect, accent, 0.36, 0.52)
 
 
 static func _draw_boar(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		ink: Color, accent: Color, width: float) -> void:
-	_fill(canvas, _ellipse(rect, 0.44, 0.6, 0.27, 0.18), ink)
+	var body: PackedVector2Array = _ellipse(rect, 0.44, 0.6, 0.27, 0.18)
+	_fill(canvas, body, ink)
+	_stroke(canvas, body, _edge(accent), width)
 	for offset: float in [-0.17, -0.07, 0.08, 0.16]:
 		_fill(canvas, _rect_poly(rect, 0.44 + offset, 0.72, 0.055, 0.13), ink)
 	_fill(canvas, _ellipse(rect, 0.72, 0.55, 0.15, 0.14), ink)
@@ -205,6 +255,7 @@ static func _draw_boar(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 	_dot(canvas, rect, 0.76, 0.5, 0.016, accent)
 	_fill(canvas, _poly(rect, [Vector2(0.66, 0.42), Vector2(0.63, 0.32), Vector2(0.72, 0.4)]), ink)
 	_line(canvas, rect, [Vector2(0.2, 0.55), Vector2(0.11, 0.48), Vector2(0.13, 0.42)], ink, width * 1.6)
+	_spirit_mark(canvas, rect, accent, 0.32, 0.52)
 
 
 static func _draw_bird(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
@@ -216,6 +267,7 @@ static func _draw_bird(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 	# 身体。
 	var body: PackedVector2Array = _ellipse(rect, 0.46, 0.58, 0.22, 0.14)
 	_fill(canvas, body, ink)
+	_stroke(canvas, body, _edge(accent), width)
 	_fill(canvas, _ellipse(rect, 0.44, 0.65, 0.13, 0.05), InkPalette.wash(InkPalette.PAPER, accent, 0.18))
 	# 头与喙。
 	_fill(canvas, _ellipse(rect, 0.65, 0.4, 0.1, 0.09), ink)
@@ -258,6 +310,7 @@ static func _draw_fish(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 	var rx: float = 0.28 if big else 0.24
 	var body: PackedVector2Array = _ellipse(rect, 0.45, 0.58, rx, 0.16)
 	_fill(canvas, body, ink)
+	_stroke(canvas, body, _edge(accent), width)
 	_fill(canvas, _ellipse(rect, 0.45, 0.64, rx * 0.7, 0.06), InkPalette.wash(InkPalette.PAPER, accent, 0.2))
 	# 尾鳍。
 	_fill(canvas, _poly(rect, [
@@ -419,7 +472,7 @@ static func _draw_mask(canvas: CanvasItem, rect: Rect2, spec: Dictionary,
 		Vector2(0.5, 0.82), Vector2(0.24, 0.56),
 	])
 	_fill(canvas, face, ink)
-	_stroke(canvas, face, InkPalette.INK_SOFT, width * 1.2)
+	_stroke(canvas, face, _edge(accent), width * 1.2)
 	# 角。
 	_draw_horns(canvas, rect, 0.5, 0.24, 2, accent, width)
 	# 眉与眼。
@@ -481,6 +534,22 @@ static func _draw_wings(canvas: CanvasItem, rect: Rect2, ink: Color, accent: Col
 		_line(canvas, rect, [
 			Vector2(0.46, 0.5), Vector2(0.28 + index * 0.02, 0.28 + index * 0.06),
 		], accent, width * 0.8)
+
+
+static func _edge(accent: Color) -> Color:
+	return InkPalette.wash(InkPalette.INK_SOFT, accent, 0.5)
+
+
+## 背脊灵纹：一道属性色弧线加两段短肋纹，让小体型也能看出属性。
+static func _spirit_mark(canvas: CanvasItem, rect: Rect2, accent: Color,
+		from_x: float, to_x: float) -> void:
+	_line(canvas, rect, [
+		Vector2(from_x, 0.52), Vector2((from_x + to_x) * 0.5, 0.46), Vector2(to_x, 0.52),
+	], Color(accent.r, accent.g, accent.b, 0.45), 1.2)
+	_line(canvas, rect, [Vector2(0.42, 0.54), Vector2(0.44, 0.6)],
+		Color(accent.r, accent.g, accent.b, 0.3), 1.0)
+	_line(canvas, rect, [Vector2(0.5, 0.55), Vector2(0.52, 0.61)],
+		Color(accent.r, accent.g, accent.b, 0.3), 1.0)
 
 
 static func _draw_marks(canvas: CanvasItem, rect: Rect2, spec: Dictionary, accent: Color) -> void:

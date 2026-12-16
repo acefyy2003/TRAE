@@ -38,6 +38,12 @@
       "type": "talisman",
       "id": "talisman.plain",
       "n": 3
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 214,
+      "scope": "party"
     }
   ]
 }

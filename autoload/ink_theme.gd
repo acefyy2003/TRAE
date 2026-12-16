@@ -15,6 +15,17 @@ func _ready() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is Control and node.theme == null:
 		node.theme = _theme
+	if node is ScrollContainer:
+		if node.is_node_ready():
+			_widen_scroll(node)
+		else:
+			node.ready.connect(_widen_scroll.bind(node), CONNECT_ONE_SHOT)
+
+
+## 统一滚动条宽度，避免各面板只有 6px 难拖。
+func _widen_scroll(scroll: ScrollContainer) -> void:
+	scroll.get_v_scroll_bar().custom_minimum_size = Vector2(14.0, 0.0)
+	scroll.get_h_scroll_bar().custom_minimum_size = Vector2(0.0, 14.0)
 
 
 ## 面板/弹层等手动应用时用。
@@ -34,9 +45,11 @@ func _build_theme() -> Theme:
 	built.set_stylebox("panel", "Panel", panel)
 	built.set_stylebox("panel", "PanelContainer", panel)
 
-	# 印章按钮：朱砂底、纸白字、墨边。
+	# 印章按钮：朱砂底、纸白字、墨边；悬停描藤黄边，按下下沉 1px。
+	var hover_box: StyleBoxFlat = _seal_box(InkPalette.VERMILION.lightened(0.12), false)
+	hover_box.border_color = InkPalette.GAMBOGE
 	built.set_stylebox("normal", "Button", _seal_box(InkPalette.VERMILION, false))
-	built.set_stylebox("hover", "Button", _seal_box(InkPalette.VERMILION.lightened(0.1), false))
+	built.set_stylebox("hover", "Button", hover_box)
 	built.set_stylebox("pressed", "Button", _seal_box(InkPalette.VERMILION.darkened(0.18), true))
 	built.set_stylebox("disabled", "Button", _disabled_box())
 	built.set_stylebox("focus", "Button", _focus_box())
@@ -45,8 +58,7 @@ func _build_theme() -> Theme:
 	built.set_color("font_disabled_color", "Button", InkPalette.INK_FAINT)
 
 	# 进度条：纸槽 + 朱砂墨柱。
-	var track: StyleBoxFlat = _flat_box(Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
-		InkPalette.PAPER_DEEP.b, 0.9), InkPalette.ink_alpha(0.35), 0)
+	var track: StyleBoxFlat = _flat_box(InkPalette.PAPER_DEEP, InkPalette.ink_alpha(0.35), 0)
 	built.set_stylebox("background", "ProgressBar", track)
 	var fill: StyleBoxFlat = StyleBoxFlat.new()
 	fill.bg_color = InkPalette.VERMILION
@@ -55,19 +67,20 @@ func _build_theme() -> Theme:
 	built.set_stylebox("fill", "ProgressBar", fill)
 	built.set_color("font_color", "ProgressBar", InkPalette.PAPER)
 
-	# 滚动条。
+	# 滚动条：纸槽 + 墨色滑块，悬停时用赭石。
 	var scroll: StyleBoxFlat = StyleBoxFlat.new()
 	scroll.bg_color = InkPalette.ink_alpha(0.08)
 	scroll.set_corner_radius_all(2)
-	built.set_stylebox("scroll", "VScrollBar", scroll)
 	var grabber: StyleBoxFlat = StyleBoxFlat.new()
 	grabber.bg_color = InkPalette.ink_alpha(0.45)
 	grabber.set_corner_radius_all(2)
-	built.set_stylebox("grabber", "VScrollBar", grabber)
 	var grabber_hover: StyleBoxFlat = grabber.duplicate()
 	grabber_hover.bg_color = InkPalette.OCHRE
-	built.set_stylebox("grabber_highlight", "VScrollBar", grabber_hover)
-	built.set_stylebox("grabber_pressed", "VScrollBar", grabber_hover)
+	for bar: String in ["VScrollBar", "HScrollBar"]:
+		built.set_stylebox("scroll", bar, scroll)
+		built.set_stylebox("grabber", bar, grabber)
+		built.set_stylebox("grabber_highlight", bar, grabber_hover)
+		built.set_stylebox("grabber_pressed", bar, grabber_hover)
 
 	# 输入框。
 	var input: StyleBoxTexture = _paper_box()

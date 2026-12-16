@@ -217,7 +217,9 @@ func _members_for(node_type: String, level_id: String) -> Array:
 		var boss_id: String = str(level.get("boss", "creature.qiongqi_king"))
 		if boss_id.is_empty():
 			boss_id = "creature.qiongqi_king"
-		members.append({"creature_id": boss_id, "level": 8})
+		# 首领等级：略高于关卡基准，但低于玩家打完两层后的常规等级。
+		var boss_level: int = int(level.get("boss_level", 7))
+		members.append({"creature_id": boss_id, "level": boss_level})
 		return members
 	var bonus: int = 1 if node_type == "elite" else 0
 	for wave: Variant in level.get("waves", []):
