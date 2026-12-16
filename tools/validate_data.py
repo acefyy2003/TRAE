@@ -36,6 +36,7 @@ KINDS = {
     "rogue_modifier": "rogue/modifiers",
     "rogue_reward": "rogue/rewards",
     "dialogue": "dialogue",
+    "npc": "npcs",
     "weather": "weather",
     "time": "time",
 }
@@ -59,6 +60,7 @@ ID_PREFIXES = {
     "rogue_modifier": "rogue_mod.",
     "rogue_reward": "rogue_reward.",
     "dialogue": "dialogue.",
+    "npc": "npc.",
     "weather": "weather.",
     "time": "time.",
 }
@@ -503,6 +505,40 @@ def check_maps(table, encounters, quests, i18n_keys, repo_root: Path) -> None:
         for quest_id in opt(entry, "quest_hooks", list, []):
             if quest_id not in quests:
                 error(f"{ctx}.quest_hooks: 不存在的任务 {quest_id}")
+        # 区域定义：大地图按 zone.bounds 分区加载 chunk、切换区域与出生点。
+        zones = opt(entry, "zones", list, [])
+        zone_ids: set[str] = set()
+        for index, zone in enumerate(zones):
+            if not isinstance(zone, dict):
+                error(f"{ctx}.zones[{index}]: 必须是对象")
+                continue
+            zone_id = zone.get("id")
+            if not isinstance(zone_id, str) or not zone_id:
+                error(f"{ctx}.zones[{index}]: 缺少 id")
+                continue
+            if zone_id in zone_ids:
+                error(f"{ctx}.zones: 区域 id 重复 {zone_id}")
+            zone_ids.add(zone_id)
+            zone_ctx = f"{ctx}.{zone_id}"
+            name_key = need(zone, "name_key", str, zone_ctx)
+            if name_key and name_key not in i18n_keys:
+                error(f"{zone_ctx}.name_key: i18n 中不存在 {name_key}")
+            zone_bounds = need(zone, "bounds", list, zone_ctx)
+            if zone_bounds and (
+                len(zone_bounds) != 4 or not all(isinstance(v, int) for v in zone_bounds)
+            ):
+                error(f"{zone_ctx}.bounds: 应为 [x, y, w, h]")
+            spawn = opt(zone, "spawn", list, [])
+            if spawn and (
+                len(spawn) != 2
+                or not all(isinstance(v, (int, float)) for v in spawn)
+            ):
+                error(f"{zone_ctx}.spawn: 应为 [x, y]")
+            if not isinstance(zone.get("encounter", ""), str):
+                error(f"{zone_ctx}.encounter: 必须是字符串（遇敌区域 id 前缀）")
+            quest_map = zone.get("quest_map", "")
+            if quest_map and quest_map not in table:
+                error(f"{zone_ctx}.quest_map: 不存在的地图 {quest_map}")
 
 
 def check_encounters(table, creatures) -> None:
@@ -798,6 +834,12 @@ def check_dialogues(table, i18n_keys) -> None:
             text_key = node.get("text_key")
             if text_key not in i18n_keys:
                 error(f"{node_ctx}.text_key: i18n 中不存在 {text_key}")
+            node_action = node.get("action", {})
+            if node_action:
+                if not isinstance(node_action, dict):
+                    error(f"{node_ctx}.action: 必须是对象")
+                else:
+                    _check_dialogue_action(node_action, f"{node_ctx}.action")
             next_node = node.get("next", "")
             if next_node and next_node not in node_ids:
                 error(f"{node_ctx}.next: 不存在的节点 {next_node}")
@@ -819,14 +861,65 @@ def check_dialogues(table, i18n_keys) -> None:
                 if action and not isinstance(action, dict):
                     error(f"{node_ctx}.choices.action: 必须是对象")
                 elif isinstance(action, dict):
-                    action_type = action.get("type", "")
-                    if action_type and action_type not in {
-                        "start_quest",
-                        "set_flag",
-                        "give_talisman",
-                        "notify",
-                    }:
-                        error(f"{node_ctx}.choices.action: 未知动作 {action_type}")
+                    _check_dialogue_action(action, f"{node_ctx}.choices.action")
+
+
+def _check_dialogue_action(action: dict, ctx: str) -> None:
+    """对话动作：接任务 / 置旗标 / 给符 / 推进目标 / 购买。"""
+    action_type = action.get("type", "")
+    if not action_type:
+        return
+    if action_type not in {"start_quest", "set_flag", "give_talisman", "notify", "buy"}:
+        error(f"{ctx}: 未知动作 {action_type}")
+    elif action_type == "buy":
+        if not isinstance(action.get("id"), str) or not action.get("id"):
+            error(f"{ctx}.id: 购买动作需要道具 id")
+        if not isinstance(action.get("price"), int) or action.get("price", -1) < 0:
+            error(f"{ctx}.price: 应为 >=0 的整数")
+        if not isinstance(action.get("n", 1), int) or action.get("n", 0) < 1:
+            error(f"{ctx}.n: 应为 >=1 的整数")
+
+
+def check_npcs(table, maps, dialogues, quests, talismans, i18n_keys) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        name_key = need(entry, "name_key", str, ctx)
+        if name_key and name_key not in i18n_keys:
+            error(f"{ctx}.name_key: i18n 中不存在 {name_key}")
+        if entry.get("role") not in {"quest", "shop", "dex"}:
+            error(f"{ctx}.role: 应为 quest / shop / dex")
+        map_id = entry.get("map")
+        if map_id not in maps:
+            error(f"{ctx}.map: 不存在的地图 {map_id}")
+            zone_ids: set[str] = set()
+        else:
+            zone_ids = {
+                str(zone.get("id"))
+                for zone in maps[map_id].get("zones", [])
+                if isinstance(zone, dict)
+            }
+        region = need(entry, "region", str, ctx)
+        if region and zone_ids and region not in zone_ids:
+            error(f"{ctx}.region: 地图 {map_id} 没有区域 {region}")
+        pos = need(entry, "pos", list, ctx)
+        if pos and (len(pos) != 2 or not all(isinstance(v, (int, float)) for v in pos)):
+            error(f"{ctx}.pos: 应为 [x, y]")
+        dialogue = opt(entry, "dialogue", str, "")
+        if dialogue and dialogue not in dialogues:
+            error(f"{ctx}.dialogue: 不存在的对话 {dialogue}")
+        for quest_id in opt(entry, "quests", list, []):
+            if quest_id not in quests:
+                error(f"{ctx}.quests: 不存在的任务 {quest_id}")
+        for slot in opt(entry, "shop", list, []):
+            if not isinstance(slot, dict):
+                error(f"{ctx}.shop: 每项必须是对象")
+                continue
+            if slot.get("id") not in talismans:
+                error(f"{ctx}.shop: 不存在的商品 {slot.get('id')}")
+            if not isinstance(slot.get("n", 1), int) or slot.get("n", 0) < 1:
+                error(f"{ctx}.shop.n: 应为 >=1 的整数")
+            if not isinstance(slot.get("price"), int) or slot.get("price", -1) < 0:
+                error(f"{ctx}.shop.price: 应为 >=0 的整数")
 
 
 def check_weathers(table) -> None:
@@ -1049,6 +1142,14 @@ def main() -> int:
         tables["talisman"],
     )
     check_dialogues(tables["dialogue"], i18n)
+    check_npcs(
+        tables["npc"],
+        tables["map"],
+        tables["dialogue"],
+        tables["quest"],
+        tables["talisman"],
+        i18n,
+    )
     check_quests(
         tables["quest"],
         tables["creature"],

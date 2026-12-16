@@ -1,0 +1,16 @@
+{
+  "id": "dialogue.hermit_report",
+  "name_key": "dialogue.hermit_report.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_report",
+      "action": { "type": "notify", "objective": "talk", "payload": { "npc": "npc.hermit" } },
+      "next": "",
+      "choices": []
+    }
+  ]
+}

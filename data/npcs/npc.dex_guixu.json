@@ -1,0 +1,10 @@
+{
+  "id": "npc.dex_guixu",
+  "name_key": "npc.dex_guixu.name",
+  "role": "dex",
+  "map": "map.shanhai",
+  "region": "guixu",
+  "pos": [2260, 380],
+  "dialogue": "dialogue.dex_greet",
+  "quests": ["quest.dex_baize"]
+}

@@ -32,7 +32,7 @@ func _check(label: String, condition: bool, detail: String = "") -> void:
 
 func _check_data() -> void:
 	var summary: Dictionary = DataRegistry.summary()
-	for kind: String in ["sigil", "sigil_set", "rogue_map", "rogue_modifier", "rogue_reward", "dialogue", "weather", "time"]:
+	for kind: String in ["sigil", "sigil_set", "rogue_map", "rogue_modifier", "rogue_reward", "dialogue", "npc", "weather", "time"]:
 		_check("data.%s" % kind, int(summary.get(kind, 0)) > 0, "count=%d" % int(summary.get(kind, 0)))
 	_check("data.errors", DataRegistry.errors().is_empty(), str(DataRegistry.errors()))
 	_check("balance.party", int(DataRegistry.balance_section("party").get("max_active", 0)) == 3)

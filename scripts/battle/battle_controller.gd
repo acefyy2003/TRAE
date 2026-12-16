@@ -170,6 +170,8 @@ func player_capture(scoring: Dictionary, talisman_id: String) -> bool:
 		return false
 
 	GameState.consume_talisman(talisman_id, 1)
+	# 任务目标：使用符纸（无论捕获成功与否都算消耗）。
+	QuestManager.notify("talisman", {"id": talisman_id})
 	hud_changed.emit()
 
 	if not bool(scoring.get("success", false)):

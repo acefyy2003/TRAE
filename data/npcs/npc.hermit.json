@@ -1,0 +1,10 @@
+{
+  "id": "npc.hermit",
+  "name_key": "npc.hermit.name",
+  "role": "quest",
+  "map": "map.shanhai",
+  "region": "qingqiu",
+  "pos": [470, 120],
+  "dialogue": "dialogue.hermit_intro",
+  "quests": ["quest.first_bind", "quest.main_kunlun_01"]
+}

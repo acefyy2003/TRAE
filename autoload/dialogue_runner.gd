@@ -4,6 +4,8 @@ extends Node
 
 var _dialogue_id: String = ""
 var _node_id: String = ""
+## 由世界传入的说话人（NPC id），用于共享对话里显示正确的 NPC 名字。
+var _speaker_override: String = ""
 
 
 func is_running() -> bool:
@@ -14,8 +16,9 @@ func dialogue_id() -> String:
 	return _dialogue_id
 
 
-## 开始一段对话。返回 {ok, reason, text_key}
-func start(dialogue_id: String) -> Dictionary:
+## 开始一段对话。speaker_id 为空时用对话数据里的默认说话人。
+## 返回 {ok, reason, text_key}
+func start(dialogue_id: String, speaker_id: String = "") -> Dictionary:
 	var dialogue: Dictionary = DataRegistry.get_dialogue(dialogue_id)
 	if dialogue.is_empty():
 		return {"ok": false, "reason": "dialogue_missing", "text_key": ""}
@@ -23,6 +26,7 @@ func start(dialogue_id: String) -> Dictionary:
 	if start_node.is_empty():
 		return {"ok": false, "reason": "no_start", "text_key": ""}
 	_dialogue_id = dialogue_id
+	_speaker_override = speaker_id
 	EventBus.dialogue_started.emit(dialogue_id)
 	if not _goto(start_node):
 		_dialogue_id = ""
@@ -43,6 +47,8 @@ func current_text_key() -> String:
 
 
 func current_speaker() -> String:
+	if not _speaker_override.is_empty():
+		return _speaker_override
 	var node: Dictionary = current_node()
 	var speaker: String = str(node.get("speaker", ""))
 	if not speaker.is_empty():
@@ -109,6 +115,7 @@ func end() -> void:
 	var finished_id: String = _dialogue_id
 	_dialogue_id = ""
 	_node_id = ""
+	_speaker_override = ""
 	EventBus.dialogue_ended.emit(finished_id)
 
 
@@ -119,6 +126,8 @@ func _goto(node_id: String) -> bool:
 		return false
 	EventBus.dialogue_line.emit(current_speaker(), current_text_key())
 	EventBus.dialogue_choices.emit(choices())
+	# 节点自带的动作（例如回禀隐者时推进 talk 目标）在进入节点时执行一次。
+	_run_action(node.get("action", {}))
 	return true
 
 
@@ -136,7 +145,24 @@ func _run_action(action: Variant) -> void:
 			GameState.add_talisman(str(action.get("id", "")), int(action.get("n", 1)))
 		"notify":
 			QuestManager.notify(str(action.get("objective", "")), action.get("payload", {}))
+		"buy":
+			_buy(action)
 		"":
 			return
 		_:
 			push_warning("未知对话动作：%s" % action_type)
+
+
+## 最小商店：货币足够时扣款并给货，不足则静默失败（界面后续可补提示）。
+func _buy(action: Dictionary) -> bool:
+	var item_id: String = str(action.get("id", ""))
+	var price: int = maxi(0, int(action.get("price", 0)))
+	var amount: int = maxi(1, int(action.get("n", 1)))
+	if item_id.is_empty() or GameState.currency < price:
+		return false
+	GameState.currency -= price
+	if item_id.begins_with("talisman."):
+		GameState.add_talisman(item_id, amount)
+	else:
+		GameState.add_item(item_id, amount)
+	return true

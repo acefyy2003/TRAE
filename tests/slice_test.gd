@@ -41,6 +41,7 @@ func _run() -> void:
 	_test_settlement_and_save()
 	_test_legacy_save_migration()
 	await _test_world_chunks()
+	await _test_quest_loop()
 	await _test_battle_ui()
 	_test_i18n()
 	print("")
@@ -349,15 +350,86 @@ func _test_legacy_save_migration() -> void:
 func _test_world_chunks() -> void:
 	_prepare_save(6)
 	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
 	var world: Node2D = WorldScene.instantiate()
 	add_child(world)
 	await get_tree().process_frame
-	var chunks: int = 0
-	for child: Node in world.get_children():
-		if str(child.name).begins_with("Chunk"):
-			chunks += 1
-	_assert(chunks == 5, "大地图加载 5 个区 chunk", str(chunks))
-	_assert(world.get_node("Player").position != Vector2.ZERO, "玩家按地图出生点落位")
+	_assert(world.current_zone_id() == "qingqiu", "出生落在青丘", str(world.current_zone_id()))
+	var loaded: Array[String] = world.loaded_zone_ids()
+	loaded.sort()
+	_assert(loaded == ["qingqiu", "youdu"], "只加载当前区与相邻区", str(loaded))
+	_assert(world.get_node("Player").position != Vector2.ZERO, "玩家按区域出生点落位")
+	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "青丘至少 2 个 NPC",
+		str(world.npc_ids_in_zone("qingqiu")))
+
+	_assert(world.travel_to_zone("danxue"), "可传送到丹穴")
+	await get_tree().process_frame
+	_assert(world.current_zone_id() == "danxue", "区域切换生效", str(world.current_zone_id()))
+	var spawn: Vector2 = world.get_node("Player").position
+	_assert(spawn.distance_to(Vector2(4300.0, 110.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
+	loaded = world.loaded_zone_ids()
+	loaded.sort()
+	_assert(loaded == ["danxue", "kunlun"], "远处 chunk 已卸载", str(loaded))
+	_assert(world.npc_ids_in_zone("qingqiu").is_empty(), "离开区域的 NPC 一并卸载")
+	_assert(world.npc_ids_in_zone("danxue").size() >= 2, "丹穴至少 2 个 NPC",
+		str(world.npc_ids_in_zone("danxue")))
+	world.queue_free()
+	await get_tree().process_frame
+
+
+## 样例任务 first_bind 的完整闭环：接任务 → 捕获 → 回禀交付 → 奖励到账。
+func _test_quest_loop() -> void:
+	_prepare_save(7)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+
+	_assert(world.interact_with_npc("npc.hermit") and DialogueRunner.is_running(),
+		"靠近隐者可开始对话")
+	var box: Control = world.get_node("HUD/DialogueBox")
+	var text_label: Label = box.get_node("Panel/Margin/VBox/Text")
+	_assert(box.visible and not text_label.text.is_empty(), "对话框显示正文", text_label.text)
+	DialogueRunner.advance()
+	var chosen: Dictionary = DialogueRunner.choose(0)
+	_assert(bool(chosen.get("ok", false)) and QuestManager.is_active("quest.first_bind"),
+		"对话选项接到任务")
+	_assert(QuestManager.stage_of("quest.first_bind") == "s1", "任务从第一阶段开始",
+		QuestManager.stage_of("quest.first_bind"))
+
+	world.toggle_quest_log()
+	var journal: Control = world.get_node("HUD/QuestLog")
+	var rows: Node = journal.get_node("Panel/Margin/VBox/Scroll/List")
+	_assert(journal.visible and rows.get_child_count() > 0, "任务日志列出进行中任务",
+		"%d 行" % rows.get_child_count())
+	world.toggle_quest_log()
+	DialogueRunner.end()
+	await get_tree().process_frame
+
+	# 捕获毕方：结算时上报 capture 目标。
+	Settlement.apply({
+		"outcome": "captured",
+		"captured": ["creature.bifang"],
+		"enemy": "creature.bifang",
+		"enemy_level": 4,
+		"enemy_levels": {"creature.bifang": 4},
+		"exp": 50,
+		"caught": true,
+	})
+	_assert(QuestManager.stage_of("quest.first_bind") == "s2", "捕获推进到交付阶段",
+		QuestManager.stage_of("quest.first_bind"))
+
+	var talismans_before: int = int(GameState.talismans.get("talisman.bind", 0))
+	var currency_before: int = GameState.currency
+	_assert(world.interact_with_npc("npc.hermit"), "交付阶段与隐者对话走回禀")
+	_assert(QuestManager.is_completed("quest.first_bind"), "交付后任务完成")
+	_assert(int(GameState.talismans.get("talisman.bind", 0)) == talismans_before + 3,
+		"任务奖励符纸到账", str(GameState.talismans))
+	_assert(GameState.currency == currency_before + 80, "任务奖励货币到账",
+		"%d -> %d" % [currency_before, GameState.currency])
+	DialogueRunner.end()
+	await get_tree().process_frame
 	world.queue_free()
 	await get_tree().process_frame
 

@@ -39,7 +39,7 @@ func _on_new_game() -> void:
 	GameState.reset_new_game()
 	GameState.slot = START_SLOT
 	GameState.map_id = "map.shanhai"
-	GameState.player_pos = Vector2(256.0, 256.0)
+	GameState.player_pos = Vector2(300.0, 110.0)
 	GameState.party.clear()
 	for species_id: String in STARTER_CREATURES:
 		var instance_id: String = MetaProgression.create_instance(species_id, STARTER_LEVEL)

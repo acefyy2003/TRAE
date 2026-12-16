@@ -23,6 +23,7 @@ const COLLECTIONS := {
 	"rogue_modifier": "rogue/modifiers",
 	"rogue_reward": "rogue/rewards",
 	"dialogue": "dialogue",
+	"npc": "npcs",
 	"weather": "weather",
 	"time": "time",
 }
@@ -46,6 +47,7 @@ const ID_PREFIXES := {
 	"rogue_modifier": "rogue_mod.",
 	"rogue_reward": "rogue_reward.",
 	"dialogue": "dialogue.",
+	"npc": "npc.",
 	"weather": "weather.",
 	"time": "time.",
 }
@@ -222,6 +224,10 @@ func get_rogue_reward(id: String) -> Dictionary:
 
 func get_dialogue(id: String) -> Dictionary:
 	return get_entry("dialogue", id)
+
+
+func get_npc(id: String) -> Dictionary:
+	return get_entry("npc", id)
 
 
 func get_weather(id: String) -> Dictionary:

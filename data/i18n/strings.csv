@@ -408,7 +408,7 @@ ui.menu.language,语言：{name},Language: {name}
 ui.menu.language_zh,中文,Chinese
 ui.menu.language_en,English,English
 ui.menu.hint,WASD/方向键移动，走进草丛遇敌；战斗中画符捕捉。,Move with WASD / arrows; step into grass to meet creatures; draw talismans to capture.
-ui.world.hint,WASD/方向键移动，走进草丛会随机遇敌,Move with WASD / arrows. Grass triggers random encounters.
+ui.world.hint,WASD/方向键移动 · E 交谈/传送 · J 任务日志 · 草丛遇敌,Move with WASD / arrows · E talk/portal · J journal · grass triggers encounters
 ui.world.save,存档,Save
 ui.world.saved,已存档,Saved
 ui.world.menu,主菜单,Main Menu
@@ -499,3 +499,56 @@ log.all_down,队伍全员倒下……,Your whole party has fallen...
 log.enemies_clear,敌方全部倒下。,All enemies are down.
 log.capture_team_left,{target} 被收服，敌方还剩 {count} 只。,{target} is captured; {count} enemies remain.
 log.passive_survive,{target} 的被动守住最后一口气。,{target}'s passive keeps it at 1 HP.
+zone.qingqiu.name,青丘,Qingqiu
+zone.youdu.name,幽都,Youdu
+zone.guixu.name,归墟,Guixu
+zone.kunlun.name,昆仑墟,Kunlun Ruins
+zone.danxue.name,丹穴,Danxue
+zone.kunlun_outer.name,昆仑·山麓,Kunlun Foothills
+zone.kunlun_ridge.name,昆仑·山脊,Kunlun Ridge
+npc.hermit.name,隐者,Hermit
+npc.shop_qingqiu.name,青丘货郎,Qingqiu Peddler
+npc.shop_youdu.name,幽都行商,Youdu Trader
+npc.dex_youdu.name,幽都录事,Youdu Archivist
+npc.dex_guixu.name,归墟录事,Guixu Clerk
+npc.shop_guixu.name,归墟贾客,Guixu Merchant
+npc.hermit_kunlun.name,昆仑守碑人,Kunlun Stele Keeper
+npc.dex_kunlun.name,昆仑记名者,Kunlun Namer
+npc.shop_danxue.name,丹穴行商,Danxue Trader
+npc.dex_danxue.name,丹穴图录师,Danxue Cataloguer
+dialogue.shop_greet.name,货郎,Peddler
+dialogue.dex_greet.name,录事,Archivist
+dialogue.hermit_report.name,回禀隐者,Report to the Hermit
+dialogue.hermit_kunlun.name,昆仑守碑人,Kunlun Stele Keeper
+dlg.shop.greet,符纸、灵物，都是走山路少不了的。看看？,Talismans and charms—you will need them on the mountain roads. Care for a look?
+dlg.shop.ask,要买点什么？,What will it be?
+dlg.shop.buy,买一张缚灵符（20 币）,Buy a Binding Talisman (20 coins)
+dlg.shop.leave,只是看看,Just looking
+dlg.dex.greet,万物有名，名入图鉴才算见过。,All things have names; only when a name enters the codex has it truly been seen.
+dlg.dex.ask,白泽通晓万物之名，你可愿替它录上一笔？,Baize knows the names of all things. Will you record it for us?
+dlg.dex.accept,接下这份图录,Catalog it for me
+dlg.dex.accepted,好。见到白泽，记得先收服再回来。,Good. When you find Baize, tame it before you return.
+dlg.hermit_report,山风把你的脚步带回来了。让我看看你拘住的灵兽。,The mountain wind carries your steps back. Let me see what you have bound.
+dlg.kunlun.greet,此处是昆仑墟的界碑，再往上便是穷奇的领地。,This is the boundary stele of Kunlun. Beyond lies Qiongqi's domain.
+dlg.kunlun.ask,收服穷奇，再把消息带回来。敢去么？,Tame Qiongqi and bring word back. Will you go?
+dlg.kunlun.accepted,去吧。昆仑的风会替我看着你。,Go. The winds of Kunlun will watch over you.
+ui.world.talk,按 E 与 {name} 交谈,Press E to talk to {name}
+ui.world.portal,按 E 前往 {zone},Press E to travel to {zone}
+ui.world.region,区域：{map} · {zone},Region: {map} · {zone}
+ui.world.quest_log,任务,Journals
+ui.quest.log_title,任务日志,Quest Journal
+ui.quest.group.main,主线,Main
+ui.quest.group.side,支线,Side
+ui.quest.group.dex,图鉴,Dex
+ui.quest.empty,暂无进行中的任务,No active quests
+ui.quest.completed,已完成 {n} 个任务,Completed quests: {n}
+ui.quest.obj.capture,捕获 {target}（{count}/{required}）,Capture {target} ({count}/{required})
+ui.quest.obj.defeat,击败 {target}（{count}/{required}）,Defeat {target} ({count}/{required})
+ui.quest.obj.talk,与 {target} 交谈（{count}/{required}）,Talk to {target} ({count}/{required})
+ui.quest.obj.reach,抵达 {target}（{count}/{required}）,Reach {target} ({count}/{required})
+ui.quest.obj.talisman,使用 {target}（{count}/{required}）,Use {target} ({count}/{required})
+ui.quest.obj.dex,收录 {target}（{count}/{required}）,Record {target} ({count}/{required})
+ui.quest.obj.dex_distinct,收录灵兽 {required} 种（{count}/{required}）,Record {required} species ({count}/{required})
+ui.quest.tracker,任务：{name},Quest: {name}
+ui.dialogue.speaker,对方,Someone
+ui.dialogue.continue,按 E / 空格继续,E / Space to continue

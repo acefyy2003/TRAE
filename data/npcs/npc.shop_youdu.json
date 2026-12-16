@@ -1,0 +1,12 @@
+{
+  "id": "npc.shop_youdu",
+  "name_key": "npc.shop_youdu.name",
+  "role": "shop",
+  "map": "map.shanhai",
+  "region": "youdu",
+  "pos": [1200, 340],
+  "dialogue": "dialogue.shop_greet",
+  "shop": [
+    { "id": "talisman.bind", "n": 1, "price": 20 }
+  ]
+}

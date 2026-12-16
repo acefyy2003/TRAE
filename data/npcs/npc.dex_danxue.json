@@ -1,0 +1,10 @@
+{
+  "id": "npc.dex_danxue",
+  "name_key": "npc.dex_danxue.name",
+  "role": "dex",
+  "map": "map.shanhai",
+  "region": "danxue",
+  "pos": [4660, 640],
+  "dialogue": "dialogue.dex_greet",
+  "quests": ["quest.dex_baize"]
+}

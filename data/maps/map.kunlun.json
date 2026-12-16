@@ -2,10 +2,28 @@
   "id": "map.kunlun",
   "name_key": "map.kunlun.name",
   "chunk_size": 512,
-  "bounds": [0, 0, 2048, 2048],
+  "bounds": [0, 0, 1024, 512],
   "chunks": [
     "res://scenes/world/kunlun/chunk_0_0.tscn",
     "res://scenes/world/kunlun/chunk_1_0.tscn"
+  ],
+  "zones": [
+    {
+      "id": "kunlun_outer",
+      "name_key": "zone.kunlun_outer.name",
+      "bounds": [0, 0, 512, 512],
+      "spawn": [256, 256],
+      "encounter": "z1",
+      "quest_map": "map.kunlun"
+    },
+    {
+      "id": "kunlun_ridge",
+      "name_key": "zone.kunlun_ridge.name",
+      "bounds": [512, 0, 512, 512],
+      "spawn": [768, 256],
+      "encounter": "z2",
+      "quest_map": "map.kunlun"
+    }
   ],
   "player_spawn": [256, 256],
   "encounter_table": "enc.kunlun_outer",

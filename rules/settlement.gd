@@ -33,6 +33,10 @@ static func apply(result: Dictionary) -> Dictionary:
 		var captured_level: int = int(enemy_levels.get(creature_id, int(result.get("enemy_level", 5))))
 		var where: String = GameState.recruit(creature_id, captured_level)
 		summary["stored_all"].append({"id": creature_id, "where": where})
+		QuestManager.notify("capture", {"creature": creature_id})
+	# 击败类任务目标：结算时把本场倒下的敌人逐个上报。
+	for creature_id: Variant in result.get("defeated", []):
+		QuestManager.notify("defeat", {"creature": str(creature_id)})
 	summary["caught"] = not captured.is_empty()
 	if not summary["stored_all"].is_empty():
 		summary["stored"] = str(summary["stored_all"][0].get("where", ""))

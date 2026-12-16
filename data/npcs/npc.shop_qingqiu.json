@@ -1,0 +1,12 @@
+{
+  "id": "npc.shop_qingqiu",
+  "name_key": "npc.shop_qingqiu.name",
+  "role": "shop",
+  "map": "map.shanhai",
+  "region": "qingqiu",
+  "pos": [240, 560],
+  "dialogue": "dialogue.shop_greet",
+  "shop": [
+    { "id": "talisman.bind", "n": 1, "price": 20 }
+  ]
+}

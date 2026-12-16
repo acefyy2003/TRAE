@@ -1,98 +1,243 @@
 extends Node2D
-## 测试地图：WASD/方向键移动，边界碰撞，踩草丛按距离滚动随机遇敌。
-## 战斗以 CanvasLayer 覆盖的形式打开，结束后恢复行走。
+## 大地图世界：按区域 bounds 流式加载 / 卸载 chunk，跨区行走与传送，
+## NPC 靠近提示与对话，草丛遇敌进战斗。区域切换会向任务系统上报 reach 目标。
 
 const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 
-const MAP_ID := "map.kunlun"
-const ENCOUNTER_ID := "enc.kunlun_outer"
+const DEFAULT_MAP := "map.shanhai"
 const PLAYER_SPEED := 85.0
 ## 每走这么多像素在草丛里掷一次遇敌。
 const ROLL_DISTANCE := 26.0
 const ENCOUNTER_CHANCE := 0.22
-
-## 草丛区域（世界坐标），与场景里的绿色色块一一对应。
-const GRASS_ZONES := [
-	Rect2(70.0, 80.0, 190.0, 110.0),
-	Rect2(360.0, 190.0, 210.0, 120.0),
+## NPC / 传送点的交互距离。
+const INTERACT_RANGE := 52.0
+## 传送点距区域右边界的距离。
+const PORTAL_MARGIN := 72.0
+## 占位草丛的局部矩形（所有占位 chunk 场景一致）。
+const GRASS_LOCAL := [
+	Rect2(122.0, 163.0, 308.0, 246.0),
+	Rect2(563.0, 532.0, 338.0, 246.0),
 ]
+## 占位 NPC 色块按职责区分。
+const ROLE_COLORS := {
+	"quest": Color(0.88, 0.74, 0.32, 1.0),
+	"shop": Color(0.42, 0.62, 0.88, 1.0),
+	"dex": Color(0.64, 0.5, 0.84, 1.0),
+}
 
 @onready var _player: CharacterBody2D = $Player
+@onready var _camera: Camera2D = $Player/Camera2D
 @onready var _time_label: Label = $HUD/Root/Time
 @onready var _weather_label: Label = $HUD/Root/Weather
-@onready var _hint_label: Label = $HUD/Root/Hint
+@onready var _region_label: Label = $HUD/Root/Region
 @onready var _dex_label: Label = $HUD/Root/Dex
+@onready var _tracker_label: Label = $HUD/Root/Tracker
+@onready var _hint_label: Label = $HUD/Root/Hint
 @onready var _save_button: Button = $HUD/Root/Save
 @onready var _menu_button: Button = $HUD/Root/Menu
+@onready var _quest_button: Button = $HUD/Root/Quest
+@onready var _dialogue_box: Control = $HUD/DialogueBox
+@onready var _quest_log: Control = $HUD/QuestLog
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _map: Dictionary = {}
+var _zones: Array = []
+var _world_size: Vector2 = Vector2(640.0, 360.0)
+var _current_zone_id: String = ""
+## zone_id -> 已加载的 chunk 节点。
+var _loaded_zones: Dictionary = {}
+## 当前已加载区域里的 NPC：{id, node, data}。
+var _npc_nodes: Array[Dictionary] = []
+var _portal_node: Node2D
+var _near_npc_id: String = ""
+var _near_portal: bool = false
 var _in_grass: bool = false
 var _distance_since_roll: float = 0.0
 var _in_battle: bool = false
 var _battle_layer: CanvasLayer
+var _e_was_down: bool = false
+var _j_was_down: bool = false
+## 对话用 E 结束时，锁住交互直到松开 E，避免同一按键立刻重新打开对话。
+var _interact_locked: bool = false
 
 
 func _ready() -> void:
 	_rng.randomize()
+	_map = _map_data()
+	_zones = _map.get("zones", [])
+	_world_size = _resolve_world_size()
 	_save_button.pressed.connect(_save_game)
 	_menu_button.pressed.connect(_back_to_menu)
+	_quest_button.pressed.connect(toggle_quest_log)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud())
-	_load_map_chunks()
-	var spawn: Vector2 = GameState.player_pos
-	if spawn == Vector2.ZERO:
-		var raw_spawn: Array = _map_data().get("player_spawn", [256, 256])
-		spawn = Vector2(float(raw_spawn[0]), float(raw_spawn[1]))
+	EventBus.quest_started.connect(func(_quest_id: String) -> void: _refresh_hud())
+	EventBus.quest_stage_changed.connect(func(_quest_id: String, _stage: String) -> void: _refresh_hud())
+	EventBus.quest_completed.connect(func(_quest_id: String) -> void: _refresh_hud())
+	EventBus.quest_objective_progress.connect(_on_quest_objective_progress)
+	EventBus.dialogue_started.connect(_on_dialogue_started)
+	EventBus.dialogue_ended.connect(_on_dialogue_ended)
+	_setup_camera_limits()
+	_build_walls()
+	var spawn: Vector2 = _resolve_spawn()
 	_player.position = spawn
+	GameState.player_pos = spawn
+	_update_zone(true)
 	_refresh_text()
 	_refresh_hud()
 
 
-## 当前地图：优先用存档里的地图，数据不存在时回落到测试地图。
+func _on_quest_objective_progress(_quest_id: String, _stage: String, _index: int,
+		_count: int, _required: int) -> void:
+	_refresh_hud()
+
+
+func _on_dialogue_started(_dialogue_id: String) -> void:
+	_update_interaction_hint()
+
+
+func _on_dialogue_ended(_dialogue_id: String) -> void:
+	# 用 E 关闭对话后，等玩家松开 E 再允许交互。
+	_interact_locked = true
+	_update_interaction_hint()
+
+
+## 当前地图：优先用存档里的地图，数据不存在时回落到默认大地图。
 func _map_id() -> String:
 	if not GameState.map_id.is_empty() and not DataRegistry.get_map(GameState.map_id).is_empty():
 		return GameState.map_id
-	return MAP_ID
+	return DEFAULT_MAP
 
 
 func _map_data() -> Dictionary:
 	return DataRegistry.get_map(_map_id())
 
 
-## 大地图 chunk：按地图数据实例化占位场景，横向等距排布，放在最底层。
-## 占位 chunk 只有色块，正式美术替换时不需要改这里。
-func _load_map_chunks() -> void:
-	var chunks: Array = _map_data().get("chunks", [])
-	if chunks.is_empty():
-		return
-	var bounds: Array = _map_data().get("bounds", [0, 0, 0, 0])
-	var span: float = float(bounds[2]) / float(chunks.size()) if bounds.size() >= 3 else 1024.0
-	for index: int in chunks.size():
-		var path: String = str(chunks[index])
-		if not ResourceLoader.exists(path):
-			continue
-		var packed: PackedScene = load(path)
-		if packed == null:
-			continue
-		var chunk: Node2D = packed.instantiate()
-		chunk.position = Vector2(span * float(index), 0.0)
-		add_child(chunk)
-		move_child(chunk, 0)
+## 世界尺寸：优先地图 bounds，没有则用区域并集。
+func _resolve_world_size() -> Vector2:
+	var bounds: Array = _map.get("bounds", [])
+	if bounds.size() >= 4:
+		return Vector2(float(bounds[2]), float(bounds[3]))
+	if _zones.is_empty():
+		return Vector2(640.0, 360.0)
+	var max_x: float = 0.0
+	var max_y: float = 0.0
+	for zone: Dictionary in _zones:
+		var rect: Rect2 = _zone_rect(zone)
+		max_x = maxf(max_x, rect.position.x + rect.size.x)
+		max_y = maxf(max_y, rect.position.y + rect.size.y)
+	return Vector2(max_x, max_y)
+
+
+## 出生点：存档里的坐标优先，否则用地图 player_spawn。
+func _resolve_spawn() -> Vector2:
+	var spawn: Vector2 = GameState.player_pos
+	if spawn == Vector2.ZERO:
+		var raw: Array = _map.get("player_spawn", [256, 256])
+		spawn = Vector2(float(raw[0]), float(raw[1]))
+	return Vector2(
+		clampf(spawn.x, 16.0, maxf(16.0, _world_size.x - 16.0)),
+		clampf(spawn.y, 16.0, maxf(16.0, _world_size.y - 16.0)),
+	)
+
+
+func _zone_rect(zone: Dictionary) -> Rect2:
+	var raw: Array = zone.get("bounds", [0, 0, 0, 0])
+	if raw.size() < 4:
+		return Rect2()
+	return Rect2(float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3]))
+
+
+func _zone_index(zone_id: String) -> int:
+	for index: int in _zones.size():
+		if typeof(_zones[index]) == TYPE_DICTIONARY and str(_zones[index].get("id", "")) == zone_id:
+			return index
+	return -1
+
+
+func _current_zone() -> Dictionary:
+	var index: int = _zone_index(_current_zone_id)
+	return _zones[index] if index >= 0 else {}
+
+
+func current_zone_id() -> String:
+	return _current_zone_id
+
+
+func loaded_zone_ids() -> Array[String]:
+	var result: Array[String] = []
+	for zone_id: String in _loaded_zones:
+		result.append(zone_id)
+	return result
+
+
+func _setup_camera_limits() -> void:
+	_camera.limit_left = 0
+	_camera.limit_top = 0
+	_camera.limit_right = int(_world_size.x)
+	_camera.limit_bottom = int(_world_size.y)
+	_camera.position_smoothing_enabled = true
+	_camera.position_smoothing_speed = 8.0
+	_camera.make_current()
+
+
+## 世界四边加墙，区域内不设墙，玩家可以直接走过边界换区。
+func _build_walls() -> void:
+	var body: StaticBody2D = StaticBody2D.new()
+	body.name = "Walls"
+	add_child(body)
+	var thickness: float = 16.0
+	var width: float = _world_size.x
+	var height: float = _world_size.y
+	_add_wall(body, Vector2(width * 0.5, -thickness * 0.5), Vector2(width + thickness * 2.0, thickness))
+	_add_wall(body, Vector2(width * 0.5, height + thickness * 0.5), Vector2(width + thickness * 2.0, thickness))
+	_add_wall(body, Vector2(-thickness * 0.5, height * 0.5), Vector2(thickness, height + thickness * 2.0))
+	_add_wall(body, Vector2(width + thickness * 0.5, height * 0.5), Vector2(thickness, height + thickness * 2.0))
+
+
+func _add_wall(body: StaticBody2D, center: Vector2, size: Vector2) -> void:
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = size
+	shape.shape = rect
+	shape.position = center
+	body.add_child(shape)
 
 
 func _physics_process(delta: float) -> void:
-	if _in_battle:
+	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
+	var e_pressed: bool = e_down and not _e_was_down
+	_e_was_down = e_down
+	if not e_down:
+		_interact_locked = false
+	var j_down: bool = Input.is_physical_key_pressed(KEY_J)
+	if j_down and not _j_was_down:
+		toggle_quest_log()
+	_j_was_down = j_down
+
+	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open():
 		_player.velocity = Vector2.ZERO
 		return
+	if e_pressed and not _interact_locked and not _near_npc_id.is_empty():
+		interact_with_npc(_near_npc_id)
+		return
+	if e_pressed and not _interact_locked and _near_portal:
+		_travel_next_zone()
+		return
+
 	var direction: Vector2 = _read_direction()
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
+	_update_zone(false)
+	GameState.player_pos = _player.position
+	_update_nearest_interactable()
+	_update_interaction_hint()
 	if direction == Vector2.ZERO:
 		return
 
-	var in_zone: bool = _zone_at(_player.position) >= 0
-	if not in_zone:
+	var local: Vector2 = _player.position - _zone_rect(_current_zone()).position
+	if not _in_grass_at(local):
 		_in_grass = false
 		_distance_since_roll = 0.0
 		return
@@ -117,11 +262,294 @@ func _read_direction() -> Vector2:
 	return direction.normalized()
 
 
-func _zone_at(position: Vector2) -> int:
-	for index: int in GRASS_ZONES.size():
-		if GRASS_ZONES[index].has_point(position):
-			return index
-	return -1
+func _in_grass_at(local: Vector2) -> bool:
+	for rect: Rect2 in GRASS_LOCAL:
+		if rect.has_point(local):
+			return true
+	return false
+
+
+func _zone_at_global(position: Vector2) -> Dictionary:
+	for zone: Dictionary in _zones:
+		if _zone_rect(zone).has_point(position):
+			return zone
+	if _zones.is_empty():
+		return {}
+	# 站在区域外（贴边 / 缝隙）时归到最近的区域，避免空区。
+	var best: Dictionary = _zones[0]
+	var best_distance: float = INF
+	for zone: Dictionary in _zones:
+		var rect: Rect2 = _zone_rect(zone)
+		var dx: float = maxf(rect.position.x - position.x, 0.0) + maxf(position.x - (rect.position.x + rect.size.x), 0.0)
+		var dy: float = maxf(rect.position.y - position.y, 0.0) + maxf(position.y - (rect.position.y + rect.size.y), 0.0)
+		var distance: float = dx * dx + dy * dy
+		if distance < best_distance:
+			best_distance = distance
+			best = zone
+	return best
+
+
+## 区域切换：流式加载相邻区域、刷新传送点、上报 reach 目标。
+func _update_zone(force: bool) -> void:
+	var zone: Dictionary = _zone_at_global(_player.position)
+	var zone_id: String = str(zone.get("id", ""))
+	if not force and zone_id == _current_zone_id:
+		return
+	_current_zone_id = zone_id
+	GameState.map_id = _map_id()
+	_stream_zones(zone_id)
+	_update_portal()
+	_update_nearest_interactable()
+	_refresh_hud()
+	if zone_id.is_empty():
+		return
+	var quest_map: String = str(zone.get("quest_map", ""))
+	if not quest_map.is_empty():
+		QuestManager.notify("reach", {"map": quest_map})
+
+
+## 只保留当前区与左右各一区，远处的 chunk 卸载。
+func _stream_zones(zone_id: String) -> void:
+	var index: int = _zone_index(zone_id)
+	if index < 0:
+		return
+	var desired: Array[String] = []
+	for offset: int in [-1, 0, 1]:
+		var target: int = index + offset
+		if target >= 0 and target < _zones.size():
+			desired.append(str(_zones[target].get("id", "")))
+	for loaded_id: String in _loaded_zones.keys():
+		if not desired.has(loaded_id):
+			_unload_zone(loaded_id)
+	for wanted_id: String in desired:
+		if not _loaded_zones.has(wanted_id):
+			_load_zone(_zones[_zone_index(wanted_id)])
+	_rebuild_npc_index()
+
+
+func _load_zone(zone: Dictionary) -> void:
+	var index: int = _zone_index(str(zone.get("id", "")))
+	var chunks: Array = _map.get("chunks", [])
+	if index < 0 or index >= chunks.size():
+		return
+	var path: String = str(chunks[index])
+	if not ResourceLoader.exists(path):
+		return
+	var packed: PackedScene = load(path)
+	if packed == null:
+		return
+	var chunk: Node2D = packed.instantiate()
+	chunk.name = "Chunk_%s" % str(zone.get("id", "zone"))
+	var rect: Rect2 = _zone_rect(zone)
+	chunk.position = rect.position
+	add_child(chunk)
+	# chunk 放到最底层，避免盖住玩家与 NPC。
+	move_child(chunk, 0)
+	_loaded_zones[str(zone.get("id", ""))] = chunk
+	_spawn_zone_npcs(chunk, zone, rect.position)
+
+
+func _unload_zone(zone_id: String) -> void:
+	var node: Variant = _loaded_zones.get(zone_id)
+	if node == null:
+		return
+	_loaded_zones.erase(zone_id)
+	remove_child(node)
+	node.queue_free()
+
+
+func _spawn_zone_npcs(parent: Node2D, zone: Dictionary, origin: Vector2) -> void:
+	var npc_table: Dictionary = DataRegistry.get_table("npc")
+	var zone_id: String = str(zone.get("id", ""))
+	for npc_id: String in npc_table:
+		var npc: Dictionary = npc_table[npc_id]
+		if str(npc.get("map", "")) != _map_id() or str(npc.get("region", "")) != zone_id:
+			continue
+		parent.add_child(_make_npc(npc, origin))
+
+
+## 用色块 + 名字标签拼一个占位 NPC，正式美术替换时只改这里。
+func _make_npc(npc: Dictionary, origin: Vector2) -> Node2D:
+	var npc_node: Node2D = Node2D.new()
+	var npc_id: String = str(npc.get("id", ""))
+	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "")
+	var raw: Array = npc.get("pos", [0, 0])
+	npc_node.position = Vector2(float(raw[0]), float(raw[1])) - origin
+	npc_node.add_to_group("npc")
+	npc_node.set_meta("npc_id", npc_id)
+
+	var body: Polygon2D = Polygon2D.new()
+	body.polygon = PackedVector2Array([
+		Vector2(-9.0, -11.0), Vector2(9.0, -11.0), Vector2(9.0, 11.0), Vector2(-9.0, 11.0),
+	])
+	body.color = ROLE_COLORS.get(str(npc.get("role", "quest")), Color.WHITE)
+	npc_node.add_child(body)
+
+	var label: Label = Label.new()
+	label.text = tr(str(npc.get("name_key", npc_id)))
+	label.position = Vector2(-44.0, -30.0)
+	label.size = Vector2(88.0, 16.0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 10)
+	npc_node.add_child(label)
+
+	if str(npc.get("role", "")) == "quest":
+		var marker: Label = Label.new()
+		marker.text = "!"
+		marker.position = Vector2(-3.0, -46.0)
+		marker.add_theme_font_size_override("font_size", 12)
+		npc_node.add_child(marker)
+	return npc_node
+
+
+func _rebuild_npc_index() -> void:
+	_npc_nodes.clear()
+	for zone_id: String in _loaded_zones:
+		var chunk: Node2D = _loaded_zones[zone_id]
+		for child: Node in chunk.get_children():
+			if not child.has_meta("npc_id"):
+				continue
+			var npc_id: String = str(child.get_meta("npc_id"))
+			_npc_nodes.append({"id": npc_id, "node": child, "data": DataRegistry.get_npc(npc_id)})
+
+
+func npc_ids_in_zone(zone_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for entry: Dictionary in _npc_nodes:
+		var npc: Dictionary = entry.get("data", {})
+		if str(npc.get("region", "")) == zone_id:
+			result.append(str(entry.get("id", "")))
+	return result
+
+
+## 每区一个传送点，踩近后按 E 前往下一区。
+func _update_portal() -> void:
+	if _portal_node != null:
+		remove_child(_portal_node)
+		_portal_node.queue_free()
+		_portal_node = null
+	var index: int = _zone_index(_current_zone_id)
+	if index < 0 or _zones.size() < 2:
+		return
+	var rect: Rect2 = _zone_rect(_zones[index])
+	_portal_node = Node2D.new()
+	_portal_node.name = "Portal"
+	_portal_node.position = Vector2(
+		rect.position.x + rect.size.x - PORTAL_MARGIN,
+		rect.position.y + rect.size.y * 0.5,
+	)
+	add_child(_portal_node)
+	var pad: Polygon2D = Polygon2D.new()
+	pad.polygon = PackedVector2Array([
+		Vector2(-12.0, -12.0), Vector2(12.0, -12.0), Vector2(12.0, 12.0), Vector2(-12.0, 12.0),
+	])
+	pad.color = Color(0.92, 0.84, 0.44, 0.9)
+	_portal_node.add_child(pad)
+	var label: Label = Label.new()
+	label.text = ">>"
+	label.position = Vector2(-10.0, -26.0)
+	label.add_theme_font_size_override("font_size", 10)
+	_portal_node.add_child(label)
+
+
+func _travel_next_zone() -> void:
+	var index: int = _zone_index(_current_zone_id)
+	if index < 0:
+		return
+	travel_to_zone(str(_zones[(index + 1) % _zones.size()].get("id", "")))
+
+
+## 传送到指定区域出生点（传送点与自检共用）。
+func travel_to_zone(zone_id: String) -> bool:
+	var index: int = _zone_index(zone_id)
+	if index < 0:
+		return false
+	var raw: Array = _zones[index].get("spawn", [16, 16])
+	_player.position = Vector2(float(raw[0]), float(raw[1]))
+	GameState.player_pos = _player.position
+	_distance_since_roll = 0.0
+	_update_zone(true)
+	_refresh_hud()
+	return true
+
+
+## 与 NPC 对话：有进行中的交付目标时优先走交付对话。
+func interact_with_npc(npc_id: String) -> bool:
+	var npc: Dictionary = DataRegistry.get_npc(npc_id)
+	if npc.is_empty():
+		return false
+	var dialogue_id: String = _dialogue_for(npc)
+	if dialogue_id.is_empty():
+		return false
+	var started: Dictionary = DialogueRunner.start(dialogue_id, npc_id)
+	if not bool(started.get("ok", false)):
+		return false
+	_player.velocity = Vector2.ZERO
+	return true
+
+
+func _dialogue_for(npc: Dictionary) -> String:
+	var npc_id: String = str(npc.get("id", ""))
+	for quest_id: String in GameState.quests.keys():
+		var stage: Dictionary = QuestManager.stage_data(quest_id)
+		for objective: Variant in stage.get("objectives", []):
+			if typeof(objective) != TYPE_DICTIONARY:
+				continue
+			if str(objective.get("type", "")) != "talk":
+				continue
+			var target: String = str(objective.get("npc", ""))
+			if not target.is_empty() and target != npc_id:
+				continue
+			var report_dialogue: String = str(stage.get("dialogue", ""))
+			if not report_dialogue.is_empty():
+				return report_dialogue
+	return str(npc.get("dialogue", ""))
+
+
+func _update_nearest_interactable() -> void:
+	_near_npc_id = ""
+	var best: float = INTERACT_RANGE
+	for entry: Dictionary in _npc_nodes:
+		var node: Node2D = entry.get("node")
+		if node == null or not is_instance_valid(node):
+			continue
+		var distance: float = _player.position.distance_to(node.global_position)
+		if distance <= best:
+			best = distance
+			_near_npc_id = str(entry.get("id", ""))
+	_near_portal = false
+	if _portal_node != null:
+		_near_portal = _player.position.distance_to(_portal_node.global_position) <= INTERACT_RANGE
+
+
+func _update_interaction_hint() -> void:
+	if _dialogue_box.is_open() or _quest_log.is_open():
+		_hint_label.text = ""
+		return
+	if not _near_npc_id.is_empty():
+		_hint_label.text = tr("ui.world.talk").format({"name": _npc_name(_near_npc_id)})
+		return
+	if _near_portal:
+		var index: int = _zone_index(_current_zone_id)
+		if index >= 0:
+			var next_zone: Dictionary = _zones[(index + 1) % _zones.size()]
+			_hint_label.text = tr("ui.world.portal").format({
+				"zone": tr(str(next_zone.get("name_key", ""))),
+			})
+			return
+	_hint_label.text = tr("ui.world.hint")
+
+
+func _npc_name(npc_id: String) -> String:
+	var npc: Dictionary = DataRegistry.get_npc(npc_id)
+	if npc.is_empty():
+		return npc_id
+	return tr(str(npc.get("name_key", npc_id)))
+
+
+func toggle_quest_log() -> void:
+	_quest_log.toggle_log()
+	_update_interaction_hint()
 
 
 func _start_encounter() -> void:
@@ -152,15 +580,24 @@ func _on_battle_closed() -> void:
 	_distance_since_roll = 0.0
 	_save_game()
 	_refresh_hud()
+	_update_nearest_interactable()
+	_update_interaction_hint()
 
 
-## 按当前时段与天气过滤遇敌表区域，再按权重抽生物与等级。
+## 按当前区域前缀、时段与天气过滤遇敌表，再按权重抽生物与等级。
 func _roll_encounter() -> Dictionary:
-	var table_id: String = str(_map_data().get("encounter_table", ENCOUNTER_ID))
+	var table_id: String = str(_map.get("encounter_table", "enc.kunlun_outer"))
 	var table: Dictionary = DataRegistry.get_encounter(table_id)
 	var zones: Array = table.get("zones", [])
-	var usable: Array = []
+	var prefix: String = str(_current_zone().get("encounter", ""))
+	var region_zones: Array = []
 	for zone: Dictionary in zones:
+		if prefix.is_empty() or str(zone.get("id", "")).begins_with(prefix + "."):
+			region_zones.append(zone)
+	if region_zones.is_empty():
+		region_zones = zones
+	var usable: Array = []
+	for zone: Dictionary in region_zones:
 		var phases: Array = zone.get("time", [])
 		var weathers: Array = zone.get("weather", [])
 		if not phases.is_empty() and not phases.has(WorldClock.phase):
@@ -169,7 +606,7 @@ func _roll_encounter() -> Dictionary:
 			continue
 		usable.append(zone)
 	if usable.is_empty():
-		usable = zones
+		usable = region_zones
 	if usable.is_empty():
 		return {}
 
@@ -227,6 +664,7 @@ func _back_to_menu() -> void:
 func _refresh_text() -> void:
 	_save_button.text = tr("ui.world.save")
 	_menu_button.text = tr("ui.world.menu")
+	_quest_button.text = tr("ui.world.quest_log")
 	_hint_label.text = tr("ui.world.hint")
 	_refresh_hud()
 
@@ -237,10 +675,33 @@ func _refresh_hud() -> void:
 		"clock": WorldClock.clock_text(),
 	})
 	_weather_label.text = "%s %s" % [tr("ui.hud.weather"), tr("weather.%s" % WorldClock.weather_id)]
+	var zone: Dictionary = _current_zone()
+	_region_label.text = tr("ui.world.region").format({
+		"map": tr(str(_map.get("name_key", _map_id()))),
+		"zone": tr(str(zone.get("name_key", ""))),
+	})
 	_dex_label.text = tr("ui.dex.progress").format({
 		"seen": GameState.dex.size(),
 		"caught": _caught_count(),
 	})
+	_refresh_tracker()
+
+
+func _refresh_tracker() -> void:
+	var quest_id: String = ""
+	for tracked_id: String in QuestManager.tracked:
+		if QuestManager.is_active(tracked_id):
+			quest_id = tracked_id
+			break
+	if quest_id.is_empty():
+		var active: Array[String] = QuestManager.active_quests()
+		if not active.is_empty():
+			quest_id = active[0]
+	if quest_id.is_empty():
+		_tracker_label.text = ""
+		return
+	var quest_name: String = tr(str(QuestManager.quest_data(quest_id).get("name_key", quest_id)))
+	_tracker_label.text = tr("ui.quest.tracker").format({"name": quest_name})
 
 
 func _caught_count() -> int:

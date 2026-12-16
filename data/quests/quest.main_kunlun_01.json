@@ -29,7 +29,7 @@
       "objectives": [
         { "type": "talk", "npc": "npc.hermit", "count": 1 }
       ],
-      "dialogue": "",
+      "dialogue": "dialogue.hermit_report",
       "next": ""
     }
   ],

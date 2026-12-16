@@ -20,7 +20,7 @@
       "objectives": [
         { "type": "talk", "npc": "npc.hermit", "count": 1 }
       ],
-      "dialogue": "dialogue.hermit_intro",
+      "dialogue": "dialogue.hermit_report",
       "next": ""
     }
   ],
