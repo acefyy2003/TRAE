@@ -1,0 +1,162 @@
+extends Node
+## 1.0 UI 主题：宣纸面板 + 墨线边 + 朱砂印章按钮。全局挂到根窗口，所有 Control 继承。
+
+var _theme: Theme
+var _paper: ImageTexture
+
+
+func _ready() -> void:
+	_theme = _build_theme()
+	get_tree().root.theme = _theme
+	# CanvasLayer 会截断主题继承，给每个新 Control 挂同一主题，保证 HUD/战斗/弹层一致。
+	get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(node: Node) -> void:
+	if node is Control and node.theme == null:
+		node.theme = _theme
+
+
+## 面板/弹层等手动应用时用。
+func theme() -> Theme:
+	return _theme
+
+
+func _build_theme() -> Theme:
+	var built: Theme = Theme.new()
+	built.default_font_size = 14
+	built.set_color("font_color", "Label", InkPalette.INK)
+	built.set_color("default_color", "RichTextLabel", InkPalette.INK)
+	built.set_constant("line_separation", "RichTextLabel", 2)
+
+	# 宣纸面板。
+	var panel: StyleBoxTexture = _paper_box()
+	built.set_stylebox("panel", "Panel", panel)
+	built.set_stylebox("panel", "PanelContainer", panel)
+
+	# 印章按钮：朱砂底、纸白字、墨边。
+	built.set_stylebox("normal", "Button", _seal_box(InkPalette.VERMILION, false))
+	built.set_stylebox("hover", "Button", _seal_box(InkPalette.VERMILION.lightened(0.1), false))
+	built.set_stylebox("pressed", "Button", _seal_box(InkPalette.VERMILION.darkened(0.18), true))
+	built.set_stylebox("disabled", "Button", _disabled_box())
+	built.set_stylebox("focus", "Button", _focus_box())
+	for key: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		built.set_color(key, "Button", InkPalette.PAPER)
+	built.set_color("font_disabled_color", "Button", InkPalette.INK_FAINT)
+
+	# 进度条：纸槽 + 朱砂墨柱。
+	var track: StyleBoxFlat = _flat_box(Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
+		InkPalette.PAPER_DEEP.b, 0.9), InkPalette.ink_alpha(0.35), 0)
+	built.set_stylebox("background", "ProgressBar", track)
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = InkPalette.VERMILION
+	fill.set_corner_radius_all(1)
+	fill.set_content_margin_all(0)
+	built.set_stylebox("fill", "ProgressBar", fill)
+	built.set_color("font_color", "ProgressBar", InkPalette.PAPER)
+
+	# 滚动条。
+	var scroll: StyleBoxFlat = StyleBoxFlat.new()
+	scroll.bg_color = InkPalette.ink_alpha(0.08)
+	scroll.set_corner_radius_all(2)
+	built.set_stylebox("scroll", "VScrollBar", scroll)
+	var grabber: StyleBoxFlat = StyleBoxFlat.new()
+	grabber.bg_color = InkPalette.ink_alpha(0.45)
+	grabber.set_corner_radius_all(2)
+	built.set_stylebox("grabber", "VScrollBar", grabber)
+	var grabber_hover: StyleBoxFlat = grabber.duplicate()
+	grabber_hover.bg_color = InkPalette.OCHRE
+	built.set_stylebox("grabber_highlight", "VScrollBar", grabber_hover)
+	built.set_stylebox("grabber_pressed", "VScrollBar", grabber_hover)
+
+	# 输入框。
+	var input: StyleBoxTexture = _paper_box()
+	built.set_stylebox("normal", "LineEdit", input)
+	built.set_stylebox("focus", "LineEdit", _focus_box())
+	built.set_color("font_color", "LineEdit", InkPalette.INK)
+
+	return built
+
+
+## 纸纹面板：程序生成 96×96 宣纸纹理，含纸纤维与墨线收边，九宫格拉伸。
+func _paper_box() -> StyleBoxTexture:
+	if _paper == null:
+		_paper = _make_paper_texture()
+	var box: StyleBoxTexture = StyleBoxTexture.new()
+	box.texture = _paper
+	for side: String in ["left", "right", "top", "bottom"]:
+		box.set("texture_margin_" + side, 6)
+		box.set("content_margin_" + side, 6)
+	return box
+
+
+## 生成一张带纤维颗粒和 1px 墨边的纸纹理。
+func _make_paper_texture() -> ImageTexture:
+	var dimension: int = 96
+	var image: Image = Image.create(dimension, dimension, false, Image.FORMAT_RGBA8)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 20260101
+	var paper: Color = InkPalette.PAPER
+	for y: int in dimension:
+		for x: int in dimension:
+			var grain: float = rng.randf_range(-0.035, 0.035)
+			var fiber: float = 0.02 if (x + y * 3) % 23 == 0 else 0.0
+			var shade: float = grain - fiber
+			var color: Color = Color(
+				clampf(paper.r + shade, 0.0, 1.0),
+				clampf(paper.g + shade, 0.0, 1.0),
+				clampf(paper.b + shade, 0.0, 1.0),
+				0.9
+			)
+			if x == 0 or y == 0 or x == dimension - 1 or y == dimension - 1:
+				color = Color(InkPalette.INK.r, InkPalette.INK.g, InkPalette.INK.b, 0.5)
+			image.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(image)
+
+
+func _flat_box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(radius)
+	box.set_content_margin_all(0)
+	return box
+
+
+func _seal_box(color: Color, pressed: bool) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = InkPalette.ink_alpha(0.65)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(2)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	if pressed:
+		box.content_margin_top = 5
+		box.content_margin_bottom = 3
+	return box
+
+
+func _disabled_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(InkPalette.PAPER_SHADE.r, InkPalette.PAPER_SHADE.g, InkPalette.PAPER_SHADE.b, 0.7)
+	box.border_color = InkPalette.ink_alpha(0.25)
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(2)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	return box
+
+
+func _focus_box() -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0)
+	box.border_color = InkPalette.GAMBOGE
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(2)
+	return box

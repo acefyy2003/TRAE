@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/battle/battle_scene.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scripts/art/ink_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/art/ink_vfx.gd" id="3_vfx"]
 
 [node name="Battle" type="Control"]
 layout_mode = 3
@@ -11,11 +13,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_battle")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 0
-offset_right = 640.0
-offset_bottom = 360.0
-color = Color(0.11, 0.1, 0.09, 1)
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_backdrop")
+region = "qingqiu"
+show_seal = false
 
 [node name="LogPanel" type="PanelContainer" parent="."]
 layout_mode = 0
@@ -277,3 +285,13 @@ text = "..."
 [node name="Continue" type="Button" parent="ResultPanel/Margin/VBox"]
 layout_mode = 2
 text = "continue"
+
+[node name="Vfx" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_vfx")

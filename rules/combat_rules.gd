@@ -120,10 +120,15 @@ static func capture_chance(
 	var talisman_factor: float = float(talisman_data.get("capture_mult", 1.0)) * element_bonus * quality_mult
 
 	var chance: float = base_rate * hp_factor * status_factor * talisman_factor
+	# 稀有度上限：越稀有越难一符拿下，首领不会因为残血就被轻松收服。
+	var rarity: int = clampi(int(creature_data.get("rarity", 1)), 1, 5)
+	var cap_table: Dictionary = capture_config.get("rarity_cap", {})
+	var rarity_cap: float = float(cap_table.get(str(rarity), float(capture_config.get("clamp_max", 0.95))))
+	var chance_cap: float = minf(float(capture_config.get("clamp_max", 0.95)), rarity_cap)
 	chance = clampf(
 		chance,
 		float(capture_config.get("clamp_min", 0.02)),
-		float(capture_config.get("clamp_max", 0.95))
+		chance_cap
 	)
 	return {
 		"chance": chance,
@@ -131,16 +136,18 @@ static func capture_chance(
 		"hp_factor": hp_factor,
 		"status_factor": status_factor,
 		"talisman_factor": talisman_factor,
+		"cap": chance_cap,
 	}
 
 
-## 升到下一级所需经验：基数 × 等级² / 2（二次曲线，与 balance.growth 一致）。
+## 升到下一级所需经验：与 MetaProgression 同一条幂曲线（基数 × 等级^1.42）。
 static func exp_to_next(level: int) -> int:
 	var config: Dictionary = section("growth")
-	var base: float = float(config.get("exp_base", 20))
-	return maxi(1, int(round(base * float(maxi(level, 1)) * float(maxi(level, 1)) * 0.5)))
+	var base: float = float(config.get("exp_base", 18))
+	var power: float = float(config.get("exp_power", 1.42))
+	return maxi(1, int(round(base * pow(float(maxi(level, 1)), power))))
 
 
-## 击败/捕获一只生物的经验奖励，稀有度越高给得越多。
+## 击败/捕获一只生物的经验奖励，随等级线性成长、稀有度额外加成。
 static func exp_reward(enemy_level: int, rarity: int) -> int:
-	return maxi(1, int(round(float(enemy_level) * 6.0 + float(rarity) * 8.0)))
+	return maxi(1, int(round(float(enemy_level) * 9.0 + float(rarity) * 14.0)))

@@ -32,6 +32,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	_test_data()
 	_test_elements()
+	_test_balance()
 	_test_capture_formula()
 	_test_talisman_scoring()
 	_test_team_data()
@@ -130,6 +131,34 @@ func _test_elements() -> void:
 	_assert(is_equal_approx(CombatRules.element_multiplier(["wood"], ["earth"]), 1.5), "木克土 = 1.5")
 	_assert(is_equal_approx(CombatRules.element_multiplier(["wood"], ["metal"]), 0.75), "木被金克 = 0.75")
 	_assert(is_equal_approx(CombatRules.element_multiplier(["fire"], ["fire"]), 1.0), "同属性 = 1.0")
+
+
+## 1.0 最终平衡：经验曲线单调、稀有生物捕获上限、精英/首领加成配置。
+func _test_balance() -> void:
+	var previous: int = 0
+	var monotonic: bool = true
+	for level: int in range(1, 60):
+		var need: int = MetaProgression.exp_required(level)
+		if need <= previous:
+			monotonic = false
+			break
+		previous = need
+	_assert(monotonic, "经验曲线逐级递增")
+	var lv18: int = MetaProgression.exp_required(18)
+	_assert(lv18 >= 900 and lv18 <= 1300, "18 级进化节点经验门槛合理", str(lv18))
+	var lv59: int = MetaProgression.exp_required(59)
+	_assert(lv59 > lv18 * 3, "高等级显著变慢", "%d vs %d" % [lv59, lv18])
+	# 稀有度上限：神兽残血满状态也不能被一张符轻易收服。
+	var talisman: Dictionary = DataRegistry.get_talisman("talisman.bind")
+	var legendary: Dictionary = DataRegistry.get_creature("creature.fenghuang")
+	var best: Dictionary = CombatRules.capture_chance(legendary, 1, 200, 3, talisman, 1.5)
+	_assert(float(best["chance"]) <= 0.4, "传说生物捕获上限压制", str(best["chance"]))
+	_assert(float(best["chance"]) >= 0.02, "传说生物仍可捕获", str(best["chance"]))
+	# 首领/精英加成配置存在且逐级增强。
+	var tiers: Dictionary = DataRegistry.balance_section("tier_bonus")
+	_assert(tiers.has("elite") and tiers.has("boss"), "精英/首领加成已配置")
+	_assert(float(tiers.get("boss", {}).get("hp", 1.0)) > float(tiers.get("elite", {}).get("hp", 1.0)),
+		"首领血量加成高于精英")
 
 
 func _test_capture_formula() -> void:

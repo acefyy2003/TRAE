@@ -29,13 +29,13 @@ const WEATHER_TINTS := {
 const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
 ## 传送点距区域右边界的距离。
 const PORTAL_MARGIN := 72.0
-## 占位 NPC 色块按职责区分（v3.1 角色名）。
+## 占位 NPC 按职责用统一水墨点色区分（v3.1 角色名）。
 const ROLE_COLORS := {
-	"quest_giver": Color(0.88, 0.74, 0.32, 1.0),
-	"merchant": Color(0.42, 0.62, 0.88, 1.0),
-	"dex_keeper": Color(0.64, 0.5, 0.84, 1.0),
-	"wanderer": Color(0.62, 0.66, 0.58, 1.0),
-	"boss_gate": Color(0.86, 0.36, 0.3, 1.0),
+	"quest_giver": Color("c39a2e"),
+	"merchant": Color("35657f"),
+	"dex_keeper": Color("a5643c"),
+	"wanderer": Color("5c7a58"),
+	"boss_gate": Color("b23a2b"),
 }
 
 @onready var _player: CharacterBody2D = $Player
@@ -780,6 +780,8 @@ func _start_encounter() -> void:
 		"tier": str(entry.get("tier", "normal")),
 		"weather": WorldClock.weather_id,
 		"phase": WorldClock.phase,
+		"region": _current_zone_id,
+		"map": _map_id(),
 	})
 
 

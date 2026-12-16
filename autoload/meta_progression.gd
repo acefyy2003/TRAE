@@ -25,12 +25,13 @@ func level_cap() -> int:
 	return int(DataRegistry.balance_section("meta").get("level_cap", 60))
 
 
-## 升到下一级所需经验（当前等级 → 下一级）。
+## 升到下一级所需经验（当前等级 → 下一级）：基数 × 等级^1.42。
+## 幂曲线让前期升级快、后期变缓，60 级总需求约 14 万，和主线/异境产出匹配。
 func exp_required(level: int) -> int:
 	var meta: Dictionary = DataRegistry.balance_section("meta")
-	var base: float = float(meta.get("exp_base", 20))
-	var growth: float = float(meta.get("exp_growth", 1.25))
-	return maxi(1, int(round(base * pow(growth, maxi(0, level - 1)))))
+	var base: float = float(meta.get("exp_base", 18))
+	var power: float = float(meta.get("exp_power", 1.42))
+	return maxi(1, int(round(base * pow(float(maxi(level, 1)), power))))
 
 
 ## 加经验，自动连续升级。返回 {level, levels_gained, evolve_ready}

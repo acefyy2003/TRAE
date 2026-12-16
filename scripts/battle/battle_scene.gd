@@ -9,6 +9,14 @@ const BattleUnit = preload("res://scripts/battle/battle_unit.gd")
 const Settlement = preload("res://rules/settlement.gd")
 const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 
+## 五行技能符字，用于水墨特效。
+const ELEMENT_GLYPHS := {
+	"fire": "火", "water": "水", "wood": "木", "metal": "金", "earth": "土",
+}
+
+@onready var _backdrop: InkBackdrop = $Background
+@onready var _vfx: InkVfx = $Vfx
+
 @onready var _log: RichTextLabel = $LogPanel/Margin/Log
 @onready var _enemy_title: Label = $EnemyPanel/Margin/VBox/Title
 @onready var _enemy_rows: VBoxContainer = $EnemyPanel/Margin/VBox/Team
@@ -48,6 +56,7 @@ var _talisman_draw: Control
 
 
 func _ready() -> void:
+	_make_translucent_panels()
 	_attack_button.pressed.connect(_on_attack)
 	_skill_button.pressed.connect(_on_skill_menu)
 	_capture_button.pressed.connect(_on_capture_menu)
@@ -71,6 +80,8 @@ func _ready() -> void:
 ## 兼容旧的单只敌人写法（creature_id / level）。
 func begin(payload: Dictionary) -> void:
 	encounter = payload
+	_backdrop.set_region(_battle_region(payload))
+	_vfx.clear_all()
 	var tier: String = str(payload.get("tier", "normal"))
 	var player_units: Array = []
 	for instance_id: String in GameState.party:
@@ -98,6 +109,7 @@ func begin(payload: Dictionary) -> void:
 	if enemy_units.is_empty():
 		GameState.mark_seen("creature.bifang")
 		enemy_units.append(BattleUnit.new("creature.bifang", 5, false))
+	_apply_tier_bonus(enemy_units, tier)
 
 	controller = BattleController.new()
 	add_child(controller)
@@ -117,6 +129,7 @@ func begin(payload: Dictionary) -> void:
 func _on_attack() -> void:
 	if controller == null:
 		return
+	_vfx.burst("slash", InkPalette.OCHRE, Vector2(352.0, 150.0))
 	controller.player_attack()
 	_after_action()
 
@@ -151,6 +164,9 @@ func _on_skill_menu() -> void:
 func _on_skill_selected(skill_id: String) -> void:
 	if controller == null:
 		return
+	var element: String = _player_element()
+	_vfx.burst("skill", InkPalette.element_color([element]), Vector2(352.0, 150.0),
+		str(ELEMENT_GLYPHS.get(element, "术")))
 	controller.player_skill(skill_id)
 	_after_action()
 
@@ -222,6 +238,7 @@ func _on_talisman_selected(talisman_id: String) -> void:
 func _on_talisman_drawn(payload: Dictionary) -> void:
 	if controller == null:
 		return
+	_vfx.burst("seal", InkPalette.VERMILION, Vector2(352.0, 150.0))
 	controller.player_capture(payload.get("scoring", {}), str(payload.get("talisman", "")))
 	_after_action()
 	_show_commands()
@@ -283,9 +300,15 @@ func _make_row(unit: RefCounted, is_active: bool) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 
+	var icon: CreatureIcon = CreatureIcon.new()
+	icon.custom_minimum_size = Vector2(22.0, 22.0)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.setup(str(unit.creature_id))
+	row.add_child(icon)
+
 	var name_label: Label = Label.new()
 	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", unit.display_name(), unit.level]
-	name_label.custom_minimum_size = Vector2(104.0, 0.0)
+	name_label.custom_minimum_size = Vector2(86.0, 0.0)
 	row.add_child(name_label)
 
 	var bar: ProgressBar = ProgressBar.new()
@@ -392,6 +415,23 @@ func _on_locale_changed(_locale: String) -> void:
 	_refresh_hud()
 
 
+## 战斗面板略透明，让纸底远山透出来，避免整屏糊死背景。
+func _make_translucent_panels() -> void:
+	var style: StyleBox = get_theme_stylebox("panel", "PanelContainer")
+	if style == null:
+		return
+	var translucent: StyleBox = style.duplicate()
+	if translucent is StyleBoxTexture:
+		(translucent as StyleBoxTexture).modulate_color = Color(1.0, 1.0, 1.0, 0.76)
+	else:
+		return
+	for path: String in ["LogPanel", "EnemyPanel", "PlayerPanel", "CommandPanel",
+			"SkillPanel", "SwitchPanel", "TalismanPanel", "ResultPanel"]:
+		var panel: Control = get_node_or_null(path) as Control
+		if panel != null:
+			panel.add_theme_stylebox_override("panel", translucent)
+
+
 func _refresh_static_text() -> void:
 	_enemy_title.text = tr("ui.battle.enemies")
 	_player_title.text = tr("ui.battle.team")
@@ -403,3 +443,35 @@ func _refresh_static_text() -> void:
 	_flee_button.text = tr("ui.battle.flee")
 	for back: Button in [_skill_back, _switch_back, _talisman_back]:
 		back.text = tr("ui.battle.back")
+
+
+## 战斗背景区域：优先用 current zone，其次地图 id。
+func _battle_region(payload: Dictionary) -> String:
+	var region: String = str(payload.get("region", "")).strip_edges()
+	if region.is_empty():
+		region = str(payload.get("map", "")).trim_prefix("map.")
+	if region.is_empty():
+		region = "qingqiu"
+	return region
+
+
+## 精英/首领按 balance.tier_bonus 提升属性，首领战更有压迫感。
+func _apply_tier_bonus(units: Array, tier: String) -> void:
+	var bonus: Dictionary = DataRegistry.balance_section("tier_bonus").get(tier, {})
+	if bonus.is_empty():
+		return
+	for unit: Variant in units:
+		if float(bonus.get("hp", 1.0)) != 1.0:
+			unit.max_hp = maxi(1, int(round(float(unit.max_hp) * float(bonus.get("hp", 1.0)))))
+			unit.hp = unit.max_hp
+		for key: String in ["atk", "def", "spd"]:
+			if bonus.has(key):
+				unit.stats[key] = float(unit.stats.get(key, 0.0)) * float(bonus[key])
+
+
+## 出战灵兽的主属性，用于技能点色与符字。
+func _player_element() -> String:
+	if controller == null or controller.player == null:
+		return "earth"
+	var elements: Array = controller.player.element_keys()
+	return str(elements[0]) if not elements.is_empty() else "earth"

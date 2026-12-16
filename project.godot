@@ -24,6 +24,7 @@ DialogueRunner="*res://autoload/dialogue_runner.gd"
 RunManager="*res://autoload/run_manager.gd"
 SaveManager="*res://autoload/save_manager.gd"
 AudioManager="*res://autoload/audio_manager.gd"
+InkTheme="*res://autoload/ink_theme.gd"
 
 [display]
 
@@ -47,6 +48,7 @@ locale/fallback="zh"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.925, 0.886, 0.796, 1)
 textures/canvas_textures/default_texture_filter=0
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true

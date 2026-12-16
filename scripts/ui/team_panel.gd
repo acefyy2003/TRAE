@@ -91,6 +91,11 @@ func _build_detail() -> void:
 	var species_id: String = str(instance.get("species", ""))
 	var species: Dictionary = DataRegistry.get_creature(species_id)
 	var level: int = int(instance.get("level", 1))
+	var portrait: CreatureIcon = CreatureIcon.new()
+	portrait.custom_minimum_size = Vector2(220.0, 92.0)
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	portrait.setup(species_id)
+	_detail.add_child(portrait)
 	_detail.add_child(_label("%s  Lv.%d" % [
 		tr(str(species.get("name_key", species_id))), level,
 	], 13))

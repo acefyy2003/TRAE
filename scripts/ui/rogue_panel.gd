@@ -227,6 +227,7 @@ func _start_battle(node_type: String, level_id: String) -> void:
 		"tier": "boss" if node_type == "boss" else ("elite" if node_type == "elite" else "normal"),
 		"weather": WorldClock.weather_id,
 		"phase": WorldClock.phase,
+		"region": "rogue",
 	})
 
 

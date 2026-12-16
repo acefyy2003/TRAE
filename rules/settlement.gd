@@ -61,5 +61,14 @@ static func apply(result: Dictionary) -> Dictionary:
 		summary["level_up"] = any_level_up
 		summary["player"] = GameState.party[0]
 
+	# 战斗灵币：按敌人等级给少量收入，保证不靠任务也能攒钱买符。
+	if outcome == "win" or outcome == "captured":
+		var coin: int = 0
+		for creature_id: String in enemy_levels:
+			coin += int(enemy_levels.get(creature_id, 1)) * 2
+		coin = maxi(5, coin)
+		GameState.currency += coin
+		summary["currency"] = coin
+
 	summary["saved"] = SaveManager.save_meta()
 	return summary

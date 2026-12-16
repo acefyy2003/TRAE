@@ -10,8 +10,18 @@ const FX_COLORS := {
 	"fx.evo_tide": Color(0.32, 0.6, 0.92, 1.0),
 	"fx.evo_metal": Color(0.82, 0.8, 0.6, 1.0),
 }
+## 进化点色对应的区域意象与符字。
+const ELEMENT_REGIONS := {
+	"fire": "danxue", "water": "guixu", "wood": "qingqiu", "metal": "kunlun", "earth": "youdu",
+}
+const ELEMENT_GLYPHS := {
+	"fire": "火", "water": "水", "wood": "木", "metal": "金", "earth": "土",
+}
 
 @onready var _root: Control = $Root
+@onready var _backdrop: InkBackdrop = $Root/Backdrop
+@onready var _sigil: CreatureIcon = $Root/Center/Sigil
+@onready var _vfx: InkVfx = $Root/Vfx
 @onready var _fade: ColorRect = $Root/Fade
 @onready var _flash: ColorRect = $Root/Flash
 @onready var _orb: ColorRect = $Root/Center/Orb
@@ -28,6 +38,8 @@ var _playing: bool = false
 var _skippable: bool = true
 var _from_name: String = ""
 var _to_name: String = ""
+var _from_id: String = ""
+var _to_id: String = ""
 var _to_color: Color = Color(0.86, 0.6, 0.24, 1.0)
 
 
@@ -60,9 +72,16 @@ func play(id: String) -> bool:
 	_playing = true
 	_from_name = _creature_name(str(data.get("from", "")))
 	_to_name = _creature_name(str(data.get("to", "")))
+	_from_id = str(data.get("from", ""))
+	_to_id = str(data.get("to", ""))
 	_to_color = FX_COLORS.get(_fx_of_swap(), Color(0.86, 0.6, 0.24, 1.0))
 	_name_label.text = _from_name
-	_orb.color = _to_color.darkened(0.15)
+	_orb.color = Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35)
+	_sigil.setup(_from_id, _to_color)
+	_sigil.scale = Vector2.ONE
+	_sigil.modulate.a = 1.0
+	_backdrop.set_region(_cutscene_region())
+	_vfx.clear_all()
 	_text_label.text = ""
 	# 从黑场淡入；timeline 末尾的 fade 再淡出到黑场。
 	_fade.color.a = 1.0
@@ -147,10 +166,12 @@ func _apply(step: Dictionary) -> void:
 			_text_label.text = tr(str(step.get("text_key", "")))
 		"sprite_swap":
 			_name_label.text = _to_name
-			_orb.color = _to_color
+			_orb.color = Color(InkPalette.PAPER.r, InkPalette.PAPER.g, InkPalette.PAPER.b, 0.35)
+			_sigil.setup(_to_id, _to_color)
+			_vfx.burst("skill", _to_color, Vector2(320.0, 150.0), _glyph())
 			var tween: Tween = create_tween()
-			tween.tween_property(_orb, "scale", Vector2(1.22, 1.22), 0.12)
-			tween.tween_property(_orb, "scale", Vector2.ONE, 0.2)
+			tween.tween_property(_sigil, "scale", Vector2(1.18, 1.18), 0.12)
+			tween.tween_property(_sigil, "scale", Vector2.ONE, 0.2)
 		"sfx", "bgm":
 			AudioManager.play_sfx(fx)
 		"fx":
@@ -171,3 +192,18 @@ func _creature_name(creature_id: String) -> String:
 	if creature.is_empty():
 		return creature_id
 	return tr(str(creature.get("name_key", creature_id)))
+
+
+## 进化后生物属性 -> 背景区域意象。
+func _cutscene_region() -> String:
+	var creature: Dictionary = DataRegistry.get_creature(_to_id)
+	var elements: Array = creature.get("elements", [])
+	var element: String = str(elements[0]) if not elements.is_empty() else "earth"
+	return str(ELEMENT_REGIONS.get(element, "kunlun"))
+
+
+func _glyph() -> String:
+	var creature: Dictionary = DataRegistry.get_creature(_to_id)
+	var elements: Array = creature.get("elements", [])
+	var element: String = str(elements[0]) if not elements.is_empty() else "earth"
+	return str(ELEMENT_GLYPHS.get(element, "化"))
