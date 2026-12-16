@@ -2,7 +2,7 @@
 
 国风水墨像素风、山海经题材的 2D 单机抓宠游戏。重战斗，核心操作是**画符捕捉**；局内肉鸽 + 局外养成，含天气时间、剧情任务、中英双语。
 
-当前状态：**工程骨架已就位，玩法尚未实现**。数据 schema、校验器、i18n 与自动加载层已跑通。
+当前状态：**工程骨架 + 系统框架已就位，战斗与内容尚未实现**。数据 schema v3、校验器、i18n、自动加载层、任务/对话/爬塔/养成/契印系统已跑通并有 headless 自检。
 
 ## 引擎版本
 
@@ -33,6 +33,9 @@ godot --path .
 
 # 无界面自检（CI 用；全部通过返回 0）
 godot --headless --path . -- --smoke
+
+# 系统框架自检：任务/对话/爬塔/养成/契印/天气时间/存档迁移
+godot --headless --path . res://tests/system_smoke.tscn
 ```
 
 自检会检查：引擎版本、渲染后端、i18n 是否生效、数据加载是否零错误、中文字形覆盖、双语切换、存档写入读回。
@@ -58,7 +61,9 @@ godot --headless --path . --export-release "Web" build/web/index.html
 
 ## 文档
 
-- [docs/data_schema.md](docs/data_schema.md)：各类数据与存档的字段定义
+- [docs/data_schema.md](docs/data_schema.md)：v1 基础数据字段定义
+- [docs/schema_v3.md](docs/schema_v3.md)：v3 新增类型（契印/爬塔/对话/天气昼夜）与模块接口
+- [docs/migration_v3.md](docs/migration_v3.md)：存档 v1→v2→v3 迁移说明
 - [docs/version.md](docs/version.md)：版本锁定与升级规则
 
 ## 字体授权

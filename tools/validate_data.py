@@ -30,6 +30,14 @@ KINDS = {
     "map": "maps",
     "encounter": "encounters",
     "ai_profile": "ai_profiles",
+    "sigil": "sigils",
+    "sigil_set": "sigil_sets",
+    "rogue_map": "rogue/maps",
+    "rogue_modifier": "rogue/modifiers",
+    "rogue_reward": "rogue/rewards",
+    "dialogue": "dialogue",
+    "weather": "weather",
+    "time": "time",
 }
 
 ## id 前缀约定：人类可读优先，不强制等同种类名。
@@ -45,14 +53,29 @@ ID_PREFIXES = {
     "map": "map.",
     "encounter": "enc.",
     "ai_profile": "ai.",
+    "sigil": "sigil.",
+    "sigil_set": "sigil_set.",
+    "rogue_map": "rogue_map.",
+    "rogue_modifier": "rogue_mod.",
+    "rogue_reward": "rogue_reward.",
+    "dialogue": "dialogue.",
+    "weather": "weather.",
+    "time": "time.",
 }
 
 PHASES = {"dawn", "day", "dusk", "night"}
 WEATHERS = {"clear", "rain", "fog", "storm", "snow"}
+## 由 data/weather/ 实际内容覆盖，用于校验跨文件引用。
+WEATHER_IDS: set[str] = set(WEATHERS)
 STAT_KEYS = {"hp", "atk", "def", "spd", "spirit"}
 SKILL_CATEGORIES = {"physical", "special", "status"}
 SKILL_TARGETS = {"single", "self", "all_enemies", "all_allies"}
-OBJECTIVE_TYPES = {"capture", "talk", "reach"}
+OBJECTIVE_TYPES = {"capture", "defeat", "talk", "reach", "dex", "talisman"}
+QUEST_TYPES = {"main", "side", "dex"}
+NODE_TYPES = {"battle", "elite", "event", "shop", "rest", "boss"}
+AI_TARGET_POLICIES = {"lowest_hp", "highest_threat", "random", "lowest_def"}
+AI_ITEM_POLICIES = {"never", "low_hp", "always"}
+AI_SWITCH_POLICIES = {"never", "on_disadvantage", "on_faint"}
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -169,7 +192,7 @@ def check_creatures(table, elements, skills, talismans, ai_profiles) -> None:
                 if talisman_id not in talismans:
                     error(f"{ctx}.capture.prefer_talisman: 不存在的符 {talisman_id}")
             for weather in capture.get("prefer_weather", []):
-                if weather not in WEATHERS:
+                if weather not in WEATHER_IDS:
                     error(f"{ctx}.capture.prefer_weather: 未知天气 {weather}")
         for step in opt(entry, "evolution", list, []):
             if not isinstance(step, dict):
@@ -345,7 +368,7 @@ def check_levels(table, maps, encounters, creatures, talismans) -> None:
             if target not in table:
                 error(f"{ctx}.next: 不存在的下一层 {target}")
         for weather in opt(entry, "weather_pool", dict, {}):
-            if weather not in WEATHERS:
+            if weather not in WEATHER_IDS:
                 error(f"{ctx}.weather_pool: 未知天气 {weather}")
         time_range = opt(entry, "time_range", list, [])
         if time_range:
@@ -355,12 +378,16 @@ def check_levels(table, maps, encounters, creatures, talismans) -> None:
                 error(f"{ctx}.time_range: 应在 0..1440 且开始 < 结束")
 
 
-def check_quests(table, creatures, talismans, i18n_keys) -> None:
+def check_quests(table, creatures, talismans, dialogues, i18n_keys) -> None:
     for entry_id, entry in table.items():
         ctx = entry_id
         need(entry, "name_key", str, ctx)
         need(entry, "desc_key", str, ctx)
         need(entry, "giver", str, ctx)
+        if entry.get("type") not in QUEST_TYPES:
+            error(f"{ctx}.type: 应为 {sorted(QUEST_TYPES)}")
+        if not isinstance(entry.get("chain", ""), str):
+            error(f"{ctx}.chain: 必须是字符串")
         for prereq in opt(entry, "prereq", list, []):
             if prereq not in table:
                 error(f"{ctx}.prereq: 不存在的前置任务 {prereq}")
@@ -376,21 +403,47 @@ def check_quests(table, creatures, talismans, i18n_keys) -> None:
             if not isinstance(stage_id, str) or not stage_id:
                 error(f"{ctx}.stages: 缺少 id")
                 continue
-            objective = need(stage, "objective", dict, f"{ctx}.{stage_id}")
-            if objective:
-                obj_type = objective.get("type")
-                if obj_type not in OBJECTIVE_TYPES:
-                    error(f"{ctx}.{stage_id}.objective: 应为 {sorted(OBJECTIVE_TYPES)}")
-                if obj_type == "capture" and objective.get("creature") not in creatures:
-                    error(f"{ctx}.{stage_id}.objective: 不存在的生物 {objective.get('creature')}")
-                if not isinstance(objective.get("count", 1), int):
-                    error(f"{ctx}.{stage_id}.objective: count 必须是整数")
-            dialogue_key = stage.get("dialogue_key", "")
-            if dialogue_key and dialogue_key not in i18n_keys:
-                error(f"{ctx}.{stage_id}.dialogue_key: i18n 中不存在 {dialogue_key}")
+            stage_ctx = f"{ctx}.{stage_id}"
+            objectives = need(stage, "objectives", list, stage_ctx)
+            if isinstance(objectives, list):
+                if not objectives:
+                    error(f"{stage_ctx}.objectives: 至少一个目标")
+                for index, objective in enumerate(objectives):
+                    obj_ctx = f"{stage_ctx}.objectives[{index}]"
+                    if not isinstance(objective, dict):
+                        error(f"{obj_ctx}: 必须是对象")
+                        continue
+                    obj_type = objective.get("type")
+                    if obj_type not in OBJECTIVE_TYPES:
+                        error(f"{obj_ctx}.type: 应为 {sorted(OBJECTIVE_TYPES)}")
+                        continue
+                    if not isinstance(objective.get("count", 1), int):
+                        error(f"{obj_ctx}.count: 必须是整数")
+                    if obj_type in {"capture", "defeat"}:
+                        if objective.get("creature") not in creatures:
+                            error(f"{obj_ctx}.creature: 不存在的生物 {objective.get('creature')}")
+                    elif obj_type == "talisman":
+                        if objective.get("id") not in talismans:
+                            error(f"{obj_ctx}.id: 不存在的符 {objective.get('id')}")
+                    elif obj_type == "talk":
+                        if not isinstance(objective.get("npc", ""), str):
+                            error(f"{obj_ctx}.npc: 必须是字符串")
+                    elif obj_type == "reach":
+                        if not isinstance(objective.get("map", ""), str):
+                            error(f"{obj_ctx}.map: 必须是字符串")
+                    elif obj_type == "dex":
+                        species = objective.get("creature", "")
+                        distinct = objective.get("distinct", 0)
+                        if species and species not in creatures:
+                            error(f"{obj_ctx}.creature: 不存在的生物 {species}")
+                        if not species and not isinstance(distinct, int):
+                            error(f"{obj_ctx}: 图鉴目标需要 creature 或 distinct")
+            dialogue_id = stage.get("dialogue", "")
+            if dialogue_id and dialogue_id not in dialogues:
+                error(f"{stage_ctx}.dialogue: 不存在的对话 {dialogue_id}")
             next_stage = stage.get("next", "")
             if next_stage and next_stage not in stage_ids:
-                error(f"{ctx}.{stage_id}.next: 不存在的阶段 {next_stage}")
+                error(f"{stage_ctx}.next: 不存在的阶段 {next_stage}")
         for reward in opt(entry, "rewards", list, []):
             if not isinstance(reward, dict):
                 error(f"{ctx}.rewards: 每项必须是对象")
@@ -422,7 +475,7 @@ def check_maps(table, encounters, quests, i18n_keys, repo_root: Path) -> None:
         weather_table = need(entry, "weather_table", dict, ctx)
         if weather_table:
             for weather, weight in weather_table.items():
-                if weather not in WEATHERS:
+                if weather not in WEATHER_IDS:
                     error(f"{ctx}.weather_table: 未知天气 {weather}")
                 if not isinstance(weight, (int, float)) or weight < 0:
                     error(f"{ctx}.weather_table.{weather}: 权重必须是非负数字")
@@ -470,7 +523,7 @@ def check_encounters(table, creatures) -> None:
                 if phase not in PHASES:
                     error(f"{ctx}.{zone_id}.time: 未知时段 {phase}")
             for weather in opt(zone, "weather", list, []):
-                if weather not in WEATHERS:
+                if weather not in WEATHER_IDS:
                     error(f"{ctx}.{zone_id}.weather: 未知天气 {weather}")
 
 
@@ -483,11 +536,328 @@ def check_ai_profiles(table) -> None:
         noise = need(entry, "noise", (int, float), ctx)
         if noise is not None and not 0 <= noise <= 1:
             error(f"{ctx}.noise: 应在 0..1")
+        tier = need(entry, "tier", int, ctx)
+        if tier is not None and tier < 1:
+            error(f"{ctx}.tier: 应为 >=1 的整数")
+        aggression = need(entry, "aggression", (int, float), ctx)
+        if aggression is not None and not 0 <= aggression <= 1:
+            error(f"{ctx}.aggression: 应在 0..1")
+        if entry.get("target_policy") not in AI_TARGET_POLICIES:
+            error(f"{ctx}.target_policy: 应为 {sorted(AI_TARGET_POLICIES)}")
+        if entry.get("item_use") not in AI_ITEM_POLICIES:
+            error(f"{ctx}.item_use: 应为 {sorted(AI_ITEM_POLICIES)}")
+        if entry.get("switch_policy") not in AI_SWITCH_POLICIES:
+            error(f"{ctx}.switch_policy: 应为 {sorted(AI_SWITCH_POLICIES)}")
+        flee_ratio = need(entry, "flee_hp_ratio", (int, float), ctx)
+        if flee_ratio is not None and not 0 <= flee_ratio <= 1:
+            error(f"{ctx}.flee_hp_ratio: 应在 0..1")
+        memory = need(entry, "memory_turns", int, ctx)
+        if memory is not None and memory < 0:
+            error(f"{ctx}.memory_turns: 不能为负")
         weights = need(entry, "weights", dict, ctx)
         if weights:
             for key, value in weights.items():
                 if not isinstance(value, (int, float)):
                     error(f"{ctx}.weights.{key}: 必须是数字")
+
+
+def check_sigils(table, sigil_sets, elements) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        if entry.get("set_id") not in sigil_sets:
+            error(f"{ctx}.set_id: 不存在的契印套 {entry.get('set_id')}")
+        slot = need(entry, "slot", int, ctx)
+        if slot is not None and not 1 <= slot <= 3:
+            error(f"{ctx}.slot: 应在 1..3")
+        rarity = need(entry, "rarity", int, ctx)
+        if rarity is not None and not 1 <= rarity <= 5:
+            error(f"{ctx}.rarity: 应在 1..5")
+        for effect in opt(entry, "effects", list, []):
+            if not isinstance(effect, dict):
+                error(f"{ctx}.effects: 每项必须是对象")
+                continue
+            if effect.get("stat") not in STAT_KEYS:
+                error(f"{ctx}.effects: 未知属性 {effect.get('stat')}")
+            if effect.get("mode") not in {"flat", "percent"}:
+                error(f"{ctx}.effects: mode 应为 flat / percent")
+            if not isinstance(effect.get("value"), (int, float)):
+                error(f"{ctx}.effects: value 必须是数字")
+        for tag in opt(entry, "tags", list, []):
+            if not isinstance(tag, str):
+                error(f"{ctx}.tags: 必须是字符串")
+
+
+def check_sigil_sets(table, sigils) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        pieces = need(entry, "pieces", int, ctx)
+        if pieces is not None and pieces < 2:
+            error(f"{ctx}.pieces: 套装至少 2 件")
+        bonuses = need(entry, "bonuses", list, ctx) or []
+        if not bonuses:
+            error(f"{ctx}.bonuses: 至少一档套装效果")
+        owned_pieces = 0
+        for sigil_id, sigil in sigils.items():
+            if sigil.get("set_id") == entry_id:
+                owned_pieces += 1
+        if pieces is not None and owned_pieces > pieces:
+            error(f"{ctx}: 套装定义了 {pieces} 件，但已有 {owned_pieces} 枚契印")
+        for bonus in bonuses:
+            if not isinstance(bonus, dict):
+                error(f"{ctx}.bonuses: 每项必须是对象")
+                continue
+            threshold = bonus.get("pieces")
+            if not isinstance(threshold, int) or threshold < 2:
+                error(f"{ctx}.bonuses: pieces 应为 >=2 的整数")
+            elif pieces is not None and threshold > pieces:
+                error(f"{ctx}.bonuses: 生效件数 {threshold} 超过套装件数 {pieces}")
+            for effect in opt(bonus, "effects", list, []):
+                if not isinstance(effect, dict):
+                    error(f"{ctx}.bonuses.effects: 每项必须是对象")
+                    continue
+                if effect.get("stat") not in STAT_KEYS:
+                    error(f"{ctx}.bonuses.effects: 未知属性 {effect.get('stat')}")
+
+
+def check_rogue_maps(table, levels, rewards, modifiers) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        layers = need(entry, "layers", int, ctx)
+        if layers is not None and layers < 1:
+            error(f"{ctx}.layers: 必须 >= 1")
+        nodes = need(entry, "nodes", list, ctx) or []
+        if not nodes:
+            error(f"{ctx}.nodes: 至少一个节点")
+        node_ids = {node.get("id") for node in nodes if isinstance(node, dict)}
+        entry_nodes = need(entry, "entry", list, ctx) or []
+        if not entry_nodes:
+            error(f"{ctx}.entry: 至少一个入口节点")
+        for node_id in entry_nodes:
+            if node_id not in node_ids:
+                error(f"{ctx}.entry: 不存在的节点 {node_id}")
+        for node in nodes:
+            if not isinstance(node, dict):
+                error(f"{ctx}.nodes: 每项必须是对象")
+                continue
+            node_id = node.get("id")
+            if not isinstance(node_id, str) or not node_id:
+                error(f"{ctx}.nodes: 缺少 id")
+                continue
+            node_ctx = f"{ctx}.{node_id}"
+            layer = node.get("layer")
+            if not isinstance(layer, int) or layer < 1:
+                error(f"{node_ctx}.layer: 应为 >=1 的整数")
+            elif layers is not None and layer > layers:
+                error(f"{node_ctx}.layer: 超过层数 {layers}")
+            node_type = node.get("type")
+            if node_type not in NODE_TYPES:
+                error(f"{node_ctx}.type: 应为 {sorted(NODE_TYPES)}")
+            level_id = node.get("level", "")
+            if level_id and level_id not in levels:
+                error(f"{node_ctx}.level: 不存在的关卡 {level_id}")
+            if node_type in {"battle", "elite", "boss"} and not level_id:
+                error(f"{node_ctx}.level: 战斗类节点必须指定关卡")
+            for next_id in opt(node, "next", list, []):
+                if next_id not in node_ids:
+                    error(f"{node_ctx}.next: 不存在的节点 {next_id}")
+        last_layer_nodes = [
+            node for node in nodes
+            if isinstance(node, dict) and isinstance(layers, int) and node.get("layer") == layers
+        ]
+        if not last_layer_nodes:
+            error(f"{ctx}: 没有第 {layers} 层的节点")
+        for pool_id in opt(entry, "reward_pools", list, []):
+            if pool_id not in rewards:
+                error(f"{ctx}.reward_pools: 不存在的奖励池 {pool_id}")
+        for modifier_id in opt(entry, "modifier_pool", list, []):
+            if modifier_id not in modifiers:
+                error(f"{ctx}.modifier_pool: 不存在的词条 {modifier_id}")
+        choices = need(entry, "reward_choices", int, ctx)
+        if choices is not None and choices < 1:
+            error(f"{ctx}.reward_choices: 必须 >= 1")
+
+
+def check_rogue_modifiers(table, elements) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        rarity = need(entry, "rarity", int, ctx)
+        if rarity is not None and not 1 <= rarity <= 5:
+            error(f"{ctx}.rarity: 应在 1..5")
+        stack_max = need(entry, "stack_max", int, ctx)
+        if stack_max is not None and stack_max < 1:
+            error(f"{ctx}.stack_max: 必须 >= 1")
+        if entry.get("scope") not in {"run", "battle", "floor"}:
+            error(f"{ctx}.scope: 应为 run / battle / floor")
+        effects = need(entry, "effects", list, ctx) or []
+        if not effects:
+            error(f"{ctx}.effects: 至少一条效果")
+        for effect in effects:
+            if not isinstance(effect, dict):
+                error(f"{ctx}.effects: 每项必须是对象")
+                continue
+            if effect.get("stat") not in STAT_KEYS:
+                error(f"{ctx}.effects: 未知属性 {effect.get('stat')}")
+            if effect.get("mode") not in {"flat", "percent"}:
+                error(f"{ctx}.effects: mode 应为 flat / percent")
+            if not isinstance(effect.get("value"), (int, float)):
+                error(f"{ctx}.effects: value 必须是数字")
+
+
+def check_rogue_rewards(table, modifiers, sigils, talismans) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        node_types = need(entry, "node_types", list, ctx) or []
+        if not node_types:
+            error(f"{ctx}.node_types: 至少一类节点")
+        for node_type in node_types:
+            if node_type not in NODE_TYPES:
+                error(f"{ctx}.node_types: 未知节点类型 {node_type}")
+        options_min = need(entry, "options_min", int, ctx)
+        options_max = need(entry, "options_max", int, ctx)
+        if isinstance(options_min, int) and options_min < 1:
+            error(f"{ctx}.options_min: 必须 >= 1")
+        if isinstance(options_min, int) and isinstance(options_max, int) and options_min > options_max:
+            error(f"{ctx}.options_min/options_max: 最小值不能大于最大值")
+        options = need(entry, "options", list, ctx) or []
+        if len(options) < 2:
+            error(f"{ctx}.options: 至少 2 个候选项（三选一需要）")
+        for option in options:
+            if not isinstance(option, dict):
+                error(f"{ctx}.options: 每项必须是对象")
+                continue
+            option_type = option.get("type")
+            option_id = option.get("id")
+            if option_type == "modifier" and option_id not in modifiers:
+                error(f"{ctx}.options: 不存在的词条 {option_id}")
+            elif option_type == "sigil" and option_id not in sigils:
+                error(f"{ctx}.options: 不存在的契印 {option_id}")
+            elif option_type == "talisman" and option_id not in talismans:
+                error(f"{ctx}.options: 不存在的符 {option_id}")
+            elif option_type not in {"modifier", "sigil", "talisman"}:
+                error(f"{ctx}.options: 未知奖励类型 {option_type}")
+            weight = option.get("weight")
+            if not isinstance(weight, (int, float)) or weight <= 0:
+                error(f"{ctx}.options: weight 必须大于 0")
+
+
+def check_dialogues(table, i18n_keys) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        nodes = need(entry, "nodes", list, ctx) or []
+        if not nodes:
+            error(f"{ctx}.nodes: 至少一句")
+        node_ids = {node.get("id") for node in nodes if isinstance(node, dict)}
+        start = need(entry, "start", str, ctx)
+        if start and start not in node_ids:
+            error(f"{ctx}.start: 不存在的起始节点 {start}")
+        for node in nodes:
+            if not isinstance(node, dict):
+                error(f"{ctx}.nodes: 每项必须是对象")
+                continue
+            node_id = node.get("id")
+            if not isinstance(node_id, str) or not node_id:
+                error(f"{ctx}.nodes: 缺少 id")
+                continue
+            node_ctx = f"{ctx}.{node_id}"
+            text_key = node.get("text_key")
+            if text_key not in i18n_keys:
+                error(f"{node_ctx}.text_key: i18n 中不存在 {text_key}")
+            next_node = node.get("next", "")
+            if next_node and next_node not in node_ids:
+                error(f"{node_ctx}.next: 不存在的节点 {next_node}")
+            choices = node.get("choices", [])
+            if not isinstance(choices, list):
+                error(f"{node_ctx}.choices: 必须是数组")
+                continue
+            for choice in choices:
+                if not isinstance(choice, dict):
+                    error(f"{node_ctx}.choices: 每项必须是对象")
+                    continue
+                choice_key = choice.get("text_key")
+                if choice_key not in i18n_keys:
+                    error(f"{node_ctx}.choices: i18n 中不存在 {choice_key}")
+                choice_next = choice.get("next", "")
+                if choice_next and choice_next not in node_ids:
+                    error(f"{node_ctx}.choices: 不存在的 next {choice_next}")
+                action = choice.get("action", {})
+                if action and not isinstance(action, dict):
+                    error(f"{node_ctx}.choices.action: 必须是对象")
+                elif isinstance(action, dict):
+                    action_type = action.get("type", "")
+                    if action_type and action_type not in {
+                        "start_quest",
+                        "set_flag",
+                        "give_talisman",
+                        "notify",
+                    }:
+                        error(f"{node_ctx}.choices.action: 未知动作 {action_type}")
+
+
+def check_weathers(table) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        for field in ("capture_mult", "encounter_weight_mult"):
+            value = need(entry, field, (int, float), ctx)
+            if value is not None and value <= 0:
+                error(f"{ctx}.{field}: 必须大于 0")
+        for effect in opt(entry, "stat_modifiers", list, []):
+            if not isinstance(effect, dict):
+                error(f"{ctx}.stat_modifiers: 每项必须是对象")
+                continue
+            if effect.get("stat") not in STAT_KEYS:
+                error(f"{ctx}.stat_modifiers: 未知属性 {effect.get('stat')}")
+            if effect.get("mode") not in {"flat", "percent"}:
+                error(f"{ctx}.stat_modifiers: mode 应为 flat / percent")
+            if effect.get("scope", "all") not in {"all", "enemy", "ally"}:
+                error(f"{ctx}.stat_modifiers: scope 应为 all / enemy / ally")
+
+
+def check_time_tables(table) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        minutes_per_day = need(entry, "minutes_per_day", int, ctx)
+        if minutes_per_day is not None and minutes_per_day <= 0:
+            error(f"{ctx}.minutes_per_day: 必须大于 0")
+        phases = need(entry, "phases", list, ctx) or []
+        if not phases:
+            error(f"{ctx}.phases: 至少一个时段")
+        seen_ids: set[str] = set()
+        for phase in phases:
+            if not isinstance(phase, dict):
+                error(f"{ctx}.phases: 每项必须是对象")
+                continue
+            phase_id = phase.get("id")
+            if phase_id not in PHASES:
+                error(f"{ctx}.phases: 未知时段 {phase_id}")
+            if phase_id in seen_ids:
+                error(f"{ctx}.phases: 时段重复 {phase_id}")
+            seen_ids.add(phase_id)
+            start = phase.get("start")
+            end = phase.get("end")
+            if not isinstance(start, int) or not isinstance(end, int):
+                error(f"{ctx}.{phase_id}: start / end 必须是整数分钟")
+                continue
+            if isinstance(minutes_per_day, int):
+                limit = minutes_per_day * 2
+                if not 0 <= start < limit or not start < end <= limit:
+                    error(f"{ctx}.{phase_id}: 时间区间非法（支持跨午夜，end 可超过一天）")
+            for effect in opt(phase, "stat_modifiers", list, []):
+                if not isinstance(effect, dict):
+                    error(f"{ctx}.{phase_id}.stat_modifiers: 每项必须是对象")
+                    continue
+                if effect.get("stat") not in STAT_KEYS:
+                    error(f"{ctx}.{phase_id}.stat_modifiers: 未知属性 {effect.get('stat')}")
 
 
 def check_balance() -> None:
@@ -500,9 +870,29 @@ def check_balance() -> None:
     except json.JSONDecodeError as exc:
         error(f"data/balance.json: JSON 语法错误 -> {exc}")
         return
-    for section in ("capture", "talisman", "damage", "growth", "element"):
+    for section in (
+        "capture",
+        "talisman",
+        "damage",
+        "growth",
+        "element",
+        "party",
+        "meta",
+        "weather_time",
+        "rogue",
+    ):
         if section not in payload:
             error(f"data/balance.json: 缺少 {section} 段")
+    party = payload.get("party", {})
+    if isinstance(party, dict):
+        max_active = party.get("max_active")
+        if not isinstance(max_active, int) or not 1 <= max_active <= 6:
+            error("data/balance.json.party.max_active: 应为 1..6 的整数")
+    meta_rules = payload.get("meta", {})
+    if isinstance(meta_rules, dict):
+        slots = meta_rules.get("sigil_slots")
+        if not isinstance(slots, int) or slots < 1:
+            error("data/balance.json.meta.sigil_slots: 应为 >=1 的整数")
 
 
 def check_save_sample(i18n_keys) -> None:
@@ -514,17 +904,23 @@ def check_save_sample(i18n_keys) -> None:
     for key in ("schema_version", "meta", "world"):
         if key not in payload:
             error(f"save.example.json: 缺少 {key}")
-    if payload.get("schema_version") != 1:
-        error("save.example.json: schema_version 当前应为 1")
+    if payload.get("schema_version") != 3:
+        error("save.example.json: schema_version 当前应为 3")
     meta = payload.get("meta", {})
-    for key in ("slot", "party", "box", "talismans", "dex", "quests", "flags"):
+    for key in ("slot", "party", "box", "roster", "talismans", "dex", "quests", "flags"):
         if key not in meta:
             error(f"save.example.json.meta: 缺少 {key}")
+    for instance_id in meta.get("party", []):
+        if instance_id not in meta.get("roster", {}):
+            error(f"save.example.json.meta.party: {instance_id} 不在 roster 中")
+    for quest_id, state in meta.get("quests", {}).items():
+        if not isinstance(state, dict) or "stage" not in state:
+            error(f"save.example.json.meta.quests.{quest_id}: 应为 {{stage, counts}}")
     world = payload.get("world", {})
-    for key in ("day", "minute", "weather"):
+    for key in ("day", "minute", "weather", "daycycle"):
         if key not in world:
             error(f"save.example.json.world: 缺少 {key}")
-    if world.get("weather") not in WEATHERS:
+    if world.get("weather") not in WEATHER_IDS:
         error(f"save.example.json.world.weather: 未知天气 {world.get('weather')}")
 
 
@@ -592,6 +988,12 @@ def main() -> int:
     repo_root = DATA_ROOT.parent
     tables = {kind: load_collection(kind) for kind in KINDS}
     i18n = load_i18n()
+    # 天气引用写短名（rain / fog…），这里从 weather.* 的 id 里取短名做校验集合。
+    global WEATHER_IDS
+    if tables["weather"]:
+        WEATHER_IDS = {entry_id.removeprefix("weather.") for entry_id in tables["weather"]}
+    else:
+        WEATHER_IDS = set(WEATHERS)
 
     check_elements(tables["element"], tables["element"])
     check_creatures(
@@ -612,10 +1014,34 @@ def main() -> int:
         tables["creature"],
         tables["talisman"],
     )
-    check_quests(tables["quest"], tables["creature"], tables["talisman"], i18n)
+    check_dialogues(tables["dialogue"], i18n)
+    check_quests(
+        tables["quest"],
+        tables["creature"],
+        tables["talisman"],
+        tables["dialogue"],
+        i18n,
+    )
     check_maps(tables["map"], tables["encounter"], tables["quest"], i18n, repo_root)
     check_encounters(tables["encounter"], tables["creature"])
     check_ai_profiles(tables["ai_profile"])
+    check_sigils(tables["sigil"], tables["sigil_set"], tables["element"])
+    check_sigil_sets(tables["sigil_set"], tables["sigil"])
+    check_rogue_maps(
+        tables["rogue_map"],
+        tables["level"],
+        tables["rogue_reward"],
+        tables["rogue_modifier"],
+    )
+    check_rogue_modifiers(tables["rogue_modifier"], tables["element"])
+    check_rogue_rewards(
+        tables["rogue_reward"],
+        tables["rogue_modifier"],
+        tables["sigil"],
+        tables["talisman"],
+    )
+    check_weathers(tables["weather"])
+    check_time_tables(tables["time"])
     check_balance()
     check_save_sample(i18n)
 

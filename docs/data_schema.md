@@ -1,4 +1,6 @@
-# 数据 Schema（v1）
+# 数据 Schema（v1 基础）
+
+> 版本说明：本篇描述 v1 骨架的基础类型。v3 新增的契印、爬塔肉鸽、对话、天气昼夜等见 [schema_v3.md](schema_v3.md)；其中任务结构与存档结构有变更，以 v3 为准。
 
 所有游戏内容都以 JSON 存在 `data/` 下，运行期由 `autoload/data_registry.gd` 一次性读入内存并只读访问。
 改完数据必须跑 `python3 tools/validate_data.py`，有错误不进包。
@@ -155,6 +157,8 @@
 | `time_range` | int[2] | 本层允许的时段（分钟，0–1440） |
 
 ## 7. 任务 `data/quests/`
+
+> v3 变更：`stages[].objective` 已改为 `objectives` 数组，`dialogue_key` 改为引用 `dialogue.*` 的 `dialogue`，并新增 `type`/`chain`。字段以 [schema_v3.md](schema_v3.md) 为准。
 
 | 字段 | 类型 | 说明 |
 |---|---|---|

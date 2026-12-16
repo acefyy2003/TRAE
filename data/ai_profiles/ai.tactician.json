@@ -1,8 +1,15 @@
 {
   "id": "ai.tactician",
   "name_key": "ai.tactician.name",
+  "tier": 2,
   "knowledge": "partial",
   "noise": 0.05,
+  "aggression": 0.5,
+  "target_policy": "highest_threat",
+  "item_use": "always",
+  "switch_policy": "on_disadvantage",
+  "flee_hp_ratio": 0.25,
+  "memory_turns": 4,
   "weights": {
     "lethal": 35,
     "damage": 25,

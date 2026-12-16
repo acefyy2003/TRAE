@@ -5,7 +5,8 @@ extends Node
 const SAVE_ROOT := "user://saves"
 const META_FILE := "meta.json"
 const RUN_FILE := "run.json"
-const SCHEMA_VERSION := 1
+## v1 骨架 → v2 垂直切片 → v3 系统框架（灵兽个体、契印、爬塔、任务结构）。
+const SCHEMA_VERSION := 3
 
 
 func _ready() -> void:
@@ -76,9 +77,78 @@ func has_save(slot: int) -> bool:
 ## 结构迁移入口：按 schema_version 逐级升，返回最新结构。
 func _migrate(payload: Dictionary) -> Dictionary:
 	var version: int = int(payload.get("schema_version", 0))
-	# 目前只有 v1；后续加版本时在这里串接 v1 -> v2 -> v3 的转换。
 	if version > SCHEMA_VERSION:
 		push_warning("存档版本 %d 高于引擎支持的 %d，可能读取不完整" % [version, SCHEMA_VERSION])
+		return payload
+	if version < 2:
+		payload = _migrate_v1_to_v2(payload)
+		version = 2
+	if version < 3:
+		payload = _migrate_v2_to_v3(payload)
+		version = 3
+	payload["schema_version"] = version
+	return payload
+
+
+## v1 → v2：垂直切片阶段。骨架存档没有战斗临时态与出战上限概念，
+## 这里只补齐字段，不改已有内容。
+func _migrate_v1_to_v2(payload: Dictionary) -> Dictionary:
+	var meta: Dictionary = payload.get("meta", {})
+	if not meta.has("battle"):
+		meta["battle"] = {}
+	payload["meta"] = meta
+	return payload
+
+
+## v2 → v3：队伍从“物种 id 数组”改为“个体 id 数组”，引入 roster；
+## 任务从 “quest_id -> stage” 字符串改为 {stage, counts}。
+func _migrate_v2_to_v3(payload: Dictionary) -> Dictionary:
+	var meta: Dictionary = payload.get("meta", {})
+	var roster: Dictionary = meta.get("roster", {})
+	var counter: int = roster.size()
+	# 队伍 / 仓库：把物种 id 转成个体
+	for field: String in ["party", "box"]:
+		var converted: Array = []
+		for entry: Variant in meta.get(field, []):
+			if typeof(entry) != TYPE_STRING:
+				continue
+			if roster.has(entry):
+				converted.append(entry)
+				continue
+			counter += 1
+			var instance_id: String = "inst_%04d" % counter
+			while roster.has(instance_id):
+				counter += 1
+				instance_id = "inst_%04d" % counter
+			roster[instance_id] = {
+				"species": entry,
+				"level": 1,
+				"exp": 0,
+				"skills": {},
+				"affinity": 0,
+				"sigils": [],
+				"evolved": false,
+			}
+			converted.append(instance_id)
+		meta[field] = converted
+	meta["roster"] = roster
+	if not meta.has("currency"):
+		meta["currency"] = 0
+	# 任务结构
+	var quests: Dictionary = meta.get("quests", {})
+	var converted_quests: Dictionary = {}
+	for quest_id: String in quests:
+		var value: Variant = quests[quest_id]
+		if typeof(value) == TYPE_DICTIONARY:
+			converted_quests[quest_id] = value
+		elif typeof(value) == TYPE_STRING:
+			converted_quests[quest_id] = {"stage": value, "counts": {}}
+	meta["quests"] = converted_quests
+	payload["meta"] = meta
+	var world: Dictionary = payload.get("world", {})
+	if not world.has("daycycle"):
+		world["daycycle"] = "time.daycycle"
+	payload["world"] = world
 	return payload
 
 

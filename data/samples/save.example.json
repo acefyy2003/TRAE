@@ -1,13 +1,33 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "locale": "zh",
   "meta": {
     "slot": 1,
     "play_time": 1264.5,
     "map": "map.kunlun",
     "pos": [256, 256],
-    "party": ["creature.bifang"],
-    "box": ["creature.baize"],
+    "party": ["inst_0001"],
+    "box": ["inst_0002"],
+    "roster": {
+      "inst_0001": {
+        "species": "creature.bifang",
+        "level": 5,
+        "exp": 40,
+        "skills": { "skill.vine_snare": 1, "skill.wind_howl": 2 },
+        "affinity": 12,
+        "sigils": ["sigil.kunlun_guard_1"],
+        "evolved": false
+      },
+      "inst_0002": {
+        "species": "creature.baize",
+        "level": 3,
+        "exp": 0,
+        "skills": { "skill.stone_shell": 1 },
+        "affinity": 0,
+        "sigils": [],
+        "evolved": false
+      }
+    },
     "talismans": { "talisman.bind": 4, "talisman.seal": 1 },
     "items": { "item.herb": 2 },
     "currency": 120,
@@ -15,18 +35,24 @@
       "creature.bifang": { "seen": true, "caught": true, "count": 2 },
       "creature.qiongqi": { "seen": true, "caught": false, "count": 0 }
     },
-    "quests": { "quest.first_bind": "s1" },
+    "quests": {
+      "quest.first_bind": { "stage": "s1", "counts": { "s1:0": 1 } }
+    },
     "flags": { "met_hermit": true }
   },
-  "world": { "day": 2, "minute": 812.5, "weather": "rain" },
+  "world": { "day": 2, "minute": 812.5, "weather": "rain", "daycycle": "time.daycycle" },
   "run": {
     "active": true,
     "seed": 20261216,
-    "floor": 1,
+    "map": "rogue_map.kunlun_tower",
+    "node": "n2_battle",
+    "layer": 2,
+    "visited": ["n1_battle", "n2_battle"],
+    "pending_options": [],
     "level": "level.floor_02",
-    "relics": ["relic.wood_charm"],
+    "relics": ["rogue_mod.iron_skin"],
     "modifiers": [
-      { "stat": "atk", "mode": "percent", "value": 8, "source": "relic.wood_charm" }
+      { "stat": "def", "mode": "flat", "value": 4, "source": "rogue_mod.iron_skin" }
     ]
   }
 }

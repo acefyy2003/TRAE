@@ -1,0 +1,11 @@
+{
+  "id": "weather.snow",
+  "name_key": "weather.snow.name",
+  "capture_mult": 1.05,
+  "encounter_weight_mult": 0.8,
+  "stat_modifiers": [
+    { "stat": "spd", "mode": "percent", "value": -8, "scope": "all" }
+  ],
+  "tags": ["cold"],
+  "vfx": "fx.weather_snow"
+}

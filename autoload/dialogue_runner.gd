@@ -1,0 +1,142 @@
+extends Node
+## 对话系统：按数据里的节点图走，支持选项与少量动作（接任务、置旗标、给符）。
+## 只负责推进与派发信号，不碰 UI；UI 监听 EventBus 的 dialogue_* 信号。
+
+var _dialogue_id: String = ""
+var _node_id: String = ""
+
+
+func is_running() -> bool:
+	return not _dialogue_id.is_empty() and not _node_id.is_empty()
+
+
+func dialogue_id() -> String:
+	return _dialogue_id
+
+
+## 开始一段对话。返回 {ok, reason, text_key}
+func start(dialogue_id: String) -> Dictionary:
+	var dialogue: Dictionary = DataRegistry.get_dialogue(dialogue_id)
+	if dialogue.is_empty():
+		return {"ok": false, "reason": "dialogue_missing", "text_key": ""}
+	var start_node: String = str(dialogue.get("start", ""))
+	if start_node.is_empty():
+		return {"ok": false, "reason": "no_start", "text_key": ""}
+	_dialogue_id = dialogue_id
+	EventBus.dialogue_started.emit(dialogue_id)
+	if not _goto(start_node):
+		_dialogue_id = ""
+		return {"ok": false, "reason": "start_node_missing", "text_key": ""}
+	return {"ok": true, "reason": "", "text_key": current_text_key()}
+
+
+func current_node() -> Dictionary:
+	var dialogue: Dictionary = DataRegistry.get_dialogue(_dialogue_id)
+	for node: Variant in dialogue.get("nodes", []):
+		if typeof(node) == TYPE_DICTIONARY and str(node.get("id", "")) == _node_id:
+			return node
+	return {}
+
+
+func current_text_key() -> String:
+	return str(current_node().get("text_key", ""))
+
+
+func current_speaker() -> String:
+	var node: Dictionary = current_node()
+	var speaker: String = str(node.get("speaker", ""))
+	if not speaker.is_empty():
+		return speaker
+	return str(DataRegistry.get_dialogue(_dialogue_id).get("speaker_default", ""))
+
+
+func choices() -> Array:
+	var node: Dictionary = current_node()
+	var result: Array = []
+	var raw: Variant = node.get("choices", [])
+	if typeof(raw) != TYPE_ARRAY:
+		return result
+	for index: int in raw.size():
+		if typeof(raw[index]) != TYPE_DICTIONARY:
+			continue
+		result.append({
+			"index": index,
+			"text_key": str(raw[index].get("text_key", "")),
+		})
+	return result
+
+
+## 无选项时推进到下一句。返回 {ok, ended, text_key}
+func advance() -> Dictionary:
+	if not is_running():
+		return {"ok": false, "ended": true, "text_key": ""}
+	var node: Dictionary = current_node()
+	if not choices().is_empty():
+		return {"ok": false, "ended": false, "text_key": current_text_key()}
+	var next_node: String = str(node.get("next", ""))
+	if next_node.is_empty():
+		end()
+		return {"ok": true, "ended": true, "text_key": ""}
+	if not _goto(next_node):
+		end()
+		return {"ok": false, "ended": true, "text_key": ""}
+	return {"ok": true, "ended": false, "text_key": current_text_key()}
+
+
+## 选择选项。返回 {ok, ended, text_key}
+func choose(index: int) -> Dictionary:
+	if not is_running():
+		return {"ok": false, "ended": true, "text_key": ""}
+	var node: Dictionary = current_node()
+	var raw: Variant = node.get("choices", [])
+	if typeof(raw) != TYPE_ARRAY or index < 0 or index >= raw.size():
+		return {"ok": false, "ended": false, "text_key": current_text_key()}
+	var choice: Dictionary = raw[index]
+	_run_action(choice.get("action", {}))
+	var next_node: String = str(choice.get("next", ""))
+	if next_node.is_empty():
+		end()
+		return {"ok": true, "ended": true, "text_key": ""}
+	if not _goto(next_node):
+		end()
+		return {"ok": false, "ended": true, "text_key": ""}
+	return {"ok": true, "ended": false, "text_key": current_text_key()}
+
+
+func end() -> void:
+	if _dialogue_id.is_empty():
+		return
+	var finished_id: String = _dialogue_id
+	_dialogue_id = ""
+	_node_id = ""
+	EventBus.dialogue_ended.emit(finished_id)
+
+
+func _goto(node_id: String) -> bool:
+	_node_id = node_id
+	var node: Dictionary = current_node()
+	if node.is_empty():
+		return false
+	EventBus.dialogue_line.emit(current_speaker(), current_text_key())
+	EventBus.dialogue_choices.emit(choices())
+	return true
+
+
+## 支持的动作用数据描述，新增动作只需在这里加分支。
+func _run_action(action: Variant) -> void:
+	if typeof(action) != TYPE_DICTIONARY:
+		return
+	var action_type: String = str(action.get("type", ""))
+	match action_type:
+		"start_quest":
+			QuestManager.start(str(action.get("id", "")))
+		"set_flag":
+			GameState.flags[str(action.get("id", ""))] = action.get("value", true)
+		"give_talisman":
+			GameState.add_talisman(str(action.get("id", "")), int(action.get("n", 1)))
+		"notify":
+			QuestManager.notify(str(action.get("objective", "")), action.get("payload", {}))
+		"":
+			return
+		_:
+			push_warning("未知对话动作：%s" % action_type)

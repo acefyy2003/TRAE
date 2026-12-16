@@ -1,0 +1,39 @@
+{
+  "id": "time.daycycle",
+  "name_key": "time.daycycle.name",
+  "minutes_per_day": 1440,
+  "phases": [
+    {
+      "id": "dawn",
+      "start": 300,
+      "end": 420,
+      "spawn_tags": ["dawn"],
+      "stat_modifiers": []
+    },
+    {
+      "id": "day",
+      "start": 420,
+      "end": 1020,
+      "spawn_tags": ["day"],
+      "stat_modifiers": []
+    },
+    {
+      "id": "dusk",
+      "start": 1020,
+      "end": 1140,
+      "spawn_tags": ["dusk"],
+      "stat_modifiers": [
+        { "stat": "spirit", "mode": "percent", "value": 5, "scope": "all" }
+      ]
+    },
+    {
+      "id": "night",
+      "start": 1140,
+      "end": 1740,
+      "spawn_tags": ["night"],
+      "stat_modifiers": [
+        { "stat": "atk", "mode": "percent", "value": 8, "scope": "all" }
+      ]
+    }
+  ]
+}

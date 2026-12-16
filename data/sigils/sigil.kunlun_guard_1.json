@@ -1,0 +1,12 @@
+{
+  "id": "sigil.kunlun_guard_1",
+  "name_key": "sigil.kunlun_guard_1.name",
+  "desc_key": "sigil.kunlun_guard_1.desc",
+  "set_id": "sigil_set.kunlun_guard",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    { "stat": "def", "mode": "flat", "value": 6 }
+  ],
+  "tags": ["guard", "earth"]
+}
