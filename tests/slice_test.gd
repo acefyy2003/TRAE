@@ -493,6 +493,10 @@ func _test_world_chunks() -> void:
 	# 1.1 俯视 + 1280×720 + 可碰撞道具 + 三级地形。
 	var view_size: Vector2 = world.get_viewport().get_visible_rect().size
 	_assert(view_size == Vector2(1280.0, 720.0), "逻辑分辨率 1280×720", str(view_size))
+	# 1.3：canvas_items 拉伸 + keep 宽高比，1920×1080 下 UI 等比放大而不是整体偏小。
+	_assert(str(ProjectSettings.get_setting("display/window/stretch/mode")) == "canvas_items"
+		and str(ProjectSettings.get_setting("display/window/stretch/aspect")) == "keep",
+		"UI 随分辨率等比缩放（canvas_items + keep）")
 	_assert((world.get_node("YSortWorld") as Node2D).y_sort_enabled, "世界启用 y-sort")
 	var props: Array[Node] = world.props_in_sort_root()
 	_assert(props.size() >= 60, "青丘生成足量道具", str(props.size()))
@@ -897,6 +901,10 @@ func _test_battle_ui() -> void:
 	var enemy_row: HBoxContainer = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
 	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
 	_assert(enemy_icon.frame_texture() != null, "敌方队伍行用灵兽 PNG 立绘")
+	# 1.3：状态列裁切，不压血条。
+	var status_cell: Label = enemy_row.get_child(3)
+	_assert(status_cell.clip_text and status_cell.size.x <= enemy_row.size.x,
+		"战斗状态列裁切不压血条", "%s/%s" % [str(status_cell.size.x), str(enemy_row.size.x)])
 
 	var attack_button: Button = battle.get_node("CommandPanel/Margin/VBox/Grid/AttackButton")
 	var log_label: RichTextLabel = battle.get_node("LogPanel/Margin/Log")
@@ -1119,6 +1127,12 @@ func _test_blocker_fixes() -> void:
 	var scroll: ScrollContainer = panel.get_node("Panel/Margin/VBox/Scroll")
 	_assert(scroll.get_v_scroll_bar().custom_minimum_size.x >= 12.0, "异境滚动条已加宽",
 		str(scroll.get_v_scroll_bar().custom_minimum_size.x))
+	# 1.3：面板限宽并居中，1920 下不铺满整屏压 HUD。
+	var rogue_card: Control = panel.get_node("Panel")
+	_assert(rogue_card.size.x <= 940.0, "异境面板限宽", str(rogue_card.size.x))
+	_assert(absf(rogue_card.position.x + rogue_card.size.x * 0.5
+		- panel.size.x * 0.5) <= 2.0, "异境面板水平居中",
+		"%s / %s" % [str(rogue_card.position.x), str(panel.size.x)])
 	# 节点按钮显示名称编号，不能把内部 id 露出来。
 	var leaked: bool = false
 	for child: Node in map_list.get_children():
@@ -1167,6 +1181,11 @@ func _test_blocker_fixes() -> void:
 	var team: Control = TeamPanelScene.instantiate()
 	var status: Label = team.get_node("Panel/Margin/VBox/Status")
 	_assert(status.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "队伍状态文字自动换行")
+	# 1.3：特训 / 技能解锁按钮提到正文字号。
+	var probe_button: Button = team.call("_button", "特训", func() -> void: pass)
+	_assert(int(probe_button.get_theme_font_size("font_size")) >= InkTheme.font_px(13),
+		"特训/技能解锁字号到正文", str(probe_button.get_theme_font_size("font_size")))
+	probe_button.free()
 	team.free()
 
 	LocaleManager.set_locale("en")
