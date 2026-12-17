@@ -400,7 +400,7 @@ func _physics_process(delta: float) -> void:
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
 	_update_player_art(direction)
-	_update_wild_vision()
+	_update_wild_vision(delta)
 	_update_player_height()
 	_update_zone(false)
 	_update_occlusion()
@@ -752,7 +752,9 @@ func _youdu_city_layout(rect: Rect2) -> Dictionary:
 	var cx: float = rect.position.x + rect.size.x * 0.5
 	var cy: float = rect.position.y + 900.0
 	var main_street: Rect2 = Rect2(cx - 864.0, cy - 110.0, 1728.0, 220.0)
-	var cross_street: Rect2 = Rect2(cx - 100.0, cy - 420.0, 200.0, 840.0)
+	# 1.13.1：十字街往北一直铺到城门（原来城门到街口还差约 140px 土路），
+	# 合成一条连续路面，避免在路口多出一道多余的路缘缝。
+	var cross_street: Rect2 = Rect2(cx - 100.0, cy - 560.0, 200.0, 980.0)
 	return {
 		"center": Vector2(cx, cy),
 		"rect": Rect2(cx - 1000.0, cy - 660.0, 2000.0, 1240.0),
@@ -760,6 +762,11 @@ func _youdu_city_layout(rect: Rect2) -> Dictionary:
 		"wall_y": cy - 560.0,
 		"house_rows": [cy - 180.0, cy + 180.0],
 		"lantern_rows": [cy - 100.0, cy + 100.0],
+		# 十字街口四角各一盏双灯架，路口晚上也照得亮。
+		"cross_lanterns": [
+			Vector2(cx - 150.0, cy - 120.0), Vector2(cx + 150.0, cy - 120.0),
+			Vector2(cx - 150.0, cy + 120.0), Vector2(cx + 150.0, cy + 120.0),
+		],
 	}
 
 
@@ -820,6 +827,16 @@ func _build_youdu_city(city: Dictionary, zone_id: String, rng: RandomNumberGener
 			placed.append(Rect2(point - Vector2(40.0, 12.0), Vector2(80.0, 24.0)))
 			nodes.append(lantern)
 			index += 1
+
+	# 十字街口四角：统一用双灯架，站位固定、不参与随机避让（路口本来就空）。
+	for point: Variant in city.get("cross_lanterns", []):
+		var cross_point: Vector2 = point
+		if not _city_ground(zone_id, cross_point) or not _spot_free(cross_point, reserved, placed, 30.0):
+			continue
+		var cross_lantern: WorldProp = _make_prop("lantern", zone_id, 0.5, true, 2)
+		cross_lantern.position = cross_point
+		placed.append(Rect2(cross_point - Vector2(40.0, 12.0), Vector2(80.0, 24.0)))
+		nodes.append(cross_lantern)
 
 
 ## 城池布景只放在可走的平地上，压到水面/高台就跳过这一件。
@@ -1797,11 +1814,12 @@ func _update_player_art(direction: Vector2) -> void:
 
 ## 1.13 视野：明雷只显示在主角面朝扇形（约 100°、220px）内，边缘淡入淡出。
 ## 扇形外的个体不渲染、不可交互、不触发遭遇（交互与遭遇判定都看 in_view）。
-func _update_wild_vision() -> void:
+## 1.13.1：把帧间隔传给明雷，进出视野用短暂过渡代替瞬切。
+func _update_wild_vision(delta: float) -> void:
 	var facing: float = _facing_angle()
 	for wild: WorldCreature in _wild_creatures:
 		if is_instance_valid(wild):
-			wild.update_vision(_player.position, facing)
+			wild.update_vision(_player.position, facing, delta)
 
 
 ## 主角朝向换算成弧度：右 0、下 π/2、左 π、上 -π/2。
@@ -2130,8 +2148,7 @@ func _hide_same_species_wild(entry: Dictionary) -> void:
 		return
 	for wild: WorldCreature in _wild_creatures:
 		if is_instance_valid(wild) and wild.creature_id == species:
-			wild.suppressed = true
-			wild.visible = false
+			wild.suppress_for_encounter()
 			_hidden_wild.append(wild)
 
 

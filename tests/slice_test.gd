@@ -1128,22 +1128,22 @@ func _test_world_play() -> void:
 	var art: PlayerArt = world.get_node("WorldView/SubViewport/YSortWorld/Player/Art")
 	player.position = probe + Vector2(40.0, 0.0)
 	art.set_state("right", false)
-	world.call("_update_wild_vision")
+	world.call("_update_wild_vision", 1.0)
 	_assert(not target.in_view and not target.visible,
 		"扇形外的明雷不渲染、不可交互")
 	_assert(world.call("nearby_wild_creature") == null, "背对时取不到交互目标")
 	art.set_state("left", false)
-	world.call("_update_wild_vision")
+	world.call("_update_wild_vision", 1.0)
 	_assert(target.in_view and target.visible, "转回扇形内后明雷恢复显示")
 	player.position = probe + Vector2(200.0, 0.0)
-	world.call("_update_wild_vision")
+	world.call("_update_wild_vision", 1.0)
 	_assert(target.in_view and target.modulate.a < 1.0,
 		"扇形边缘按距离淡出", str(target.modulate.a))
 	player.position = target.position + Vector2(0.0, -30.0)
 	_assert(target.occludes(player.position.y), "明雷 y 大于玩家时参与 y-sort 排在前面")
 	player.position = target.position + Vector2(14.0, 0.0)
 	art.set_state("left", false)
-	world.call("_update_wild_vision")
+	world.call("_update_wild_vision", 1.0)
 	world.call("_update_nearest_interactable")
 	var near_wild: WorldCreature = world.call("nearby_wild_creature")
 	_assert(near_wild == target, "靠近明雷能拿到遇敌目标",
@@ -2360,6 +2360,43 @@ func _test_1_13() -> void:
 			if child is CollisionShape2D:
 				gate_shapes += 1
 	_assert(gate_shapes == 2, "城门两侧实墙、中间留可通行门洞", str(gate_shapes))
+	# 1.13.1：城门到主街的 140px 土路也铺上石板，街口四角各一盏双灯架。
+	var city_layout: Dictionary = world.call("_youdu_city_layout", youdu_rect)
+	var city_center: Vector2 = city_layout.get("center", Vector2.ZERO)
+	var wall_y: float = float(city_layout.get("wall_y", 0.0))
+	var paved_to_gate: bool = false
+	for rect: Variant in city_layout.get("streets", []):
+		var street_rect: Rect2 = rect
+		if street_rect.position.y <= wall_y + 1.0 \
+			and street_rect.end.y >= city_center.y - 110.0:
+			paved_to_gate = true
+	_assert(paved_to_gate, "城门到主街的 140px 土路补成铺装",
+		"%s / wall_y=%.0f" % [str(street.streets), wall_y])
+	var cross_lanterns: int = 0
+	for node: Node in youdu_props:
+		var prop: WorldProp = node
+		if prop != null and prop.kind == "lantern" \
+			and prop.position.distance_to(city_center) <= 260.0:
+			cross_lanterns += 1
+	_assert(cross_lanterns >= 4, "十字街口四角补了灯笼", str(cross_lanterns))
+
+	# 1.13.1：都城里主街与城门附近新加了会走动的 NPC，郊外原有 NPC 保留。
+	var youdu_npcs: Array[String] = world.npc_ids_in_zone("youdu")
+	_assert(youdu_npcs.size() >= 5, "幽都既有郊外 NPC 也有城内 NPC",
+		"%d 个：%s" % [youdu_npcs.size(), str(youdu_npcs)])
+	var city_rect: Rect2 = city_layout.get("rect", Rect2())
+	var city_npcs: int = 0
+	var city_npc_names: String = ""
+	for entry: Dictionary in world.get("_npc_nodes"):
+		var npc_data: Dictionary = entry.get("data", {})
+		if str(npc_data.get("zone", "")) != "youdu":
+			continue
+		var npc_node: Node2D = entry.get("node")
+		if npc_node != null and city_rect.has_point(npc_node.position):
+			city_npcs += 1
+			city_npc_names += str(entry.get("id", "")) + " "
+	_assert(city_npcs >= 3, "都城内主街/城门附近有 2~3 个可走动 NPC",
+		"%d 个：%s" % [city_npcs, city_npc_names])
 
 	# --- 4) 跨区：五区预建，只切可见性，不重建任何节点 ---
 	var loaded: Array[String] = world.loaded_zone_ids()
@@ -2396,21 +2433,37 @@ func _test_1_13() -> void:
 		"区域边界的黄色占位提示已删除",
 		str(portal.get_child_count() if portal != null else -1))
 
-	# --- 5) 视野扇形：只显示面朝方向内的明雷，边缘淡出 ---
+	# --- 5) 视野扇形：只显示面朝方向内的明雷，边缘淡出，进出有短暂过渡 ---
 	var probe: Vector2 = Vector2(6500.0, 300.0)
 	var wild: WorldCreature = WorldCreature.new()
 	wild.setup("creature.bifang", 5, probe, 11)
 	world.get_node("WorldView/SubViewport/YSortWorld").add_child(wild)
 	(world.get("_wild_creatures") as Array).append(wild)
-	wild.update_vision(probe + Vector2(60.0, 0.0), 0.0)
+	for step: int in 40:
+		wild.update_vision(probe + Vector2(60.0, 0.0), 0.0)
 	_assert(not wild.in_view and not wild.visible, "扇形外的明雷不渲染")
+	# 1.13.1：转身后不是瞬现，而是从 0 淡入到不透明。
 	wild.update_vision(probe + Vector2(60.0, 0.0), PI)
-	_assert(wild.in_view and wild.visible, "进入扇形后恢复显示")
+	_assert(wild.in_view and wild.visible and wild.vision_fade() < 0.5,
+		"进入扇形先淡入（不瞬现）", str(wild.vision_fade()))
+	for step: int in 20:
+		wild.update_vision(probe + Vector2(60.0, 0.0), PI)
+	_assert(wild.vision_fade() >= 0.999, "淡入结束后完全显形", str(wild.vision_fade()))
 	wild.update_vision(probe + Vector2(210.0, 0.0), PI)
 	_assert(wild.modulate.a > 0.0 and wild.modulate.a < 1.0,
 		"扇形边缘淡入淡出", str(wild.modulate.a))
+	# 快速转身：立刻判定出扇、交互与遭遇立即失效，但画面要淡出而不是一闪就没。
 	wild.update_vision(probe + Vector2(-60.0, 0.0), PI)
-	_assert(not wild.in_view, "转身后背面的明雷立刻不可见")
+	_assert(not wild.in_view, "转身后立刻不可交互、不触发遭遇")
+	var fade_at_turn: float = wild.vision_fade()
+	_assert(wild.visible and fade_at_turn > 0.5, "快速转身时明雷不会瞬隐",
+		str(fade_at_turn))
+	wild.update_vision(probe + Vector2(-60.0, 0.0), PI)
+	_assert(wild.vision_fade() < fade_at_turn, "转身后淡出进度在下降",
+		"%.3f → %.3f" % [fade_at_turn, wild.vision_fade()])
+	for step: int in 40:
+		wild.update_vision(probe + Vector2(-60.0, 0.0), PI)
+	_assert(not wild.visible, "淡出结束后不再渲染", str(wild.vision_fade()))
 
 	# Boss 明雷用完整形态行走帧（不再是只有待机）。
 	wild.setup("creature.kun", 5, probe, 12)
@@ -2482,6 +2535,47 @@ func _test_1_13() -> void:
 		"Center/Panel/Margin/Column/Scroll/Body/Grid")
 	_assert(dex_grid.columns == 6 and dex_grid.get_child_count() == 30,
 		"图鉴 6 列 × 30 种", "%d 列 / %d 格" % [dex_grid.columns, dex_grid.get_child_count()])
+	# 1.13.1：形态看“该物种已捕获个体的最高等级”，不再是捕获即完整形态。
+	GameState.mark_caught("creature.bifang")
+	GameState.add_instance("creature.bifang", 12)
+	GameState.mark_caught("creature.baize")
+	GameState.add_instance("creature.baize", MetaProgression.level_cap())
+	dex_panel.call("refresh")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	dex_grid = dex_panel.get_node("Center/Panel/Margin/Column/Scroll/Body/Grid")
+	var q_cell: Node = dex_grid.find_child("Dex_bifang", true, false)
+	var full_cell: Node = dex_grid.find_child("Dex_baize", true, false)
+	var unseen_cell: Node = dex_grid.find_child("Dex_taotie", true, false)
+	var q_icon: CreatureIcon = q_cell.get_node_or_null("Column/Icon") if q_cell != null else null
+	var full_icon: CreatureIcon = full_cell.get_node_or_null("Column/Icon") \
+		if full_cell != null else null
+	var unseen_icon: CreatureIcon = unseen_cell.get_node_or_null("Column/Icon") \
+		if unseen_cell != null else null
+	_assert(q_icon != null and q_icon.form == "q",
+		"捕获但最高等级未满级的种显示 Q 版", str(q_icon.form) if q_icon != null else "缺图标")
+	_assert(full_icon != null and full_icon.form == "full",
+		"已捕获个体达到等级上限才显示完整形态",
+		str(full_icon.form) if full_icon != null else "缺图标")
+	_assert(unseen_icon != null and unseen_icon.silhouette, "未捕获仍是剪影")
+	# 格子布局：图标 / 名字 / 状态三行不重叠，状态不被格底裁掉。
+	var layout_bad: String = ""
+	for cell: Node in dex_grid.get_children():
+		var column: VBoxContainer = cell.get_node_or_null("Column") as VBoxContainer
+		if column == null or column.get_child_count() < 3:
+			layout_bad += "%s 缺内容; " % cell.name
+			continue
+		var icon_rect: Rect2 = (column.get_child(0) as Control).get_global_rect()
+		var name_rect: Rect2 = (column.get_child(1) as Control).get_global_rect()
+		var state_rect: Rect2 = (column.get_child(2) as Control).get_global_rect()
+		var cell_rect: Rect2 = (cell as Control).get_global_rect()
+		if name_rect.position.y < icon_rect.end.y - 0.5:
+			layout_bad += "%s 名字压图标; " % cell.name
+		if state_rect.position.y < name_rect.end.y - 0.5:
+			layout_bad += "%s 状态压名字; " % cell.name
+		if state_rect.end.y > cell_rect.end.y + 0.5:
+			layout_bad += "%s 状态被裁; " % cell.name
+	_assert(layout_bad.is_empty(), "图鉴格三行互不重叠、状态不被裁切", layout_bad)
 	dex_panel.call("close_panel")
 	world.call("_sync_hud_visibility")
 	bag_button.pressed.emit()

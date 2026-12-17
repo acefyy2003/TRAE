@@ -966,6 +966,21 @@ npc.youdu.shaman.name,巫祝·冥禾,Shaman Minghe
 npc.youdu.shaman.desc,幽都巫祝，通晓夜行之物。,"Shaman of Youdu, versed in things that walk at night."
 npc.youdu.bonesmith.name,骨匠·无咎,Bonesmith Wujiu
 npc.youdu.bonesmith.desc,以兽骨淬炼契印的匠人。,An artisan who tempers sigils with beast bone.
+npc.youdu.gateguard.name,戍卒·石三,Warder Shisan
+npc.youdu.gateguard.desc,在城门洞里来回踱步的老兵。,An old soldier pacing the gate arch.
+npc.youdu.vendor.name,摊主·阿沅,Stallkeeper Ayuan
+npc.youdu.vendor.desc,主街上卖热汤饼的小贩。,A vendor selling hot soup cakes on the main street.
+npc.youdu.lanternkeeper.name,掌灯人·烛九,Lampkeeper Zhujiu
+npc.youdu.lanternkeeper.desc,专管都城街灯的老者。,The old man who tends the city street lamps.
+dialogue.npc.youdu_gateguard.name,戍卒·石三,Warder Shisan
+dialogue.npc.youdu_gateguard.n1,进城靠右走，别踩了石板缝里的灯油。,Keep to the right entering the city. Mind the lamp oil in the cracks.
+dialogue.npc.youdu_gateguard.n2,城门外就别去了。这几夜雾重，走夜路的没几个回来。,Do not wander past the gate. The fog is thick these nights, and few who walk it return.
+dialogue.npc.youdu_vendor.name,摊主·阿沅,Stallkeeper Ayuan
+dialogue.npc.youdu_vendor.n1,热汤饼，刚出锅。要来一张？香得很。,Hot soup cakes, fresh off the pan. Care for one? Smells wonderful.
+dialogue.npc.youdu_vendor.n2,城里灯亮到三更，做夜里的生意不愁没人。,The city keeps its lamps lit till midnight; night trade never lacks customers.
+dialogue.npc.youdu_lanternkeeper.name,掌灯人·烛九,Lampkeeper Zhujiu
+dialogue.npc.youdu_lanternkeeper.n1,街口的灯要一盏盏点起来，少一盏，夜里就多一分险。,The lamps at the crossing are lit one by one. Miss one, and the night grows a little more dangerous.
+dialogue.npc.youdu_lanternkeeper.n2,你若要出城，回程时替我看看灯还亮不亮。,If you leave the city, tell me on your way back whether the lamps still burn.
 npc.guixu.ferryman.name,渡者·沧,Ferryman Cang
 npc.guixu.ferryman.desc,往来归墟与岸上的渡者。,The ferryman who crosses between Guixu and the shore.
 npc.guixu.pearlwright.name,珠匠·鲛娘,Pearlwright Jiaoniang
@@ -1046,7 +1061,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,国风水墨 · 画符捕灵（1.13）,Ink-wash spirit taming (1.13)
+ui.menu.subtitle,国风水墨 · 画符捕灵（1.13.1）,Ink-wash spirit taming (1.13.1)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.load_slots,读取存档,Load Save

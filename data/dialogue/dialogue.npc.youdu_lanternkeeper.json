@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.npc.youdu_lanternkeeper",
+  "name_key": "dialogue.npc.youdu_lanternkeeper.name",
+  "speaker_default": "npc.youdu.lanternkeeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.lanternkeeper",
+      "text_key": "dialogue.npc.youdu_lanternkeeper.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.lanternkeeper",
+      "text_key": "dialogue.npc.youdu_lanternkeeper.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

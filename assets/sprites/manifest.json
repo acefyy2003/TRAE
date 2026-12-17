@@ -2498,6 +2498,50 @@
         "pixel/npc/youdu_bonesmith_walk_up_1.png"
       ]
     },
+    "npc.youdu.gateguard": {
+      "idle_down": [
+        "pixel/npc/youdu_gateguard_idle_0.png",
+        "pixel/npc/youdu_gateguard_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_gateguard_walk_down_0.png",
+        "pixel/npc/youdu_gateguard_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_gateguard_walk_left_0.png",
+        "pixel/npc/youdu_gateguard_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_gateguard_walk_right_0.png",
+        "pixel/npc/youdu_gateguard_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_gateguard_walk_up_0.png",
+        "pixel/npc/youdu_gateguard_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.lanternkeeper": {
+      "idle_down": [
+        "pixel/npc/youdu_lanternkeeper_idle_0.png",
+        "pixel/npc/youdu_lanternkeeper_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_lanternkeeper_walk_down_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_lanternkeeper_walk_left_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_lanternkeeper_walk_right_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_lanternkeeper_walk_up_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_up_1.png"
+      ]
+    },
     "npc.youdu.shaman": {
       "idle_down": [
         "pixel/npc/youdu_shaman_idle_0.png",
@@ -2518,6 +2562,28 @@
       "walk_up": [
         "pixel/npc/youdu_shaman_walk_up_0.png",
         "pixel/npc/youdu_shaman_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.vendor": {
+      "idle_down": [
+        "pixel/npc/youdu_vendor_idle_0.png",
+        "pixel/npc/youdu_vendor_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_vendor_walk_down_0.png",
+        "pixel/npc/youdu_vendor_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_vendor_walk_left_0.png",
+        "pixel/npc/youdu_vendor_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_vendor_walk_right_0.png",
+        "pixel/npc/youdu_vendor_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_vendor_walk_up_0.png",
+        "pixel/npc/youdu_vendor_walk_up_1.png"
       ]
     }
   },

@@ -16,6 +16,9 @@ const VISION_RADIUS := 220.0
 const VISION_HALF_ANGLE := 0.8726646
 ## 扇形边缘的淡出区间（比例）。
 const VISION_EDGE_START := 0.66
+## 1.13.1：进/出视野的过渡时长（秒）。快速转身时明雷淡出而不是瞬隐，回头再淡入。
+const VISION_FADE_IN := 0.12
+const VISION_FADE_OUT := 0.22
 ## Q 版行走帧的播放速度（帧/秒）；比清单默认 9fps 慢一点，小短腿才不显得抽搐。
 const WALK_ANIM_FPS := 6.0
 ## 脚底接触矩形：与玩家贴身重合就算“撞上”。
@@ -38,6 +41,9 @@ var _velocity: Vector2 = Vector2.ZERO
 ## 这一段路还要走多久 / 停下来歇多久。
 var _walk_left: float = 0.0
 var _idle_left: float = 0.0
+## 视野过渡进度 0~1（1＝完全显形），以及进入视野时的边缘透明度目标。
+var _vision_fade: float = 0.0
+var _vision_edge_alpha: float = 1.0
 
 
 func setup(species_id: String, species_level: int, home_position: Vector2, seed_value: int,
@@ -153,7 +159,11 @@ func _can_walk(point: Vector2) -> bool:
 
 ## 1.13 视野扇形：落在主角面朝扇形内才显示；角度/距离越靠边越淡，
 ## 完全出扇就隐藏——world 的交互与遭遇判定都只看 in_view。
-func update_vision(player_position: Vector2, facing_angle: float) -> void:
+## 1.13.1：显隐不再瞬切，进出视野各有一段过渡（淡入 0.12s / 淡出 0.22s），
+## 快速转身时明雷只淡出、不会一闪就没；in_view 本身仍是即时的，
+## 保证扇形外依旧不可交互、不触发遭遇。
+func update_vision(player_position: Vector2, facing_angle: float,
+		delta: float = 1.0 / 60.0) -> void:
 	var offset: Vector2 = global_position - player_position
 	var distance: float = offset.length()
 	var visible_now: bool = false
@@ -172,9 +182,26 @@ func update_vision(player_position: Vector2, facing_angle: float) -> void:
 			# 角度与距离合起来算淡出；最靠边也留一点轮廓，免得像突然消失。
 			alpha = clampf(1.0 - maxf(dist_t, angle_t), 0.18, 1.0)
 	in_view = visible_now
+	if visible_now:
+		_vision_edge_alpha = alpha
+		_vision_fade = minf(1.0, _vision_fade + delta / VISION_FADE_IN)
+	else:
+		_vision_fade = maxf(0.0, _vision_fade - delta / VISION_FADE_OUT)
+	visible = _vision_fade > 0.001 and not suppressed
 	if visible:
-		modulate.a = alpha
-	visible = visible_now and not suppressed
+		modulate.a = _vision_edge_alpha * _vision_fade
+
+
+## 自检用：当前视野过渡进度（0 完全淡出，1 完全显形）。
+func vision_fade() -> float:
+	return _vision_fade
+
+
+## 遇敌演出期间收起明雷（视野过渡一并归零，战斗结束按视野重新淡入）。
+func suppress_for_encounter() -> void:
+	suppressed = true
+	_vision_fade = 0.0
+	visible = false
 
 
 ## 1.12：行走按主速度轴切四向帧，停下回 idle。

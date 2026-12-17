@@ -4,7 +4,9 @@ extends SheetPanel
 ## 与背包共用 SheetPanel 的纸面板框架，视觉完全一致。
 
 const COLUMNS := 6
-const CELL_SIZE := Vector2(146.0, 76.0)
+## 1.13.1：格子加高、图标缩小，名字与状态文字各自有整行，不再压到图标或被裁。
+const CELL_SIZE := Vector2(146.0, 78.0)
+const ICON_SIZE := 32.0
 
 var _grid: GridContainer
 var _detail: Label
@@ -71,6 +73,7 @@ func _make_cell(species_id: String) -> Button:
 	)
 
 	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "Column"
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 0)
@@ -78,33 +81,51 @@ func _make_cell(species_id: String) -> Button:
 
 	var icon: CreatureIcon = CreatureIcon.new()
 	icon.name = "Icon"
-	icon.custom_minimum_size = Vector2(42.0, 42.0)
+	icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 已捕获看完整形态（满级彩图），未捕获仍是 Q 版幼体。
-	icon.setup(species_id, Color(0, 0, 0, 0), false,
-		MetaProgression.level_cap() if has_caught else 0)
+	# 1.13.1：形态看“该物种已捕获个体里的最高等级”——捕获即满级形态是错的。
+	# 未捕获恒 Q 版，最高等级 < 上限显示 Q 版，达到上限才显示完整形态。
+	var best_level: int = _best_caught_level(species_id) if has_caught else 0
+	icon.setup(species_id, Color(0, 0, 0, 0), false, best_level)
 	icon.silhouette = not has_seen
 	column.add_child(icon)
 
 	var name_label: Label = Label.new()
+	name_label.name = "Name"
 	name_label.text = tr(str(species.get("name_key", species_id))) if has_seen \
 		else tr("ui.dex.unseen")
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", InkTheme.font_px(9))
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.add_theme_font_size_override("font_size", InkTheme.font_px(8))
 	name_label.add_theme_color_override("font_color",
 		InkPalette.INK if has_seen else InkPalette.INK_SOFT)
 	column.add_child(name_label)
 
 	var state: Label = Label.new()
+	state.name = "State"
 	state.text = tr("ui.dex.caught") if has_caught else (
 		tr("ui.dex.seen") if has_seen else "—")
 	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	state.add_theme_font_size_override("font_size", InkTheme.font_px(8))
+	state.clip_text = true
+	state.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	state.add_theme_font_size_override("font_size", InkTheme.font_px(7))
 	state.add_theme_color_override("font_color",
 		InkPalette.VERMILION if has_caught else InkPalette.INK_SOFT)
 	column.add_child(state)
 	return cell
+
+
+## 该物种已捕获个体的最高等级；没养过该物种返回 0（按 Q 版幼体画）。
+func _best_caught_level(species_id: String) -> int:
+	var best: int = 0
+	for instance_id: String in GameState.roster:
+		var data: Dictionary = GameState.roster[instance_id]
+		if str(data.get("species", "")) != species_id:
+			continue
+		best = maxi(best, int(data.get("level", 0)))
+	return best
 
 
 func _cell_style(fill: Color, bordered: bool) -> StyleBoxFlat:

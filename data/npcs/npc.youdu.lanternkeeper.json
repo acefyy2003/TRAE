@@ -1,0 +1,19 @@
+{
+  "id": "npc.youdu.lanternkeeper",
+  "name_key": "npc.youdu.lanternkeeper.name",
+  "desc_key": "npc.youdu.lanternkeeper.desc",
+  "role": "wanderer",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1326,
+        470
+      ],
+      "facing": "right"
+    }
+  ],
+  "dialogue": "dialogue.npc.youdu_lanternkeeper",
+  "quest_hooks": []
+}
