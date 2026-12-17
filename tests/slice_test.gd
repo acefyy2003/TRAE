@@ -2930,6 +2930,13 @@ func _test_1_14() -> void:
 	_assert(MenuWarArt.PRIEST_FEET.x < 260.0 and MenuWarArt.PRIEST_FEET.y > 300.0,
 		"少祭祀在画面左下角架结界", str(MenuWarArt.PRIEST_FEET))
 	_assert(MenuWarArt.CLASH.x > 380.0, "火水对撞点在右侧", str(MenuWarArt.CLASH))
+	# 1.14.1：分层与主角形象——主角直接用游戏内的战斗（结印）帧。
+	_assert(MenuWarArt.LAYER_COUNT >= 5, "主菜单至少五层画面", str(MenuWarArt.LAYER_COUNT))
+	var hero_texture: Texture2D = art.call("hero_texture") if art != null else null
+	_assert(hero_texture != null and hero_texture.get_size() == Vector2(40.0, 64.0),
+		"主角用游戏内 40×64 像素帧", str(hero_texture.get_size()) if hero_texture != null else "缺帧")
+	_assert(hero_texture != null and hero_texture.resource_path.ends_with("player/battle_1.png"),
+		"主角帧与游戏内白袍道士同一张", hero_texture.resource_path if hero_texture != null else "")
 	var view_rect: Rect2 = get_viewport().get_visible_rect()
 	_assert(art != null and art.get_global_rect().size.is_equal_approx(view_rect.size),
 		"像素画铺满整屏、不裁切", "%s vs %s" % [str(art.get_global_rect().size),
@@ -2970,6 +2977,10 @@ func _test_1_14() -> void:
 				buttons_ok = false
 			last_y = rect.position.y
 	_assert(buttons_ok, "按钮竖排在左侧、1280×720 内不裁切", buttons_detail)
+	# 左下角是结印的主角，按钮整体落在其上方。
+	var hero_top: float = (MenuWarArt.PRIEST_FEET.y - 60.0) * 2.0
+	_assert(last_y < hero_top, "左下角留给主角，按钮不压人",
+		"按钮底部 %.0f / 主角顶部 %.0f" % [last_y + 46.0, hero_top])
 	_assert(menu.find_child("Language", true, false) == null, "语言按钮已从主菜单移除")
 
 	# --- 2) 改名「拾山海」与旧存档目录 ---
@@ -3020,6 +3031,15 @@ func _test_1_14() -> void:
 		"乾坤袋图标是葫芦配八卦")
 	dex_icon.free()
 	bag_icon.free()
+	# 1.14.1：英文里带逗号的文案必须整格加引号，导入后不能被截断。
+	LocaleManager.set_locale("en")
+	_assert(tr("dialogue.npc.youdu_vendor.n1")
+		== "Hot soup cakes, fresh off the pan. Care for one? Smells wonderful.",
+		"英文逗号文案完整导入（供应商）", tr("dialogue.npc.youdu_vendor.n1"))
+	_assert(tr("quest.main_kunlun_01.desc")
+		== "Climb the Kunlun path, tame Qiongqi, and report back to the hermit.",
+		"英文逗号文案完整导入（任务）", tr("quest.main_kunlun_01.desc"))
+	LocaleManager.set_locale("zh")
 
 	# --- 4) 语言收进设置面板：菜单与暂停菜单都只有设置入口 ---
 	var settings_button: Button = menu.get_node_or_null("LeftColumn/Column/Buttons/Settings")

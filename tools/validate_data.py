@@ -1455,6 +1455,11 @@ def load_i18n() -> dict[str, dict[str, str]]:
     for line_no, row in enumerate(rows[1:], start=2):
         if not row or not row[0].strip():
             continue
+        # 1.14.1：列数必须等于表头语言数。英文里有多余逗号就会多出列，
+        # 这种文案必须用双引号把整格包住，否则导入后会串列/截断。
+        if len(row) != len(header):
+            error(f"strings.csv:{line_no}: 列数 {len(row)} 与表头列数 {len(header)} 不一致"
+                  f"（{row[0].strip()}；含逗号的文案请用英文双引号包住整格）")
         key = row[0].strip()
         if key in table:
             error(f"strings.csv:{line_no}: key 重复 {key}")

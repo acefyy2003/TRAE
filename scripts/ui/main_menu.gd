@@ -71,9 +71,10 @@ func _build_ui() -> void:
 	_subtitle.add_theme_color_override("font_color", Color(0.85, 0.78, 0.62, 0.9))
 	column.add_child(_subtitle)
 
+	# 固定留白：按钮落在画面中段，左下角留给结印的主角。
 	var spacer: Control = Control.new()
 	spacer.name = "Spacer"
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.custom_minimum_size = Vector2(0.0, 88.0)
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(spacer)
 
@@ -92,11 +93,16 @@ func _build_ui() -> void:
 
 	_hint = Label.new()
 	_hint.name = "Hint"
-	_hint.custom_minimum_size = Vector2(430.0, 0.0)
+	_hint.custom_minimum_size = Vector2(392.0, 0.0)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_font_size_override("font_size", InkTheme.font_px(8))
 	_hint.add_theme_color_override("font_color", Color(0.80, 0.76, 0.66, 0.75))
-	column.add_child(_hint)
+	var hint_margin: MarginContainer = MarginContainer.new()
+	hint_margin.name = "HintMargin"
+	hint_margin.add_theme_constant_override("margin_left", 114)
+	hint_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_margin.add_child(_hint)
+	column.add_child(hint_margin)
 
 
 func _make_button(node_name: String, primary: bool = false) -> Button:
