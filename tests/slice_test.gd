@@ -14,6 +14,8 @@ const RoguePanelScene = preload("res://scenes/ui/rogue_panel.tscn")
 const TeamPanelScene = preload("res://scenes/ui/team_panel.tscn")
 const CutsceneScene = preload("res://scenes/ui/cutscene_player.tscn")
 const SaveSlotsScene = preload("res://scenes/ui/save_slots.tscn")
+const MainMenuScene = preload("res://scenes/ui/main_menu.tscn")
+const PauseMenuScene = preload("res://scenes/ui/pause_menu.tscn")
 const TalismanScoring = preload("res://rules/talisman_scoring.gd")
 const CombatRules = preload("res://rules/combat_rules.gd")
 const Settlement = preload("res://rules/settlement.gd")
@@ -65,6 +67,7 @@ func _run() -> void:
 	await _test_creatures_1_11()
 	await _test_forms_1_12()
 	await _test_1_13()
+	await _test_1_14()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -2905,6 +2908,199 @@ func _test_forms_1_12() -> void:
 	_assert(detail.get_node_or_null("FormLocked") == null, "满级详情去掉锁定提示")
 	panel.queue_free()
 	await get_tree().process_frame
+
+
+## 1.14：主菜单整屏像素画、改名「拾山海」与两个新入口图标、设置面板、对话停步。
+func _test_1_14() -> void:
+	LocaleManager.set_locale("zh")
+	# --- 1) 主菜单构图：右侧火水决战、左侧菜单，标题在左上角 ---
+	var menu: Control = MainMenuScene.instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	var art: Control = menu.get_node_or_null("Art")
+	_assert(art is MenuWarArt, "主菜单是整屏像素画控件",
+		str(art.get_class()) if art != null else "缺 Art")
+	_assert(MenuWarArt.CANVAS == Vector2(640.0, 360.0), "像素画按 640×360 设计",
+		str(MenuWarArt.CANVAS))
+	_assert(MenuWarArt.ZHU_FEET.x > 460.0 and MenuWarArt.GONG_FEET.x > MenuWarArt.MENU_SAFE_X,
+		"祝融与共工都画在画面右侧", "%s / %s" % [str(MenuWarArt.ZHU_FEET),
+			str(MenuWarArt.GONG_FEET)])
+	_assert(MenuWarArt.MOUNTAIN_BASE.x > 340.0 and MenuWarArt.MOUNTAIN_BASE.x < 470.0,
+		"不周山在画面中右", str(MenuWarArt.MOUNTAIN_BASE))
+	_assert(MenuWarArt.PRIEST_FEET.x < 260.0 and MenuWarArt.PRIEST_FEET.y > 300.0,
+		"少祭祀在画面左下角架结界", str(MenuWarArt.PRIEST_FEET))
+	_assert(MenuWarArt.CLASH.x > 380.0, "火水对撞点在右侧", str(MenuWarArt.CLASH))
+	var view_rect: Rect2 = get_viewport().get_visible_rect()
+	_assert(art != null and art.get_global_rect().size.is_equal_approx(view_rect.size),
+		"像素画铺满整屏、不裁切", "%s vs %s" % [str(art.get_global_rect().size),
+			str(view_rect.size)] if art != null else "缺 Art")
+	_assert(art != null and is_equal_approx(float(art.call("art_scale")), 2.0),
+		"1280 宽按 2× 整数放大", str(art.call("art_scale")) if art != null else "")
+	var art_size_before: Vector2 = art.size if art != null else Vector2.ZERO
+	if art != null:
+		art.size = Vector2(1920.0, 1080.0)
+	_assert(art != null and is_equal_approx(float(art.call("art_scale")), 3.0),
+		"1920 宽按 3× 整数放大", str(art.call("art_scale")) if art != null else "")
+	if art != null:
+		art.size = art_size_before
+	var title: Label = menu.get_node_or_null("LeftColumn/Column/Title")
+	_assert(title != null and title.text == "拾山海", "左上角标题是「拾山海」",
+		title.text if title != null else "缺标题")
+	_assert(title != null and title.get_global_rect().position.x < 260.0
+		and title.get_global_rect().position.y < 260.0, "标题在左上角",
+		str(title.get_global_rect()) if title != null else "")
+	var buttons: VBoxContainer = menu.get_node_or_null("LeftColumn/Column/Buttons")
+	_assert(buttons != null and buttons.get_child_count() == 5,
+		"左侧竖排五个按钮（开始/继续/读档/设置/退出）",
+		str(buttons.get_child_count()) if buttons != null else "缺按钮组")
+	var last_y: float = -1.0
+	var buttons_ok: bool = true
+	var buttons_detail: String = ""
+	if buttons != null:
+		for index: int in buttons.get_child_count():
+			var button: Button = buttons.get_child(index) as Button
+			if button == null:
+				buttons_ok = false
+				continue
+			var rect: Rect2 = button.get_global_rect()
+			buttons_detail += "%s@%s " % [button.name, str(rect.position)]
+			if rect.position.x > 520.0 or rect.end.y > view_rect.size.y + 1.0:
+				buttons_ok = false
+			if last_y >= 0.0 and rect.position.y <= last_y:
+				buttons_ok = false
+			last_y = rect.position.y
+	_assert(buttons_ok, "按钮竖排在左侧、1280×720 内不裁切", buttons_detail)
+	_assert(menu.find_child("Language", true, false) == null, "语言按钮已从主菜单移除")
+
+	# --- 2) 改名「拾山海」与旧存档目录 ---
+	_assert(str(ProjectSettings.get_setting("application/config/name")) == "拾山海",
+		"项目名改为「拾山海」", str(ProjectSettings.get_setting("application/config/name")))
+	_assert(OS.get_user_data_dir().get_file() == "拾山海", "user:// 跟随新名字",
+		OS.get_user_data_dir())
+	_assert(UserMigration.old_user_dir().get_file() == "山海驯灵", "能定位旧存档目录",
+		UserMigration.old_user_dir())
+	# 造一个旧档文件后强制迁移：证明改名不会丢旧 user:// 数据。
+	var probe_name: String = "legacy_dir_probe.txt"
+	var probe_old: String = UserMigration.old_user_dir().path_join(probe_name)
+	var probe_new: String = ProjectSettings.globalize_path("user://").path_join(probe_name)
+	DirAccess.make_dir_recursive_absolute(UserMigration.old_user_dir())
+	var probe_file: FileAccess = FileAccess.open(probe_old, FileAccess.WRITE)
+	if probe_file != null:
+		probe_file.store_line("legacy")
+		probe_file.close()
+	if FileAccess.file_exists(probe_new):
+		DirAccess.remove_absolute(probe_new)
+	UserMigration.migrate_if_needed(true)
+	_assert(FileAccess.file_exists(probe_new), "旧 user:// 数据自动迁移到新目录", probe_new)
+	if FileAccess.file_exists(probe_new):
+		DirAccess.remove_absolute(probe_new)
+	if FileAccess.file_exists(probe_old):
+		DirAccess.remove_absolute(probe_old)
+	_assert(tr("app.title") == "拾山海", "i18n 标题是拾山海", tr("app.title"))
+	LocaleManager.set_locale("en")
+	_assert(tr("app.title") == "Shi Shanhai", "英文标题同步", tr("app.title"))
+	LocaleManager.set_locale("zh")
+
+	# --- 3) 山海图志 / 乾坤袋：文案 + 新图标 ---
+	_assert(tr("ui.dex.title") == "山海图志" and tr("ui.bag.title") == "乾坤袋",
+		"图鉴改名山海图志、背包改名乾坤袋",
+		"%s / %s" % [tr("ui.dex.title"), tr("ui.bag.title")])
+	LocaleManager.set_locale("en")
+	_assert(tr("ui.dex.title") == "Shanhai Codex" and tr("ui.bag.title") == "Qiankun Bag",
+		"两个入口英文名同步",
+		"%s / %s" % [tr("ui.dex.title"), tr("ui.bag.title")])
+	LocaleManager.set_locale("zh")
+	var dex_icon: EntryIcon = EntryIcon.new()
+	dex_icon.kind = "dex"
+	var bag_icon: EntryIcon = EntryIcon.new()
+	bag_icon.kind = "bag"
+	_assert(dex_icon.icon_theme() == "scroll_mountain" and dex_icon.has_method("_draw_scroll_codex"),
+		"山海图志图标是山形书卷")
+	_assert(bag_icon.icon_theme() == "gourd_bagua" and bag_icon.has_method("_draw_gourd_bag"),
+		"乾坤袋图标是葫芦配八卦")
+	dex_icon.free()
+	bag_icon.free()
+
+	# --- 4) 语言收进设置面板：菜单与暂停菜单都只有设置入口 ---
+	var settings_button: Button = menu.get_node_or_null("LeftColumn/Column/Buttons/Settings")
+	_assert(settings_button != null, "主菜单有设置按钮")
+	if settings_button != null:
+		settings_button.pressed.emit()
+	await get_tree().process_frame
+	var settings: Control = menu.get_node_or_null("SettingsPanel")
+	_assert(settings != null and settings.visible, "设置按钮打开设置面板")
+	var language_row: Node = settings.find_child("LanguageRow", true, false) if settings != null else null
+	_assert(language_row != null and language_row.get_child_count() == 2,
+		"设置面板里有中/英两个语言按钮",
+		str(language_row.get_child_count()) if language_row != null else "缺语言行")
+	var en_button: Button = settings.find_child("Lang_en", true, false) if settings != null else null
+	if en_button != null:
+		en_button.pressed.emit()
+	await get_tree().process_frame
+	_assert(LocaleManager.current_locale() == "en", "设置里切英文立即生效",
+		LocaleManager.current_locale())
+	var config: ConfigFile = ConfigFile.new()
+	var saved_locale: String = ""
+	if config.load(LocaleManager.SETTINGS_PATH) == OK:
+		saved_locale = str(config.get_value("i18n", "locale", ""))
+	_assert(saved_locale == "en", "语言选择写进 user://settings.cfg", saved_locale)
+	var zh_button: Button = settings.find_child("Lang_zh", true, false) if settings != null else null
+	if zh_button != null:
+		zh_button.pressed.emit()
+	await get_tree().process_frame
+	_assert(LocaleManager.current_locale() == "zh", "设置里切回中文立即生效")
+	if settings != null:
+		settings.call("close_panel")
+	var pause: Control = PauseMenuScene.instantiate()
+	add_child(pause)
+	await get_tree().process_frame
+	_assert(pause.find_child("Settings", true, false) != null, "Esc 暂停菜单也有设置入口")
+	_assert(pause.find_child("Language", true, false) == null, "暂停菜单不再直接切语言")
+	pause.queue_free()
+	await get_tree().process_frame
+	menu.queue_free()
+	await get_tree().process_frame
+
+	# --- 5) 旧存档：改名后仍能写入读回（目录沿用山海驯灵）---
+	_prepare_save(14)
+	GameState.mark_seen("creature.baize")
+	var saved: bool = SaveManager.save_meta()
+	var slot: int = GameState.slot
+	GameState.reset_new_game()
+	var loaded: bool = SaveManager.load_meta(slot)
+	_assert(saved and loaded and GameState.dex.has("creature.baize"),
+		"改名后旧存档目录仍可写读", "saved=%s loaded=%s" % [str(saved), str(loaded)])
+
+	# --- 6) 对话时 NPC 停止走动，结束后恢复 ---
+	_prepare_save(14)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+	var npc_entry: Dictionary = {}
+	for entry: Dictionary in world.get("_npc_nodes"):
+		if not str((entry.get("data", {}) as Dictionary).get("dialogue", "")).is_empty():
+			npc_entry = entry
+			break
+	var walker: NpcWalker = npc_entry.get("node") as NpcWalker
+	var npc_id: String = str(npc_entry.get("id", ""))
+	_assert(walker != null and not npc_id.is_empty(), "找到带对话的 NPC 用于停步自检", npc_id)
+	var before: Vector2 = walker.position if walker != null else Vector2.ZERO
+	var started: bool = bool(world.call("interact_with_npc", npc_id))
+	_assert(started and walker != null and walker.paused, "对话开始后 NPC 暂停走动")
+	if walker != null:
+		for step: int in 30:
+			walker._physics_process(0.1)
+		_assert(walker.position.distance_to(before) < 0.01, "对话期间 NPC 不再移动",
+			str(walker.position - before))
+	DialogueRunner.end()
+	await get_tree().process_frame
+	_assert(walker != null and not walker.paused, "对话结束后 NPC 恢复走动")
+	world.queue_free()
+	await get_tree().process_frame
+	LocaleManager.set_locale("zh")
 
 
 func _collect_labels(node: Node, result: Array[Label]) -> void:

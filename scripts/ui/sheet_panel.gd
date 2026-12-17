@@ -70,6 +70,11 @@ func _on_locale() -> void:
 		refresh()
 
 
+## 子类覆盖：面板尺寸（图鉴/背包用整幅，设置面板可以矮一些）。
+func panel_size() -> Vector2:
+	return PANEL_SIZE
+
+
 func _build_frame() -> void:
 	var dim: ColorRect = ColorRect.new()
 	dim.name = "Dim"
@@ -86,7 +91,7 @@ func _build_frame() -> void:
 
 	_panel = PanelContainer.new()
 	_panel.name = "Panel"
-	_panel.custom_minimum_size = PANEL_SIZE
+	_panel.custom_minimum_size = panel_size()
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(_panel)
 

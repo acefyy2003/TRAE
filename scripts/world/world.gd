@@ -94,6 +94,8 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _bottom_entries: Control = $HUD/Root/BottomEntries
 @onready var _dex_panel: SheetPanel = $HUD/DexPanel
 @onready var _bag_panel: SheetPanel = $HUD/BagPanel
+## 1.14：设置面板（语言切换），主菜单与暂停菜单都从这里进。
+@onready var _settings_panel: SheetPanel = $HUD/SettingsPanel
 @onready var _dialogue_box: Control = $HUD/DialogueBox
 @onready var _quest_log: Control = $HUD/QuestLog
 @onready var _rogue_panel: Control = $HUD/RoguePanel
@@ -122,6 +124,8 @@ var _active_zone_ids: Array[String] = []
 var _player_height: int = 1
 ## 当前已加载区域里的 NPC：{id, node, data}。
 var _npc_nodes: Array[Dictionary] = []
+## 1.14：正在对话的 NPC（对话期间暂停其走动，结束后恢复）。
+var _talking_npc_id: String = ""
 ## 已加载 chunk 里的草地块（chunk 里的 Grass 色块，只作为撒小草丛的范围参考）。
 var _grass_blocks: Array[Rect2] = []
 ## 一片草地按网格撒出来的小草丛：{rect, node, zone}，遇敌判定只认这些单株矩形。
@@ -191,6 +195,7 @@ func _ready() -> void:
 	# 1.9 Esc 功能菜单：继续 / 存档 / 回主菜单。
 	_pause_menu.resume_requested.connect(close_pause_menu)
 	_pause_menu.save_requested.connect(_on_pause_menu_save)
+	_pause_menu.settings_requested.connect(open_settings)
 	_pause_menu.menu_requested.connect(_back_to_menu)
 	# 鼠标点交互按钮等同按 E。
 	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
@@ -242,6 +247,9 @@ func _on_dialogue_started(_dialogue_id: String) -> void:
 func _on_dialogue_ended(_dialogue_id: String) -> void:
 	# 用 E 关闭对话后，等玩家松开 E 再允许交互。
 	_interact_locked = true
+	# 1.14：对话结束后被暂停的 NPC 恢复走动。
+	_pause_npc_walk(_talking_npc_id, false)
+	_talking_npc_id = ""
 	_update_interaction_hint()
 
 
@@ -1876,8 +1884,24 @@ func interact_with_npc(npc_id: String) -> bool:
 	var started: Dictionary = DialogueRunner.start(dialogue_id, npc_id)
 	if not bool(started.get("ok", false)):
 		return false
+	# 1.14：对话期间 NPC 站定，不再边走边说。
+	_talking_npc_id = npc_id
+	_pause_npc_walk(npc_id, true)
 	_player.velocity = Vector2.ZERO
 	return true
+
+
+## 暂停 / 恢复某个 NPC 的走动（NPC 已卸载时静默跳过）。
+func _pause_npc_walk(npc_id: String, paused: bool) -> void:
+	if npc_id.is_empty():
+		return
+	for entry: Dictionary in _npc_nodes:
+		if str(entry.get("id", "")) != npc_id:
+			continue
+		var walker: NpcWalker = entry.get("node") as NpcWalker
+		if walker != null:
+			walker.set_paused(paused)
+		return
 
 
 func _dialogue_for(npc: Dictionary) -> String:
@@ -2090,6 +2114,20 @@ func toggle_bag() -> void:
 	_sync_hud_visibility()
 
 
+## 1.14：设置面板（语言）。暂停菜单里打开，面板压在暂停菜单之上，关掉仍回到暂停菜单。
+func open_settings() -> void:
+	_close_sheets()
+	_settings_panel.open_panel()
+
+
+func toggle_settings() -> void:
+	if _settings_panel.is_open():
+		_settings_panel.close_panel()
+	else:
+		open_settings()
+	_sync_hud_visibility()
+
+
 ## 点右侧队伍条某一行：收起其它弹层，打开该队员的详情面板。
 func _on_team_member_selected(instance_id: String) -> void:
 	_close_sheets()
@@ -2107,10 +2145,12 @@ func _close_sheets() -> void:
 		_dex_panel.close_panel()
 	if _bag_panel.is_open():
 		_bag_panel.close_panel()
+	if _settings_panel.is_open():
+		_settings_panel.close_panel()
 
 
 func _sheet_open() -> bool:
-	return _dex_panel.is_open() or _bag_panel.is_open()
+	return _dex_panel.is_open() or _bag_panel.is_open() or _settings_panel.is_open()
 
 
 ## 任务日志 / 队伍 / 异境这类全屏面板打开时，收起世界 HUD，避免面板压住 HUD 按钮。
@@ -2527,6 +2567,11 @@ func _refresh_atmosphere() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Esc：先收起队伍 / 任务面板，其次开功能菜单（继续 / 存档 / 回主菜单）。
 	if event.is_action_pressed("ui_cancel"):
+		if _settings_panel.is_open():
+			_settings_panel.close_panel()
+			_sync_hud_visibility()
+			get_viewport().set_input_as_handled()
+			return
 		if _dex_panel.is_open() or _bag_panel.is_open():
 			_close_sheets()
 			_sync_hud_visibility()

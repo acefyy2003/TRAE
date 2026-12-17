@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
-[ext_resource type="Script" path="res://scripts/art/ink_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Script" path="res://scripts/art/menu_war_art.gd" id="2_art"]
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="3_slots"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="4_settings"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -13,7 +14,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="Control" parent="."]
+[node name="Art" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,57 +22,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("2_backdrop")
-region = "shanhai"
-
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 0
-offset_right = 1280
-offset_bottom = 720
-
-[node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(720, 0)
-layout_mode = 2
-
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 40
-theme_override_constants/margin_top = 36
-theme_override_constants/margin_right = 40
-theme_override_constants/margin_bottom = 36
-
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-text = "app.title"
-
-[node name="Subtitle" type="Label" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-autowrap_mode = 3
-text = "ui.menu.subtitle"
-
-[node name="NewGame" type="Button" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-text = "ui.menu.new_game"
-
-[node name="Continue" type="Button" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-text = "ui.menu.continue"
-
-[node name="LoadSlots" type="Button" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-text = "ui.menu.load_slots"
-
-[node name="Language" type="Button" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-text = "ui.menu.language"
-
-[node name="Hint" type="Label" parent="Center/Panel/Margin/VBox"]
-layout_mode = 2
-autowrap_mode = 3
-text = "ui.menu.hint"
+script = ExtResource("2_art")
 
 [node name="SaveSlots" parent="." instance=ExtResource("3_slots")]
+
+[node name="SettingsPanel" type="Control" parent="."]
+visible = false
+z_index = 20
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_settings")

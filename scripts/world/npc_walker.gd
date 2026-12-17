@@ -21,6 +21,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _target: Vector2 = Vector2.ZERO
 var _pause: float = 0.6
 var _has_target: bool = false
+## 1.14：对话期间暂停走动（站定、不选新目标），对话结束恢复。
+var paused: bool = false
 
 
 func setup(home_position: Vector2, radius: float, check: Callable) -> void:
@@ -31,6 +33,17 @@ func setup(home_position: Vector2, radius: float, check: Callable) -> void:
 	_target = home
 
 
+## 对话开始/结束时由 world 调用。
+func set_paused(value: bool) -> void:
+	paused = value
+	if paused:
+		_has_target = false
+		if art != null:
+			art.set_state(art.direction(), false)
+	else:
+		_pause = 0.0
+
+
 func _ready() -> void:
 	_pause = _rng.randf_range(0.3, 1.8)
 	set_physics_process(true)
@@ -38,6 +51,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if art == null:
+		return
+	# 对话中站定：不选目标、不移动，只保持待机帧。
+	if paused:
+		art.set_state(art.direction(), false)
 		return
 	# 所在区块被隐藏（跨区后）时只站定，不做无谓的移动与重绘。
 	var holder: Node = get_parent()

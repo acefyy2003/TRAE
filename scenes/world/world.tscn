@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scripts/ui/dex_panel.gd" id="14_dex"]
 [ext_resource type="Script" path="res://scripts/ui/bag_panel.gd" id="15_bag"]
 [ext_resource type="Script" path="res://scripts/ui/bottom_entries.gd" id="16_entries"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="17_settings"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -195,6 +196,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_bag")
+
+[node name="SettingsPanel" type="Control" parent="HUD"]
+visible = false
+z_index = 40
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("17_settings")
 
 [node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]
 

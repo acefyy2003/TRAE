@@ -4,20 +4,24 @@ extends Control
 
 signal resume_requested()
 signal save_requested()
+signal settings_requested()
 signal menu_requested()
 
 @onready var _title: Label = $Panel/Margin/VBox/Title
 @onready var _resume_button: Button = $Panel/Margin/VBox/Resume
 @onready var _save_button: Button = $Panel/Margin/VBox/Save
+@onready var _settings_button: Button = $Panel/Margin/VBox/Settings
 @onready var _menu_button: Button = $Panel/Margin/VBox/Menu
 
 
 func _ready() -> void:
 	_resume_button.pressed.connect(func() -> void: resume_requested.emit())
 	_save_button.pressed.connect(func() -> void: save_requested.emit())
+	_settings_button.pressed.connect(func() -> void: settings_requested.emit())
 	_menu_button.pressed.connect(func() -> void: menu_requested.emit())
-	# 继续是主操作（朱砂），存档 / 回主菜单是次级操作（石青）。
+	# 继续是主操作（朱砂），存档 / 设置 / 回主菜单是次级操作（石青）。
 	InkTheme.style_secondary(_save_button)
+	InkTheme.style_secondary(_settings_button)
 	InkTheme.style_secondary(_menu_button)
 	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_if_open())
 	close_menu()
@@ -41,6 +45,7 @@ func refresh() -> void:
 	_title.text = tr("ui.pause.title")
 	_resume_button.text = tr("ui.pause.resume")
 	_save_button.text = tr("ui.pause.save")
+	_settings_button.text = tr("ui.pause.settings")
 	_menu_button.text = tr("ui.pause.menu")
 
 

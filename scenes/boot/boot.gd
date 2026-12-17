@@ -46,7 +46,7 @@ func _font_report() -> String:
 	var font: Font = load(FONT_PATH)
 	if font == null:
 		return "加载失败"
-	var probe: String = "山海经驯灵"
+	var probe: String = "拾山海乾坤袋图志"
 	var missing: String = ""
 	for index: int in probe.length():
 		if not font.has_char(probe.unicode_at(index)):

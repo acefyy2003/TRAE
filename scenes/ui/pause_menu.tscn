@@ -31,9 +31,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -220.0
-offset_top = -170.0
+offset_top = -204.0
 offset_right = 220.0
-offset_bottom = 170.0
+offset_bottom = 204.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -61,6 +61,11 @@ text = "ui.pause.resume"
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 text = "ui.pause.save"
+
+[node name="Settings" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+text = "ui.pause.settings"
 
 [node name="Menu" type="Button" parent="Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 56)

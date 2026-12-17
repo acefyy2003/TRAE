@@ -4,9 +4,10 @@ extends Node
 ##   DISPLAY=:99 godot --path . res://tools/capture_1_5.tscn --resolution 1280x720
 ## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
 
-const OUT := "res://docs/screenshots/1.13"
+const OUT := "res://docs/screenshots/1.14"
 const WORLD_SCENE := preload("res://scenes/world/world.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
+const MAIN_MENU_SCENE := preload("res://scenes/ui/main_menu.tscn")
 
 var _world: Node2D
 
@@ -14,13 +15,17 @@ var _world: Node2D
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	await _apply_window()
+	await _capture_menu()
+	if OS.get_environment("SHOT_ONLY") == "menu":
+		get_tree().quit()
+		return
 	await _capture_world()
 	await _capture_city()
 	await _capture_encounter()
 	await _capture_panels()
 	await _capture_battle()
 	await _capture_i18n()
-	print("1.13 截图完成")
+	print("1.14 截图完成")
 	get_tree().quit()
 
 
@@ -39,6 +44,24 @@ func _apply_window() -> void:
 	await _frames(2)
 	if get_window().size != target:
 		print("警告：窗口被限制在 %s，目标分辨率 %s 拿不到" % [str(get_window().size), str(target)])
+
+
+## 1.14：主菜单整屏像素画与设置面板。截图用中文界面。
+func _capture_menu() -> void:
+	LocaleManager.set_locale("zh")
+	var menu: Control = MAIN_MENU_SCENE.instantiate()
+	add_child(menu)
+	await _frames(5)
+	await _shot("menu")
+	menu.call("_on_settings")
+	await _frames(4)
+	await _shot("settings")
+	var settings: Node = menu.get_node("SettingsPanel")
+	if settings != null and bool(settings.call("is_open")):
+		settings.call("close_panel")
+	await _frames(2)
+	menu.queue_free()
+	await _frames(3)
 
 
 func _capture_world() -> void:

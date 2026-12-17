@@ -1,8 +1,14 @@
 class_name EntryIcon
 extends Control
-## 1.13：底部入口（图鉴 / 背包）的像素图标：水墨线稿风格的书册与布袋，程序绘制。
+## 1.14：底部入口的像素图标，与水墨线稿同一套画法（墨线 + 纸白 + 朱砂点）。
+## dex＝山海图志（山形书卷），bag＝乾坤袋（葫芦配八卦纹）。
 
 var kind: String = "dex"
+
+
+## 自检用：图标语义（山海图志＝山形书卷，乾坤袋＝葫芦八卦）。
+func icon_theme() -> String:
+	return "scroll_mountain" if kind == "dex" else "gourd_bagua"
 
 
 func _draw() -> void:
@@ -13,49 +19,78 @@ func _draw() -> void:
 	var accent: Color = InkPalette.VERMILION
 	match kind:
 		"dex":
-			# 摊开的书册：两页纸 + 中缝 + 朱砂书签。
-			var w: float = base * 0.72
-			var h: float = base * 0.52
-			var left: Rect2 = Rect2(origin + Vector2(base * 0.14, base * 0.26), Vector2(w * 0.48, h))
-			var right: Rect2 = Rect2(origin + Vector2(base * 0.36, base * 0.26),
-				Vector2(w * 0.48, h))
-			draw_rect(left, paper, true)
-			draw_rect(right, paper, true)
-			draw_rect(left, ink, false, 2.0)
-			draw_rect(right, ink, false, 2.0)
-			# 中缝
-			draw_line(origin + Vector2(base * 0.36, base * 0.24),
-				origin + Vector2(base * 0.36, base * 0.80), ink, 2.0)
-			# 三道字迹
-			for i: int in 3:
-				var y: float = base * (0.36 + 0.12 * float(i))
-				draw_line(origin + Vector2(base * 0.20, y), origin + Vector2(base * 0.32, y),
-					ink, 1.0)
-				draw_line(origin + Vector2(base * 0.40, y), origin + Vector2(base * 0.52, y),
-					ink, 1.0)
-			# 书签
-			draw_rect(Rect2(origin + Vector2(base * 0.56, base * 0.22),
-				Vector2(base * 0.05, base * 0.24)), accent, true)
+			_draw_scroll_codex(origin, base, ink, paper, accent)
 		"bag":
-			# 布袋：袋身 + 束口 + 系带与结。
-			var body_w: float = base * 0.56
-			var body_h: float = base * 0.42
-			var body: Rect2 = Rect2(origin + Vector2(base * 0.22, base * 0.38),
-				Vector2(body_w, body_h))
-			draw_rect(body, paper, true)
-			draw_rect(body, ink, false, 2.0)
-			# 束口
-			draw_rect(Rect2(origin + Vector2(base * 0.24, base * 0.34),
-				Vector2(base * 0.52, base * 0.07)), accent, true)
-			draw_rect(Rect2(origin + Vector2(base * 0.24, base * 0.34),
-				Vector2(base * 0.52, base * 0.07)), ink, false, 1.0)
-			# 提梁
-			draw_arc(origin + Vector2(base * 0.50, base * 0.34), base * 0.20,
-				PI, TAU, 12, ink, 2.0)
-			# 袋身缝线
-			draw_line(origin + Vector2(base * 0.30, base * 0.56),
-				origin + Vector2(base * 0.70, base * 0.56), InkPalette.ink_alpha(0.45), 1.0)
-			draw_line(origin + Vector2(base * 0.30, base * 0.64),
-				origin + Vector2(base * 0.70, base * 0.64), InkPalette.ink_alpha(0.45), 1.0)
-		_:
-			pass
+			_draw_gourd_bag(origin, base, ink, paper, accent)
+
+
+## 山海图志：立着的书卷，封面压三座山的剪影，右下角一枚朱砂小印。
+func _draw_scroll_codex(origin: Vector2, base: float, ink: Color, paper: Color,
+		accent: Color) -> void:
+	var cover: Rect2 = Rect2(origin + Vector2(base * 0.20, base * 0.10),
+		Vector2(base * 0.60, base * 0.78))
+	draw_rect(cover, paper, true)
+	draw_rect(cover, ink, false, 2.0)
+	# 书脊：左侧一条宽墨线 + 两道装订线。
+	draw_rect(Rect2(origin + Vector2(base * 0.28, base * 0.10), Vector2(base * 0.05,
+		base * 0.78)), InkPalette.ink_alpha(0.18), true)
+	for row: int in 3:
+		var y: float = base * (0.22 + 0.22 * float(row))
+		draw_line(origin + Vector2(base * 0.20, y), origin + Vector2(base * 0.26, y), ink, 2.0)
+	# 封面上的山：三座叠在一起，中间那座最高。
+	draw_colored_polygon(PackedVector2Array([
+		origin + Vector2(base * 0.36, base * 0.66),
+		origin + Vector2(base * 0.50, base * 0.40),
+		origin + Vector2(base * 0.64, base * 0.66),
+	]), ink)
+	draw_colored_polygon(PackedVector2Array([
+		origin + Vector2(base * 0.44, base * 0.66),
+		origin + Vector2(base * 0.55, base * 0.48),
+		origin + Vector2(base * 0.70, base * 0.66),
+	]), InkPalette.ink_alpha(0.55))
+	draw_colored_polygon(PackedVector2Array([
+		origin + Vector2(base * 0.30, base * 0.66),
+		origin + Vector2(base * 0.40, base * 0.52),
+		origin + Vector2(base * 0.50, base * 0.66),
+	]), InkPalette.ink_alpha(0.35))
+	# 山脚横线当作水面，右上角朱砂印。
+	draw_line(origin + Vector2(base * 0.30, base * 0.68), origin + Vector2(base * 0.72,
+		base * 0.68), InkPalette.ink_alpha(0.5), 1.0)
+	draw_rect(Rect2(origin + Vector2(base * 0.66, base * 0.16), Vector2(base * 0.08,
+		base * 0.08)), accent, true)
+
+
+## 乾坤袋：葫芦形的袋子，腰上束朱砂绳，袋身画一道八卦纹。
+func _draw_gourd_bag(origin: Vector2, base: float, ink: Color, paper: Color,
+		accent: Color) -> void:
+	# 葫芦下肚与上肚：用叠起来的矩形拼出像素轮廓。
+	var lower: Rect2 = Rect2(origin + Vector2(base * 0.24, base * 0.42),
+		Vector2(base * 0.52, base * 0.44))
+	var upper: Rect2 = Rect2(origin + Vector2(base * 0.36, base * 0.18),
+		Vector2(base * 0.28, base * 0.26))
+	draw_rect(lower, paper, true)
+	draw_rect(upper, paper, true)
+	draw_rect(lower, ink, false, 2.0)
+	draw_rect(upper, ink, false, 2.0)
+	# 腰线：把两肚接起来，再系一道朱砂绳。
+	draw_line(origin + Vector2(base * 0.33, base * 0.42), origin + Vector2(base * 0.67,
+		base * 0.42), ink, 1.0)
+	draw_rect(Rect2(origin + Vector2(base * 0.33, base * 0.38), Vector2(base * 0.34,
+		base * 0.06)), accent, true)
+	draw_rect(Rect2(origin + Vector2(base * 0.33, base * 0.38), Vector2(base * 0.34,
+		base * 0.06)), ink, false, 1.0)
+	# 八卦纹：上肚三道横爻（两侧断开表示阴爻），下肚内画圆环。
+	draw_line(origin + Vector2(base * 0.42, base * 0.24), origin + Vector2(base * 0.58,
+		base * 0.24), ink, 2.0)
+	draw_line(origin + Vector2(base * 0.42, base * 0.30), origin + Vector2(base * 0.47,
+		base * 0.30), ink, 2.0)
+	draw_line(origin + Vector2(base * 0.53, base * 0.30), origin + Vector2(base * 0.58,
+		base * 0.30), ink, 2.0)
+	draw_line(origin + Vector2(base * 0.42, base * 0.36), origin + Vector2(base * 0.58,
+		base * 0.36), ink, 2.0)
+	draw_arc(origin + Vector2(base * 0.50, base * 0.64), base * 0.14, 0.0, TAU, 18,
+		InkPalette.ink_alpha(0.7), 2.0)
+	# 葫芦嘴与提绳。
+	draw_rect(Rect2(origin + Vector2(base * 0.45, base * 0.12), Vector2(base * 0.10,
+		base * 0.07)), ink, true)
+	draw_arc(origin + Vector2(base * 0.50, base * 0.12), base * 0.12, PI, TAU, 12, ink, 2.0)

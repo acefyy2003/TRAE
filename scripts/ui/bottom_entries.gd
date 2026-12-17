@@ -7,6 +7,8 @@ signal bag_pressed()
 
 const ENTRY_SIZE := Vector2(92.0, 84.0)
 
+var _labels: Dictionary = {}
+
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -19,6 +21,19 @@ func _ready() -> void:
 	add_child(row)
 	row.add_child(_make_entry("dex", "ui.dex.title", dex_pressed))
 	row.add_child(_make_entry("bag", "ui.bag.title", bag_pressed))
+	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_text())
+
+
+## 语言切换后入口文字跟着改（图标不变）。
+func _refresh_text() -> void:
+	for kind: String in _labels:
+		var label: Label = _labels[kind]
+		if is_instance_valid(label):
+			label.text = tr(_key_for(kind))
+
+
+func _key_for(kind: String) -> String:
+	return "ui.dex.title" if kind == "dex" else "ui.bag.title"
 
 
 ## 一个入口：半透明纸底 + 图标 + 竖排文字。
@@ -55,6 +70,7 @@ func _make_entry(kind: String, label_key: String, target_signal: Signal) -> Butt
 	label.add_theme_font_size_override("font_size", InkTheme.font_px(9))
 	label.add_theme_color_override("font_color", InkPalette.INK)
 	column.add_child(label)
+	_labels[kind] = label
 	return button
 
 

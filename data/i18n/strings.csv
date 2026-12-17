@@ -1,5 +1,5 @@
 keys,zh,en
-app.title,山海驯灵,Shanhai Taming
+app.title,拾山海,Shi Shanhai
 ui.common.confirm,确定,Confirm
 ui.common.cancel,取消,Cancel
 ui.common.back,返回,Back
@@ -58,8 +58,8 @@ quest.first_bind.name,初缚,A First Binding
 quest.first_bind.desc,隐者要你亲手画符，在青丘草丛拘住一只野生毕方。,The hermit wants you to bind a wild Bifang in the Qingqiu grass with your own talisman.
 quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
 quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,Climb the Kunlun path, tame Qiongqi, and report back to the hermit.
-quest.dex_baize.name,图鉴·白泽,Codex: Baize
-quest.dex_baize.desc,记录一只白泽，补全图鉴。,Record one Baize to complete its codex entry.
+quest.dex_baize.name,山海图志·白泽,Codex: Baize
+quest.dex_baize.desc,记录一只白泽，补全山海图志。,Record one Baize to complete its codex entry.
 ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
 dlg.first_bind_s1,画符讲究一笔不散、气脉相连。你身边那只毕方还野着——去青丘草丛引一只同族，亲手画符拘住它。,A talisman lives in one unbroken stroke. Your Bifang is still wild—lure another of its kin from the Qingqiu grass and bind it with your own hand.
@@ -68,7 +68,7 @@ dlg.hermit_ask,可愿一试？,Will you try?
 dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
 dlg.choice.accept,愿意一试,I will.
 dlg.choice.later,容后再议,Not yet.
-dlg.dex_baize_report,白泽之名已入图鉴。它知道的事，比你我多得多。,Baize is recorded. It knows far more than you or I.
+dlg.dex_baize_report,白泽之名已入山海图志。它知道的事，比你我多得多。,Baize is recorded. It knows far more than you or I.
 weather.clear.name,晴,Clear
 weather.rain.name,雨,Rain
 weather.fog.name,雾,Fog
@@ -91,13 +91,13 @@ rogue_mod.iron_skin.desc,皮甲坚硬，防+4。,Hide like iron: DEF +4.
 rogue_reward.stat_boon.name,契物·增益,Boon Cache
 rogue_reward.talisman_cache.name,符匣,Talisman Cache
 dialogue.hermit_intro.name,隐者初见,Meeting the Hermit
-dialogue.dex_baize.name,白泽图鉴,Baize Codex
+dialogue.dex_baize.name,白泽山海图志,Baize Codex
 ui.reward.talisman,获得符,Obtained talisman
 ui.reward.currency,获得灵钱,Gained spirit coins
 ui.reward.exp,灵兽获得经验,Creatures gained EXP
 ui.reward.item,获得物品,Obtained item
 ui.reward.sigil,获得契印,Obtained sigil
-ui.reward.unlock,解锁图鉴条目,Unlocked codex entry
+ui.reward.unlock,解锁山海图志条目,Unlocked codex entry
 passive.berserk_rage.name,狂性,Feral Rage
 passive.berserk_rage.desc,进场即陷入狂性，攻势更盛，但出手难控。,"Enters battle enraged: more force, less control."
 passive.stone_ward.name,石骨,Stoneframe
@@ -642,243 +642,243 @@ dialogue.quest.side.danxue_4.later,稍后再说,Later
 dialogue.quest.side.danxue_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
 quest.side.danxue_4.name,丹穴·巡界,Danxue: Patrol
 quest.side.danxue_4.desc,沿丹穴巡一圈，回报祭司。,Patrol Danxue and report to the Priest.
-dialogue.quest.dex.guanguan.name,图鉴·灌灌,Codex: Guanguan
-dialogue.quest.dex.guanguan.n1,图鉴上还缺灌灌。,The codex still lacks the Guanguan.
+dialogue.quest.dex.guanguan.name,山海图志·灌灌,Codex: Guanguan
+dialogue.quest.dex.guanguan.n1,山海图志上还缺灌灌。,The codex still lacks the Guanguan.
 dialogue.quest.dex.guanguan.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.guanguan.accept,接下此事,Accept
 dialogue.quest.dex.guanguan.later,稍后再说,Later
 dialogue.quest.dex.guanguan.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.guanguan.name,图鉴·灌灌,Codex: Guanguan
-quest.dex.guanguan.desc,捕获一只灌灌，补全图鉴。,Capture one Guanguan to complete the entry.
-dialogue.quest.dex.lushu.name,图鉴·鹿蜀,Codex: Lushu
-dialogue.quest.dex.lushu.n1,图鉴上还缺鹿蜀。,The codex still lacks the Lushu.
+quest.dex.guanguan.name,山海图志·灌灌,Codex: Guanguan
+quest.dex.guanguan.desc,捕获一只灌灌，补全山海图志。,Capture one Guanguan to complete the entry.
+dialogue.quest.dex.lushu.name,山海图志·鹿蜀,Codex: Lushu
+dialogue.quest.dex.lushu.n1,山海图志上还缺鹿蜀。,The codex still lacks the Lushu.
 dialogue.quest.dex.lushu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.lushu.accept,接下此事,Accept
 dialogue.quest.dex.lushu.later,稍后再说,Later
 dialogue.quest.dex.lushu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.lushu.name,图鉴·鹿蜀,Codex: Lushu
-quest.dex.lushu.desc,捕获一只鹿蜀，补全图鉴。,Capture one Lushu to complete the entry.
-dialogue.quest.dex.boyi.name,图鉴·猼訑,Codex: Boyi
-dialogue.quest.dex.boyi.n1,图鉴上还缺猼訑。,The codex still lacks the Boyi.
+quest.dex.lushu.name,山海图志·鹿蜀,Codex: Lushu
+quest.dex.lushu.desc,捕获一只鹿蜀，补全山海图志。,Capture one Lushu to complete the entry.
+dialogue.quest.dex.boyi.name,山海图志·猼訑,Codex: Boyi
+dialogue.quest.dex.boyi.n1,山海图志上还缺猼訑。,The codex still lacks the Boyi.
 dialogue.quest.dex.boyi.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.boyi.accept,接下此事,Accept
 dialogue.quest.dex.boyi.later,稍后再说,Later
 dialogue.quest.dex.boyi.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.boyi.name,图鉴·猼訑,Codex: Boyi
-quest.dex.boyi.desc,捕获一只猼訑，补全图鉴。,Capture one Boyi to complete the entry.
-dialogue.quest.dex.zhen.name,图鉴·鸩,Codex: Zhen
-dialogue.quest.dex.zhen.n1,图鉴上还缺鸩。,The codex still lacks the Zhen.
+quest.dex.boyi.name,山海图志·猼訑,Codex: Boyi
+quest.dex.boyi.desc,捕获一只猼訑，补全山海图志。,Capture one Boyi to complete the entry.
+dialogue.quest.dex.zhen.name,山海图志·鸩,Codex: Zhen
+dialogue.quest.dex.zhen.n1,山海图志上还缺鸩。,The codex still lacks the Zhen.
 dialogue.quest.dex.zhen.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.zhen.accept,接下此事,Accept
 dialogue.quest.dex.zhen.later,稍后再说,Later
 dialogue.quest.dex.zhen.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.zhen.name,图鉴·鸩,Codex: Zhen
-quest.dex.zhen.desc,捕获一只鸩，补全图鉴。,Capture one Zhen to complete the entry.
-dialogue.quest.dex.jiuweihu.name,图鉴·九尾狐,Codex: Nine-Tailed Fox
-dialogue.quest.dex.jiuweihu.n1,图鉴上还缺九尾狐。,The codex still lacks the Nine-Tailed Fox.
+quest.dex.zhen.name,山海图志·鸩,Codex: Zhen
+quest.dex.zhen.desc,捕获一只鸩，补全山海图志。,Capture one Zhen to complete the entry.
+dialogue.quest.dex.jiuweihu.name,山海图志·九尾狐,Codex: Nine-Tailed Fox
+dialogue.quest.dex.jiuweihu.n1,山海图志上还缺九尾狐。,The codex still lacks the Nine-Tailed Fox.
 dialogue.quest.dex.jiuweihu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.jiuweihu.accept,接下此事,Accept
 dialogue.quest.dex.jiuweihu.later,稍后再说,Later
 dialogue.quest.dex.jiuweihu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.jiuweihu.name,图鉴·九尾狐,Codex: Nine-Tailed Fox
-quest.dex.jiuweihu.desc,捕获一只九尾狐，补全图鉴。,Capture one Nine-Tailed Fox to complete the entry.
-dialogue.quest.dex.xuanfeng.name,图鉴·玄蜂,Codex: Dark Hornet
-dialogue.quest.dex.xuanfeng.n1,图鉴上还缺玄蜂。,The codex still lacks the Dark Hornet.
+quest.dex.jiuweihu.name,山海图志·九尾狐,Codex: Nine-Tailed Fox
+quest.dex.jiuweihu.desc,捕获一只九尾狐，补全山海图志。,Capture one Nine-Tailed Fox to complete the entry.
+dialogue.quest.dex.xuanfeng.name,山海图志·玄蜂,Codex: Dark Hornet
+dialogue.quest.dex.xuanfeng.n1,山海图志上还缺玄蜂。,The codex still lacks the Dark Hornet.
 dialogue.quest.dex.xuanfeng.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.xuanfeng.accept,接下此事,Accept
 dialogue.quest.dex.xuanfeng.later,稍后再说,Later
 dialogue.quest.dex.xuanfeng.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.xuanfeng.name,图鉴·玄蜂,Codex: Dark Hornet
-quest.dex.xuanfeng.desc,捕获一只玄蜂，补全图鉴。,Capture one Dark Hornet to complete the entry.
-dialogue.quest.dex.tulou.name,图鉴·土蝼,Codex: Earth Grub
-dialogue.quest.dex.tulou.n1,图鉴上还缺土蝼。,The codex still lacks the Earth Grub.
+quest.dex.xuanfeng.name,山海图志·玄蜂,Codex: Dark Hornet
+quest.dex.xuanfeng.desc,捕获一只玄蜂，补全山海图志。,Capture one Dark Hornet to complete the entry.
+dialogue.quest.dex.tulou.name,山海图志·土蝼,Codex: Earth Grub
+dialogue.quest.dex.tulou.n1,山海图志上还缺土蝼。,The codex still lacks the Earth Grub.
 dialogue.quest.dex.tulou.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.tulou.accept,接下此事,Accept
 dialogue.quest.dex.tulou.later,稍后再说,Later
 dialogue.quest.dex.tulou.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.tulou.name,图鉴·土蝼,Codex: Earth Grub
-quest.dex.tulou.desc,捕获一只土蝼，补全图鉴。,Capture one Earth Grub to complete the entry.
-dialogue.quest.dex.wangxiang.name,图鉴·罔象,Codex: Wangxiang
-dialogue.quest.dex.wangxiang.n1,图鉴上还缺罔象。,The codex still lacks the Wangxiang.
+quest.dex.tulou.name,山海图志·土蝼,Codex: Earth Grub
+quest.dex.tulou.desc,捕获一只土蝼，补全山海图志。,Capture one Earth Grub to complete the entry.
+dialogue.quest.dex.wangxiang.name,山海图志·罔象,Codex: Wangxiang
+dialogue.quest.dex.wangxiang.n1,山海图志上还缺罔象。,The codex still lacks the Wangxiang.
 dialogue.quest.dex.wangxiang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.wangxiang.accept,接下此事,Accept
 dialogue.quest.dex.wangxiang.later,稍后再说,Later
 dialogue.quest.dex.wangxiang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.wangxiang.name,图鉴·罔象,Codex: Wangxiang
-quest.dex.wangxiang.desc,捕获一只罔象，补全图鉴。,Capture one Wangxiang to complete the entry.
-dialogue.quest.dex.yu.name,图鉴·蜮,Codex: Yu
-dialogue.quest.dex.yu.n1,图鉴上还缺蜮。,The codex still lacks the Yu.
+quest.dex.wangxiang.name,山海图志·罔象,Codex: Wangxiang
+quest.dex.wangxiang.desc,捕获一只罔象，补全山海图志。,Capture one Wangxiang to complete the entry.
+dialogue.quest.dex.yu.name,山海图志·蜮,Codex: Yu
+dialogue.quest.dex.yu.n1,山海图志上还缺蜮。,The codex still lacks the Yu.
 dialogue.quest.dex.yu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.yu.accept,接下此事,Accept
 dialogue.quest.dex.yu.later,稍后再说,Later
 dialogue.quest.dex.yu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.yu.name,图鉴·蜮,Codex: Yu
-quest.dex.yu.desc,捕获一只蜮，补全图鉴。,Capture one Yu to complete the entry.
-dialogue.quest.dex.qiongqi.name,图鉴·穷奇,Codex: Qiongqi
-dialogue.quest.dex.qiongqi.n1,图鉴上还缺穷奇。,The codex still lacks the Qiongqi.
+quest.dex.yu.name,山海图志·蜮,Codex: Yu
+quest.dex.yu.desc,捕获一只蜮，补全山海图志。,Capture one Yu to complete the entry.
+dialogue.quest.dex.qiongqi.name,山海图志·穷奇,Codex: Qiongqi
+dialogue.quest.dex.qiongqi.n1,山海图志上还缺穷奇。,The codex still lacks the Qiongqi.
 dialogue.quest.dex.qiongqi.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.qiongqi.accept,接下此事,Accept
 dialogue.quest.dex.qiongqi.later,稍后再说,Later
 dialogue.quest.dex.qiongqi.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.qiongqi.name,图鉴·穷奇,Codex: Qiongqi
-quest.dex.qiongqi.desc,捕获一只穷奇，补全图鉴。,Capture one Qiongqi to complete the entry.
-dialogue.quest.dex.wenyao.name,图鉴·文鳐,Codex: Wenyao
-dialogue.quest.dex.wenyao.n1,图鉴上还缺文鳐。,The codex still lacks the Wenyao.
+quest.dex.qiongqi.name,山海图志·穷奇,Codex: Qiongqi
+quest.dex.qiongqi.desc,捕获一只穷奇，补全山海图志。,Capture one Qiongqi to complete the entry.
+dialogue.quest.dex.wenyao.name,山海图志·文鳐,Codex: Wenyao
+dialogue.quest.dex.wenyao.n1,山海图志上还缺文鳐。,The codex still lacks the Wenyao.
 dialogue.quest.dex.wenyao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.wenyao.accept,接下此事,Accept
 dialogue.quest.dex.wenyao.later,稍后再说,Later
 dialogue.quest.dex.wenyao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.wenyao.name,图鉴·文鳐,Codex: Wenyao
-quest.dex.wenyao.desc,捕获一只文鳐，补全图鉴。,Capture one Wenyao to complete the entry.
-dialogue.quest.dex.chiru.name,图鉴·赤鱬,Codex: Chiru
-dialogue.quest.dex.chiru.n1,图鉴上还缺赤鱬。,The codex still lacks the Chiru.
+quest.dex.wenyao.name,山海图志·文鳐,Codex: Wenyao
+quest.dex.wenyao.desc,捕获一只文鳐，补全山海图志。,Capture one Wenyao to complete the entry.
+dialogue.quest.dex.chiru.name,山海图志·赤鱬,Codex: Chiru
+dialogue.quest.dex.chiru.n1,山海图志上还缺赤鱬。,The codex still lacks the Chiru.
 dialogue.quest.dex.chiru.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.chiru.accept,接下此事,Accept
 dialogue.quest.dex.chiru.later,稍后再说,Later
 dialogue.quest.dex.chiru.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.chiru.name,图鉴·赤鱬,Codex: Chiru
-quest.dex.chiru.desc,捕获一只赤鱬，补全图鉴。,Capture one Chiru to complete the entry.
-dialogue.quest.dex.heluo.name,图鉴·何罗鱼,Codex: Heluo Fish
-dialogue.quest.dex.heluo.n1,图鉴上还缺何罗鱼。,The codex still lacks the Heluo Fish.
+quest.dex.chiru.name,山海图志·赤鱬,Codex: Chiru
+quest.dex.chiru.desc,捕获一只赤鱬，补全山海图志。,Capture one Chiru to complete the entry.
+dialogue.quest.dex.heluo.name,山海图志·何罗鱼,Codex: Heluo Fish
+dialogue.quest.dex.heluo.n1,山海图志上还缺何罗鱼。,The codex still lacks the Heluo Fish.
 dialogue.quest.dex.heluo.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.heluo.accept,接下此事,Accept
 dialogue.quest.dex.heluo.later,稍后再说,Later
 dialogue.quest.dex.heluo.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.heluo.name,图鉴·何罗鱼,Codex: Heluo Fish
-quest.dex.heluo.desc,捕获一只何罗鱼，补全图鉴。,Capture one Heluo Fish to complete the entry.
-dialogue.quest.dex.lingyu.name,图鉴·陵鱼,Codex: Lingyu
-dialogue.quest.dex.lingyu.n1,图鉴上还缺陵鱼。,The codex still lacks the Lingyu.
+quest.dex.heluo.name,山海图志·何罗鱼,Codex: Heluo Fish
+quest.dex.heluo.desc,捕获一只何罗鱼，补全山海图志。,Capture one Heluo Fish to complete the entry.
+dialogue.quest.dex.lingyu.name,山海图志·陵鱼,Codex: Lingyu
+dialogue.quest.dex.lingyu.n1,山海图志上还缺陵鱼。,The codex still lacks the Lingyu.
 dialogue.quest.dex.lingyu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.lingyu.accept,接下此事,Accept
 dialogue.quest.dex.lingyu.later,稍后再说,Later
 dialogue.quest.dex.lingyu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.lingyu.name,图鉴·陵鱼,Codex: Lingyu
-quest.dex.lingyu.desc,捕获一只陵鱼，补全图鉴。,Capture one Lingyu to complete the entry.
-dialogue.quest.dex.kun.name,图鉴·鲲,Codex: Kun
-dialogue.quest.dex.kun.n1,图鉴上还缺鲲。,The codex still lacks the Kun.
+quest.dex.lingyu.name,山海图志·陵鱼,Codex: Lingyu
+quest.dex.lingyu.desc,捕获一只陵鱼，补全山海图志。,Capture one Lingyu to complete the entry.
+dialogue.quest.dex.kun.name,山海图志·鲲,Codex: Kun
+dialogue.quest.dex.kun.n1,山海图志上还缺鲲。,The codex still lacks the Kun.
 dialogue.quest.dex.kun.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.kun.accept,接下此事,Accept
 dialogue.quest.dex.kun.later,稍后再说,Later
 dialogue.quest.dex.kun.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.kun.name,图鉴·鲲,Codex: Kun
-quest.dex.kun.desc,捕获一只鲲，补全图鉴。,Capture one Kun to complete the entry.
-dialogue.quest.dex.qinyuan.name,图鉴·钦原,Codex: Qinyuan
-dialogue.quest.dex.qinyuan.n1,图鉴上还缺钦原。,The codex still lacks the Qinyuan.
+quest.dex.kun.name,山海图志·鲲,Codex: Kun
+quest.dex.kun.desc,捕获一只鲲，补全山海图志。,Capture one Kun to complete the entry.
+dialogue.quest.dex.qinyuan.name,山海图志·钦原,Codex: Qinyuan
+dialogue.quest.dex.qinyuan.n1,山海图志上还缺钦原。,The codex still lacks the Qinyuan.
 dialogue.quest.dex.qinyuan.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.qinyuan.accept,接下此事,Accept
 dialogue.quest.dex.qinyuan.later,稍后再说,Later
 dialogue.quest.dex.qinyuan.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.qinyuan.name,图鉴·钦原,Codex: Qinyuan
-quest.dex.qinyuan.desc,捕获一只钦原，补全图鉴。,Capture one Qinyuan to complete the entry.
-dialogue.quest.dex.jiao.name,图鉴·狡,Codex: Jiao
-dialogue.quest.dex.jiao.n1,图鉴上还缺狡。,The codex still lacks the Jiao.
+quest.dex.qinyuan.name,山海图志·钦原,Codex: Qinyuan
+quest.dex.qinyuan.desc,捕获一只钦原，补全山海图志。,Capture one Qinyuan to complete the entry.
+dialogue.quest.dex.jiao.name,山海图志·狡,Codex: Jiao
+dialogue.quest.dex.jiao.n1,山海图志上还缺狡。,The codex still lacks the Jiao.
 dialogue.quest.dex.jiao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.jiao.accept,接下此事,Accept
 dialogue.quest.dex.jiao.later,稍后再说,Later
 dialogue.quest.dex.jiao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.jiao.name,图鉴·狡,Codex: Jiao
-quest.dex.jiao.desc,捕获一只狡，补全图鉴。,Capture one Jiao to complete the entry.
-dialogue.quest.dex.yingzhao.name,图鉴·英招,Codex: Yingzhao
-dialogue.quest.dex.yingzhao.n1,图鉴上还缺英招。,The codex still lacks the Yingzhao.
+quest.dex.jiao.name,山海图志·狡,Codex: Jiao
+quest.dex.jiao.desc,捕获一只狡，补全山海图志。,Capture one Jiao to complete the entry.
+dialogue.quest.dex.yingzhao.name,山海图志·英招,Codex: Yingzhao
+dialogue.quest.dex.yingzhao.n1,山海图志上还缺英招。,The codex still lacks the Yingzhao.
 dialogue.quest.dex.yingzhao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.yingzhao.accept,接下此事,Accept
 dialogue.quest.dex.yingzhao.later,稍后再说,Later
 dialogue.quest.dex.yingzhao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.yingzhao.name,图鉴·英招,Codex: Yingzhao
-quest.dex.yingzhao.desc,捕获一只英招，补全图鉴。,Capture one Yingzhao to complete the entry.
-dialogue.quest.dex.luwu.name,图鉴·陆吾,Codex: Luwu
-dialogue.quest.dex.luwu.n1,图鉴上还缺陆吾。,The codex still lacks the Luwu.
+quest.dex.yingzhao.name,山海图志·英招,Codex: Yingzhao
+quest.dex.yingzhao.desc,捕获一只英招，补全山海图志。,Capture one Yingzhao to complete the entry.
+dialogue.quest.dex.luwu.name,山海图志·陆吾,Codex: Luwu
+dialogue.quest.dex.luwu.n1,山海图志上还缺陆吾。,The codex still lacks the Luwu.
 dialogue.quest.dex.luwu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.luwu.accept,接下此事,Accept
 dialogue.quest.dex.luwu.later,稍后再说,Later
 dialogue.quest.dex.luwu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.luwu.name,图鉴·陆吾,Codex: Luwu
-quest.dex.luwu.desc,捕获一只陆吾，补全图鉴。,Capture one Luwu to complete the entry.
-dialogue.quest.dex.zhu.name,图鉴·鴸,Codex: Zhu
-dialogue.quest.dex.zhu.n1,图鉴上还缺鴸。,The codex still lacks the Zhu.
+quest.dex.luwu.name,山海图志·陆吾,Codex: Luwu
+quest.dex.luwu.desc,捕获一只陆吾，补全山海图志。,Capture one Luwu to complete the entry.
+dialogue.quest.dex.zhu.name,山海图志·鴸,Codex: Zhu
+dialogue.quest.dex.zhu.n1,山海图志上还缺鴸。,The codex still lacks the Zhu.
 dialogue.quest.dex.zhu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.zhu.accept,接下此事,Accept
 dialogue.quest.dex.zhu.later,稍后再说,Later
 dialogue.quest.dex.zhu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.zhu.name,图鉴·鴸,Codex: Zhu
-quest.dex.zhu.desc,捕获一只鴸，补全图鉴。,Capture one Zhu to complete the entry.
-dialogue.quest.dex.shangao.name,图鉴·山膏,Codex: Shangao
-dialogue.quest.dex.shangao.n1,图鉴上还缺山膏。,The codex still lacks the Shangao.
+quest.dex.zhu.name,山海图志·鴸,Codex: Zhu
+quest.dex.zhu.desc,捕获一只鴸，补全山海图志。,Capture one Zhu to complete the entry.
+dialogue.quest.dex.shangao.name,山海图志·山膏,Codex: Shangao
+dialogue.quest.dex.shangao.n1,山海图志上还缺山膏。,The codex still lacks the Shangao.
 dialogue.quest.dex.shangao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.shangao.accept,接下此事,Accept
 dialogue.quest.dex.shangao.later,稍后再说,Later
 dialogue.quest.dex.shangao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.shangao.name,图鉴·山膏,Codex: Shangao
-quest.dex.shangao.desc,捕获一只山膏，补全图鉴。,Capture one Shangao to complete the entry.
-dialogue.quest.dex.bifang.name,图鉴·毕方,Codex: Bifang
-dialogue.quest.dex.bifang.n1,图鉴上还缺毕方。,The codex still lacks the Bifang.
+quest.dex.shangao.name,山海图志·山膏,Codex: Shangao
+quest.dex.shangao.desc,捕获一只山膏，补全山海图志。,Capture one Shangao to complete the entry.
+dialogue.quest.dex.bifang.name,山海图志·毕方,Codex: Bifang
+dialogue.quest.dex.bifang.n1,山海图志上还缺毕方。,The codex still lacks the Bifang.
 dialogue.quest.dex.bifang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.bifang.accept,接下此事,Accept
 dialogue.quest.dex.bifang.later,稍后再说,Later
 dialogue.quest.dex.bifang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-dialogue.quest.dex.baize.name,图鉴·白泽,Codex: Baize
-dialogue.quest.dex.baize.n1,白泽通晓万物，图鉴里却还是空白。,Baize knows all things, yet its codex page is blank.
+dialogue.quest.dex.baize.name,山海图志·白泽,Codex: Baize
+dialogue.quest.dex.baize.n1,白泽通晓万物，山海图志里却还是空白。,Baize knows all things, yet its codex page is blank.
 dialogue.quest.dex.baize.n2,带一只白泽回来，让它亲口讲讲这山海。,Bring a Baize back and let it speak of these lands.
 dialogue.quest.dex.baize.accept,我去寻它,Accept
 dialogue.quest.dex.baize.later,之后再谈,Later
-dialogue.quest.dex.baize.n3,有白泽相助，这图鉴才算圆满。,With Baize's aid, this codex is finally complete.
-quest.dex.bifang.name,图鉴·毕方,Codex: Bifang
-quest.dex.bifang.desc,捕获一只毕方，补全图鉴。,Capture one Bifang to complete the entry.
-dialogue.quest.dex.fenghuang.name,图鉴·凤凰,Codex: Fenghuang
-dialogue.quest.dex.fenghuang.n1,图鉴上还缺凤凰。,The codex still lacks the Fenghuang.
+dialogue.quest.dex.baize.n3,有白泽相助，这山海图志才算圆满。,With Baize's aid, this codex is finally complete.
+quest.dex.bifang.name,山海图志·毕方,Codex: Bifang
+quest.dex.bifang.desc,捕获一只毕方，补全山海图志。,Capture one Bifang to complete the entry.
+dialogue.quest.dex.fenghuang.name,山海图志·凤凰,Codex: Fenghuang
+dialogue.quest.dex.fenghuang.n1,山海图志上还缺凤凰。,The codex still lacks the Fenghuang.
 dialogue.quest.dex.fenghuang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
 dialogue.quest.dex.fenghuang.accept,接下此事,Accept
 dialogue.quest.dex.fenghuang.later,稍后再说,Later
 dialogue.quest.dex.fenghuang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
-quest.dex.fenghuang.name,图鉴·凤凰,Codex: Fenghuang
-quest.dex.fenghuang.desc,捕获一只凤凰，补全图鉴。,Capture one Fenghuang to complete the entry.
-dialogue.quest.dex.qingluan.name,图鉴·青鸾,Codex: Qingluan
+quest.dex.fenghuang.name,山海图志·凤凰,Codex: Fenghuang
+quest.dex.fenghuang.desc,捕获一只凤凰，补全山海图志。,Capture one Fenghuang to complete the entry.
+dialogue.quest.dex.qingluan.name,山海图志·青鸾,Codex: Qingluan
 dialogue.quest.dex.qingluan.n1,青鸾不是抓来的，是养出来的。,A Qingluan is not caught. It is raised.
 dialogue.quest.dex.qingluan.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.qingluan.accept,接下此事,Accept
 dialogue.quest.dex.qingluan.later,稍后再说,Later
 dialogue.quest.dex.qingluan.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.qingluan.name,图鉴·青鸾,Codex: Qingluan
+quest.dex.qingluan.name,山海图志·青鸾,Codex: Qingluan
 quest.dex.qingluan.desc,让青鸾完成进化，录其形貌。,Evolve a creature into Qingluan and record its form.
-dialogue.quest.dex.chenghuang.name,图鉴·乘黄,Codex: Chenghuang
+dialogue.quest.dex.chenghuang.name,山海图志·乘黄,Codex: Chenghuang
 dialogue.quest.dex.chenghuang.n1,乘黄不是抓来的，是养出来的。,A Chenghuang is not caught. It is raised.
 dialogue.quest.dex.chenghuang.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.chenghuang.accept,接下此事,Accept
 dialogue.quest.dex.chenghuang.later,稍后再说,Later
 dialogue.quest.dex.chenghuang.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.chenghuang.name,图鉴·乘黄,Codex: Chenghuang
+quest.dex.chenghuang.name,山海图志·乘黄,Codex: Chenghuang
 quest.dex.chenghuang.desc,让乘黄完成进化，录其形貌。,Evolve a creature into Chenghuang and record its form.
-dialogue.quest.dex.qiongqi_king.name,图鉴·穷奇王,Codex: Qiongqi King
+dialogue.quest.dex.qiongqi_king.name,山海图志·穷奇王,Codex: Qiongqi King
 dialogue.quest.dex.qiongqi_king.n1,穷奇王不是抓来的，是养出来的。,A Qiongqi King is not caught. It is raised.
 dialogue.quest.dex.qiongqi_king.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.qiongqi_king.accept,接下此事,Accept
 dialogue.quest.dex.qiongqi_king.later,稍后再说,Later
 dialogue.quest.dex.qiongqi_king.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.qiongqi_king.name,图鉴·穷奇王,Codex: Qiongqi King
+quest.dex.qiongqi_king.name,山海图志·穷奇王,Codex: Qiongqi King
 quest.dex.qiongqi_king.desc,让穷奇王完成进化，录其形貌。,Evolve a creature into Qiongqi King and record its form.
-dialogue.quest.dex.jiaoren.name,图鉴·鲛人,Codex: Jiaoren
+dialogue.quest.dex.jiaoren.name,山海图志·鲛人,Codex: Jiaoren
 dialogue.quest.dex.jiaoren.n1,鲛人不是抓来的，是养出来的。,A Jiaoren is not caught. It is raised.
 dialogue.quest.dex.jiaoren.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.jiaoren.accept,接下此事,Accept
 dialogue.quest.dex.jiaoren.later,稍后再说,Later
 dialogue.quest.dex.jiaoren.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.jiaoren.name,图鉴·鲛人,Codex: Jiaoren
+quest.dex.jiaoren.name,山海图志·鲛人,Codex: Jiaoren
 quest.dex.jiaoren.desc,让鲛人完成进化，录其形貌。,Evolve a creature into Jiaoren and record its form.
-dialogue.quest.dex.tiangou.name,图鉴·天狗,Codex: Tiangou
+dialogue.quest.dex.tiangou.name,山海图志·天狗,Codex: Tiangou
 dialogue.quest.dex.tiangou.n1,天狗不是抓来的，是养出来的。,A Tiangou is not caught. It is raised.
 dialogue.quest.dex.tiangou.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.tiangou.accept,接下此事,Accept
 dialogue.quest.dex.tiangou.later,稍后再说,Later
 dialogue.quest.dex.tiangou.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.tiangou.name,图鉴·天狗,Codex: Tiangou
+quest.dex.tiangou.name,山海图志·天狗,Codex: Tiangou
 quest.dex.tiangou.desc,让天狗完成进化，录其形貌。,Evolve a creature into Tiangou and record its form.
-dialogue.quest.dex.taotie.name,图鉴·饕餮,Codex: Taotie
+dialogue.quest.dex.taotie.name,山海图志·饕餮,Codex: Taotie
 dialogue.quest.dex.taotie.n1,饕餮不是抓来的，是养出来的。,A Taotie is not caught. It is raised.
 dialogue.quest.dex.taotie.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
 dialogue.quest.dex.taotie.accept,接下此事,Accept
 dialogue.quest.dex.taotie.later,稍后再说,Later
 dialogue.quest.dex.taotie.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
-quest.dex.taotie.name,图鉴·饕餮,Codex: Taotie
+quest.dex.taotie.name,山海图志·饕餮,Codex: Taotie
 quest.dex.taotie.desc,让饕餮完成进化，录其形貌。,Evolve a creature into Taotie and record its form.
 dialogue.npc.shop.name,青丘货郎,Peddler of Qingqiu
 dialogue.npc.shop.n1,符纸、干粮、灯油，要哪样？,"Talisman paper, rations, lamp oil — which will it be?"
@@ -886,8 +886,8 @@ dialogue.npc.shop.n2,画符的手艺若不到家，多买两张备用总没错�
 dialogue.npc.shop.accept,接下此事,Accept
 dialogue.npc.shop.later,稍后再说,Later
 dialogue.npc.shop.n3,钱货两清，路上当心。,Paid and done. Mind the road.
-dialogue.npc.dex.name,图鉴录事,Codex Keeper
-dialogue.npc.dex.n1,见得多了，才写得出图鉴。,Only by seeing much can one write a codex.
+dialogue.npc.dex.name,山海图志录事,Codex Keeper
+dialogue.npc.dex.n1,见得多了，才写得出山海图志。,Only by seeing much can one write a codex.
 dialogue.npc.dex.n2,每抓到一种，我都会记下一笔。,Each new capture earns a line from me.
 dialogue.npc.dex.accept,接下此事,Accept
 dialogue.npc.dex.later,稍后再说,Later
@@ -958,7 +958,7 @@ npc.qingqiu.warden.name,守林人·阿禾,Warden Ahe
 npc.qingqiu.warden.desc,青丘守林人，管着界碑与林中动静。,"Warden of Qingqiu, keeper of the boundary stones."
 npc.shop.qingqiu.name,货郎·桑吉,Peddler Sangji
 npc.shop.qingqiu.desc,背着符纸与干粮走遍五区的行商。,A peddler carrying talisman paper and rations across the five regions.
-npc.dex.keeper.name,图鉴录事·简,Codex Keeper Jian
+npc.dex.keeper.name,山海图志录事·简,Codex Keeper Jian
 npc.dex.keeper.desc,替山海异兽拓形录名的人。,The one who traces and names every beast of Shanhai.
 npc.qingqiu.child.name,牧童·阿翎,Shepherd Aling
 npc.qingqiu.child.desc,常在青丘坡上放羊的孩子。,A child who grazes sheep on the Qingqiu slope.
@@ -1061,7 +1061,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,国风水墨 · 画符捕灵（1.13.1）,Ink-wash spirit taming (1.13.1)
+ui.menu.subtitle,水墨神话 · 画符捕灵（1.14）,Ink-wash myth · talisman capture (1.14)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.load_slots,读取存档,Load Save
@@ -1080,7 +1080,7 @@ ui.saves.unknown_time,时间未知,Unknown time
 ui.saves.play_time,共 {hours}小时{minutes}分,{hours}h {minutes}m played
 ui.saves.play_time_short,共 {minutes}分,{minutes}m played
 ui.saves.party,队伍 {count} 只 · 最高 Lv{level},Party {count} · Max Lv{level}
-ui.saves.dex,图鉴 见 {seen} / 捕 {caught},Dex seen {seen} / caught {caught}
+ui.saves.dex,山海图志 见 {seen} / 捕 {caught},Dex seen {seen} / caught {caught}
 ui.saves.leader,{name} Lv{level},{name} Lv{level}
 ui.saves.migrated,由旧存档迁移,Migrated from legacy save
 ui.saves.load,读取,Load
@@ -1103,13 +1103,13 @@ ui.world.save,存档,Save
 ui.world.saved,已存档,Saved
 ui.world.menu,主菜单,Main Menu
 ui.creature.form_locked,未解锁 · 满级后显露完整形态,Locked - reach max level to reveal the true form
-ui.dex.progress,图鉴：已见 {seen} 种，已捕 {caught} 种,Dex: {seen} seen / {caught} caught
-ui.dex.title,图鉴,Codex
+ui.dex.progress,山海图志：已见 {seen} 种，已捕 {caught} 种,Shanhai Codex: {seen} seen / {caught} caught
+ui.dex.title,山海图志,Shanhai Codex
 ui.dex.unseen,未发现,Unknown
 ui.dex.seen,已见,Seen
 ui.dex.caught,已捕获,Caught
 ui.dex.unseen_hint,尚未在野外遇见，继续探索吧,Not encountered yet. Keep exploring.
-ui.bag.title,背包,Bag
+ui.bag.title,乾坤袋,Qiankun Bag
 ui.bag.currency,灵币 {n},Coins {n}
 ui.bag.talismans,符纸,Talismans
 ui.bag.materials,材料,Materials
@@ -1140,7 +1140,7 @@ ui.result.captured,画符成功,Captured
 ui.result.fled,已脱离,Escaped
 ui.result.lose,战斗失败,Defeated
 ui.result.caught,成功收服 {name}。,You captured {name}.
-ui.result.sent_to_box,队伍已满，{name} 送入背包。,Party is full; {name} was sent to the box.
+ui.result.sent_to_box,队伍已满，{name} 送入乾坤袋。,Party is full; {name} was sent to the box.
 ui.result.exp,获得经验 {exp}。,Gained {exp} EXP.
 ui.result.level_up,升到 Lv.{lv}！,Reached Lv.{lv}!
 ui.result.continue,继续,Continue
@@ -1207,7 +1207,7 @@ ui.world.quest_log,任务,Journals
 ui.quest.log_title,任务日志,Quest Journal
 ui.quest.group.main,主线,Main
 ui.quest.group.side,支线,Side
-ui.quest.group.dex,图鉴,Dex
+ui.quest.group.dex,山海图志,Dex
 ui.quest.empty,暂无进行中的任务,No active quests
 ui.quest.completed,已完成 {n} 个任务,Completed quests: {n}
 ui.quest.obj.capture,捕获 {target}（{count}/{required}）,Capture {target} ({count}/{required})
@@ -1258,7 +1258,7 @@ ui.team.slot_empty,空位,Empty
 ui.team.hp,气血,HP
 ui.team.empty,暂无灵兽,No creatures
 ui.team.exp,经验 {exp}/{need},EXP {exp}/{need}
-ui.team.dex,图鉴：已见 {seen} / 已捕 {caught},Codex: seen {seen} / caught {caught}
+ui.team.dex,山海图志：已见 {seen} / 已捕 {caught},Codex: seen {seen} / caught {caught}
 ui.team.affinity,亲密度 {n},Affinity {n}
 ui.team.affinity_up,亲密 +10,Affinity +10
 ui.team.sigil_bonus,契印加成：{text},Sigil bonus: {text}
@@ -1313,3 +1313,10 @@ ui.pause.title,暂停,Paused
 ui.pause.resume,继续,Continue
 ui.pause.save,存档,Save
 ui.pause.menu,回主菜单,Main Menu
+ui.menu.settings,设置,Settings
+ui.menu.quit,退出游戏,Quit Game
+ui.settings.title,设置,Settings
+ui.settings.language,语言,Language
+ui.settings.language_hint,切换后立即生效并自动保存。,Applies immediately and is saved automatically.
+ui.pause.settings,设置,Settings
+ui.settings.open_hint,主菜单与暂停菜单都从这里切语言。,Language is switched here from both the main and pause menus.
