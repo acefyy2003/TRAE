@@ -1514,7 +1514,7 @@ dlg.choice.rest,在火边休养,Rest by the fire
 log.heal,{target} 回复了 {hp} 点生命。,{target} recovered {hp} HP.
 ui.tutorial.title,引导,Guide
 ui.blood.hud,神血 {hp}/{max},Divine Blood {hp}/{max}
-ui.blood.low_toast,血虚：神血不足三成，无法画符。,"Blood-Drained: below thirty percent, cannot draw."
+tut.hermit.title,寻访隐者,Seek the Hermit
 ui.blood.first_bind,首缚落印，神血大损。,The first pact is sealed; your divine blood is badly spent.
 ui.battle.tutorial_capture,这一符是引导符：画满六成即可结契。,This is a guiding sigil: reach sixty percent to seal the pact.
 ui.battle.tutorial_hint,画符会消耗神血；青鸟只治疗，不攻击。,"Drawing spends divine blood; Qingniao only heals, never attacks."
@@ -1522,4 +1522,4 @@ ui.result.first_bind,毕方已随你。回去找隐者·陆。,Bifang follows yo
 ui.quest.first_bind_done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
 ui.common.use,使用,Use
 ui.bag.blood,神血 {hp}/{max},Divine Blood {hp}/{max}
-ui.bag.food,食物（可进食回复神血）,Food (restores divine blood)
+tut.hermit.body,往青丘坡上走，找火边的隐者·陆。他手上有缚灵符，也知道毕方在哪。,Head up the Qingqiu slope to Hermit Lu by the fire. He keeps the binding talismans and knows where Bifang is.

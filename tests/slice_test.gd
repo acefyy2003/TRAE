@@ -78,6 +78,7 @@ func _run() -> void:
 	await _test_1_21()
 	await _test_1_21_1()
 	await _test_1_21_3()
+	await _test_1_21_4()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -3835,6 +3836,83 @@ func _test_1_21_3() -> void:
 	_assert(not tutorial_panel.visible, "全部播完后引导面板关闭")
 	world.queue_free()
 	await get_tree().process_frame
+
+
+## 1.21.4：两条乱序支路都回到固定顺序，且不会跳过前置卡。
+func _test_1_21_4() -> void:
+	_assert(tr("tut.hermit.title") != tr("quest.first_bind.name")
+		and tr("tut.hermit.body") != tr("quest.first_bind.hint"),
+		"找隐者卡与接任务卡使用不同中英文案")
+	# 支路一：醒来先开关图鉴把 blood 入队，再走 40px 触发 move_done。
+	var world: Node2D = await _spawn_pending_world()
+	_assert(str(world.call("tutorial_active_step")) == "move", "支路一：醒来先显示 move")
+	world.call("toggle_dex")
+	world.call("toggle_dex")
+	_assert(bool(GameState.flags.get("tut_seen.blood", false))
+		and int(world.call("tutorial_queue_size")) == 1,
+		"支路一：blood 先入队")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == ""
+		and int(world.call("tutorial_queue_size")) == 1,
+		"支路一：move_done 未触发时 blood 不抢跑",
+		"active=%s queue=%d" % [str(world.call("tutorial_active_step")),
+			int(world.call("tutorial_queue_size"))])
+	var player: Node2D = world.get("_player")
+	player.position += Vector2(WorldScale.n(50.0), 0.0)
+	world.set("_moved_since_wake", WorldScale.n(50.0))
+	world.call("_update_tutorial_steps_1_21")
+	_assert(str(world.call("tutorial_active_step")) == "move_done",
+		"支路一：move_done 优先于已排队的 blood")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "blood",
+		"支路一：顺序回到 move → move_done → blood")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# 支路二：先 move_done、hermit 入队，blood 最后补入。
+	world = await _spawn_pending_world()
+	player = world.get("_player")
+	player.position += Vector2(WorldScale.n(50.0), 0.0)
+	world.set("_moved_since_wake", WorldScale.n(50.0))
+	world.call("_update_tutorial_steps_1_21")
+	player.position = WorldScale.v(Vector2(500.0, 130.0))
+	world.call("_update_tutorial_steps_1_21")
+	_assert(bool(GameState.flags.get("tut_seen.move_done", false))
+		and bool(GameState.flags.get("tut_seen.hermit", false)),
+		"支路二：move_done 与 hermit 先入队")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "move_done",
+		"支路二：关闭 move 后先播 move_done")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "blood",
+		"支路二：move_done 关闭后补入 blood，仍排在 hermit 前",
+		"active=%s queue=%d" % [str(world.call("tutorial_active_step")),
+			int(world.call("tutorial_queue_size"))])
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "hermit",
+		"支路二：blood 关闭后才轮到 hermit")
+	world.call("close_tutorial_card")
+	world.queue_free()
+	await get_tree().process_frame
+
+
+func _spawn_pending_world() -> Node2D:
+	GameState.reset_new_game()
+	GameState.slot = 1
+	GameState.map_id = "map.shanhai"
+	GameState.zone_id = "qingqiu"
+	GameState.player_pos = WorldScale.v(Vector2(300.0, 110.0))
+	GameState.party.clear()
+	GameState.party.append(GameState.add_instance("creature.qingniao", 1))
+	GameState.flags["prologue_pending"] = true
+	WorldClock.set_time(1, 480.0)
+	WorldClock.paused = false
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.call("finish_prologue")
+	await get_tree().process_frame
+	return world
 
 
 func _test_i18n() -> void:

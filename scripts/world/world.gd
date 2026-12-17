@@ -465,7 +465,7 @@ func _on_quest_started_1_21(quest_id: String) -> void:
 	_refresh_first_bind_marker()
 	# 1.21.3：流程顺序固定为「找隐者 → 接任务」，避免 quest 抢在 hermit 前。
 	if not bool(GameState.flags.get("tut_seen.hermit", false)):
-		_tutorial_show_keys("hermit", "quest.first_bind.name", "quest.first_bind.hint")
+		_tutorial_show_keys("hermit", "tut.hermit.title", "tut.hermit.body")
 	_tutorial_show_keys("quest", "quest.first_bind.name", "quest.first_bind.hint")
 
 
@@ -493,7 +493,7 @@ func _update_tutorial_steps_1_21() -> void:
 			var raw: Array = placement.get("pos", [0, 0])
 			var target: Vector2 = WorldScale.v(Vector2(float(raw[0]), float(raw[1])))
 			if _player.position.distance_to(target) <= WorldScale.n(80.0):
-				_tutorial_show_keys("hermit", "quest.first_bind.name", "quest.first_bind.hint")
+				_tutorial_show_keys("hermit", "tut.hermit.title", "tut.hermit.body")
 	if QuestManager.is_active("quest.first_bind") \
 		and QuestManager.stage_of("quest.first_bind") == "s2" \
 		and not bool(GameState.flags.get("tut_seen.rest", false)):
@@ -532,11 +532,31 @@ func _tutorial_show_keys(step: String, title_key: String, body_key: String,
 	_tutorial_pump()
 
 
-## 当前没有卡时才弹队首；关闭后由 close_tutorial_card() 继续。
+## 按 TUTORIAL_CARD_STEPS 的索引挑优先级最高且前置已入队的一张。
+## 1.21.4：不再 FIFO；支路乱序触发也会回到固定顺序，且不会跳过前置卡。
 func _tutorial_pump() -> void:
 	if not _tutorial_active.is_empty() or _tutorial_queue.is_empty():
 		return
-	var card: Dictionary = _tutorial_queue.pop_front()
+	var best_pos: int = -1
+	var best_index: int = TUTORIAL_CARD_STEPS.size()
+	for index: int in _tutorial_queue.size():
+		var step: String = str(_tutorial_queue[index].get("step", ""))
+		var order: int = TUTORIAL_CARD_STEPS.find(step)
+		if order < 0 or order >= best_index:
+			continue
+		var ready: bool = true
+		for earlier: int in range(order):
+			if not bool(GameState.flags.get("tut_seen.%s" % TUTORIAL_CARD_STEPS[earlier], false)):
+				ready = false
+				break
+		if not ready:
+			continue
+		best_index = order
+		best_pos = index
+	if best_pos < 0:
+		return
+	var card: Dictionary = _tutorial_queue[best_pos]
+	_tutorial_queue.remove_at(best_pos)
 	_tutorial_active = card
 	var step: String = str(card.get("step", ""))
 	_ensure_tutorial_panel()
