@@ -14,6 +14,10 @@ const KIND_HOUSE := "house"
 const KIND_FENCE := "fence"
 const KIND_SHRUB := "shrub"
 const KIND_SHRINE := "shrine"
+## 1.13 都城：灯笼 / 城墙 / 城门。
+const KIND_LANTERN := "lantern"
+const KIND_WALL := "wall"
+const KIND_GATE := "gate"
 
 var kind: String = KIND_PINE
 var region: String = "qingqiu"
@@ -77,7 +81,8 @@ func has_sprite() -> bool:
 
 ## 会挡住角色的物件：树、房、石、山神龛，以及木栏（1.3 起也参与遮挡）。
 func is_occluder() -> bool:
-	return kind in [KIND_PINE, KIND_BROADLEAF, KIND_HOUSE, KIND_ROCK, KIND_SHRINE, KIND_FENCE]
+	return kind in [KIND_PINE, KIND_BROADLEAF, KIND_HOUSE, KIND_ROCK, KIND_SHRINE, KIND_FENCE,
+		KIND_LANTERN, KIND_WALL, KIND_GATE]
 
 
 ## 世界坐标下的视觉包围盒，遮挡判定用。
@@ -129,6 +134,23 @@ func _build_shape() -> void:
 			_add_rect(footprint, Vector2(0.0, -8.0))
 			visual_size = Vector2(92.0, 112.0)
 			visual_offset = Vector2(-46.0, -112.0)
+		KIND_LANTERN:
+			footprint = Vector2(30.0, 14.0)
+			_add_rect(footprint, Vector2.ZERO)
+			visual_size = Vector2(96.0, 130.0)
+			visual_offset = Vector2(-48.0, -130.0)
+		KIND_WALL:
+			footprint = Vector2(236.0, 30.0)
+			_add_rect(footprint, Vector2.ZERO)
+			visual_size = Vector2(260.0, 150.0)
+			visual_offset = Vector2(-130.0, -150.0)
+		KIND_GATE:
+			# 两侧各一段实墙，中间留出可走的门洞（门洞不受碰撞）。
+			footprint = Vector2(392.0, 36.0)
+			_add_rect(Vector2(134.0, 36.0), Vector2(-131.0, 0.0))
+			_add_rect(Vector2(134.0, 36.0), Vector2(131.0, 0.0))
+			visual_size = Vector2(420.0, 240.0)
+			visual_offset = Vector2(-210.0, -240.0)
 		_:
 			footprint = Vector2(32.0, 16.0) * (0.7 + variant * 0.6)
 			visual_size = Vector2(48.0, 36.0)
@@ -174,8 +196,34 @@ func _draw() -> void:
 			_fence(accent)
 		KIND_SHRINE:
 			_shrine(accent, hill, rng)
+		KIND_LANTERN:
+			_lantern_fallback(accent)
+		KIND_WALL, KIND_GATE:
+			_stone_fallback(accent, hill)
 		_:
 			_shrub(accent, rng)
+
+
+## 灯笼缺图时的回退：木杆 + 一盏纸灯。
+func _lantern_fallback(accent: Color) -> void:
+	var height: float = 52.0
+	draw_rect(Rect2(-2.4, -height, 4.8, height),
+		InkPalette.wash(InkPalette.PAPER_DEEP, accent, 0.45))
+	draw_rect(Rect2(-7.0, -height - 6.0, 14.0, 18.0), Color(0.75, 0.28, 0.20, 0.9))
+	draw_rect(Rect2(-7.0, -height - 6.0, 14.0, 18.0), InkPalette.ink_alpha(0.4), false, 1.2)
+	draw_circle(Vector2(0.0, -height + 3.0), 1.6, Color(0.95, 0.78, 0.35, 0.95))
+
+
+## 城墙/城门缺图时的回退：一段石墙 + 垛口。
+func _stone_fallback(accent: Color, hill: Color) -> void:
+	var w: float = footprint.x
+	var h: float = 46.0
+	var stone: Color = InkPalette.wash(InkPalette.PAPER_SHADE, hill, 0.45)
+	draw_rect(Rect2(-w * 0.5, -h, w, h), stone)
+	draw_rect(Rect2(-w * 0.5, -h, w, h), InkPalette.ink_alpha(0.45), false, 1.4)
+	for y: float in [-h + 10.0, -h + 22.0, -h + 34.0]:
+		draw_line(Vector2(-w * 0.5, y), Vector2(w * 0.5, y), InkPalette.ink_alpha(0.22), 1.0)
+	draw_rect(Rect2(-w * 0.5, -h - 6.0, w, 7.0), InkPalette.wash(InkPalette.PAPER, accent, 0.30))
 
 
 ## 松：树干 + 塔形树冠。0 三层塔松 / 1 高瘦松（四层）/ 2 圆冠松。

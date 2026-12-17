@@ -1,0 +1,97 @@
+class_name NpcWalker
+extends Node2D
+## 1.13：会走动的 NPC。在自己区域的可通行地面内随机游荡（范围比 1.12 的定点站立大得多），
+## 行走时播四向行走帧，停下回待机；头顶名牌已彻底移除，只保留任务感叹号标记。
+
+## 游荡半径与移动速度（世界像素）。
+const WANDER_RADIUS := 120.0
+const WALK_SPEED := 20.0
+## 到达目标后歇多久（秒）。
+const PAUSE_MIN := 1.0
+const PAUSE_MAX := 3.0
+
+var home: Vector2 = Vector2.ZERO
+var wander_radius: float = WANDER_RADIUS
+## 可走判定（由 world 注入：区内 + 平地 + 不压道具）。
+var walkable: Callable = Callable()
+## 外观节点（四向行走帧由它播）。
+var art: PlayerArt = null
+
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _target: Vector2 = Vector2.ZERO
+var _pause: float = 0.6
+var _has_target: bool = false
+
+
+func setup(home_position: Vector2, radius: float, check: Callable) -> void:
+	home = home_position
+	wander_radius = maxf(24.0, radius)
+	walkable = check
+	_rng.seed = int(hash(str(home_position)) + 20260113)
+	_target = home
+
+
+func _ready() -> void:
+	_pause = _rng.randf_range(0.3, 1.8)
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	if art == null:
+		return
+	# 所在区块被隐藏（跨区后）时只站定，不做无谓的移动与重绘。
+	var holder: Node = get_parent()
+	if holder is CanvasItem and not (holder as CanvasItem).visible:
+		art.set_state(art.direction(), false)
+		return
+	if _pause > 0.0:
+		_pause -= delta
+		art.set_state(art.direction(), false)
+		return
+	if not _has_target:
+		_pick_target()
+		return
+	var offset: Vector2 = _target - position
+	if offset.length() <= 4.0:
+		_has_target = false
+		_pause = _rng.randf_range(PAUSE_MIN, PAUSE_MAX)
+		art.set_state(art.direction(), false)
+		return
+	var direction: Vector2 = offset.normalized()
+	var next: Vector2 = position + direction * WALK_SPEED * delta
+	if not _can_walk(next):
+		_has_target = false
+		_pause = _rng.randf_range(0.4, 1.2)
+		art.set_state(art.direction(), false)
+		return
+	position = next
+	art.set_state(_facing(direction), true)
+
+
+## 在游荡半径里挑一个可走落点；连续失败就回原位歇一会儿。
+func _pick_target() -> void:
+	for attempt: int in 14:
+		var angle: float = _rng.randf() * TAU
+		var distance: float = _rng.randf_range(20.0, wander_radius)
+		var point: Vector2 = home + Vector2(cos(angle), sin(angle) * 0.75) * distance
+		if _can_walk(point):
+			_target = point
+			_has_target = true
+			return
+	_target = home
+	_has_target = position.distance_to(home) > 4.0
+	if not _has_target:
+		_pause = _rng.randf_range(0.8, 1.8)
+
+
+func _can_walk(point: Vector2) -> bool:
+	if not walkable.is_valid():
+		return true
+	return bool(walkable.call(point))
+
+
+## 主速度轴决定四向帧。
+func _facing(direction: Vector2) -> String:
+	if absf(direction.x) >= absf(direction.y):
+		return "right" if direction.x > 0.0 else "left"
+	return "down" if direction.y > 0.0 else "up"

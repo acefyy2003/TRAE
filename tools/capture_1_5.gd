@@ -4,7 +4,7 @@ extends Node
 ##   DISPLAY=:99 godot --path . res://tools/capture_1_5.tscn --resolution 1280x720
 ## 环境变量 SHOT_SIZE=1920x1080 可切到 1920 验收。
 
-const OUT := "res://docs/screenshots/1.12.1"
+const OUT := "res://docs/screenshots/1.13"
 const WORLD_SCENE := preload("res://scenes/world/world.tscn")
 const BATTLE_SCENE := preload("res://scenes/battle/battle.tscn")
 
@@ -15,11 +15,12 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	await _apply_window()
 	await _capture_world()
+	await _capture_city()
 	await _capture_encounter()
 	await _capture_panels()
 	await _capture_battle()
 	await _capture_i18n()
-	print("1.5 截图完成")
+	print("1.13 截图完成")
 	get_tree().quit()
 
 
@@ -45,6 +46,12 @@ func _capture_world() -> void:
 	# 队伍/图鉴要有内容才看得出风格：先招三只灵兽。
 	for species: String in ["creature.bifang", "creature.baize", "creature.lushu"]:
 		GameState.recruit(species, 6)
+	# 背包也放点东西，截图里不是空面板（灵币 / 符纸 / 材料各一档）。
+	GameState.currency = 128
+	GameState.add_talisman("talisman.bind", 2)
+	GameState.add_talisman("talisman.seal", 1)
+	GameState.add_item("item.sigil_shard", 3)
+	GameState.add_item("sigil.xuanyu_1", 1)
 	_world = WORLD_SCENE.instantiate()
 	add_child(_world)
 	# 截图全程不进真实战斗：世界截图时角色会被挪来挪去，很容易正好撞上明雷，
@@ -92,6 +99,30 @@ func _capture_world() -> void:
 			await _shot("world_dialogue")
 			EventBus.dialogue_ended.emit("capture")
 			await _frames(2)
+
+
+## 1.13：幽都都城。传送到幽都，把角色摆到城门内侧，拍铺装街道 / 房屋 / 城墙城门 / 灯笼。
+func _capture_city() -> void:
+	if _world == null:
+		return
+	_world.call("set_battle_autostart", false)
+	_world.set_physics_process(false)
+	_world.travel_to_zone("youdu")
+	await _frames(8)
+	var gate: WorldProp = _first_prop(WorldProp.KIND_GATE)
+	if gate != null:
+		# 站在主街北缘（城门往南 500px），画面里同时有铺装街面、北排房屋与街边灯笼。
+		_player().position = gate.position + Vector2(220.0, 500.0)
+		await _frames(6)
+		await _shot("world_youdu_city")
+		# 城门太高（240px），正常视野只能看到下半段；这一张临时拉远镜头看全貌。
+		var camera: Camera2D = _world.get_node(
+			"WorldView/SubViewport/YSortWorld/Player/Camera2D")
+		camera.zoom = Vector2(0.5, 0.5)
+		_player().position = gate.position + Vector2(0.0, 60.0)
+		await _frames(6)
+		await _shot("world_youdu_gate")
+		camera.zoom = Vector2.ONE
 
 
 ## 明雷与遇敌演出：靠近游荡灵兽后开演出，截取中段（草丛抖动 + 墨圈 + 镜头推近）。
@@ -148,6 +179,17 @@ func _capture_panels() -> void:
 	await _shot("panel_quest")
 	_close_panels()
 	await _frames(2)
+	# 1.13：底部图鉴 / 背包入口打开的横向居中纸面板。
+	_world.toggle_dex()
+	await _frames(4)
+	await _shot("panel_dex")
+	_close_panels()
+	await _frames(2)
+	_world.toggle_bag()
+	await _frames(4)
+	await _shot("panel_bag")
+	_close_panels()
+	await _frames(2)
 	_world.toggle_team()
 	await _frames(4)
 	# 1.12.1：未满级时主头像应是彩色 Q 版，另带完整形态锁定行（不再整体涂黑）。
@@ -171,7 +213,8 @@ func _capture_panels() -> void:
 
 ## 关掉任务日志 / 队伍 / 异境三个互斥面板，回到干净状态。
 func _close_panels() -> void:
-	for path: String in ["HUD/QuestLog", "HUD/TeamPanel", "HUD/RoguePanel"]:
+	for path: String in ["HUD/QuestLog", "HUD/TeamPanel", "HUD/RoguePanel", "HUD/DexPanel",
+			"HUD/BagPanel"]:
 		var panel: Node = _world.get_node_or_null(path)
 		if panel == null or not bool(panel.call("is_open")):
 			continue
@@ -197,6 +240,10 @@ func _capture_battle() -> void:
 	})
 	await _frames(4)
 	await _shot("battle")
+	# 1.13：攻击瞬间——攻击方播攻击帧、目标播受击帧。
+	battle.call("_on_attack")
+	await _frames(2)
+	await _shot("battle_action")
 	layer.queue_free()
 	await _frames(2)
 	if _world != null:

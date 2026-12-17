@@ -24,6 +24,10 @@ const PROP_SIZES := {
 	"fence": [Vector2i(212, 52)],
 	"shrub": [Vector2i(48, 40)],
 	"shrine": [Vector2i(92, 116)],
+	# 1.13 都城：灯笼 / 城墙 / 城门（与 art_props.PROP_SIZES 保持一致）。
+	"lantern": [Vector2i(44, 96), Vector2i(40, 128), Vector2i(72, 116)],
+	"wall": [Vector2i(260, 120), Vector2i(260, 140)],
+	"gate": [Vector2i(420, 240)],
 }
 ## 区域列表：五区 + 山海通用兜底，Each 一套配色道具。
 const REGIONS := ["qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai"]
@@ -51,19 +55,19 @@ func _ready() -> void:
 	var npc_manifest: Dictionary = _save_npcs(npcs)
 	var prop_manifest: Dictionary = _save_props()
 	var creature_manifest: Dictionary = _save_creatures(creatures)
+	var creature_full_manifest: Dictionary = _save_creatures_full(creatures)
 	var creature_q_manifest: Dictionary = _save_creatures_q(creatures)
 	var tile_manifest: Dictionary = _save_tiles()
-	_write_manifest(npc_manifest, prop_manifest, creature_manifest, creature_q_manifest,
-		tile_manifest)
+	_write_manifest(npc_manifest, prop_manifest, creature_manifest, creature_full_manifest,
+		creature_q_manifest, tile_manifest)
 	_save_previews()
 	var player_h: int = _bbox_height(_frames["down"]["idle"][0])
 	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.12.1 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只 / 地表 %d 区 / Q 版 %d 只"
+	print("1.13 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/四向行走/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只(完整形态 18 帧/Q 版 12 帧) / 地表 %d 区"
 		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
-			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size(),
-			creature_q_manifest.size()])
+			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
 	get_tree().quit()
 
 
@@ -175,7 +179,8 @@ const NPC_FACE_SETS := [
 ]
 
 
-## 每个 NPC 烘自己的 2 帧待机（脸不同、袍色按职责），清单结构不变。
+## 每个 NPC 烘自己的 2 帧待机 + 四向行走各 2 帧（脸不同、袍色按职责）。
+## 1.13：NPC 会在本区走动，行走帧沿用主角骨架，取步幅最大的第 0 / 3 帧。
 func _save_npcs(npcs: Dictionary) -> Dictionary:
 	var manifest: Dictionary = {}
 	for npc_id: String in npcs:
@@ -191,7 +196,18 @@ func _save_npcs(npcs: Dictionary) -> Dictionary:
 			var rel: String = "npc/%s_idle_%d.png" % [slug, f]
 			_save(img, rel)
 			files.append("pixel/" + rel)
-		manifest[npc_id] = {"idle_down": files}
+		var entry: Dictionary = {"idle_down": files}
+		for dir: String in ["down", "up", "left", "right"]:
+			var walk: Array = []
+			for f: int in [0, 3]:
+				var img: Image = _hero.frame(dir, "walk", f, face)
+				_recolor_robe(img, robe)
+				_outline(img, INK)
+				var rel: String = "npc/%s_walk_%s_%d.png" % [slug, dir, walk.size()]
+				_save(img, rel)
+				walk.append("pixel/" + rel)
+			entry["walk_" + dir] = walk
+		manifest[npc_id] = entry
 	return manifest
 
 
@@ -426,8 +442,61 @@ func _save_creatures_q(creatures: Dictionary) -> Dictionary:
 				_save(_q_creature_image(data, dir, frame, true), rel)
 				walk.append("pixel/" + rel)
 			entry["walk_" + dir] = walk
+		# 1.13：Q 版也补攻击 / 受击 / 技能各 2 帧，战斗里的小图标能看到动作。
+		for action: String in ["attack", "hurt", "skill"]:
+			var list: Array = []
+			for frame: int in 2:
+				var rel: String = "creature/q_%s_%s_%d.png" % [slug, action, frame]
+				_save(_q_action_image(data, action, frame), rel)
+				list.append("pixel/" + rel)
+			entry[action] = list
 		manifest[species_id] = entry
 	return manifest
+
+
+## 1.13：完整形态动画。待机 4 帧、四向行走各 2 帧、攻击 / 受击 / 技能各 2 帧，
+## 脚底锚点与待机完全一致；左向由右向镜像，图省一半画量且左右严格对称。
+func _save_creatures_full(creatures: Dictionary) -> Dictionary:
+	var manifest: Dictionary = {}
+	for species_id: String in creatures:
+		var data: Dictionary = creatures[species_id]
+		var slug: String = species_id.trim_prefix("creature.")
+		var entry: Dictionary = {}
+		var idle: Array = []
+		for frame: int in _creatures.FULL_IDLE_FRAMES:
+			var rel: String = "creature/full_%s_idle_%d.png" % [slug, frame]
+			_save(_full_creature_image(data, "down", "idle", frame), rel)
+			idle.append("pixel/" + rel)
+		entry["idle"] = idle
+		for dir: String in _creatures.FULL_VIEWS:
+			var walk: Array = []
+			for frame: int in _creatures.FULL_WALK_FRAMES:
+				var rel: String = "creature/full_%s_walk_%s_%d.png" % [slug, dir, frame]
+				_save(_full_creature_image(data, dir, "walk", frame), rel)
+				walk.append("pixel/" + rel)
+			entry["walk_" + dir] = walk
+		for action: String in ["attack", "hurt", "skill"]:
+			var list: Array = []
+			for frame: int in _creatures.FULL_ACTION_FRAMES:
+				var rel: String = "creature/full_%s_%s_%d.png" % [slug, action, frame]
+				_save(_full_creature_image(data, "down", action, frame), rel)
+				list.append("pixel/" + rel)
+			entry[action] = list
+		manifest[species_id] = entry
+	return manifest
+
+
+func _full_creature_image(data: Dictionary, view: String, action: String,
+		frame: int) -> Image:
+	var img: Image = _creatures.creature_anim_image(data, view, action, frame)
+	_outline(img, INK)
+	return img
+
+
+func _q_action_image(data: Dictionary, action: String, frame: int) -> Image:
+	var img: Image = _creatures.q_action_image(data, "down", action, frame)
+	_outline(img, INK)
+	return img
 
 
 func _q_creature_image(data: Dictionary, view: String, frame: int,
@@ -493,8 +562,8 @@ func _grid_sheet(files: Array, cols: int, factor: int, cell: Vector2i, rel: Stri
 # ================================================================ 清单
 
 func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
-		creature_table: Dictionary, creature_q_table: Dictionary,
-		tile_table: Dictionary) -> void:
+		creature_table: Dictionary, creature_full_table: Dictionary,
+		creature_q_table: Dictionary, tile_table: Dictionary) -> void:
 	var player: Dictionary = {}
 	for dir: String in ["down", "up", "left", "right"]:
 		player["walk_" + dir] = _file_list("player/walk_%s_%%d.png" % dir,
@@ -508,6 +577,7 @@ func _write_manifest(npc_table: Dictionary, prop_table: Dictionary,
 		"npc": npc_table,
 		"prop": prop_table,
 		"creature": creature_table,
+		"creature_full": creature_full_table,
 		"creature_q": creature_q_table,
 		"tile": tile_table,
 	}

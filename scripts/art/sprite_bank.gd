@@ -59,10 +59,12 @@ const ROLE_COLORS := {
 	"wanderer": Color("5c7a58"),
 	"boss_gate": Color("b23a2b"),
 }
-## 道具贴图覆盖的种类与变体数量（1.4 起围栏/灌木/山神龛也走像素贴图）。
+## 道具贴图覆盖的种类与变体数量（1.4 起围栏/灌木/山神龛也走像素贴图；
+## 1.13 加都城用的灯笼 / 城墙 / 城门）。
 const PROP_SHAPES := {
 	"house": 4, "pine": 3, "broadleaf": 3, "rock": 4,
 	"fence": 1, "shrub": 1, "shrine": 1,
+	"lantern": 3, "wall": 2, "gate": 1,
 }
 
 static var _manifest: Dictionary = {}
@@ -130,27 +132,38 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 	return frames
 
 
-## 灵兽：2 帧待机立绘。1.12 起按形态取图：
-## form="full" 走 manifest 的 creature（人形完整形态），form="q" 走 creature_q（Q 版幼体）。
-## 缺 Q 版贴图时回落到完整形态，老存档与老资源都不会白屏。
+## 灵兽：1.13 起完整形态也有整套动作帧。
+## form="full" 优先走 creature_full（idle 4 帧 / 四向行走 / 攻击 / 受击 / 技能），
+## 老清单只有 creature 的 2 帧数组时自动回落；form="q" 走 creature_q（含 Q 版动作帧）。
 static func creature_frames(species_id: String, form: String = "full") -> SpriteFrames:
 	var key: String = "%s|%s" % [species_id, form]
 	if _creature_frames.has(key):
 		return _creature_frames[key]
 	var table: Dictionary = manifest()
-	var entry: Variant = table.get("creature_q" if form == "q" else "creature", {}) \
-		.get(species_id, [])
 	var data: Dictionary = {}
-	# 完整形态是「2 帧待机数组」；Q 版是「idle + 四向行走」字典（1.12）。
-	if typeof(entry) == TYPE_DICTIONARY:
-		data = entry
-	elif typeof(entry) == TYPE_ARRAY and not (entry as Array).is_empty():
-		data = {"idle": entry}
-	if data.is_empty() and form == "q":
-		# 老资源没有 Q 版时退回完整形态，绝不白屏。
-		var fallback: Variant = table.get("creature", {}).get(species_id, [])
-		if typeof(fallback) == TYPE_ARRAY and not (fallback as Array).is_empty():
-			data = {"idle": fallback}
+	if form == "full":
+		var full_entry: Variant = table.get("creature_full", {}).get(species_id, null)
+		if typeof(full_entry) == TYPE_DICTIONARY:
+			data = full_entry
+		else:
+			var legacy: Variant = table.get("creature", {}).get(species_id, [])
+			if typeof(legacy) == TYPE_ARRAY and not (legacy as Array).is_empty():
+				data = {"idle": legacy}
+	else:
+		var q_entry: Variant = table.get("creature_q", {}).get(species_id, [])
+		if typeof(q_entry) == TYPE_DICTIONARY:
+			data = q_entry
+		elif typeof(q_entry) == TYPE_ARRAY and not (q_entry as Array).is_empty():
+			data = {"idle": q_entry}
+		if data.is_empty():
+			# 老资源没有 Q 版时退回完整形态，绝不白屏。
+			var fallback: Variant = table.get("creature_full", {}).get(species_id, [])
+			if typeof(fallback) == TYPE_DICTIONARY:
+				data = fallback
+			else:
+				var legacy_full: Variant = table.get("creature", {}).get(species_id, [])
+				if typeof(legacy_full) == TYPE_ARRAY and not (legacy_full as Array).is_empty():
+					data = {"idle": legacy_full}
 	var frames: SpriteFrames = _build_frames(data) if not data.is_empty() else null
 	_creature_frames[key] = frames
 	return frames

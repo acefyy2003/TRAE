@@ -64,6 +64,7 @@ func _run() -> void:
 	await _test_world_boundary_1_10()
 	await _test_creatures_1_11()
 	await _test_forms_1_12()
+	await _test_1_13()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -607,7 +608,11 @@ func _test_world_chunks() -> void:
 	_assert(world.current_zone_id() == "qingqiu", "出生落在青丘", str(world.current_zone_id()))
 	var loaded: Array[String] = world.loaded_zone_ids()
 	loaded.sort()
-	_assert(loaded == ["qingqiu", "youdu"], "只加载当前区与相邻区", str(loaded))
+	_assert(loaded == ["danxue", "guixu", "kunlun", "qingqiu", "youdu"],
+		"1.13：五区一次性预建，跨区不再重建", str(loaded))
+	var active: Array[String] = world.active_zone_ids()
+	active.sort()
+	_assert(active == ["qingqiu", "youdu"], "只激活当前区与相邻区", str(active))
 	_assert(world.get_node("WorldView/SubViewport/YSortWorld/Player").position != Vector2.ZERO,
 		"玩家按区域出生点落位")
 	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "青丘至少 2 个 NPC",
@@ -773,8 +778,8 @@ func _test_world_chunks() -> void:
 				"creature.zhen", "creature.xuanfeng", "creature.tulou", "creature.wenyao",
 				"creature.heluo", "creature.qinyuan", "creature.zhu"]:
 			var beast_sheet: SpriteFrames = SpriteBank.creature_frames(species)
-			_assert(beast_sheet != null and beast_sheet.get_frame_count("idle") == 2,
-				"灵兽 2 帧立绘：" + species)
+			_assert(beast_sheet != null and beast_sheet.get_frame_count("idle") >= 2,
+				"灵兽完整形态待机帧存在：" + species)
 		# 已加载的 NPC 立姿也要走 PNG 序列帧，而不是回退到程序化绘制。
 		var npc_sprite_missing: String = ""
 		for entry: Dictionary in world.get("_npc_nodes"):
@@ -946,8 +951,15 @@ func _test_world_chunks() -> void:
 	_assert(spawn.distance_to(Vector2(8600.0, 220.0)) < 1.0, "传送落到丹穴出生点", str(spawn))
 	loaded = world.loaded_zone_ids()
 	loaded.sort()
-	_assert(loaded == ["danxue", "kunlun"], "远处 chunk 已卸载", str(loaded))
-	_assert(world.npc_ids_in_zone("qingqiu").is_empty(), "离开区域的 NPC 一并卸载")
+	_assert(loaded.size() == 5, "1.13：五区常驻，跨区不再卸载/重建", str(loaded))
+	var active_now: Array[String] = world.active_zone_ids()
+	active_now.sort()
+	_assert(active_now == ["danxue", "kunlun"], "只激活丹穴与相邻的昆仑", str(active_now))
+	_assert(world.npc_ids_in_zone("qingqiu").size() >= 2, "离开区域的 NPC 仍保留，只是随区块隐藏")
+	var qingqiu_chunk: CanvasItem = world.get_node("WorldView/SubViewport/Chunk_qingqiu")
+	var danxue_chunk: CanvasItem = world.get_node("WorldView/SubViewport/Chunk_danxue")
+	_assert(not qingqiu_chunk.visible and danxue_chunk.visible,
+		"跨区只切换区块可见性")
 	_assert(world.npc_ids_in_zone("danxue").size() >= 2, "丹穴至少 2 个 NPC",
 		str(world.npc_ids_in_zone("danxue")))
 	world.queue_free()
@@ -1054,11 +1066,11 @@ func _test_world_play() -> void:
 			break
 		if wild.has_sprite():
 			var wild_sprite: AnimatedSprite2D = wild.get_node("Sprite")
-			if wild_sprite.sprite_frames.get_frame_count("idle") != 2:
-				wild_bad = "待机不是 2 帧：" + wild.creature_id
+			if wild_sprite.sprite_frames.get_frame_count("idle") < 2:
+				wild_bad = "待机不足 2 帧：" + wild.creature_id
 				break
 			idle_ok = true
-	_assert(wild_bad.is_empty(), "明雷物种来自 data/creatures、挂在 y-sort、2 帧待机", wild_bad)
+	_assert(wild_bad.is_empty(), "明雷物种来自 data/creatures、挂在 y-sort、至少 2 帧待机", wild_bad)
 	_assert(idle_ok, "至少一只明雷用上像素立绘")
 
 	# --- 1.6 明雷随机刷新：相机预算 / 最小距离 / 落点概率 / 栖息权重 / 回收 ---
@@ -1109,9 +1121,29 @@ func _test_world_play() -> void:
 	world.call("_recycle_far_wilds", float(budget.get("recycle", 8.0)) + 1.0)
 	_assert(extra.is_queued_for_deletion(), "离开视野太久的明雷被回收")
 	var target: WorldCreature = wilds[0]
+	# 1.13：视野扇形。把明雷挪到空旷处单测：背对不渲染/不可交互，面向恢复，边缘淡出。
+	var probe: Vector2 = Vector2(6500.0, 300.0)
+	target.home = probe
+	target.position = probe
+	var art: PlayerArt = world.get_node("WorldView/SubViewport/YSortWorld/Player/Art")
+	player.position = probe + Vector2(40.0, 0.0)
+	art.set_state("right", false)
+	world.call("_update_wild_vision")
+	_assert(not target.in_view and not target.visible,
+		"扇形外的明雷不渲染、不可交互")
+	_assert(world.call("nearby_wild_creature") == null, "背对时取不到交互目标")
+	art.set_state("left", false)
+	world.call("_update_wild_vision")
+	_assert(target.in_view and target.visible, "转回扇形内后明雷恢复显示")
+	player.position = probe + Vector2(200.0, 0.0)
+	world.call("_update_wild_vision")
+	_assert(target.in_view and target.modulate.a < 1.0,
+		"扇形边缘按距离淡出", str(target.modulate.a))
 	player.position = target.position + Vector2(0.0, -30.0)
 	_assert(target.occludes(player.position.y), "明雷 y 大于玩家时参与 y-sort 排在前面")
 	player.position = target.position + Vector2(14.0, 0.0)
+	art.set_state("left", false)
+	world.call("_update_wild_vision")
 	world.call("_update_nearest_interactable")
 	var near_wild: WorldCreature = world.call("nearby_wild_creature")
 	_assert(near_wild == target, "靠近明雷能拿到遇敌目标",
@@ -1163,10 +1195,11 @@ func _test_world_play() -> void:
 	var restore_bad: String = ""
 	for node: Node in world.call("wild_creatures"):
 		var restored: WorldCreature = node
-		if restored.creature_id == target.creature_id and not restored.visible:
-			restore_bad = restored.name
-	_assert(hidden_left.is_empty() and restore_bad.is_empty(), "演出结束后同种明雷恢复显示",
-		"待恢复 %d 只 / 仍隐藏 %s" % [hidden_left.size(), restore_bad])
+		if restored.suppressed:
+			restore_bad = restored.name + " "
+	_assert(hidden_left.is_empty() and restore_bad.is_empty(),
+		"演出结束后同种明雷不再被强制隐藏",
+		"待恢复 %d 只 / 仍强制隐藏 %s" % [hidden_left.size(), restore_bad])
 	var camera_after: Dictionary = world.call("camera_info")
 	_assert(is_equal_approx((camera_after.get("zoom", Vector2.ONE) as Vector2).x, 1.0),
 		"演出结束镜头 zoom 回到 1", str(camera_after.get("zoom")))
@@ -1845,17 +1878,24 @@ func _test_hud_1_9() -> void:
 	_assert(time_label.get_theme_constant("outline_size") > 0
 		and region_label.get_theme_constant("outline_size") > 0, "顶部文字带描边")
 
-	# 右上只剩任务 / 队伍，顺次上移不留空槽，且区域名不压按钮。
+	# 1.13：右上任务 / 队伍按钮移除，队伍常驻右侧，图鉴 / 背包入口在底部。
 	_assert(world.get_node_or_null("HUD/Root/Save") == null
 		and world.get_node_or_null("HUD/Root/Menu") == null, "右上不再有存档 / 主菜单按钮")
-	var quest_button: Button = world.get_node("HUD/Root/Quest")
-	var team_button: Button = world.get_node("HUD/Root/Team")
-	_assert(is_equal_approx(quest_button.offset_top, 16.0)
-		and is_equal_approx(team_button.offset_top, 84.0), "任务 / 队伍按钮顺次上移",
-		"%s / %s" % [str(quest_button.offset_top), str(team_button.offset_top)])
-	_assert(region_label.position.x + region_label.size.x < quest_button.offset_left,
-		"区域名不压右侧按钮",
-		"%s < %s" % [str(region_label.position.x + region_label.size.x), str(quest_button.offset_left)])
+	_assert(world.get_node_or_null("HUD/Root/Quest") == null
+		and world.get_node_or_null("HUD/Root/Team") == null, "右上任务 / 队伍按钮已移除")
+	var team_bar: Control = world.get_node("HUD/Root/TeamBar")
+	_assert(is_equal_approx(team_bar.anchor_left, 1.0) and is_equal_approx(team_bar.anchor_right, 1.0),
+		"队伍条钉在屏幕右侧")
+	_assert(team_bar.get_node("Panel/Column/Rows").get_child_count() == 3, "队伍条三行竖排")
+	var tracker: Control = world.get_node("HUD/Root/Tracker")
+	_assert(tracker.size.x <= 200.0 and tracker.position.y < 60.0,
+		"任务追踪在左上角时间下方、宽不超过 200px",
+		"%s @ %s" % [str(tracker.size), str(tracker.position)])
+	_assert(world.get_node_or_null("HUD/Root/BottomEntries") != null, "底部有图鉴 / 背包入口")
+	_assert(region_label.position.x + region_label.size.x < team_bar.position.x,
+		"区域名不压右侧队伍条",
+		"%s < %s" % [str(region_label.position.x + region_label.size.x),
+			str(team_bar.position.x)])
 
 	# Esc 功能菜单：继续 / 存档 / 回主菜单三项。
 	var menu: Control = world.get_node("HUD/PauseMenu")
@@ -2177,6 +2217,353 @@ func _prereq_closure(quest_id: String) -> Array:
 	return result
 
 
+## 1.13：完整形态动画、NPC 行走与去名牌、都城布景、跨区不重建、视野扇形、
+## 左上任务追踪、右侧队伍条、底部图鉴/背包入口、战斗动作帧。
+func _test_1_13() -> void:
+	# --- 1) 完整形态动画：18 帧（待机 4 + 四向行走 8 + 攻击/受击/技能各 2）---
+	var full_table: Dictionary = SpriteBank.manifest().get("creature_full", {})
+	_assert(full_table.size() == 30, "1.13：30 只异兽都有完整形态动画表", str(full_table.size()))
+	var expected_anims: Dictionary = {
+		"idle": 4, "walk_down": 2, "walk_up": 2, "walk_left": 2, "walk_right": 2,
+		"attack": 2, "hurt": 2, "skill": 2,
+	}
+	var frame_bad: String = ""
+	var total_frames: int = 0
+	for species_id: String in full_table:
+		var entry: Dictionary = full_table[species_id]
+		for anim: String in expected_anims:
+			var files: Variant = entry.get(anim, [])
+			if typeof(files) != TYPE_ARRAY or (files as Array).size() != int(expected_anims[anim]):
+				frame_bad += "%s/%s=%d; " % [species_id, anim,
+					(files as Array).size() if typeof(files) == TYPE_ARRAY else -1]
+			else:
+				total_frames += (files as Array).size()
+	_assert(frame_bad.is_empty() and total_frames == 30 * 18,
+		"每只 18 帧、共 540 帧（待机 4 / 四向行走各 2 / 攻击受击技能各 2）", frame_bad)
+
+	# 脚底锚点：同一只所有帧的底边像素必须落在同一行（画布底边）。
+	var anchor_bad: String = ""
+	var view_bad: String = ""
+	var action_bad: String = ""
+	for species_id: String in ["creature.baize", "creature.bifang", "creature.taotie",
+			"creature.jiuweihu"]:
+		var entry: Dictionary = full_table[species_id]
+		var bottom: int = -1
+		for anim: String in expected_anims:
+			for file: String in entry.get(anim, []):
+				var img: Image = (load("res://assets/sprites/" + file) as Texture2D).get_image()
+				var frame_bottom: int = _image_bottom(img)
+				if bottom < 0:
+					bottom = frame_bottom
+				elif frame_bottom != bottom:
+					anchor_bad += "%s/%s %d!=%d; " % [species_id, anim, frame_bottom, bottom]
+		# 背面不能有脸：朝上与朝下的四向帧应有明显差异；攻击帧与待机帧也应不同。
+		var down_img: Image = (load("res://assets/sprites/"
+			+ str(entry["walk_down"][0])) as Texture2D).get_image()
+		var up_img: Image = (load("res://assets/sprites/"
+			+ str(entry["walk_up"][0])) as Texture2D).get_image()
+		if _image_diff(down_img, up_img) < 40:
+			view_bad += species_id + "; "
+		var idle_img: Image = (load("res://assets/sprites/"
+			+ str(entry["idle"][0])) as Texture2D).get_image()
+		var attack_img: Image = (load("res://assets/sprites/"
+			+ str(entry["attack"][1])) as Texture2D).get_image()
+		var hurt_img: Image = (load("res://assets/sprites/"
+			+ str(entry["hurt"][1])) as Texture2D).get_image()
+		var skill_img: Image = (load("res://assets/sprites/"
+			+ str(entry["skill"][1])) as Texture2D).get_image()
+		if _image_diff(idle_img, attack_img) < 80 or _image_diff(idle_img, hurt_img) < 60 \
+			or _image_diff(idle_img, skill_img) < 80:
+			action_bad += species_id + "; "
+	_assert(anchor_bad.is_empty(), "完整形态所有帧脚底锚点与待机一致", anchor_bad)
+	_assert(view_bad.is_empty(), "朝上/朝下帧明显不同（背面不画脸）", view_bad)
+	_assert(action_bad.is_empty(), "攻击/受击/技能帧与待机明显不同", action_bad)
+
+	# --- 2) NPC 行走帧 + 会走动 + 名牌删除 + 活动范围 ---
+	var npc_table: Dictionary = SpriteBank.manifest().get("npc", {})
+	var npc_walk_bad: String = ""
+	for npc_id: String in npc_table:
+		var entry: Dictionary = npc_table[npc_id]
+		for dir: String in ["down", "up", "left", "right"]:
+			var files: Variant = entry.get("walk_" + dir, [])
+			if typeof(files) != TYPE_ARRAY or (files as Array).size() < 2:
+				npc_walk_bad += "%s/%s; " % [npc_id, dir]
+	_assert(npc_walk_bad.is_empty(), "每个 NPC 都有四向行走帧（每向 2 帧）", npc_walk_bad)
+	_assert(NpcWalker.WANDER_RADIUS >= 100.0, "NPC 活动范围比 1.12 的定点站立大得多",
+		str(NpcWalker.WANDER_RADIUS))
+
+	_prepare_save(13)
+	GameState.map_id = "map.shanhai"
+	GameState.player_pos = Vector2.ZERO
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.set_physics_process(false)
+	var npc_entries: Array = world.get("_npc_nodes")
+	var walker: NpcWalker = npc_entries[0].get("node") as NpcWalker
+	_assert(walker != null and walker is NpcWalker, "1.13：NPC 节点带行走 AI")
+	walker._pause = 0.0
+	walker._has_target = false
+	walker._pick_target()
+	if not walker._has_target:
+		for offset: Vector2 in [Vector2(40.0, 0.0), Vector2(-40.0, 0.0),
+				Vector2(0.0, 40.0), Vector2(0.0, -40.0)]:
+			if walker._can_walk(walker.home + offset):
+				walker._target = walker.home + offset
+				walker._has_target = true
+				break
+	var before_position: Vector2 = walker.position
+	for step: int in 40:
+		walker._physics_process(0.1)
+	_assert(walker.position.distance_to(before_position) > 8.0,
+		"NPC 会自己走动", str(walker.position.distance_to(before_position)))
+	var walker_art: PlayerArt = walker.get_node_or_null("Art")
+	var walker_anim: String = ""
+	if walker_art != null and walker_art.sprite_node() != null:
+		walker_anim = walker_art.sprite_node().animation
+	_assert(walker_art != null and walker_anim.begins_with("walk_"),
+		"NPC 走动时播行走帧", walker_anim)
+	_assert(walker.home.distance_to(walker.position) <= walker.wander_radius + 1.0,
+		"NPC 不超出游荡半径")
+
+	# --- 3) 幽都＝都城：铺装道路 / 房屋 / 城墙城门 / 灯笼 ---
+	var zone_props: Dictionary = world.get("_zone_props")
+	var youdu_props: Array = zone_props.get("youdu", [])
+	var counts: Dictionary = {}
+	var outside: String = ""
+	var youdu_rect: Rect2 = world.call("_zone_rect", (world.get("_zones") as Array)[1])
+	for node: Node in youdu_props:
+		var prop: WorldProp = node
+		if prop == null:
+			continue
+		counts[prop.kind] = int(counts.get(prop.kind, 0)) + 1
+		if prop.kind in ["gate", "wall", "lantern"] \
+			and not youdu_rect.grow(40.0).has_point(prop.position):
+			outside = "%s @%s" % [prop.name, str(prop.position)]
+	_assert(int(counts.get("gate", 0)) == 1, "幽都有城门", str(counts))
+	_assert(int(counts.get("wall", 0)) >= 4, "幽都有城墙段", str(counts))
+	_assert(int(counts.get("lantern", 0)) >= 8, "幽都街道两侧有灯笼", str(counts))
+	_assert(int(counts.get("house", 0)) >= 10, "都城有成排房屋", str(counts))
+	_assert(outside.is_empty(), "都城布景都在幽都范围内", outside)
+	var street: CityStreet = world.get_node_or_null(
+		"WorldView/SubViewport/Chunk_youdu/CityStreet") as CityStreet
+	_assert(street != null and street.z_index < 0, "铺装道路铺在道具之下")
+	_assert(street != null and street.streets.size() >= 2, "主街 + 十字街两条铺装道路")
+	var gate: WorldProp = null
+	for node: Node in youdu_props:
+		if (node as WorldProp).kind == "gate":
+			gate = node
+			break
+	var gate_shapes: int = 0
+	if gate != null:
+		for child: Node in gate.get_children():
+			if child is CollisionShape2D:
+				gate_shapes += 1
+	_assert(gate_shapes == 2, "城门两侧实墙、中间留可通行门洞", str(gate_shapes))
+
+	# --- 4) 跨区：五区预建，只切可见性，不重建任何节点 ---
+	var loaded: Array[String] = world.loaded_zone_ids()
+	_assert(loaded.size() == 5, "五区一次性预建", str(loaded))
+	var kunlun_props: Array = zone_props.get("kunlun", [])
+	var sample_prop: Node = kunlun_props[0]
+	var sample_id: int = sample_prop.get_instance_id()
+	var kunlun_tufts: int = 0
+	for tuft: Dictionary in world.get("_grass_tufts"):
+		if str(tuft.get("zone", "")) == "kunlun":
+			kunlun_tufts += 1
+	world.travel_to_zone("youdu")
+	await get_tree().process_frame
+	_assert(world.loaded_zone_ids().size() == 5, "跨区不卸载区块")
+	_assert(kunlun_props[0].get_instance_id() == sample_id, "跨区不重建道具节点")
+	_assert(not (kunlun_props[0] as CanvasItem).visible, "离开的区块只隐藏")
+	_assert((zone_props["youdu"][0] as CanvasItem).visible, "进入的区块显示")
+	_assert(not (world.get_node("WorldView/SubViewport/Chunk_kunlun") as CanvasItem).visible,
+		"旧区块地形/NPC 一起隐藏")
+	var tufts_after: int = 0
+	for tuft: Dictionary in world.get("_grass_tufts"):
+		if str(tuft.get("zone", "")) == "kunlun":
+			tufts_after += 1
+	_assert(tufts_after == kunlun_tufts, "草丛跨区不重算", str(tufts_after))
+	# 跨区只剩切可见性：切一次的时间要远低于一帧预算（16.7ms），不会再掉帧。
+	var switch_start: int = Time.get_ticks_usec()
+	world.call("_stream_zones", "guixu")
+	var switch_ms: float = float(Time.get_ticks_usec() - switch_start) / 1000.0
+	_assert(switch_ms < 30.0, "跨区只切可见性、耗时低于 30ms", "%.2fms" % switch_ms)
+
+	# 黄色跨区占位提示已删除：跨区锚点只剩一个空节点。
+	var portal: Node = world.get("_portal_node")
+	_assert(portal != null and portal.get_child_count() == 0,
+		"区域边界的黄色占位提示已删除",
+		str(portal.get_child_count() if portal != null else -1))
+
+	# --- 5) 视野扇形：只显示面朝方向内的明雷，边缘淡出 ---
+	var probe: Vector2 = Vector2(6500.0, 300.0)
+	var wild: WorldCreature = WorldCreature.new()
+	wild.setup("creature.bifang", 5, probe, 11)
+	world.get_node("WorldView/SubViewport/YSortWorld").add_child(wild)
+	(world.get("_wild_creatures") as Array).append(wild)
+	wild.update_vision(probe + Vector2(60.0, 0.0), 0.0)
+	_assert(not wild.in_view and not wild.visible, "扇形外的明雷不渲染")
+	wild.update_vision(probe + Vector2(60.0, 0.0), PI)
+	_assert(wild.in_view and wild.visible, "进入扇形后恢复显示")
+	wild.update_vision(probe + Vector2(210.0, 0.0), PI)
+	_assert(wild.modulate.a > 0.0 and wild.modulate.a < 1.0,
+		"扇形边缘淡入淡出", str(wild.modulate.a))
+	wild.update_vision(probe + Vector2(-60.0, 0.0), PI)
+	_assert(not wild.in_view, "转身后背面的明雷立刻不可见")
+
+	# Boss 明雷用完整形态行走帧（不再是只有待机）。
+	wild.setup("creature.kun", 5, probe, 12)
+	_assert(wild.form() == "full", "Boss 明雷用完整形态")
+	var boss_frames: SpriteFrames = SpriteBank.creature_frames("creature.kun", "full")
+	_assert(boss_frames.has_animation("walk_down")
+		and boss_frames.get_frame_count("walk_down") >= 2,
+		"Boss 明雷有行走帧可播")
+	_assert(WorldCreature.WANDER_RADIUS >= 90.0, "异兽游荡范围比 1.12 的 40px 大",
+		str(WorldCreature.WANDER_RADIUS))
+
+	# --- 6) 左上任务追踪：半透明小纸片、最多 4 行 ---
+	var quest_started: Dictionary = QuestManager.start("quest.main.qingqiu_1")
+	_assert(bool(quest_started.get("ok", false)), "主线任务可开始用于追踪测试",
+		str(quest_started))
+	var tracker: Control = world.get_node("HUD/Root/Tracker")
+	tracker.call("refresh")
+	var tracker_column: VBoxContainer = tracker.get_node("Panel/Column")
+	_assert(tracker.size.x <= 200.0 and tracker_column.get_child_count() <= 4,
+		"任务追踪不超过 200px、最多 4 行",
+		"%s / %d 行" % [str(tracker.size), tracker_column.get_child_count()])
+	_assert(tracker_column.get_child_count() >= 2,
+		"追踪显示任务名与目标进度", str(tracker_column.get_child_count()))
+	var tracker_text: String = ""
+	for child: Node in tracker_column.get_children():
+		tracker_text += (child as Label).text
+	_assert(tracker_text.contains(tr("quest.main.qingqiu_1.name")),
+		"追踪里有当前任务名", tracker_text)
+
+	# --- 7) 队伍条（右，3 行）与图鉴 / 背包（底部入口 + 横向居中面板）---
+	var team_bar: Control = world.get_node("HUD/Root/TeamBar")
+	var rows: VBoxContainer = team_bar.get_node("Panel/Column/Rows")
+	_assert(rows.get_child_count() == 3, "队伍条固定三行")
+	var row_bad: String = ""
+	for index: int in rows.get_child_count():
+		var row: Node = rows.get_child(index)
+		if index >= GameState.party.size():
+			continue
+		if row.get_child_count() == 0 or not (row.get_child(0) is HBoxContainer):
+			row_bad += "row%d; " % index
+			continue
+		var line: HBoxContainer = row.get_child(0)
+		if not (line.get_child(0) is CreatureIcon):
+			row_bad += "icon%d; " % index
+		var info: VBoxContainer = line.get_child(1)
+		if not (info.get_child(1) is ProgressBar):
+			row_bad += "hp%d; " % index
+	_assert(row_bad.is_empty(), "每行有异兽形象 + 名字 + 血量条", row_bad)
+	(rows.get_child(0) as Button).pressed.emit()
+	var team_panel: Control = world.get_node("HUD/TeamPanel")
+	_assert(bool(team_panel.call("is_open")), "点队伍行打开该队员详情")
+	team_panel.call("close_panel")
+	world.call("_sync_hud_visibility")
+
+	var entries: Control = world.get_node("HUD/Root/BottomEntries")
+	var dex_button: Button = entries.find_child("Entry_dex", true, false)
+	var bag_button: Button = entries.find_child("Entry_bag", true, false)
+	_assert(dex_button != null and bag_button != null, "底部有图鉴 / 背包两个竖排入口")
+	dex_button.pressed.emit()
+	await get_tree().process_frame
+	var dex_panel: Control = world.get_node("HUD/DexPanel")
+	_assert(dex_panel.visible, "点图鉴入口打开图鉴面板")
+	_assert(not (world.get_node("HUD/Root") as CanvasItem).visible, "面板打开时收起世界 HUD")
+	var dex_inner: Control = dex_panel.get_node("Center/Panel")
+	var view_center: float = get_viewport().get_visible_rect().size.x * 0.5
+	_assert(absf(dex_inner.get_global_rect().get_center().x - view_center) <= 2.0,
+		"图鉴面板横向居中", str(dex_inner.get_global_rect()))
+	var dex_grid: GridContainer = dex_panel.get_node(
+		"Center/Panel/Margin/Column/Scroll/Body/Grid")
+	_assert(dex_grid.columns == 6 and dex_grid.get_child_count() == 30,
+		"图鉴 6 列 × 30 种", "%d 列 / %d 格" % [dex_grid.columns, dex_grid.get_child_count()])
+	dex_panel.call("close_panel")
+	world.call("_sync_hud_visibility")
+	bag_button.pressed.emit()
+	await get_tree().process_frame
+	var bag_panel: Control = world.get_node("HUD/BagPanel")
+	_assert(bag_panel.visible, "点背包入口打开背包面板")
+	var bag_inner: Control = bag_panel.get_node("Center/Panel")
+	_assert(absf(bag_inner.get_global_rect().get_center().x - view_center) <= 2.0,
+		"背包面板横向居中", str(bag_inner.get_global_rect()))
+	_assert(absf(bag_inner.size.x - dex_inner.size.x) <= 8.0,
+		"背包与图鉴同一套居中纸面板",
+		"%s vs %s" % [str(bag_inner.size), str(dex_inner.size)])
+	bag_panel.call("close_panel")
+	world.call("_sync_hud_visibility")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# --- 8) 战斗动作帧：队伍行图标能播攻击 / 受击 / 技能 ---
+	var icon: CreatureIcon = CreatureIcon.new()
+	icon.custom_minimum_size = Vector2(64.0, 64.0)
+	add_child(icon)
+	icon.setup("creature.baize", Color(0, 0, 0, 0), false, 5)
+	for action: String in ["attack", "hurt", "skill"]:
+		icon.play_action(action, 0.5)
+		_assert(icon.is_playing_action() and icon.action == action,
+			"图标能播动作帧：" + action)
+		icon._process(0.6)
+	_assert(not icon.is_playing_action(), "动作播完自动回待机")
+	icon.queue_free()
+
+	var battle: Control = BattleScene.instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	battle.begin({
+		"members": [
+			{"creature_id": STARTERS[0], "level": 4},
+			{"creature_id": STARTERS[1], "level": 4},
+			{"creature_id": STARTERS[2], "level": 4},
+		],
+		"tier": "normal",
+	})
+	await get_tree().process_frame
+	battle.call("_on_attack")
+	await get_tree().process_frame
+	var player_row: Node = battle.get_node("PlayerPanel/Margin/VBox/Team").get_child(0)
+	var enemy_row: Node = battle.get_node("EnemyPanel/Margin/VBox/Team").get_child(0)
+	var player_icon: CreatureIcon = player_row.get_child(0)
+	var enemy_icon: CreatureIcon = enemy_row.get_child(0)
+	_assert(player_icon.is_playing_action(),
+		"战斗里攻击方播攻击动作", player_icon.action)
+	_assert(enemy_icon.is_playing_action(),
+		"战斗里目标播受击动作", enemy_icon.action)
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+## 一帧最下一个不透明像素所在行；全透明返回 -1。
+func _image_bottom(img: Image) -> int:
+	for y: int in range(img.get_height() - 1, -1, -1):
+		for x: int in img.get_width():
+			if img.get_pixel(x, y).a > 0.01:
+				return y
+	return -1
+
+
+## 两张同尺寸图的不透明像素差异数量（粗略量化动作幅度）。
+func _image_diff(a: Image, b: Image) -> int:
+	if a.get_width() != b.get_width() or a.get_height() != b.get_height():
+		return 1 << 30
+	var diff: int = 0
+	for y: int in a.get_height():
+		for x: int in a.get_width():
+			var pa: Color = a.get_pixel(x, y)
+			var pb: Color = b.get_pixel(x, y)
+			if (pa.a > 0.5) != (pb.a > 0.5):
+				diff += 1
+			elif pa.a > 0.5 and (absf(pa.r - pb.r) > 0.08 or absf(pa.g - pb.g) > 0.08
+					or absf(pa.b - pb.b) > 0.08):
+				diff += 1
+	return diff
+
+
 func _test_i18n() -> void:
 	LocaleManager.set_locale("en")
 	var english: String = tr("ui.battle.attack")
@@ -2239,7 +2626,7 @@ func _test_creatures_1_11() -> void:
 	_assert(expr_ok, "两帧在头部有表情差异（眨眼/口型）", detail)
 	_assert(human_ok, "30 只都是直立人形（高大于宽）", detail)
 
-	# 名牌：挂在 y-sort 小人节点下，z_index=5 才不会被房屋/树盖住。
+	# 1.13：NPC 名牌彻底移除（节点都不建），只留任务发布者头顶的 “!”。
 	_prepare_save(11)
 	GameState.map_id = "map.shanhai"
 	GameState.player_pos = Vector2.ZERO
@@ -2250,23 +2637,16 @@ func _test_creatures_1_11() -> void:
 	var labels: Array[Label] = []
 	_collect_labels(world, labels)
 	var name_labels: Array[Label] = []
+	var markers: int = 0
 	for label: Label in labels:
-		# NPC 名牌挂在带 PlayerArt 的小人节点下；异境入口等提示牌不算。
-		var has_art: bool = false
-		for sibling: Node in label.get_parent().get_children():
-			if sibling is PlayerArt:
-				has_art = true
-		if has_art and label.get_theme_font_size("font_size") == 12 \
-			and label.position.y <= -60.0:
+		if not label.get_parent().is_in_group("npc"):
+			continue
+		if label.text == "!":
+			markers += 1
+		else:
 			name_labels.append(label)
-	_assert(name_labels.size() > 0, "世界里有 NPC 名牌", str(name_labels.size()))
-	var overlay_ok: bool = true
-	var overlay_detail: String = ""
-	for label: Label in name_labels:
-		if label.z_index != 5:
-			overlay_ok = false
-			overlay_detail += "%s z=%d; " % [label.text, label.z_index]
-	_assert(overlay_ok, "NPC 名牌 z_index=5，压在地形与道具之上", overlay_detail)
+	_assert(name_labels.is_empty(), "NPC 头顶不再有名字牌（节点已删除）", str(name_labels.size()))
+	_assert(markers > 0, "任务发布者头顶仍保留感叹号标记", str(markers))
 	world.queue_free()
 
 
@@ -2349,8 +2729,10 @@ func _test_forms_1_12() -> void:
 	for anim: String in ["walk_down", "walk_up", "walk_left", "walk_right"]:
 		if boss_sprite.sprite_frames.has_animation(anim):
 			boss_walk = anim
-	_assert(boss_walk.is_empty() and boss_sprite.sprite_frames.has_animation("idle"),
-		"Boss 明雷是完整形态（只有 idle）", boss_walk)
+	_assert(boss_sprite.sprite_frames.has_animation("idle")
+		and boss_sprite.sprite_frames.has_animation("walk_down")
+		and boss_sprite.sprite_frames.get_frame_count("walk_down") >= 2,
+		"Boss 明雷用完整形态，并有四向行走帧", boss_walk)
 	boss.queue_free()
 
 	# 图标：未满级/满级取到不同形态与贴图，可标记剪影。

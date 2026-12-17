@@ -11,6 +11,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="9_slots"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
 [ext_resource type="Script" path="res://scripts/ui/weather_icon.gd" id="11_weather_icon"]
+[ext_resource type="Script" path="res://scripts/ui/tracker_panel.gd" id="12_tracker"]
+[ext_resource type="Script" path="res://scripts/ui/team_bar.gd" id="13_team_bar"]
+[ext_resource type="Script" path="res://scripts/ui/dex_panel.gd" id="14_dex"]
+[ext_resource type="Script" path="res://scripts/ui/bag_panel.gd" id="15_bag"]
+[ext_resource type="Script" path="res://scripts/ui/bottom_entries.gd" id="16_entries"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -113,21 +118,14 @@ text = "region"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Tracker" type="Label" parent="HUD/Root"]
+[node name="Tracker" type="Control" parent="HUD/Root"]
 layout_mode = 0
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -360.0
+offset_left = 16.0
 offset_top = 48.0
-offset_right = 360.0
-offset_bottom = 78.0
+offset_right = 212.0
+offset_bottom = 150.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.925, 0.894, 0.831, 1)
-theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.8)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-text = "tracker"
+script = ExtResource("12_tracker")
 
 [node name="Status" type="Label" parent="HUD/Root"]
 layout_mode = 0
@@ -143,21 +141,32 @@ offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("8_prompt")
 
-[node name="Quest" type="Button" parent="HUD/Root"]
+[node name="TeamBar" type="Control" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1128
-offset_top = 16
-offset_right = 1256
-offset_bottom = 72
-text = "quest"
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -228.0
+offset_top = 92.0
+offset_right = -16.0
+offset_bottom = 316.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("13_team_bar")
 
-[node name="Team" type="Button" parent="HUD/Root"]
+[node name="BottomEntries" type="Control" parent="HUD/Root"]
 layout_mode = 0
-offset_left = 1128
-offset_top = 84
-offset_right = 1256
-offset_bottom = 140
-text = "team"
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -112.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("16_entries")
 
 [node name="DialogueBox" parent="HUD" instance=ExtResource("2_dialogue")]
 
@@ -166,6 +175,26 @@ text = "team"
 [node name="RoguePanel" parent="HUD" instance=ExtResource("4_rogue")]
 
 [node name="TeamPanel" parent="HUD" instance=ExtResource("5_team")]
+
+[node name="DexPanel" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("14_dex")
+
+[node name="BagPanel" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_bag")
 
 [node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]
 

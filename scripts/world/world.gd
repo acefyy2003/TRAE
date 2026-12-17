@@ -85,11 +85,15 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 ## 1.9.1：天气位换成代码绘制的像素图标，不再显示单个汉字。
 @onready var _weather_icon: WeatherIconScript = $HUD/Root/TopBar/Weather
 @onready var _region_label: Label = $HUD/Root/Region
-@onready var _tracker_label: Label = $HUD/Root/Tracker
+## 1.13：左上角常驻任务追踪（半透明小纸片，最多 4 行）。
+@onready var _tracker: Control = $HUD/Root/Tracker
 @onready var _status_label: Label = $HUD/Root/Status
 @onready var _interact_prompt: InteractPrompt = $HUD/Root/InteractPrompt
-@onready var _quest_button: Button = $HUD/Root/Quest
-@onready var _team_button: Button = $HUD/Root/Team
+## 1.13：右侧常驻队伍条（3 行队员）与底部图鉴 / 背包入口。
+@onready var _team_bar: Control = $HUD/Root/TeamBar
+@onready var _bottom_entries: Control = $HUD/Root/BottomEntries
+@onready var _dex_panel: SheetPanel = $HUD/DexPanel
+@onready var _bag_panel: SheetPanel = $HUD/BagPanel
 @onready var _dialogue_box: Control = $HUD/DialogueBox
 @onready var _quest_log: Control = $HUD/QuestLog
 @onready var _rogue_panel: Control = $HUD/RoguePanel
@@ -112,6 +116,8 @@ var _terrains: Dictionary = {}
 var _blend_layers: Dictionary = {}
 ## zone_id -> 该区生成的道具节点数组，卸载时一并释放。
 var _zone_props: Dictionary = {}
+## 当前参与渲染与交互的三个区（本区与左右各一区）。
+var _active_zone_ids: Array[String] = []
 ## 玩家当前所在高度层：0 水面（不可达）、1 平地、2 高台。
 var _player_height: int = 1
 ## 当前已加载区域里的 NPC：{id, node, data}。
@@ -120,6 +126,8 @@ var _npc_nodes: Array[Dictionary] = []
 var _grass_blocks: Array[Rect2] = []
 ## 一片草地按网格撒出来的小草丛：{rect, node, zone}，遇敌判定只认这些单株矩形。
 var _grass_tufts: Array[Dictionary] = []
+## 当前三个区的小草丛索引（跨区时只重建这一份指针表）。
+var _active_tufts: Array[Dictionary] = []
 ## 当前加载区里的明雷灵兽（y-sort 容器的直接子节点）。
 var _wild_creatures: Array[WorldCreature] = []
 ## 遇敌演出/战斗期间临时藏起来的同种明雷，结束后恢复。
@@ -158,6 +166,7 @@ var _encounter_requests: Array[Dictionary] = []
 var _e_was_down: bool = false
 var _j_was_down: bool = false
 var _t_was_down: bool = false
+var _b_was_down: bool = false
 ## 对话用 E 结束时，锁住交互直到松开 E，避免同一按键立刻重新打开对话。
 var _interact_locked: bool = false
 
@@ -171,8 +180,10 @@ func _ready() -> void:
 	# 1.10：边界曲线与过渡带权重全图一份，区域判定 / 地表渗色 / 植被混种共用。
 	ZoneBoundary.configure(_zones)
 	_world_size = _resolve_world_size()
-	_quest_button.pressed.connect(toggle_quest_log)
-	_team_button.pressed.connect(toggle_team)
+	# 1.13：底部图鉴 / 背包入口与右侧常驻队伍条。
+	_bottom_entries.dex_pressed.connect(toggle_dex)
+	_bottom_entries.bag_pressed.connect(toggle_bag)
+	_team_bar.member_selected.connect(_on_team_member_selected)
 	_save_panel.slot_loaded.connect(_on_slot_loaded)
 	_save_panel.menu_requested.connect(_back_to_menu)
 	# 1.9.2：存档面板也是弹层，开着时停表；关掉后按是否还有暂停菜单决定是否恢复。
@@ -183,9 +194,6 @@ func _ready() -> void:
 	_pause_menu.menu_requested.connect(_back_to_menu)
 	# 鼠标点交互按钮等同按 E。
 	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
-	# HUD 入口是次级操作，统一用石青，和朱砂主按钮区分。
-	for button: Button in [_quest_button, _team_button]:
-		InkTheme.style_secondary(button)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud(); _refresh_atmosphere())
@@ -307,6 +315,11 @@ func loaded_zone_ids() -> Array[String]:
 	return result
 
 
+## 1.13：当前参与渲染/交互的三个区（本区 + 左右各一区）。
+func active_zone_ids() -> Array[String]:
+	return _active_zone_ids.duplicate()
+
+
 func _setup_camera_limits() -> void:
 	_camera.limit_left = 0
 	_camera.limit_top = 0
@@ -362,10 +375,15 @@ func _physics_process(delta: float) -> void:
 	if t_down and not _t_was_down:
 		toggle_team()
 	_t_was_down = t_down
+	# 1.13：B 打开背包（与底部入口同一面板）。
+	var b_down: bool = Input.is_physical_key_pressed(KEY_B)
+	if b_down and not _b_was_down:
+		toggle_bag()
+	_b_was_down = b_down
 
 	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() \
 		or _rogue_panel.is_open() or _team_panel.is_open() or _save_panel.is_open() \
-		or _pause_menu.is_open():
+		or _pause_menu.is_open() or _sheet_open():
 		_player.velocity = Vector2.ZERO
 		return
 	# 遇敌演出期间锁住玩家输入，只推进演出本身。
@@ -382,6 +400,7 @@ func _physics_process(delta: float) -> void:
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
 	_update_player_art(direction)
+	_update_wild_vision()
 	_update_player_height()
 	_update_zone(false)
 	_update_occlusion()
@@ -441,7 +460,7 @@ func _read_direction() -> Vector2:
 
 
 func _in_grass_at(position: Vector2) -> bool:
-	for tuft: Dictionary in _grass_tufts:
+	for tuft: Dictionary in _active_tufts:
 		if (tuft.get("rect") as Rect2).has_point(position):
 			return true
 	return false
@@ -500,25 +519,62 @@ func _update_zone(force: bool) -> void:
 		QuestManager.notify("reach", {"map": quest_map})
 
 
-## 只保留当前区与左右各一区，远处的 chunk 卸载。
+## 1.13：五个区块一次性建好（地形、边界混色、道具、NPC、草丛都只算一次），
+## 跨区时只切换可见性与交互索引，不再重建任何东西——这是 1.12 每次跨区掉帧的根因。
 func _stream_zones(zone_id: String) -> void:
 	var index: int = _zone_index(zone_id)
 	if index < 0:
 		return
+	if _loaded_zones.size() < _zones.size():
+		for zone: Dictionary in _zones:
+			var build_id: String = str(zone.get("id", ""))
+			if not _loaded_zones.has(build_id):
+				_load_zone(zone)
+		_rebuild_npc_index()
+		_rebuild_grass_tufts()
+		_rebuild_wild_creatures()
 	var desired: Array[String] = []
 	for offset: int in [-1, 0, 1]:
 		var target: int = index + offset
 		if target >= 0 and target < _zones.size():
 			desired.append(str(_zones[target].get("id", "")))
+	_active_zone_ids = desired
 	for loaded_id: String in _loaded_zones.keys():
-		if not desired.has(loaded_id):
-			_unload_zone(loaded_id)
-	for wanted_id: String in desired:
-		if not _loaded_zones.has(wanted_id):
-			_load_zone(_zones[_zone_index(wanted_id)])
-	_rebuild_npc_index()
-	_rebuild_grass_tufts()
-	_rebuild_wild_creatures()
+		_set_zone_visible(loaded_id, desired.has(loaded_id))
+	_rebuild_active_grass()
+
+
+## 区块可见性：区块节点（地形/NPC/渗色层）与挂在 y-sort 下的道具、草丛一起切。
+func _set_zone_visible(zone_id: String, value: bool) -> void:
+	var holder: Variant = _loaded_zones.get(zone_id)
+	if holder is CanvasItem:
+		(holder as CanvasItem).visible = value
+	var nodes: Variant = _zone_props.get(zone_id)
+	if nodes != null:
+		for node: Node in nodes:
+			if is_instance_valid(node) and node is CanvasItem:
+				(node as CanvasItem).visible = value
+	for tuft: Dictionary in _grass_tufts:
+		if str(tuft.get("zone", "")) != zone_id:
+			continue
+		var tuft_node: Variant = tuft.get("node")
+		if tuft_node != null and is_instance_valid(tuft_node):
+			(tuft_node as Node2D).visible = value
+	# NPC 现在挂在 y-sort 容器里，按所属区单独切显隐。
+	for entry: Dictionary in _npc_nodes:
+		if str((entry.get("data", {}) as Dictionary).get("zone", "")) != zone_id:
+			continue
+		var npc_node: Variant = entry.get("node")
+		if npc_node is CanvasItem and is_instance_valid(npc_node):
+			(npc_node as CanvasItem).visible = value
+
+
+## 当前三个区的草丛索引：站立判定与遇敌判定只扫这一小份，跨区不再全表重扫。
+func _rebuild_active_grass() -> void:
+	_active_tufts.clear()
+	for tuft: Dictionary in _grass_tufts:
+		if _active_zone_ids.has(str(tuft.get("zone", ""))):
+			_active_tufts.append(tuft)
 
 
 func _load_zone(zone: Dictionary) -> void:
@@ -623,6 +679,14 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	if terrain != null:
 		_build_plateau_scenes(terrain, zone_id, rng, npc_squares, placed, nodes)
 
+	# 1.13：幽都＝都城。先算出城池范围并整体保留，随机草木不会长进街道与房屋里。
+	var city: Dictionary = {}
+	if zone_id == "youdu":
+		city = _youdu_city_layout(rect)
+		# 先摆城池（此时 reserved 里还没有城池范围），再把整片城池保留给随机草木。
+		_build_youdu_city(city, zone_id, rng, reserved, placed, nodes)
+		reserved.append(city.get("rect", Rect2()))
+
 	var houses: Array[Vector2] = []
 	for index: int in 3:
 		var point: Vector2 = _find_prop_spot(rng, rect, reserved, placed, 140.0)
@@ -682,8 +746,91 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	_zone_props[zone_id] = nodes
 
 
-## 1.10：在每个相邻分界的过渡带里混种对侧区域的树 / 石 / 灌木。
-## 落点在带内、以带权重为概率取点（越靠近曲线越密，带边自然衰减到 0），
+## 1.13：幽都的都城布局。全部坐标落在本区矩形内：东西主街 + 南北十字街，
+## 北侧一段城墙与中央城门（门洞可通行），街两侧成排房屋，街边石灯与挑灯。
+func _youdu_city_layout(rect: Rect2) -> Dictionary:
+	var cx: float = rect.position.x + rect.size.x * 0.5
+	var cy: float = rect.position.y + 900.0
+	var main_street: Rect2 = Rect2(cx - 864.0, cy - 110.0, 1728.0, 220.0)
+	var cross_street: Rect2 = Rect2(cx - 100.0, cy - 420.0, 200.0, 840.0)
+	return {
+		"center": Vector2(cx, cy),
+		"rect": Rect2(cx - 1000.0, cy - 660.0, 2000.0, 1240.0),
+		"streets": [main_street, cross_street],
+		"wall_y": cy - 560.0,
+		"house_rows": [cy - 180.0, cy + 180.0],
+		"lantern_rows": [cy - 100.0, cy + 100.0],
+	}
+
+
+func _build_youdu_city(city: Dictionary, zone_id: String, rng: RandomNumberGenerator,
+		reserved: Array[Rect2], placed: Array[Rect2], nodes: Array[Node2D]) -> void:
+	var center: Vector2 = city.get("center", Vector2.ZERO)
+	# 铺装路面：挂在区块节点下、z 在道具之下，随区块一起显示/隐藏。
+	# 区块节点有自己的原点，街道矩形是世界坐标，挂进去之前先转成区块局部坐标。
+	var street: CityStreet = CityStreet.new()
+	street.name = "CityStreet"
+	street.z_index = -4
+	var holder: Variant = _loaded_zones.get(zone_id)
+	var origin: Vector2 = (holder as Node2D).position if holder is Node2D else Vector2.ZERO
+	var local_streets: Array[Rect2] = []
+	for street_rect: Variant in city.get("streets", []):
+		if typeof(street_rect) == TYPE_RECT2:
+			local_streets.append(Rect2((street_rect as Rect2).position - origin,
+				(street_rect as Rect2).size))
+	street.setup(local_streets, zone_id)
+	if holder != null:
+		(holder as Node).add_child(street)
+
+	# 城墙与城门：北面一整道墙，中间城门留 118px 门洞，可以走进去。
+	var wall_y: float = float(city.get("wall_y", center.y - 560.0))
+	for offset: float in [-640.0, -380.0, 380.0, 640.0]:
+		var wall: WorldProp = _make_prop("wall", zone_id, 0.5, true, 1 if absf(offset) < 500.0 else 0)
+		wall.position = Vector2(center.x + offset, wall_y)
+		placed.append(Rect2(wall.position - Vector2(130.0, 20.0), Vector2(260.0, 40.0)))
+		nodes.append(wall)
+	var gate: WorldProp = _make_prop("gate", zone_id, 0.5, true, 0)
+	gate.position = Vector2(center.x, wall_y)
+	gate.name = "CityGate"
+	placed.append(Rect2(gate.position - Vector2(210.0, 20.0), Vector2(420.0, 40.0)))
+	nodes.append(gate)
+
+	# 两排临街房屋（避开十字街与城门轴线）。
+	for row_y: float in city.get("house_rows", []):
+		for offset: float in [-880.0, -590.0, -280.0, 280.0, 590.0, 880.0]:
+			var point: Vector2 = Vector2(center.x + offset, row_y)
+			if not _city_ground(zone_id, point) or not _spot_free(point, reserved, placed, 100.0):
+				continue
+			var house: WorldProp = _make_prop("house", zone_id, 0.5, true, rng.randi_range(0, 3))
+			house.position = point
+			placed.append(Rect2(point - Vector2(126.0, 30.0), Vector2(252.0, 60.0)))
+			nodes.append(house)
+
+	# 街边灯笼：石灯 / 挑灯 / 双灯架轮着来，避开十字街口。
+	for row_y: float in city.get("lantern_rows", []):
+		var index: int = 0
+		for offset: int in range(-840, 841, 240):
+			if absi(offset) <= 130:
+				continue
+			var point: Vector2 = Vector2(center.x + float(offset), row_y)
+			if not _city_ground(zone_id, point) or not _spot_free(point, reserved, placed, 40.0):
+				continue
+			var lantern: WorldProp = _make_prop("lantern", zone_id, 0.5, true, index % 3)
+			lantern.position = point
+			placed.append(Rect2(point - Vector2(40.0, 12.0), Vector2(80.0, 24.0)))
+			nodes.append(lantern)
+			index += 1
+
+
+## 城池布景只放在可走的平地上，压到水面/高台就跳过这一件。
+func _city_ground(zone_id: String, point: Vector2) -> bool:
+	var terrain: Variant = _terrains.get(zone_id)
+	if terrain == null:
+		return true
+	return terrain.height_at(point) == ZoneTerrain.HEIGHT_GROUND
+
+
+## 1.10：在每个相邻分界的过渡带里混种对侧区域的树 / 石 / 灌木。## 落点在带内、以带权重为概率取点（越靠近曲线越密，带边自然衰减到 0），
 ## 水面 / 坡道 / 上台走廊 / NPC 站位都走 _reserved_rects + terrain.blocked_rects 的保留区，
 ## 不往不可走的地方塞。节点跟着 _zone_props 一起释放。
 func _build_boundary_blend_props(zone_id: String, rect: Rect2, reserved: Array[Rect2],
@@ -1129,11 +1276,25 @@ func _spawn_wild_near_player() -> bool:
 		var max_level: int = int(level_range[1]) if level_range.size() > 1 else min_level
 		var wild: WorldCreature = WorldCreature.new()
 		wild.setup(species, _rng.randi_range(min_level, maxi(min_level, max_level)),
-			point, _rng.randi())
+			point, _rng.randi(), _wild_walk_check(zone_id))
 		_sort_root.add_child(wild)
 		_wild_creatures.append(wild)
 		return true
 	return false
+
+
+## 明雷的可走判定：留在本区、只走平地（水面/高台不去）。逐帧只做这两项，开销很小。
+func _wild_walk_check(zone_id: String) -> Callable:
+	return func(point: Vector2) -> bool:
+		var index: int = _zone_index(zone_id)
+		if index < 0:
+			return false
+		if not _zone_rect(_zones[index]).grow(-24.0).has_point(point):
+			return false
+		var terrain: Variant = _terrains.get(zone_id)
+		if terrain != null and terrain.height_at(point) != ZoneTerrain.HEIGHT_GROUND:
+			return false
+		return str(_zone_at_global(point).get("id", "")) == zone_id
 
 
 ## 落点类型抽签：按 WILD_GRASS_CHANCE / WILD_SIDE_CHANCE / WILD_OPEN_CHANCE 的相对权重，
@@ -1308,12 +1469,12 @@ func wild_creature_ids() -> Array[String]:
 	return result
 
 
-## 玩家附近的明雷（靠近提示 / E 键触发都走这里）。
+## 玩家附近的明雷（靠近提示 / E 键触发都走这里）。扇形外的个体不参与交互。
 func nearby_wild_creature(range_px: float = INTERACT_RANGE) -> WorldCreature:
 	var best: WorldCreature = null
 	var best_distance: float = range_px
 	for wild: WorldCreature in _wild_creatures:
-		if not is_instance_valid(wild):
+		if not is_instance_valid(wild) or not wild.in_view:
 			continue
 		var distance: float = wild.distance_to_point(_player.position)
 		if distance <= best_distance:
@@ -1333,10 +1494,10 @@ func wild_encounter_entry(wild: WorldCreature) -> Dictionary:
 	}
 
 
-## 靠近或撞到明雷：直接进战斗，不再掷草丛判定。
+## 靠近或撞到明雷：直接进战斗，不再掷草丛判定。扇形外的个体不会触发遭遇。
 func _check_wild_contact() -> bool:
 	for wild: WorldCreature in _wild_creatures:
-		if not is_instance_valid(wild):
+		if not is_instance_valid(wild) or not wild.in_view:
 			continue
 		var touching: bool = wild.contact_rect().intersects(_player_body_rect()) \
 			or wild.distance_to_point(_player.position) <= WILD_PROXIMITY
@@ -1398,6 +1559,8 @@ func _unload_zone(zone_id: String) -> void:
 	node.queue_free()
 
 
+## 1.13：NPC 放进 y-sort 容器（与玩家、道具同层），走到树/房子后面会被正确遮住；
+## 所属区块的显示/隐藏由 _set_zone_visible 按 _npc_nodes 单独处理。
 func _spawn_zone_npcs(parent: Node2D, zone: Dictionary, origin: Vector2) -> void:
 	var npc_table: Dictionary = DataRegistry.get_table("npc")
 	var zone_id: String = str(zone.get("id", ""))
@@ -1408,7 +1571,9 @@ func _spawn_zone_npcs(parent: Node2D, zone: Dictionary, origin: Vector2) -> void
 		var placement: Dictionary = _placement_on_map(npc)
 		if placement.is_empty():
 			continue
-		parent.add_child(_make_npc(npc, origin, placement))
+		var node: Node2D = _make_npc(npc, Vector2.ZERO, placement)
+		node.set_meta("zone_id", zone_id)
+		_sort_root.add_child(node)
 
 
 ## 取 NPC 在当前地图上的放置点（v3.1 placements 结构）。
@@ -1419,13 +1584,15 @@ func _placement_on_map(npc: Dictionary) -> Dictionary:
 	return {}
 
 
-## 用色块 + 名字标签拼一个占位 NPC，正式美术替换时只改这里。
+## 1.13：NPC 会在本区走动，头顶名字牌已彻底移除（不建节点，不是隐藏）。
+## 只保留任务发布者头顶的感叹号标记，作为可接任务的提示。
 func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2D:
-	var npc_node: Node2D = Node2D.new()
 	var npc_id: String = str(npc.get("id", ""))
-	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "").replace(".", "_")
 	var raw: Array = placement.get("pos", [0, 0])
-	npc_node.position = WorldScale.v(Vector2(float(raw[0]), float(raw[1]))) - origin
+	var spawn: Vector2 = WorldScale.v(Vector2(float(raw[0]), float(raw[1]))) - origin
+	var npc_node: NpcWalker = NpcWalker.new()
+	npc_node.name = "NPC_%s" % npc_id.replace("npc.", "").replace(".", "_")
+	npc_node.position = spawn
 	npc_node.add_to_group("npc")
 	npc_node.set_meta("npc_id", npc_id)
 
@@ -1437,19 +1604,8 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	art.set_sprite_profile("npc", npc_id)
 	art.set_state("down", false)
 	npc_node.add_child(art)
-
-	var label: Label = Label.new()
-	label.text = tr(str(npc.get("name_key", npc_id)))
-	# 1.10.1：人物身高 52px（连冠 54px），名字标签抬到头顶上方 8~10px，
-	# 落在 y=-62，既不会压到胸口/下巴，也不会浮得太高。
-	label.position = Vector2(-48.0, -62.0)
-	# 1.11：名牌挂在 y-sort 的小人节点下，走到房屋/树后面会被整个盖住，
-	# 单独抬到 z_index=5（相对父节点），让它始终压在地形与道具之上。
-	label.z_index = 5
-	label.size = Vector2(96.0, 14.0)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", 12)
-	npc_node.add_child(label)
+	npc_node.art = art
+	npc_node.setup(spawn, NpcWalker.WANDER_RADIUS, _npc_walk_check(str(npc.get("zone", ""))))
 
 	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
@@ -1460,15 +1616,41 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	return npc_node
 
 
+## NPC 的可走判定：留在本区、站在平地（水面/高台都不去）、不压大件道具。
+func _npc_walk_check(zone_id: String) -> Callable:
+	return func(point: Vector2) -> bool:
+		var index: int = _zone_index(zone_id)
+		if index < 0:
+			return false
+		var rect: Rect2 = _zone_rect(_zones[index])
+		if not rect.grow(-48.0).has_point(point):
+			return false
+		if str(_zone_at_global(point).get("id", "")) != zone_id:
+			return false
+		var terrain: Variant = _terrains.get(zone_id)
+		if terrain != null and terrain.height_at(point) != ZoneTerrain.HEIGHT_GROUND:
+			return false
+		var nodes: Variant = _zone_props.get(zone_id)
+		if nodes != null:
+			for node: Node in nodes:
+				var prop: WorldProp = node
+				if not is_instance_valid(prop):
+					continue
+				# 先用距离粗筛，再量视觉框，避免每次挑点都遍历全部道具的矩形。
+				if prop.global_position.distance_squared_to(point) > 32400.0:
+					continue
+				if prop.visual_rect().grow(6.0).has_point(point):
+					return false
+		return true
+
+
 func _rebuild_npc_index() -> void:
 	_npc_nodes.clear()
-	for zone_id: String in _loaded_zones:
-		var chunk: Node2D = _loaded_zones[zone_id]
-		for child: Node in chunk.get_children():
-			if not child.has_meta("npc_id"):
-				continue
-			var npc_id: String = str(child.get_meta("npc_id"))
-			_npc_nodes.append({"id": npc_id, "node": child, "data": DataRegistry.get_npc(npc_id)})
+	for child: Node in _sort_root.get_children():
+		if not child.has_meta("npc_id"):
+			continue
+		var npc_id: String = str(child.get_meta("npc_id"))
+		_npc_nodes.append({"id": npc_id, "node": child, "data": DataRegistry.get_npc(npc_id)})
 
 
 func npc_ids_in_zone(zone_id: String) -> Array[String]:
@@ -1480,7 +1662,9 @@ func npc_ids_in_zone(zone_id: String) -> Array[String]:
 	return result
 
 
-## 每区一个传送点，踩近后按 E 前往下一区。
+## 每区一个跨区落点（踩近后按 E 前往下一区）。
+## 1.13：去掉原来的黄色方块与 “>>” 占位提示——走到区域边界直接换区，
+## 这里只保留一个不可见的交互锚点，靠近时仍可用 E 前往下一区。
 func _update_portal() -> void:
 	if _portal_node != null:
 		_portal_node.queue_free()
@@ -1496,17 +1680,6 @@ func _update_portal() -> void:
 		rect.position.y + 1024.0,
 	)
 	_world_root.add_child(_portal_node)
-	var pad: Polygon2D = Polygon2D.new()
-	pad.polygon = PackedVector2Array([
-		Vector2(-24.0, -24.0), Vector2(24.0, -24.0), Vector2(24.0, 24.0), Vector2(-24.0, 24.0),
-	])
-	pad.color = Color(0.92, 0.84, 0.44, 0.9)
-	_portal_node.add_child(pad)
-	var label: Label = Label.new()
-	label.text = ">>"
-	label.position = Vector2(-24.0, -44.0)
-	label.add_theme_font_size_override("font_size", 12)
-	_portal_node.add_child(label)
 
 
 ## 每区一个异境入口，位置取区域横向中心、纵向 512 处。
@@ -1521,7 +1694,7 @@ func _update_rogue_entry() -> void:
 	_rogue_entry_node = Node2D.new()
 	_rogue_entry_node.name = "RogueEntry"
 	_rogue_entry_node.position = Vector2(
-		rect.position.x + rect.size.x * 0.5,
+		rect.position.x + rect.size.x * 0.5 + 420.0,
 		rect.position.y + 512.0,
 	)
 	_world_root.add_child(_rogue_entry_node)
@@ -1622,6 +1795,28 @@ func _update_player_art(direction: Vector2) -> void:
 		_player_art.set_state(_player_art.direction(), false)
 
 
+## 1.13 视野：明雷只显示在主角面朝扇形（约 100°、220px）内，边缘淡入淡出。
+## 扇形外的个体不渲染、不可交互、不触发遭遇（交互与遭遇判定都看 in_view）。
+func _update_wild_vision() -> void:
+	var facing: float = _facing_angle()
+	for wild: WorldCreature in _wild_creatures:
+		if is_instance_valid(wild):
+			wild.update_vision(_player.position, facing)
+
+
+## 主角朝向换算成弧度：右 0、下 π/2、左 π、上 -π/2。
+func _facing_angle() -> float:
+	match _player_art.direction():
+		"up":
+			return -PI * 0.5
+		"left":
+			return PI
+		"right":
+			return 0.0
+		_:
+			return PI * 0.5
+
+
 ## 遮挡处理：走到树/房/大石/神龛后面时，把这些遮挡物渐变为半透明；离开后恢复。
 ## 顺带按昼夜给道具提亮：夜间/黄昏环境光压暗后，树与房屋仍要和地面拉开对比。
 func _update_occlusion() -> void:
@@ -1632,17 +1827,22 @@ func _update_occlusion() -> void:
 		lift = 1.12
 	# 主角约 22px 高（帧仍 32×48）：遮挡判定框按新身高收窄，脚下仍对齐节点原点。
 	var body: Rect2 = _player_occlusion_rect()
-	for child: Node in _sort_root.get_children():
-		if not (child is WorldProp):
+	# 1.13：只扫当前三个区的道具，五区常驻也不会让逐帧遮挡判定变成 5 倍开销。
+	for zone_id: String in _active_zone_ids:
+		var nodes: Variant = _zone_props.get(zone_id)
+		if nodes == null:
 			continue
-		var prop: WorldProp = child
-		# 只有排在角色前面（y 更大）的遮挡物才会挡住角色。
-		var in_front: bool = prop.global_position.y >= _player.position.y - 1.0
-		var covering: bool = prop.is_occluder() and in_front \
-			and prop.visual_rect().intersects(body)
-		var target: float = 0.42 if covering else 1.0
-		var alpha: float = move_toward(prop.modulate.a, target, 0.12)
-		prop.modulate = Color(lift, lift, lift * 1.03, alpha)
+		for node: Node in nodes:
+			var prop: WorldProp = node
+			if not is_instance_valid(prop) or not prop.visible:
+				continue
+			# 只有排在角色前面（y 更大）的遮挡物才会挡住角色。
+			var in_front: bool = prop.global_position.y >= _player.position.y - 1.0
+			var covering: bool = prop.is_occluder() and in_front \
+				and prop.visual_rect().intersects(body)
+			var target: float = 0.42 if covering else 1.0
+			var alpha: float = move_toward(prop.modulate.a, target, 0.12)
+			prop.modulate = Color(lift, lift, lift * 1.03, alpha)
 
 
 ## 与 NPC 对话：有进行中的交付目标时优先走交付对话。
@@ -1851,10 +2051,55 @@ func toggle_quest_log() -> void:
 	_update_interaction_hint()
 
 
+## 1.13：底部图鉴 / 背包入口与右侧队伍条。
+func toggle_dex() -> void:
+	if _pause_menu.is_open():
+		return
+	var opening: bool = not _dex_panel.is_open()
+	_close_sheets()
+	if opening:
+		_dex_panel.open_panel()
+	_sync_hud_visibility()
+
+
+func toggle_bag() -> void:
+	if _pause_menu.is_open():
+		return
+	var opening: bool = not _bag_panel.is_open()
+	_close_sheets()
+	if opening:
+		_bag_panel.open_panel()
+	_sync_hud_visibility()
+
+
+## 点右侧队伍条某一行：收起其它弹层，打开该队员的详情面板。
+func _on_team_member_selected(instance_id: String) -> void:
+	_close_sheets()
+	_team_panel.open_for(instance_id)
+	_sync_hud_visibility()
+
+
+## 图鉴 / 背包 / 任务日志 / 队伍详情：同一时间只开一个，避免叠在一起。
+func _close_sheets() -> void:
+	if _quest_log.is_open():
+		_quest_log.close_log()
+	if _team_panel.is_open():
+		_team_panel.close_panel()
+	if _dex_panel.is_open():
+		_dex_panel.close_panel()
+	if _bag_panel.is_open():
+		_bag_panel.close_panel()
+
+
+func _sheet_open() -> bool:
+	return _dex_panel.is_open() or _bag_panel.is_open()
+
+
 ## 任务日志 / 队伍 / 异境这类全屏面板打开时，收起世界 HUD，避免面板压住 HUD 按钮。
 func _sync_hud_visibility() -> void:
 	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() \
-		or _rogue_panel.is_open() or _save_panel.is_open() or _pause_menu.is_open()
+		or _rogue_panel.is_open() or _save_panel.is_open() or _pause_menu.is_open() \
+		or _sheet_open()
 	var root: CanvasItem = $HUD/Root
 	root.visible = not (modal_open or _in_battle)
 
@@ -1884,7 +2129,8 @@ func _hide_same_species_wild(entry: Dictionary) -> void:
 	if species.is_empty():
 		return
 	for wild: WorldCreature in _wild_creatures:
-		if is_instance_valid(wild) and wild.visible and wild.creature_id == species:
+		if is_instance_valid(wild) and wild.creature_id == species:
+			wild.suppressed = true
 			wild.visible = false
 			_hidden_wild.append(wild)
 
@@ -1892,7 +2138,9 @@ func _hide_same_species_wild(entry: Dictionary) -> void:
 func _restore_hidden_wild() -> void:
 	for wild: WorldCreature in _hidden_wild:
 		if is_instance_valid(wild):
-			wild.visible = true
+			wild.suppressed = false
+			# 按当前视野扇形恢复显隐（跨区/转身后不会把明雷永久吞掉）。
+			wild.update_vision(_player.position, _facing_angle())
 	_hidden_wild.clear()
 
 
@@ -2204,8 +2452,6 @@ func _back_to_menu() -> void:
 
 ## locale_changed 会带一个 locale 参数，这里用默认值兼容两处调用。
 func _refresh_text(_locale: String = "") -> void:
-	_quest_button.text = tr("ui.world.quest_log")
-	_team_button.text = tr("ui.world.team")
 	_refresh_hud()
 
 
@@ -2233,21 +2479,10 @@ func _refresh_hud_clock() -> void:
 	_time_label.text = text
 
 
+## 1.13：左上角常驻追踪交给 tracker_panel（任务名 + 最多 3 条目标进度）。
 func _refresh_tracker() -> void:
-	var quest_id: String = ""
-	for tracked_id: String in QuestManager.tracked:
-		if QuestManager.is_active(tracked_id):
-			quest_id = tracked_id
-			break
-	if quest_id.is_empty():
-		var active: Array[String] = QuestManager.active_quests()
-		if not active.is_empty():
-			quest_id = active[0]
-	if quest_id.is_empty():
-		_tracker_label.text = ""
-		return
-	var quest_name: String = tr(str(QuestManager.quest_data(quest_id).get("name_key", quest_id)))
-	_tracker_label.text = tr("ui.quest.tracker").format({"name": quest_name})
+	if _tracker != null and _tracker.has_method("refresh"):
+		_tracker.refresh()
 
 
 ## 昼夜 + 天气色调：两者按通道相乘，夜间偏蓝、雨雾偏灰。
@@ -2275,6 +2510,11 @@ func _refresh_atmosphere() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Esc：先收起队伍 / 任务面板，其次开功能菜单（继续 / 存档 / 回主菜单）。
 	if event.is_action_pressed("ui_cancel"):
+		if _dex_panel.is_open() or _bag_panel.is_open():
+			_close_sheets()
+			_sync_hud_visibility()
+			get_viewport().set_input_as_handled()
+			return
 		if _quest_log.is_open():
 			toggle_quest_log()
 			get_viewport().set_input_as_handled()

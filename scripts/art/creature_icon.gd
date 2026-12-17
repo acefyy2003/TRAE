@@ -21,6 +21,11 @@ var silhouette: bool = false
 var idle_frame: int = 0
 ## 是否自动播放待机动画；列表小图标关掉，大立绘打开。
 var animated: bool = true
+## 1.13：战斗动作（attack / hurt / skill）的播放状态。
+var action: String = ""
+var action_frame: int = 0
+var action_hold: float = 0.0
+var _action_clock: float = 0.0
 
 var _frames: SpriteFrames
 var _timer: float = 0.0
@@ -41,12 +46,62 @@ func setup(id: String, wash: Color = Color(0, 0, 0, 0), with_frame: bool = false
 	form = CreatureForms.form_for(id, level) if not id.is_empty() else "q"
 	_frames = SpriteBank.creature_frames(id, form) if not id.is_empty() else null
 	_used = _used_rect()
-	set_process(animated and _frames != null and _frames.has_animation("idle")
-		and _frames.get_frame_count("idle") > 1)
+	set_process(animated and _frames != null and (_idle_animated()
+		or _initial_action_available()))
 	queue_redraw()
 
 
+## 1.13：播放一次战斗动作（攻击 / 受击 / 技能）；没有该动画时回退到行走帧。
+## 动作播完自动回待机，图鉴与队伍列表不受影响。
+func play_action(anim_name: String, hold: float = 0.55) -> void:
+	if _frames == null:
+		return
+	var anim: String = anim_name
+	if not _frames.has_animation(anim) or _frames.get_frame_count(anim) <= 0:
+		if _frames.has_animation("walk_down"):
+			anim = "walk_down"
+		else:
+			return
+	action = anim
+	action_frame = 0
+	action_hold = maxf(0.12, hold)
+	_action_clock = 0.0
+	set_process(true)
+	queue_redraw()
+
+
+func is_playing_action() -> bool:
+	return not action.is_empty()
+
+
+## 待机两帧以上才需要自动播放待机。
+func _idle_animated() -> bool:
+	if _frames == null or not _frames.has_animation("idle"):
+		return false
+	return _frames.get_frame_count("idle") > 1
+
+
+## 1.13 的动作帧是否存在（决定要不要开 _process）。
+func _initial_action_available() -> bool:
+	if _frames == null:
+		return false
+	for anim: String in ["attack", "hurt", "skill"]:
+		if _frames.has_animation(anim) and _frames.get_frame_count(anim) > 0:
+			return true
+	return false
+
+
 func _process(delta: float) -> void:
+	if not action.is_empty():
+		_action_clock += delta
+		var total: int = _frames.get_frame_count(action)
+		action_frame = int(_action_clock * 10.0) % maxi(1, total)
+		if _action_clock >= action_hold:
+			action = ""
+			action_frame = 0
+			set_process(_idle_animated())
+		queue_redraw()
+		return
 	if _frames == null or not _frames.has_animation("idle"):
 		return
 	var count: int = _frames.get_frame_count("idle")
@@ -80,9 +135,15 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## 当前帧贴图；没有 PNG 时返回 null。
+## 当前帧贴图；没有 PNG 时返回 null。动作播放期间优先取动作帧。
 func frame_texture() -> Texture2D:
-	if _frames == null or not _frames.has_animation("idle"):
+	if _frames == null:
+		return null
+	if not action.is_empty() and _frames.has_animation(action):
+		var total: int = _frames.get_frame_count(action)
+		if total > 0:
+			return _frames.get_frame_texture(action, clampi(action_frame, 0, total - 1))
+	if not _frames.has_animation("idle"):
 		return null
 	var count: int = _frames.get_frame_count("idle")
 	if count <= 0:

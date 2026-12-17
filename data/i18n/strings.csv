@@ -1046,7 +1046,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,国风水墨 · 画符捕灵（1.12.1）,Ink-wash spirit taming (1.12.1)
+ui.menu.subtitle,国风水墨 · 画符捕灵（1.13）,Ink-wash spirit taming (1.13)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.load_slots,读取存档,Load Save
@@ -1089,6 +1089,19 @@ ui.world.saved,已存档,Saved
 ui.world.menu,主菜单,Main Menu
 ui.creature.form_locked,未解锁 · 满级后显露完整形态,Locked - reach max level to reveal the true form
 ui.dex.progress,图鉴：已见 {seen} 种，已捕 {caught} 种,Dex: {seen} seen / {caught} caught
+ui.dex.title,图鉴,Codex
+ui.dex.unseen,未发现,Unknown
+ui.dex.seen,已见,Seen
+ui.dex.caught,已捕获,Caught
+ui.dex.unseen_hint,尚未在野外遇见，继续探索吧,Not encountered yet. Keep exploring.
+ui.bag.title,背包,Bag
+ui.bag.currency,灵币 {n},Coins {n}
+ui.bag.talismans,符纸,Talismans
+ui.bag.materials,材料,Materials
+ui.bag.empty,还没有材料,No materials yet
+item.sigil_shard,契印碎片,Sigil Shard
+ui.tracker.empty,暂无任务,No quests
+ui.tracker.in_progress,进行中,In progress
 ui.battle.command,战斗指令,Commands
 ui.battle.attack,攻击,Attack
 ui.battle.skill,技能,Skill
@@ -1224,7 +1237,10 @@ ui.rogue.reward_failed,奖励领取失败,Failed to take reward
 ui.world.rogue,异境入口,Otherworld gate
 ui.world.enter_rogue,按 E 进入 异境,Press E to enter the otherworld
 ui.world.team,队伍,Team
-ui.team.title,队伍与图鉴,Team & Codex
+ui.team.title,队伍,Party
+ui.team.bar_title,队伍,Party
+ui.team.slot_empty,空位,Empty
+ui.team.hp,气血,HP
 ui.team.empty,暂无灵兽,No creatures
 ui.team.exp,经验 {exp}/{need},EXP {exp}/{need}
 ui.team.dex,图鉴：已见 {seen} / 已捕 {caught},Codex: seen {seen} / caught {caught}

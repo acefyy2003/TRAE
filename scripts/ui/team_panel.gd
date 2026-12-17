@@ -43,6 +43,17 @@ func open_panel() -> void:
 	_refresh()
 
 
+## 1.13：从右侧常驻队伍条点某位队员，直接打开他的详情。
+func open_for(instance_id: String) -> void:
+	if not GameState.roster.has(instance_id):
+		return
+	_selected = instance_id
+	visible = true
+	AudioManager.play_sfx("ui")
+	_status.text = ""
+	_refresh()
+
+
 func close_panel() -> void:
 	visible = false
 	AudioManager.play_sfx("ui")

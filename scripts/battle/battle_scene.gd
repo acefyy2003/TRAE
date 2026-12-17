@@ -53,6 +53,12 @@ var controller: Node
 var encounter: Dictionary = {}
 var last_summary: Dictionary = {}
 var _talisman_draw: Control
+## 1.13：队伍行动作提示（攻击 / 受击 / 技能）。refresh 会重建行，所以先记下来，
+## 新图标建好时再喂给它播，血条刷新也不会把动作吃掉。
+var _row_actions: Dictionary = {}
+## 上一次刷新的血量快照：掉血的一方播受击动作（敌方回合打人也能看到）。
+var _last_player_hp: Array = []
+var _last_enemy_hp: Array = []
 
 
 func _ready() -> void:
@@ -143,6 +149,9 @@ func _on_attack() -> void:
 	if controller == null:
 		return
 	_vfx.burst("slash", InkPalette.OCHRE, Vector2(704.0, 300.0))
+	# 1.13：攻击方播攻击帧，当前目标播受击帧（两侧同步，不再只有整体位移）。
+	_store_row_action("player", controller.player_index, "attack")
+	_store_row_action("enemy", controller.enemy_index, "hurt")
 	controller.player_attack()
 	_after_action()
 
@@ -180,6 +189,11 @@ func _on_skill_selected(skill_id: String) -> void:
 	var element: String = _player_element()
 	_vfx.burst("skill", InkPalette.element_color([element]), Vector2(704.0, 300.0),
 		str(ELEMENT_GLYPHS.get(element, "术")))
+	# 1.13：技能起手 + 敌方受击，动作帧与符字特效同时出现。
+	_store_row_action("player", controller.player_index, "skill")
+	for index: int in controller.enemy_team.size():
+		if not controller.enemy_team[index].is_down():
+			_store_row_action("enemy", index, "hurt")
 	controller.player_skill(skill_id)
 	_after_action()
 
@@ -321,13 +335,53 @@ func _text_width(label: Label) -> float:
 
 
 ## 队伍行：名字 + 血条 + 状态，出战的加箭头并高亮。
+## 1.13：建行后把待播动作喂给图标；血量比上次低的一方自动播受击（敌方回合也看得到）。
 func _fill_rows(container: VBoxContainer, team: Array, active_index: int,
 		is_enemy: bool = false) -> void:
 	for child: Node in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
+	var side: String = "enemy" if is_enemy else "player"
+	var previous: Array = _last_enemy_hp if is_enemy else _last_player_hp
+	var snapshot: Array = []
 	for index: int in team.size():
-		container.add_child(_make_row(team[index], index == active_index, is_enemy))
+		var unit: RefCounted = team[index]
+		var row: HBoxContainer = _make_row(unit, index == active_index, is_enemy, index)
+		container.add_child(row)
+		snapshot.append(int(unit.hp))
+		var icon: CreatureIcon = row.get_child(0)
+		if not _apply_row_action(icon, side, index):
+			if index < previous.size() and int(unit.hp) < int(previous[index]):
+				icon.play_action("hurt", 0.5)
+	if is_enemy:
+		_last_enemy_hp = snapshot
+	else:
+		_last_player_hp = snapshot
+
+
+## 记一条待播动作（refresh 后由新图标接住）。
+func _store_row_action(side: String, index: int, anim: String, hold: float = 0.55) -> void:
+	_row_actions["%s_%d" % [side, index]] = {
+		"anim": anim,
+		"until": Time.get_ticks_msec() + int(hold * 1000.0),
+	}
+
+
+## 新图标建好后取待播动作；没有就返回 false。
+func _apply_row_action(icon: CreatureIcon, side: String, index: int) -> bool:
+	var key: String = "%s_%d" % [side, index]
+	var entry: Variant = _row_actions.get(key)
+	if typeof(entry) != TYPE_DICTIONARY:
+		return false
+	var data: Dictionary = entry
+	var left: int = int(data.get("until", 0)) - Time.get_ticks_msec()
+	if left <= 0:
+		_row_actions.erase(key)
+		return false
+	icon.play_action(str(data.get("anim", "attack")), float(left) / 1000.0)
+	# 不立刻删除：同一次行动可能连续重建几次队伍行（敌方回合也刷新），
+	# 保留到过期为止，最后一次重建出来的图标才播得到动作。
+	return true
 
 
 ## 敌方与己方同种时加“野生”前缀，避免两只同名分不清。
@@ -340,13 +394,15 @@ func _is_same_species_as_team(creature_id: String) -> bool:
 	return false
 
 
-func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false) -> HBoxContainer:
+func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false,
+		row_index: int = -1) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 
 	var icon: CreatureIcon = CreatureIcon.new()
 	icon.custom_minimum_size = Vector2(44.0, 44.0)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.set_meta("row_index", row_index)
 	# 1.12：满级显示完整形态，未满级 Q 版，Boss 恒完整。
 	icon.setup(str(unit.creature_id), Color(0, 0, 0, 0), false, int(unit.level))
 	row.add_child(icon)
