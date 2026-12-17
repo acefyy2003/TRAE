@@ -9,6 +9,7 @@ const ROW_HEIGHT := 58.0
 
 var _rows: VBoxContainer
 var _panel: PanelContainer
+var _title: Label
 
 
 func _ready() -> void:
@@ -27,6 +28,9 @@ func _ready() -> void:
 func refresh() -> void:
 	if _rows == null:
 		return
+	# 1.14.2：切语言后标题也要跟着变，不只是重建队员行。
+	if _title != null and is_instance_valid(_title):
+		_title.text = tr("ui.team.bar_title")
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -56,12 +60,12 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 4)
 	_panel.add_child(column)
 
-	var title: Label = Label.new()
-	title.name = "Title"
-	title.text = tr("ui.team.bar_title")
-	title.add_theme_font_size_override("font_size", InkTheme.font_px(9))
-	title.add_theme_color_override("font_color", InkPalette.INK_SOFT)
-	column.add_child(title)
+	_title = Label.new()
+	_title.name = "Title"
+	_title.text = tr("ui.team.bar_title")
+	_title.add_theme_font_size_override("font_size", InkTheme.font_px(9))
+	_title.add_theme_color_override("font_color", InkPalette.INK_SOFT)
+	column.add_child(_title)
 
 	_rows = VBoxContainer.new()
 	_rows.name = "Rows"

@@ -3,7 +3,8 @@ extends Control
 ## 1.14.1 主菜单整屏像素画：不周山半空的火水决战（鱼眼广角）。
 ## 画法与游戏内一致：640×360 设计分辨率、同一套水墨调色板、1px 墨线、2px 棋盘抖动过渡，
 ## 全部整数坐标逐点绘制，不用圆/弧/多边形平滑笔触；1280 按 2×、1920 按 3× 整数放大。
-## 主角直接用游戏内的白袍道士战斗帧（40×64、脚底锚点 20,60），与世界里是同一个人。
+## 主角是完整细节重绘的巫咸族少祭祀：白袍、黑发、衣褶、腰带、符纸、手印与结界符文。
+## 构图：双神在画面中央近身互击（拳、火矛、水戟绞在一起），冲击点白热、速度线放射、碎石水花扑向观众；
 ## 层次：天空云层 → 远山 → 不周山 → 双神与对撞 → 结界/蒸汽/闪电 → 前景碎石遮挡。
 
 const CANVAS := Vector2(640.0, 360.0)
@@ -11,15 +12,15 @@ const CANVAS := Vector2(640.0, 360.0)
 const MENU_SAFE_X := 300.0
 ## 主体落点（设计坐标）。
 const MOUNTAIN_BASE := Vector2(390.0, 360.0)
-const ZHU_FEET := Vector2(548.0, 252.0)
-const GONG_FEET := Vector2(330.0, 206.0)
-## 主角＝游戏内白袍道士，脚底落在左下角。
+const ZHU_FEET := Vector2(566.0, 306.0)
+const GONG_FEET := Vector2(330.0, 292.0)
+## 主角＝白袍少祭祀，脚底落在左下角，体量比双神小。
 const PRIEST_FEET := Vector2(48.0, 352.0)
-const CLASH := Vector2(430.0, 176.0)
+## 主角完整细节版的绘制尺寸（比双神小，但姿态要有力量）。
+const PRIEST_SIZE := Vector2(64.0, 88.0)
+const CLASH := Vector2(428.0, 196.0)
 ## 分层数量（自检用）：天空 / 远山 / 不周山 / 双神与对撞 / 结界与特效 / 前景。
 const LAYER_COUNT := 6
-## 主角帧：与游戏内同一张战斗（结印）帧。
-const HERO_FRAME := "res://assets/sprites/pixel/player/battle_1.png"
 
 # 夜空与山体：全部从墨色/宣纸调色板推出来，避免自成一派。
 const C_SKY_TOP := Color("15161f")
@@ -52,13 +53,11 @@ var _debris: Array[Vector4] = []
 var _talismans: Array[Vector4] = []
 var _rune_angles: Array[float] = []
 var _cloud_seeds: Array[Vector4] = []
-var _hero_texture: Texture2D = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_hero_texture = load(HERO_FRAME) as Texture2D
 	resized.connect(queue_redraw)
 	_build_particles()
 	set_process(true)
@@ -67,10 +66,6 @@ func _ready() -> void:
 
 func art_scale() -> float:
 	return maxf(0.5, size.x / CANVAS.x)
-
-
-func hero_texture() -> Texture2D:
-	return _hero_texture
 
 
 func layer_count() -> int:
@@ -119,7 +114,6 @@ func _draw() -> void:
 	_draw_mountain()
 	_draw_barrier_back()
 	_draw_gonggong()
-	_draw_water_dragon()
 	_draw_zhurong()
 	_draw_clash()
 	_draw_barrier_front()
@@ -241,175 +235,191 @@ func _draw_mountain() -> void:
 
 # ────────────────────────── 第 4 层：双神与对撞 ──────────────────────────
 
-## 共工（远）：体型小、层层后退；玄蓝水纹袍、双角水冠、水戟，脚下巨浪翻卷。
+## 共工（远）：玄蓝水纹袍、双角水冠、水戟。身体前倾扑向中央，一拳一戟都压向对撞点。
 func _draw_gonggong() -> void:
-	var feet: Vector2 = GONG_FEET
-	var x: int = int(feet.x)
-	var y: int = int(feet.y)
-	var sway: int = int(sin(_time * 1.6) * 2.0)
-	# 水神光背：一圈抖动青光。
-	_ellipse_dither(x, y - 34, 30, 42, Color(C_WATER.r, C_WATER.g, C_WATER.b, 0.12), 0)
-	_draw_wave(x, y, sway)
-	# 长发：三缕垂到腰后的水色发丝。
-	for index: int in 3:
-		var hx: int = x - 8 + index * 8
-		var sway_h: int = int(sin(_time * 1.3 + float(index)) * 2.0)
-		_line(hx, y - 58, hx - 4 + sway_h, y - 30, C_WATER_DARK)
-		_line(hx + 1, y - 58, hx - 3 + sway_h, y - 32, C_WATER)
-	# 水蛇从浪里钻出来绕到身后（远层只画一条细的）。
-	for index: int in 9:
-		var t: float = float(index) / 8.0
-		var sx: int = x - 18 + int(sin(t * 3.2 + _time) * 6.0)
-		var sy: int = y - 2 - int(t * 42.0)
-		_box(sx, sy, 3, 3, C_WATER_DARK)
-		_dot(sx + 1, sy, C_WATER_LIGHT)
-	# 下摆与双腿（远：腿短，整个人 60 高）。
-	_box(x - 12, y - 26, 24, 26, C_WATER_DARK)
-	_box(x - 9, y - 8, 7, 8, C_WATER_DARK)
-	_box(x + 2, y - 8, 7, 8, C_WATER_DARK)
-	_box(x - 10, y - 2, 9, 2, C_WATER)
-	_box(x + 1, y - 2, 9, 2, C_WATER)
-	# 袍身水纹：每三行一道短横。
-	for row: int in 4:
-		var wy: int = y - 24 + row * 5
-		_hline(x - 10, x + 8, wy, C_WATER)
-		_dot(x - 10, wy, C_WATER_LIGHT)
-	# 躯干、肩甲。
-	_box(x - 10, y - 44, 20, 20, C_WATER)
-	_box(x - 13, y - 46, 7, 6, C_WATER_DARK)
-	_box(x + 7, y - 46, 7, 6, C_WATER_DARK)
-	# 手臂：右臂前伸（近端手更大），指向对撞点。
-	_line(x + 8, y - 40, x + 22, y - 48, C_WATER_DARK)
-	_box(x + 20, y - 51, 6, 6, C_WATER_LIGHT)
-	# 头与双角水冠。
-	_box(x - 7, y - 58, 14, 12, C_WATER_LIGHT)
-	_box(x - 7, y - 60, 14, 3, C_WATER_DARK)
-	_dot(x - 3, y - 53, C_WATER_DARK)
-	_dot(x + 3, y - 53, C_WATER_DARK)
-	_line(x - 7, y - 60, x - 14, y - 70, C_WATER_DARK)
-	_line(x - 14, y - 70, x - 10, y - 74, C_WATER)
-	_line(x + 7, y - 60, x + 14, y - 70, C_WATER_DARK)
-	_line(x + 14, y - 70, x + 10, y - 74, C_WATER)
-	# 水戟：短杆 + 大刃，近端夸张。
-	_line(x + 24, y - 50, x + 62, y - 94, C_WATER_LIGHT)
-	_line(x + 25, y - 49, x + 63, y - 93, C_INK)
-	for index: int in 5:
-		_dot(x + 62 + index, y - 94 + index, C_WATER_LIGHT)
-		_dot(x + 60 + index, y - 90 + index, C_WATER)
-		_dot(x + 64, y - 90 + index, C_INK)
-
-
-## 祝融（近）：体型大、肩膀宽、腿短手长，赤金火冠 + 火矛，披风与火云顶到前景。
-func _draw_zhurong() -> void:
-	var feet: Vector2 = ZHU_FEET
-	var x: int = int(feet.x)
-	var y: int = int(feet.y)
-	var flick: int = int(sin(_time * 4.1) * 2.0)
-	# 火神光背：身周一圈抖动的赤金余焰，把剪影从夜空里托出来。
-	_ellipse_dither(x, y - 46, 40, 56, Color(C_FIRE.r, C_FIRE.g, C_FIRE.b, 0.10), 0)
-	_ellipse_dither(x, y - 46, 30, 44, Color(C_FIRE_LIGHT.r, C_FIRE_LIGHT.g,
-		C_FIRE_LIGHT.b, 0.12), 1)
-	for index: int in 4:
-		_flame_tongue(x - 30 + index * 20, y - 52, 18 + (index % 2) * 8,
-			(index % 3) - 1, C_FIRE, C_FIRE_LIGHT)
-	# 背后火云：几簇独立的锯齿火舌，不是一块平滑椭圆。
-	for index: int in 7:
-		var fx: int = x - 52 + index * 17
-		var height: int = 16 + (index % 3) * 9 + int(3.0 * sin(_time * 3.0 + float(index)))
-		_flame_tongue(fx, y + 2, height, (index % 2) * 2 - 1, C_FIRE, C_FIRE_LIGHT)
-	_flame_tongue(x - 4, y + 3, 30, 0, C_FIRE, C_FIRE_CORE)
-	# 披风：从右肩甩向左下，边缘锯齿。
-	for row: int in 26:
-		var cy: int = y - 96 + row * 2
-		var spread: int = 10 + row / 2
-		var left: int = x - 6 - spread
-		_hline(left, x - 4, cy, InkPalette.VERMILION if row % 2 == 0 else Color("8e2318"))
-		_dot(left, cy, C_INK)
-	# 大披风：从肩后甩向右侧，锯齿边随火焰摆动。
+	var x: int = int(GONG_FEET.x)
+	var y: int = int(GONG_FEET.y)
+	var clash_x: int = int(CLASH.x)
+	var clash_y: int = int(CLASH.y)
+	var lean: int = int(sin(_time * 1.3) * 1.5)
+	# 水神光背 + 脚边卷浪
+	_ellipse_dither(x + 6, y - 58, 34, 50, Color(C_WATER.r, C_WATER.g, C_WATER.b, 0.12), 0)
+	_draw_wave(x - 26, y + 2, int(sin(_time * 1.6) * 2.0))
+	# 水龙从左侧浪里绕上来，头朝对撞点
+	_draw_water_dragon()
+	# 后腿（远、屈膝）与前腿（近、跨出）
+	_limb(x - 4, y - 32, x - 30, y - 2, 4, C_WATER_DARK)
+	_limb(x + 8, y - 34, x + 20, y - 2, 5, C_WATER_DARK)
+	_box(x - 34, y - 4, 11, 4, C_WATER_LIGHT)
+	_box(x + 16, y - 4, 12, 4, C_WATER_LIGHT)
+	# 被气流扯向左后的下摆，边缘锯齿
 	for col: int in 30:
 		var t: float = float(col) / 29.0
-		var top: int = y - 68 + int(t * 10.0) + int(sin(t * 7.0 + _time * 2.0) * 3.0)
-		var bottom: int = y - 16 - int(t * 14.0) - int(sin(t * 6.0 + _time * 2.4) * 4.0)
-		var px: int = x + 6 + col
-		_vline(px, top, bottom, InkPalette.VERMILION if col % 3 != 0 else Color("8e2318"))
+		var px: int = x - 44 + col
+		var top: int = y - 70 + int(t * 6.0)
+		var bottom: int = y - 8 - int(t * 18.0) - int(sin(t * 5.0 + _time * 2.0) * 3.0)
+		_vline(px, top, bottom, C_WATER if col % 3 != 0 else C_WATER_LIGHT)
 		_dot(px, top, C_INK)
 		_dot(px, bottom, C_INK)
-	# 腿（近：短粗）+ 金靴。
-	_box(x - 12, y - 22, 9, 22, Color("7a1f18"))
-	_box(x + 3, y - 22, 9, 22, Color("7a1f18"))
-	_box(x - 14, y - 4, 13, 4, C_FIRE_LIGHT)
-	_box(x + 2, y - 4, 13, 4, C_FIRE_LIGHT)
-	# 战裙与腰带。
-	_box(x - 18, y - 38, 36, 18, C_FIRE)
-	_box(x - 17, y - 41, 34, 4, C_FIRE_LIGHT)
-	# 胸甲：宽肩、近大远小。
-	_box(x - 17, y - 66, 34, 27, Color("a8332a"))
-	_box(x - 10, y - 60, 20, 12, C_FIRE_LIGHT)
-	_box(x - 10, y - 60, 20, 3, C_FIRE_CORE)
-	_box(x - 25, y - 70, 10, 11, C_FIRE_LIGHT)
-	_box(x + 15, y - 70, 10, 11, C_FIRE_LIGHT)
-	# 右臂前伸握矛（近端手放大），左臂后摆。
-	_line(x + 20, y - 62, x + 40, y - 54, Color("8e2318"))
-	_box(x + 38, y - 58, 8, 8, C_FIRE_LIGHT)
-	_line(x - 20, y - 62, x - 34, y - 48, Color("8e2318"))
-	_box(x - 37, y - 51, 6, 6, C_FIRE_LIGHT)
-	# 头、眉眼、短须。
-	_box(x - 10, y - 82, 20, 17, Color("d9b78a"))
-	_box(x - 10, y - 84, 20, 4, C_FIRE_LIGHT)
-	_dot(x - 5, y - 76, C_INK)
-	_dot(x + 4, y - 76, C_INK)
-	_dot(x - 5, y - 77, C_FIRE_CORE)
-	_dot(x + 4, y - 77, C_FIRE_CORE)
-	_hline(x - 6, x + 5, y - 68, Color("6e1f19"))
-	# 火焰冠：三簇火舌，顶端逐帧跳动。
+	# 躯干：整体前倾（朝对撞点），近大远小
+	_shear_block(x + 12, y - 36, 54, 42, 30, 14 + lean, C_WATER, C_WATER_DARK)
+	# 胸前水纹与护心镜
+	_line(x + 2, y - 60, x + 22, y - 72, C_WATER_LIGHT)
+	_line(x + 1, y - 56, x + 21, y - 68, C_WATER_DARK)
+	_box(x + 10, y - 74, 9, 8, C_WATER_LIGHT)
+	# 前臂：肩 → 拳，拳头压到对撞点左侧（近端拳头更大）
+	_limb(x + 30, y - 84, clash_x - 18, clash_y + 2, 5, C_WATER_DARK)
+	_box(clash_x - 28, clash_y - 3, 12, 12, C_WATER_LIGHT)
+	_dot(clash_x - 26, clash_y - 1, C_WATER_DARK)
+	_dot(clash_x - 21, clash_y + 4, C_WATER_DARK)
+	_dot(clash_x - 25, clash_y + 6, C_WATER)
+	# 后臂握戟，戟杆斜压向中央
+	_limb(x + 4, y - 82, x - 30, y - 66, 4, C_WATER_DARK)
+	_line(x - 32, y - 66, x - 84, y - 26, C_INK)
+	_line(x - 33, y - 65, x - 85, y - 25, Color("6f8792"))
+	for index: int in 7:
+		_dot(x - 84 + index, y - 26 - index * 2, C_WATER_LIGHT)
+		_dot(x - 86 + index, y - 26 - index * 2, C_INK)
+	# 脖子（把头和躯干连起来）
+	_box(x + 20, y - 94, 9, 8, Color("b8c7c4"))
+	# 头：侧脸朝右、张口怒吼；水冠双角、长发被气流扯向右后
+	_box(x + 20, y - 110, 17, 17, Color("cfdcd8"))
+	_box(x + 20, y - 112, 17, 4, C_WATER_DARK)
+	_dot(x + 31, y - 104, C_INK)
+	_dot(x + 31, y - 105, C_WATER_LIGHT)
+	_hline(x + 33, x + 37, y - 100, Color("cfdcd8"))
+	_dot(x + 35, y - 99, C_INK)
+	_hline(x + 29, x + 36, y - 95, C_INK)
+	_dot(x + 33, y - 96, C_FIRE)
+	_line(x + 22, y - 112, x + 16, y - 124, C_WATER_DARK)
+	_line(x + 16, y - 124, x + 20, y - 128, C_WATER_LIGHT)
+	_line(x + 34, y - 112, x + 40, y - 124, C_WATER_DARK)
+	_line(x + 40, y - 124, x + 36, y - 128, C_WATER_LIGHT)
 	for index: int in 3:
-		var tip_x: int = x - 8 + index * 8 + int(sin(_time * 5.0 + float(index)) * 1.5)
-		var height: int = 14 + (index % 2) * 5 + flick
-		_line(tip_x, y - 84, tip_x, y - 84 - height, C_INK)
-		_line(tip_x - 1, y - 84, tip_x - 1, y - 82 - height, C_FIRE)
-		_line(tip_x + 1, y - 84, tip_x + 1, y - 80 - height, C_FIRE_LIGHT)
-		_dot(tip_x, y - 84 - height, C_FIRE_CORE)
-	# 火矛：近端粗、远端细，矛尖扎向对撞点。
-	_line(x + 40, y - 54, x - 56, y - 40, C_INK)
-	_line(x + 40, y - 52, x - 54, y - 39, Color("caa15a"))
-	_line(x + 40, y - 50, x - 54, y - 38, Color("8a6a30"))
+		var hy: int = y - 106 + index * 3
+		_line(x + 20, hy, x + 2 - index * 3, hy + 6 + index * 2, C_WATER_DARK)
+		_dot(x + 3 - index * 3, hy + 6 + index * 2, C_WATER)
+
+
+## 祝融（近）：赤金火冠、火矛、烈焰披风。身体压得更低、离观众更近，拳与矛一起砸向中央。
+func _draw_zhurong() -> void:
+	var x: int = int(ZHU_FEET.x)
+	var y: int = int(ZHU_FEET.y)
+	var clash_x: int = int(CLASH.x)
+	var clash_y: int = int(CLASH.y)
+	var flick: int = int(sin(_time * 4.1) * 2.0)
+	# 火神光背与足下火舌
+	_ellipse_dither(x - 4, y - 62, 44, 60, Color(C_FIRE.r, C_FIRE.g, C_FIRE.b, 0.10), 0)
+	_ellipse_dither(x - 4, y - 62, 32, 46, Color(C_FIRE_LIGHT.r, C_FIRE_LIGHT.g,
+		C_FIRE_LIGHT.b, 0.12), 1)
 	for index: int in 6:
-		_dot(x - 56 - index, y - 40 - index / 2, C_FIRE_CORE if index < 3 else C_FIRE)
-		_dot(x - 56 - index, y - 38 - index / 2, C_FIRE)
-	# 肩后火星。
-	for ember: Vector3 in _embers:
-		var rise: int = int(fmod(_time * 14.0 + ember.z * 10.0, 52.0))
-		if rise % 3 == 0:
-			_dot(int(ember.x), int(ember.y) - rise, C_FIRE_LIGHT)
+		_flame_tongue(x - 44 + index * 18, y + 2, 14 + (index % 3) * 7 + flick,
+			(index % 3) - 1, C_FIRE, C_FIRE_LIGHT)
+	# 后腿（近景大）与前腿（跨步）
+	_limb(x + 10, y - 40, x + 34, y - 4, 7, Color("7a1f18"))
+	_limb(x - 8, y - 42, x - 24, y - 2, 6, Color("7a1f18"))
+	_box(x - 30, y - 5, 15, 5, C_FIRE_LIGHT)
+	_box(x + 30, y - 5, 15, 5, C_FIRE_LIGHT)
+	# 披风：从肩后向右后方甩开，边缘锯齿随火势抖动
+	for col: int in 40:
+		var t: float = float(col) / 39.0
+		var top: int = y - 140 + int(t * 18.0) + int(sin(t * 7.0 + _time * 2.0) * 4.0)
+		var bottom: int = y - 54 - int(t * 26.0) - int(sin(t * 6.0 + _time * 2.4) * 5.0)
+		var px: int = x - 6 + col
+		_vline(px, top, bottom, C_FIRE if col % 4 != 0 else Color("8e2318"))
+		_dot(px, top, C_INK)
+		_dot(px, bottom, C_INK)
+	# 战裙与腰带
+	_shear_block(x - 6, y - 50, 26, 40, 34, 4, C_FIRE, Color("8e2318"))
+	_box(x - 18, y - 58, 38, 5, C_FIRE_LIGHT)
+	_box(x - 6, y - 57, 10, 4, C_FIRE_CORE)
+	# 躯干：向左（对撞点）前倾，宽肩窄腰
+	_shear_block(x - 10, y - 92, 56, 40, 34, -12, Color("a8332a"), Color("7a1f18"))
+	# 胸甲金纹
+	_box(x - 12, y - 128, 20, 12, C_FIRE_LIGHT)
+	_box(x - 12, y - 128, 20, 3, C_FIRE_CORE)
+	_line(x - 8, y - 116, x - 24, y - 100, C_FIRE_LIGHT)
+	# 前臂：肩 → 肘 → 拳（近端手最大），拳砸到对撞点右侧
+	_limb(x - 22, y - 130, x - 44, y - 116, 6, Color("8e2318"))
+	_limb(x - 44, y - 116, clash_x + 22, clash_y + 6, 7, C_FIRE)
+	_box(clash_x + 12, clash_y - 2, 15, 14, C_FIRE_LIGHT)
+	_dot(clash_x + 16, clash_y + 2, C_FIRE)
+	_dot(clash_x + 22, clash_y + 8, C_FIRE)
+	# 肩甲
+	_box(x - 30, y - 136, 13, 12, C_FIRE_LIGHT)
+	# 后臂握矛：矛尖从上方斜扎向对撞点，近端杆粗
+	_limb(x + 6, y - 132, x + 34, y - 146, 5, Color("8e2318"))
+	_line(x + 36, y - 148, clash_x + 6, clash_y - 22, C_INK)
+	_line(x + 35, y - 147, clash_x + 6, clash_y - 21, Color("caa15a"))
+	_line(x + 37, y - 149, clash_x + 6, clash_y - 23, Color("8a6a30"))
+	_flame_tongue(clash_x + 3, clash_y - 22, 16, 0, C_FIRE, C_FIRE_CORE)
+	# 脖子
+	_box(x - 34, y - 142, 11, 9, Color("b58a5f"))
+	# 头：侧脸朝左、怒目张口；火冠三簇
+	_box(x - 44, y - 158, 20, 19, Color("d9b78a"))
+	_box(x - 44, y - 160, 20, 4, C_FIRE_LIGHT)
+	_dot(x - 34, y - 152, C_INK)
+	_dot(x - 34, y - 153, C_FIRE_CORE)
+	_dot(x - 29, y - 152, C_INK)
+	_dot(x - 29, y - 153, C_FIRE_CORE)
+	_hline(x - 44, x - 38, y - 149, C_INK)
+	_hline(x - 42, x - 35, y - 144, C_INK)
+	_dot(x - 41, y - 145, C_FIRE_CORE)
+	_hline(x - 40, x - 34, y - 140, Color("6e1f19"))
+	for index: int in 3:
+		var tip: int = x - 44 + index * 8 + int(sin(_time * 5.0 + float(index)) * 1.5)
+		_line(tip, y - 160, tip, y - 174 - (index % 2) * 4 - flick, C_INK)
+		_line(tip - 1, y - 160, tip - 1, y - 172 - (index % 2) * 4 - flick, C_FIRE)
+		_line(tip + 1, y - 160, tip + 1, y - 170 - (index % 2) * 4 - flick, C_FIRE_LIGHT)
+		_dot(tip, y - 174 - (index % 2) * 4 - flick, C_FIRE_CORE)
+	_dot(x - 46, y - 148, C_FIRE_CORE)
 
 
-## 中心对撞：同心像素环 + 放射尖刺 + 火星 + 蒸汽，全部整数坐标。
+## 中心对撞：白热核心、放射速度线、扩散冲击环、火星与水花，全部整数像素。
 func _draw_clash() -> void:
 	var cx: int = int(CLASH.x)
 	var cy: int = int(CLASH.y)
-	var pulse: int = 1 + int(0.5 + 0.5 * sin(_time * 2.6))
-	# 外圈抖动光晕。
-	_ellipse_dither(cx, cy, 26 + pulse, 20 + pulse, C_FIRE, 0)
-	_ellipse_dither(cx, cy, 18, 14, C_WATER, 1)
-	# 放射尖刺：奇偶交替火/水，长度随呼吸。
-	for index: int in 12:
-		var angle: float = TAU * float(index) / 12.0 + 0.13
-		var length: int = 18 + int(6.0 * sin(_time * 3.0 + float(index)))
-		var dx: int = int(cos(angle) * float(length))
-		var dy: int = int(sin(angle) * float(length))
-		_line(cx + int(cos(angle) * 6.0), cy + int(sin(angle) * 6.0), cx + dx, cy + dy,
+	# 双色光晕（抖动圈，不做渐变）
+	for ring: int in 4:
+		_ellipse_dither(cx, cy, 20 + ring * 6, 16 + ring * 5,
+			Color(C_FIRE.r, C_FIRE.g, C_FIRE.b, 0.10), ring % 2)
+	for ring: int in 3:
+		_ellipse_dither(cx, cy, 14 + ring * 5, 12 + ring * 4,
+			Color(C_WATER.r, C_WATER.g, C_WATER.b, 0.10), (ring + 1) % 2)
+	_ellipse_ring(cx, cy, 15, 12, C_FIRE)
+	_ellipse_ring(cx, cy, 19, 15, C_WATER_LIGHT)
+	_ellipse_ring(cx, cy, 24, 18, Color(C_FIRE_LIGHT.r, C_FIRE_LIGHT.g, C_FIRE_LIGHT.b, 0.7))
+	# 白热核心
+	_box(cx - 4, cy - 4, 9, 9, C_FIRE_CORE)
+	_box(cx - 2, cy - 2, 5, 5, Color(1.0, 1.0, 1.0))
+	# 放射速度线：从核心拉向全画面，1px、长短不一
+	for index: int in 30:
+		var angle: float = TAU * float(index) / 30.0 + 0.07
+		var length: int = 90 + ((index * 37) % 170)
+		var inner: int = 22 + (index % 3) * 6
+		var x0: int = cx + int(cos(angle) * float(inner))
+		var y0: int = cy + int(sin(angle) * float(inner) * 0.8)
+		var x1: int = cx + int(cos(angle) * float(length))
+		var y1: int = cy + int(sin(angle) * float(length) * 0.8)
+		var color: Color = C_FIRE_CORE if index % 3 == 0 else (
 			C_FIRE_LIGHT if index % 2 == 0 else C_WATER_LIGHT)
-	# 核心：白热 4px + 金环 + 青环。
-	_box(cx - 2, cy - 2, 5, 5, C_FIRE_CORE)
-	_ellipse_ring(cx, cy, 6, 5, C_FIRE_LIGHT)
-	_ellipse_ring(cx, cy, 10, 8, C_FIRE)
-	_ellipse_ring(cx, cy, 13, 10, C_WATER_LIGHT)
-	# 火星：向外飞散的 1~2px 点。
+		_line(x0, y0, x1, y1, Color(color.r, color.g, color.b, 0.26))
+	# 扩散冲击环：一圈圈往外推，越远越淡
+	var wave: float = fmod(_time * 1.6, 1.0)
+	_ellipse_ring(cx, cy, int(40.0 + wave * 90.0), int(32.0 + wave * 70.0),
+		Color(C_FIRE_LIGHT.r, C_FIRE_LIGHT.g, C_FIRE_LIGHT.b, 0.5 * (1.0 - wave)))
+	# 火星：向外飞散的 1~2px 点
 	for spark: Vector4 in _sparks:
-		var travel: int = int(fmod(_time * spark.z + spark.y, 58.0))
+		var travel: int = int(fmod(_time * spark.z + spark.y, 90.0))
 		var sx: int = cx + int(cos(spark.x) * float(travel))
-		var sy: int = cy + int(sin(spark.x) * float(travel))
+		var sy: int = cy + int(sin(spark.x) * float(travel) * 0.8)
 		_dot(sx, sy, C_FIRE_CORE if int(spark.x * 8.0) % 3 == 0 else C_FIRE_LIGHT)
+	# 水花：向下飞溅的青色点
+	for index: int in 10:
+		var phase: float = _time * 2.2 + float(index)
+		var sx: int = cx + int(sin(phase) * (26.0 + float(index) * 6.0))
+		var sy: int = cy + int(fmod(phase * 24.0, 60.0))
+		_dot(sx, sy, C_WATER_LIGHT if index % 2 == 0 else C_WATER)
 
 
 ## 水龙：绕山而起，龙头朝对撞点，鳞用 1px 亮点。
@@ -536,35 +546,91 @@ func _rock_mass(x: int, base_y: int, width: int, height: int) -> void:
 		_vline(px, base_y + 1, 359, C_INK)
 
 
-# ────────────────────────── 主角（游戏内白袍道士） ──────────────────────────
-
+## 主角：巫咸族少祭祀（白袍、黑发、符纸、手印、结界）。完整细节版，体量比双神小。
 func _draw_priest() -> void:
-	var feet: Vector2 = PRIEST_FEET
-	var fx: int = int(feet.x)
-	var fy: int = int(feet.y)
+	var fx: int = int(PRIEST_FEET.x)
+	var fy: int = int(PRIEST_FEET.y)
 	var breath: float = 0.5 + 0.5 * sin(_time * 1.2 + 0.7)
-	# 符文光环：围着脚下一圈的椭圆，抖动点连线。
+	# 脚下符文环：两圈 + 十二枚符刻
 	for angle: float in _rune_angles:
-		var px: int = fx + int(cos(angle) * 34.0)
-		var py: int = fy - 10 + int(sin(angle) * 10.0)
-		_dot(px, py, Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.35 + 0.25 * breath))
-	# 与山体相连的护罩光线：1px 虚线，朝右上。
+		_dot(fx + int(cos(angle) * 40.0), fy - 8 + int(sin(angle) * 12.0),
+			Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.30 + 0.30 * breath))
+		_dot(fx + int(cos(angle) * 28.0), fy - 10 + int(sin(angle) * 8.0),
+			Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.55))
+	# 背后的护罩弧：撑向不周山的一面
 	for index: int in 9:
-		var px: int = fx + 12 + index * 12
-		var py: int = fy - 22 - index * 9
+		var angle: float = -2.2 + float(index) * 0.28
+		_dot(fx + 16 + int(cos(angle) * 46.0), fy - 52 + int(sin(angle) * 52.0),
+			Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.20 + 0.25 * breath))
+	# 牵向山体的虚线（1px 点）
+	for index: int in 10:
 		if index % 2 == 0:
-			_dot(px, py, Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.22 + 0.16 * breath))
-	# 主角本体：直接贴游戏内战斗帧（40×64，脚底 20,60），与世界里同一个人。
-	if _hero_texture != null:
-		draw_texture_rect(_hero_texture, Rect2(fx - 20, fy - 60, 40, 64), false)
-	# 举起的符纸：两枚小纸片，红砂符文。
-	for index: int in 2:
-		var bob: int = int(sin(_time * 1.8 + float(index)) * 2.0)
-		var px: int = fx + 18 + index * 8
-		var py: int = fy - 64 + bob
-		_box(px, py, 4, 6, C_PAPER)
-		_dot(px + 1, py + 1, C_FIRE)
-		_dot(px + 2, py + 4, C_FIRE)
+			_dot(fx + 26 + index * 28, fy - 78 - index * 12,
+				Color(C_ARCANE.r, C_ARCANE.g, C_ARCANE.b, 0.18 + 0.14 * breath))
+	# 下摆：白袍，右侧被气流掀起，下缘锯齿
+	for col: int in 30:
+		var t: float = float(col) / 29.0
+		var px: int = fx - 14 + col
+		var bottom: int = fy - 2 - int(t * 8.0) - int(sin(t * 9.0 + _time * 1.6) * 2.0)
+		_vline(px, fy - 46, bottom, C_PAPER if col % 5 != 0 else InkPalette.PAPER_SHADE)
+		_dot(px, bottom, C_INK)
+	# 靴子
+	_box(fx - 9, fy - 6, 8, 6, C_INK)
+	_box(fx + 3, fy - 6, 8, 6, C_INK)
+	# 袍身：上窄下宽，微微前倾
+	_shear_block(fx, fy - 8, 40, 26, 18, 2, C_PAPER, InkPalette.PAPER_SHADE)
+	# 衣褶
+	for index: int in 3:
+		_line(fx - 8 + index * 6, fy - 40, fx - 6 + index * 7, fy - 8,
+			InkPalette.PAPER_SHADE)
+	# 交领与腰封
+	_line(fx - 6, fy - 46, fx + 2, fy - 30, C_INK)
+	_line(fx + 6, fy - 46, fx - 2, fy - 30, C_INK)
+	_box(fx - 11, fy - 34, 23, 6, C_FIRE)
+	_box(fx - 4, fy - 33, 7, 4, C_FIRE_LIGHT)
+	# 飘带：被风拉向右
+	for index: int in 6:
+		var px: int = fx + 10 + index * 4
+		var py: int = fy - 34 + index * 2 - int(sin(_time * 2.0 + float(index)) * 2.0)
+		_dot(px, py, C_PAPER)
+		_dot(px, py + 1, InkPalette.PAPER_SHADE)
+	# 前臂：右手在胸前结印（三指分开）
+	_line(fx + 8, fy - 52, fx + 16, fy - 44, C_PAPER)
+	_box(fx + 14, fy - 47, 7, 7, Color("d9b78a"))
+	for finger: int in 3:
+		_dot(fx + 15 + finger * 2, fy - 49, Color("d9b78a"))
+		_dot(fx + 15 + finger * 2, fy - 50, C_INK)
+	# 左臂：托符纸
+	_line(fx - 8, fy - 50, fx - 16, fy - 40, C_PAPER)
+	_box(fx - 20, fy - 42, 7, 6, Color("d9b78a"))
+	# 头：白巾、黑发、侧脸朝右
+	_box(fx - 9, fy - 70, 18, 16, Color("d9b78a"))
+	_box(fx - 10, fy - 72, 19, 6, C_PAPER)
+	_box(fx - 10, fy - 73, 19, 2, C_INK)
+	for index: int in 4:
+		_line(fx - 10 + index * 5, fy - 73, fx - 12 + index * 5, fy - 64, C_INK)
+	_line(fx - 11, fy - 68, fx - 15, fy - 50, C_INK)
+	_line(fx - 12, fy - 66, fx - 16, fy - 52, Color("4a463d"))
+	# 侧脸：眉、眼、鼻、口
+	_hline(fx - 2, fx + 6, fy - 64, C_INK)
+	_dot(fx + 5, fy - 62, C_INK)
+	_dot(fx + 8, fy - 61, Color("d9b78a"))
+	_hline(fx + 2, fx + 5, fy - 57, C_INK)
+	_dot(fx + 9, fy - 58, Color("b98d63"))
+	# 发髻
+	_box(fx - 3, fy - 78, 6, 5, C_INK)
+	_box(fx - 2, fy - 80, 4, 3, C_INK)
+	_dot(fx + 1, fy - 79, C_PAPER)
+	# 三枚悬浮符纸：红砂符文，随呼吸浮动
+	for index: int in 3:
+		var bob: int = int(sin(_time * 1.8 + float(index) * 1.7) * 2.0)
+		var px: int = fx + 20 + index * 9
+		var py: int = fy - 58 + bob - index * 8
+		_box(px, py, 6, 9, C_PAPER)
+		_dot(px + 2, py + 2, C_FIRE)
+		_dot(px + 3, py + 3, C_FIRE)
+		_dot(px + 2, py + 5, C_FIRE)
+		_dot(px + 3, py + 7, C_FIRE)
 
 
 # ────────────────────────── 左侧压暗 ──────────────────────────
@@ -629,6 +695,39 @@ func _dither_rect(x: int, y: int, w: int, h: int, a: Color, b: Color, phase: int
 				var color: Color = b
 				if b.a > 0.0:
 					draw_rect(Rect2(float(px), float(py), 1.0, 1.0), color)
+
+
+## 前倾躯干：底宽顶窄、逐行错位的方块，边缘 1px 墨线；用来画有动势的身体。
+func _shear_block(cx_bottom: int, y_bottom: int, height: int, w_bottom: int,
+		w_top: int, lean: int, fill: Color, shade: Color) -> void:
+	for row: int in height:
+		var t: float = float(row) / float(maxi(1, height - 1))
+		var cx: int = cx_bottom + int(float(lean) * t)
+		var half: int = int(lerpf(float(w_bottom), float(w_top), t) * 0.5)
+		var y: int = y_bottom - row
+		_hline(cx - half, cx + half, y, fill)
+		if row % 3 == 0:
+			_dither_rect(cx + half / 2, y, maxi(1, half / 2), 1, shade, fill, 0)
+		_dot(cx - half, y, C_INK)
+		_dot(cx + half, y, C_INK)
+		if row % 4 == 0:
+			_dot(cx - half / 2, y, shade)
+
+
+## 粗肢体：沿直线盖方块，再压上下 1px 墨边；近端半径大就是近大远小。
+func _limb(x0: int, y0: int, x1: int, y1: int, radius: int, fill: Color) -> void:
+	var steps: int = maxi(absi(x1 - x0), absi(y1 - y0))
+	if steps <= 0:
+		_box(x0 - radius, y0 - radius, radius * 2, radius * 2, fill)
+		return
+	for step: int in steps + 1:
+		var t: float = float(step) / float(steps)
+		var px: int = int(lerpf(float(x0), float(x1), t))
+		var py: int = int(lerpf(float(y0), float(y1), t))
+		_hline(px - radius, px + radius, py - radius, C_INK)
+		_hline(px - radius, px + radius, py + radius, C_INK)
+		for dy: int in range(-radius + 1, radius):
+			_hline(px - radius + 1, px + radius - 1, py + dy, fill)
 
 
 ## 1px 墨线（Bresenham），没有抗锯齿。

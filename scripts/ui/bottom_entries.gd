@@ -5,7 +5,7 @@ extends Control
 signal dex_pressed()
 signal bag_pressed()
 
-const ENTRY_SIZE := Vector2(92.0, 84.0)
+const ENTRY_SIZE := Vector2(122.0, 84.0)
 
 var _labels: Dictionary = {}
 
@@ -67,7 +67,8 @@ func _make_entry(kind: String, label_key: String, target_signal: Signal) -> Butt
 	label.name = "Label"
 	label.text = tr(label_key)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", InkTheme.font_px(9))
+	label.add_theme_font_size_override("font_size", InkTheme.font_px(8))
+	label.clip_text = false
 	label.add_theme_color_override("font_color", InkPalette.INK)
 	column.add_child(label)
 	_labels[kind] = label

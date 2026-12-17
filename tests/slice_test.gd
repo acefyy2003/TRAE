@@ -2525,6 +2525,11 @@ func _test_1_13() -> void:
 	var dex_button: Button = entries.find_child("Entry_dex", true, false)
 	var bag_button: Button = entries.find_child("Entry_bag", true, false)
 	_assert(dex_button != null and bag_button != null, "底部有图鉴 / 背包两个竖排入口")
+	# 1.14.2：英文名更长，容器要放得下两个入口，不能压叠或出屏。
+	var entries_width: float = entries.size.x
+	_assert(entries_width >= 2.0 * dex_button.size.x + 10.0,
+		"入口容器放得下两个按钮（英文不压叠）",
+		"容器 %.0f / 按钮 %.0f" % [entries_width, dex_button.size.x])
 	dex_button.pressed.emit()
 	await get_tree().process_frame
 	var dex_panel: Control = world.get_node("HUD/DexPanel")
@@ -2930,13 +2935,39 @@ func _test_1_14() -> void:
 	_assert(MenuWarArt.PRIEST_FEET.x < 260.0 and MenuWarArt.PRIEST_FEET.y > 300.0,
 		"少祭祀在画面左下角架结界", str(MenuWarArt.PRIEST_FEET))
 	_assert(MenuWarArt.CLASH.x > 380.0, "火水对撞点在右侧", str(MenuWarArt.CLASH))
-	# 1.14.1：分层与主角形象——主角直接用游戏内的战斗（结印）帧。
+	# 1.14.2：分层、近身对撞与完整细节主角。
 	_assert(MenuWarArt.LAYER_COUNT >= 5, "主菜单至少五层画面", str(MenuWarArt.LAYER_COUNT))
-	var hero_texture: Texture2D = art.call("hero_texture") if art != null else null
-	_assert(hero_texture != null and hero_texture.get_size() == Vector2(40.0, 64.0),
-		"主角用游戏内 40×64 像素帧", str(hero_texture.get_size()) if hero_texture != null else "缺帧")
-	_assert(hero_texture != null and hero_texture.resource_path.ends_with("player/battle_1.png"),
-		"主角帧与游戏内白袍道士同一张", hero_texture.resource_path if hero_texture != null else "")
+	_assert(MenuWarArt.PRIEST_SIZE.y >= 80.0 and MenuWarArt.PRIEST_SIZE.x >= 56.0,
+		"主角是完整细节版（体量比双神小）", str(MenuWarArt.PRIEST_SIZE))
+	_assert(MenuWarArt.ZHU_FEET.distance_to(MenuWarArt.GONG_FEET) < 280.0,
+		"双神近身对撞（不是远程对波）",
+		"%.0fpx" % MenuWarArt.ZHU_FEET.distance_to(MenuWarArt.GONG_FEET))
+	_assert(MenuWarArt.CLASH.distance_to(MenuWarArt.ZHU_FEET) < 230.0
+		and MenuWarArt.CLASH.distance_to(MenuWarArt.GONG_FEET) < 230.0,
+		"对撞点落在两神之间（拳/矛/戟绞在一起）", str(MenuWarArt.CLASH))
+	# 1.14.2 P2：英文入口文字不压叠；切英后队伍条标题要刷新。
+	var probe_bar: Control = (load("res://scripts/ui/team_bar.gd") as Script).new()
+	var probe_entries: Control = (load("res://scripts/ui/bottom_entries.gd") as Script).new()
+	add_child(probe_bar)
+	add_child(probe_entries)
+	probe_entries.size = Vector2(1280.0, 720.0)
+	LocaleManager.set_locale("en")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bar_title: Label = probe_bar.get_node("Panel/Column/Title")
+	_assert(bar_title.text == tr("ui.team.bar_title") and not bar_title.text.is_empty(),
+		"切英后队伍条标题刷新", bar_title.text)
+	for kind: String in ["dex", "bag"]:
+		var entry_button: Button = probe_entries.find_child("Entry_%s" % kind, true, false)
+		var entry_label: Label = entry_button.find_child("Label", true, false)
+		var font: Font = entry_label.get_theme_font("font")
+		var width: float = font.get_string_size(entry_label.text, HORIZONTAL_ALIGNMENT_LEFT,
+			-1.0, entry_label.get_theme_font_size("font_size")).x
+		_assert(width <= entry_button.size.x - 6.0, "英文入口文字不压叠（%s）" % kind,
+			"%.0f / %.0f" % [width, entry_button.size.x])
+	LocaleManager.set_locale("zh")
+	probe_bar.queue_free()
+	probe_entries.queue_free()
 	var view_rect: Rect2 = get_viewport().get_visible_rect()
 	_assert(art != null and art.get_global_rect().size.is_equal_approx(view_rect.size),
 		"像素画铺满整屏、不裁切", "%s vs %s" % [str(art.get_global_rect().size),
