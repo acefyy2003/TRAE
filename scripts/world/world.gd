@@ -13,6 +13,8 @@ const BattleSetupPanel = preload("res://scripts/ui/battle_setup.gd")
 const WeatherIconScript = preload("res://scripts/ui/weather_icon.gd")
 const ProloguePlayerScene = preload("res://scenes/cutscene/prologue_player.tscn")
 const WORLD_SCENE := "res://scenes/world/world.tscn"
+## 1.21.2：实际弹出的引导卡为 11 张（原文档误写 12）；口径统一以这里为准。
+const TUTORIAL_STEPS := 11
 
 const DEFAULT_MAP := "map.shanhai"
 ## 1.6：世界在 640×360 逻辑分辨率里跑（1280 下整数 2×、1920 下 3×），
@@ -465,7 +467,7 @@ func _on_quest_completed_1_21(quest_id: String) -> void:
 		GameState.flags["first_bind_banner_pending"] = true
 
 
-## 12 步引导里跟世界状态有关的部分：行走、图鉴、神血、找隐者、休养。
+## 11 步引导里跟世界状态有关的部分：行走、图鉴、神血、找隐者、休养。
 func _update_tutorial_steps_1_21() -> void:
 	if _prologue_pending or _input_locked:
 		return
@@ -545,6 +547,11 @@ func _ensure_tutorial_panel() -> void:
 	_tutorial_body.add_theme_color_override("font_color", InkPalette.INK)
 	box.add_child(_tutorial_body)
 	_tutorial_panel.visible = false
+
+
+## 引导卡数量口径（文档与断言统一读这里）。
+func tutorial_step_count() -> int:
+	return TUTORIAL_STEPS
 
 
 ## 自检与调试：把序章演出一口气推到结束。

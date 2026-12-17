@@ -2610,8 +2610,32 @@ func _test_1_13() -> void:
 		"信息页（图鉴）背景半透明", str(dex_box))
 	var dex_grid: GridContainer = dex_panel.get_node(
 		"Center/Panel/Margin/Column/Scroll/Body/Split/Right/GridScroll/Grid")
-	_assert(dex_grid.columns == 5 and dex_grid.get_child_count() == 31,
-		"图鉴右半 5 列 × 31 种小图标", "%d 列 / %d 格" % [dex_grid.columns, dex_grid.get_child_count()])
+	var real_cells: int = 0
+	for cell: Node in dex_grid.get_children():
+		if cell.name.begins_with("Dex_") and cell.name != "DexEmpty":
+			real_cells += 1
+	# 1.21.2：6×6=36 格，31 只真实条目 + 5 个空位，最后一整行不再被裁半。
+	_assert(dex_grid.columns == 6 and dex_grid.get_child_count() == 36 and real_cells == 31,
+		"图鉴右半 6×6=36 格（31 只 + 5 空位）",
+		"%d 列 / %d 格 / %d 只" % [dex_grid.columns, dex_grid.get_child_count(), real_cells])
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var dex_scroll: ScrollContainer = dex_panel.get_node(
+		"Center/Panel/Margin/Column/Scroll/Body/Split/Right/GridScroll")
+	_assert(dex_grid.size.y <= dex_scroll.size.y + 1.0,
+		"图鉴 31 只首屏排完、内容不超视口",
+		"内容 %.0f / 视口 %.0f" % [dex_grid.size.y, dex_scroll.size.y])
+	_assert(not dex_scroll.get_v_scroll_bar().visible, "图鉴没有竖向滚动条")
+	var last_real: Control = null
+	for cell: Node in dex_grid.get_children():
+		if cell.name.begins_with("Dex_") and cell.name != "DexEmpty":
+			last_real = cell as Control
+	_assert(last_real != null and last_real.get_global_rect().end.y
+		<= dex_scroll.get_global_rect().end.y + 1.0,
+		"图鉴最后一行完整可见、没有半行",
+		"末行 %.0f / 视口底 %.0f" % [last_real.get_global_rect().end.y if last_real != null else -1.0,
+			dex_scroll.get_global_rect().end.y])
+	_assert(dex_grid.get_child_count() == 36, "图鉴末行补满 36 格")
 	# 1.19：左侧是模型 + Q 版 / 完整形态切换，左下是详细资料。
 	var model: CreatureIcon = dex_panel.get_node_or_null(
 		"Center/Panel/Margin/Column/Scroll/Body/Split/Left/Model")
@@ -2683,6 +2707,9 @@ func _test_1_13() -> void:
 	# 格子布局：图标 / 名字 / 状态三行不重叠，状态不被格底裁掉。
 	var layout_bad: String = ""
 	for cell: Node in dex_grid.get_children():
+		# 1.21.2：6×6 的末尾空位没有内容，只检查 31 个真实格子。
+		if cell.name == "DexEmpty" or cell.has_meta("dex_empty"):
+			continue
 		var column: VBoxContainer = cell.get_node_or_null("Column") as VBoxContainer
 		if column == null or column.get_child_count() < 3:
 			layout_bad += "%s 缺内容; " % cell.name
@@ -3471,6 +3498,8 @@ func _test_1_21() -> void:
 	_assert(GameState.player_hp == 38, "醒来神血 38（血虚）", str(GameState.player_hp))
 	_assert((world.get_node("HUD") as CanvasLayer).visible, "醒来后 HUD 出现")
 	_assert(world.get_node_or_null("HUD/Root/Tutorial") != null, "新手引导面板常驻")
+	_assert(int(world.call("tutorial_step_count")) == 11,
+		"新手引导口径为 11 步（文档与实现一致）", str(world.call("tutorial_step_count")))
 	var blood_label: Label = world.get_node("HUD/Root/Blood/Label")
 	_assert(blood_label.text.contains("38"), "HUD 左上神血条显示 38", blood_label.text)
 

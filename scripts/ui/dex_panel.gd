@@ -5,8 +5,11 @@ extends SheetPanel
 ## 左下：详细资料与养成信息（等级、属性、技能、材料）。
 ## 与背包共用 SheetPanel 的纸面板框架，视觉完全一致。
 
-const COLUMNS := 5
-const CELL_SIZE := Vector2(126.0, 78.0)
+const COLUMNS := 6
+const ROWS := 6
+## 1.21.2：31 只青鸟加入后，5 列会挤出第 7 行半行。改成 6×6=36 格，
+## 31 只全部首屏可见；格宽从 126 收到 106 以放进右栏，图标 36 与字号保持不变。
+const CELL_SIZE := Vector2(106.0, 78.0)
 const ICON_SIZE := 36.0
 const MODEL_SIZE := Vector2(400.0, 170.0)
 
@@ -33,8 +36,8 @@ func panel_size() -> Vector2:
 
 func _fill_body() -> void:
 	_show_form = "q"
-	# 1.19.1：让正文撑满外层面板高度。右侧网格与左侧详情都拿到整幅高度，
-	# 30 个小图标六行一次排完，不出现半行或竖向滚动条。
+	# 1.19.1：让正文撑满外层面板高度。右侧网格与左侧详情都拿到整幅高度。
+	# 1.21.2：6×6 共 36 格，31 只一次排完，不出现半行或竖向滚动条。
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var layout: HBoxContainer = HBoxContainer.new()
 	layout.name = "Split"
@@ -96,6 +99,8 @@ func _fill_body() -> void:
 	grid_scroll.name = "GridScroll"
 	grid_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# 容量固定 36，内容一定放得下；直接关掉竖向滚动，杜绝滚动条与半行。
+	grid_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(grid_scroll)
 	_grid = GridContainer.new()
 	_grid.name = "Grid"
@@ -111,6 +116,9 @@ func _fill_body() -> void:
 	ids.sort()
 	for species_id: String in ids:
 		_grid.add_child(_make_cell(species_id))
+	# 1.21.2：补空位到 36 格，最后一行保持完整，不出现半行。
+	for _slot: int in range(ids.size(), COLUMNS * ROWS):
+		_grid.add_child(_make_empty_cell())
 	if _selected.is_empty() and not ids.is_empty():
 		_selected = ids[0]
 	_refresh_progress()
@@ -301,6 +309,20 @@ func _stats_for_selected() -> Dictionary:
 
 
 ## 一格：小图标 + 名字 + 已见/已捕状态；未发现压成剪影。
+func _make_empty_cell() -> Control:
+	var slot: Panel = Panel.new()
+	slot.name = "DexEmpty"
+	slot.set_meta("dex_empty", true)
+	slot.custom_minimum_size = CELL_SIZE
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 极淡的空格底 + 细边，让 6×6 的最后一行看起来是完整格子，而不是被裁掉的半行。
+	var empty_style: StyleBoxFlat = _cell_style(Color(0, 0, 0, 0.02), false)
+	empty_style.border_color = InkPalette.ink_alpha(0.07)
+	empty_style.set_border_width_all(1)
+	slot.add_theme_stylebox_override("panel", empty_style)
+	return slot
+
+
 func _make_cell(species_id: String) -> Button:
 	var record: Dictionary = GameState.dex.get(species_id, {})
 	var has_seen: bool = bool(record.get("seen", false)) or not record.is_empty()
