@@ -2927,24 +2927,26 @@ func _test_1_14() -> void:
 		str(art.get_class()) if art != null else "缺 Art")
 	_assert(MenuWarArt.CANVAS == Vector2(640.0, 360.0), "像素画按 640×360 设计",
 		str(MenuWarArt.CANVAS))
-	_assert(MenuWarArt.ZHU_FEET.x > 460.0 and MenuWarArt.GONG_FEET.x > MenuWarArt.MENU_SAFE_X,
-		"祝融与共工都画在画面右侧", "%s / %s" % [str(MenuWarArt.ZHU_FEET),
-			str(MenuWarArt.GONG_FEET)])
+	# 1.14.3：精确构图——祝融右上、共工左下，身体连成 “/” 斜线，冲击波在正中。
+	_assert(MenuWarArt.ZHU_FEET.y < MenuWarArt.GONG_FEET.y
+		and MenuWarArt.ZHU_FEET.x > MenuWarArt.GONG_FEET.x,
+		"祝融在右上、共工在左下（/ 斜线）",
+		"%s / %s" % [str(MenuWarArt.ZHU_FEET), str(MenuWarArt.GONG_FEET)])
+	_assert(MenuWarArt.GOD_SIZE == MenuWarArt.PRIEST_SIZE, "三人等大",
+		"%s / %s" % [str(MenuWarArt.GOD_SIZE), str(MenuWarArt.PRIEST_SIZE)])
+	_assert(absf(MenuWarArt.CLASH.x
+		- (MenuWarArt.ZHU_FEET.x + MenuWarArt.GONG_FEET.x) * 0.5) < 45.0
+		and MenuWarArt.CLASH.y < minf(MenuWarArt.ZHU_FEET.y, MenuWarArt.GONG_FEET.y),
+		"冲击波在两人连线中间偏上（手部交汇处）", str(MenuWarArt.CLASH))
+	_assert(MenuWarArt.CLASH.distance_to(MenuWarArt.ZHU_FEET) < 220.0
+		and MenuWarArt.CLASH.distance_to(MenuWarArt.GONG_FEET) < 220.0,
+		"冲击波贴着两人的手，不是远程对波", str(MenuWarArt.CLASH))
+	_assert(MenuWarArt.PRIEST_FEET.y > MenuWarArt.CLASH.y
+		and absf(MenuWarArt.PRIEST_FEET.x - MenuWarArt.CLASH.x) < 90.0,
+		"主角在冲击波后方、位置略低", str(MenuWarArt.PRIEST_FEET))
 	_assert(MenuWarArt.MOUNTAIN_BASE.x > 340.0 and MenuWarArt.MOUNTAIN_BASE.x < 470.0,
 		"不周山在画面中右", str(MenuWarArt.MOUNTAIN_BASE))
-	_assert(MenuWarArt.PRIEST_FEET.x < 260.0 and MenuWarArt.PRIEST_FEET.y > 300.0,
-		"少祭祀在画面左下角架结界", str(MenuWarArt.PRIEST_FEET))
-	_assert(MenuWarArt.CLASH.x > 380.0, "火水对撞点在右侧", str(MenuWarArt.CLASH))
-	# 1.14.2：分层、近身对撞与完整细节主角。
 	_assert(MenuWarArt.LAYER_COUNT >= 5, "主菜单至少五层画面", str(MenuWarArt.LAYER_COUNT))
-	_assert(MenuWarArt.PRIEST_SIZE.y >= 80.0 and MenuWarArt.PRIEST_SIZE.x >= 56.0,
-		"主角是完整细节版（体量比双神小）", str(MenuWarArt.PRIEST_SIZE))
-	_assert(MenuWarArt.ZHU_FEET.distance_to(MenuWarArt.GONG_FEET) < 280.0,
-		"双神近身对撞（不是远程对波）",
-		"%.0fpx" % MenuWarArt.ZHU_FEET.distance_to(MenuWarArt.GONG_FEET))
-	_assert(MenuWarArt.CLASH.distance_to(MenuWarArt.ZHU_FEET) < 230.0
-		and MenuWarArt.CLASH.distance_to(MenuWarArt.GONG_FEET) < 230.0,
-		"对撞点落在两神之间（拳/矛/戟绞在一起）", str(MenuWarArt.CLASH))
 	# 1.14.2 P2：英文入口文字不压叠；切英后队伍条标题要刷新。
 	var probe_bar: Control = (load("res://scripts/ui/team_bar.gd") as Script).new()
 	var probe_entries: Control = (load("res://scripts/ui/bottom_entries.gd") as Script).new()
@@ -3008,10 +3010,11 @@ func _test_1_14() -> void:
 				buttons_ok = false
 			last_y = rect.position.y
 	_assert(buttons_ok, "按钮竖排在左侧、1280×720 内不裁切", buttons_detail)
-	# 左下角是结印的主角，按钮整体落在其上方。
-	var hero_top: float = (MenuWarArt.PRIEST_FEET.y - 60.0) * 2.0
-	_assert(last_y < hero_top, "左下角留给主角，按钮不压人",
-		"按钮底部 %.0f / 主角顶部 %.0f" % [last_y + 46.0, hero_top])
+	# 主角在冲击波后方（画面中下），按钮整列在左侧，两者横向不重叠。
+	var priest_left: float = (MenuWarArt.PRIEST_FEET.x
+		- MenuWarArt.PRIEST_SIZE.x * 0.5) * 2.0
+	_assert(356.0 <= priest_left, "按钮不压冲击波后的主角",
+		"按钮右缘 356 / 主角左缘 %.0f" % priest_left)
 	_assert(menu.find_child("Language", true, false) == null, "语言按钮已从主菜单移除")
 
 	# --- 2) 改名「拾山海」与旧存档目录 ---

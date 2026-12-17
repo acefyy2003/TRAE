@@ -26,3 +26,6 @@ Thumbs.db
 # Python 缓存
 __pycache__/
 *.pyc
+
+# 用户上传的参考图：只在本地参考，不随仓库/发布包
+.attachments/
