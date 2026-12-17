@@ -466,3 +466,17 @@
 - **回归**：slice **831 通过 / 0 失败**（1.21.1 的 826 条全绿 + 5 条图鉴/口径断言）；
   `system_smoke` 80/0；`validate_data` 0 错 1 警告。新增截图工具 `tools/capture_1_21_2.tscn`，
   产物 `docs/screenshots/1.21.2/dex_31_1280/1920.png`。
+
+## 1.21.3 — 新手引导队列与门槛修正
+
+- **引导队列**：原来单面板直写，`move`/`blood`、`first_bind`/`low_blood` 同帧触发会互相覆盖，实际只看到 7 张。
+  改为入队播放：触发只入队，当前卡关闭后才弹下一张；同帧多次触发按调用顺序排队。
+  11 张卡固定为 `move → move_done → blood → hermit → quest → battle → first_bind → low_blood → rest → rest_done → done`。
+  每张默认 7 秒自动关闭；HUD 隐藏（战斗 / 序章 / 对话）时暂停计时，不会在看不见时被消耗。
+- **门槛修正**：`move_done` 改判 `tut_seen.move_done`（原来误判 `tut_seen.move`，醒来即 true，图鉴卡永远不弹）；
+  `hermit` 改判 `tut_seen.hermit`，靠近隐者即可触发，不再依赖任务已接；
+  接任务时若 `hermit` 还没出现，先补入 `hermit` 再入 `quest`，保证流程顺序。
+- **完整流程断言**：新增一条完整新游戏流程断言，覆盖同帧排队、逐张关闭、11 张顺序与数量，
+  校验 `shown == seen == 11`、无第 12 张、无漏步、播完队列与面板均关闭。
+- **回归**：slice **854 通过 / 0 失败**（1.21.2 的 831 条全绿 + 23 条队列/门槛断言）；
+  `system_smoke` 80/0；`validate_data` 0 错 1 警告。

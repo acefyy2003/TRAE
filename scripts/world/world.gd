@@ -15,6 +15,12 @@ const ProloguePlayerScene = preload("res://scenes/cutscene/prologue_player.tscn"
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 ## 1.21.2：实际弹出的引导卡为 11 张（原文档误写 12）；口径统一以这里为准。
 const TUTORIAL_STEPS := 11
+## 1.21.3：11 张卡按流程顺序入队，前一张关闭后才弹下一张。
+const TUTORIAL_CARD_STEPS: Array[String] = [
+	"move", "move_done", "blood", "hermit", "quest", "battle",
+	"first_bind", "low_blood", "rest", "rest_done", "done",
+]
+const TUTORIAL_CARD_SECONDS := 7.0
 
 const DEFAULT_MAP := "map.shanhai"
 ## 1.6：世界在 640×360 逻辑分辨率里跑（1280 下整数 2×、1920 下 3×），
@@ -198,6 +204,11 @@ var _first_bind_marker: Node2D = null
 var _tutorial_panel: PanelContainer = null
 var _tutorial_title: Label = null
 var _tutorial_body: Label = null
+## 1.21.3：引导卡队列。同帧多次触发也按触发顺序排队，一张一张播。
+var _tutorial_queue: Array[Dictionary] = []
+var _tutorial_active: Dictionary = {}
+var _tutorial_remaining: float = 0.0
+var _tutorial_shown_steps: Array[String] = []
 var _moved_since_wake: float = 0.0
 ## 首缚战失败 / 逃走后，给玩家几秒缓冲再重新触发，避免站在原地立刻开战。
 var _first_bind_cooldown: float = 0.0
@@ -342,7 +353,6 @@ func _finish_prologue_wake() -> void:
 	_refresh_first_bind_marker()
 	_save_game()
 	_tutorial_show_keys("move", "tut.move.title", "tut.move.body")
-	_tutorial_show_keys("blood", "tut.blood.title", "tut.blood.body")
 
 
 ## 捕获毕方后的契约演出（P08）。演完再交还控制。
@@ -453,6 +463,9 @@ func _on_quest_started_1_21(quest_id: String) -> void:
 	if quest_id != "quest.first_bind":
 		return
 	_refresh_first_bind_marker()
+	# 1.21.3：流程顺序固定为「找隐者 → 接任务」，避免 quest 抢在 hermit 前。
+	if not bool(GameState.flags.get("tut_seen.hermit", false)):
+		_tutorial_show_keys("hermit", "quest.first_bind.name", "quest.first_bind.hint")
 	_tutorial_show_keys("quest", "quest.first_bind.name", "quest.first_bind.hint")
 
 
@@ -471,11 +484,9 @@ func _on_quest_completed_1_21(quest_id: String) -> void:
 func _update_tutorial_steps_1_21() -> void:
 	if _prologue_pending or _input_locked:
 		return
-	if _moved_since_wake >= WorldScale.n(40.0) and not bool(GameState.flags.get("tut_seen.move", false)):
+	if _moved_since_wake >= WorldScale.n(40.0) and not bool(GameState.flags.get("tut_seen.move_done", false)):
 		_tutorial_show_keys("move_done", "tut.codex.title", "tut.codex.body")
-	if QuestManager.is_active("quest.first_bind") \
-		and QuestManager.stage_of("quest.first_bind") == "s1" \
-		and not bool(GameState.flags.get("tut_seen.quest", false)):
+	if not bool(GameState.flags.get("tut_seen.hermit", false)):
 		var hermit: Dictionary = DataRegistry.get_npc("npc.hermit")
 		var placement: Dictionary = _placement_on_map(hermit)
 		if not placement.is_empty():
@@ -502,24 +513,70 @@ func _update_tutorial_steps_1_21() -> void:
 		_tutorial_show_keys("done", "quest.first_bind.name", "quest.first_bind.done")
 
 
-## 引导面板：左下角一条纸片，标题 + 一句正文；同一步只弹一次。
+## 引导入队：同一步只入队一次；同帧多次触发按调用顺序排队。
 func _tutorial_show_keys(step: String, title_key: String, body_key: String,
 		args: Dictionary = {}) -> void:
+	if not TUTORIAL_CARD_STEPS.has(step):
+		push_warning("未登记的引导卡：%s" % step)
+		return
 	var seen_key: String = "tut_seen.%s" % step
 	if bool(GameState.flags.get(seen_key, false)):
 		return
 	GameState.flags[seen_key] = true
+	_tutorial_queue.append({
+		"step": step,
+		"title": title_key,
+		"body": body_key,
+		"args": args.duplicate(),
+	})
+	_tutorial_pump()
+
+
+## 当前没有卡时才弹队首；关闭后由 close_tutorial_card() 继续。
+func _tutorial_pump() -> void:
+	if not _tutorial_active.is_empty() or _tutorial_queue.is_empty():
+		return
+	var card: Dictionary = _tutorial_queue.pop_front()
+	_tutorial_active = card
+	var step: String = str(card.get("step", ""))
 	_ensure_tutorial_panel()
-	_tutorial_title.text = tr(title_key)
-	_tutorial_body.text = tr(body_key)
+	_tutorial_title.text = tr(str(card.get("title", "")))
+	_tutorial_body.text = tr(str(card.get("body", "")))
+	var args: Dictionary = card.get("args", {})
 	if not args.is_empty():
 		_tutorial_body.text = _tutorial_body.text.format(args)
 	_tutorial_panel.visible = true
-	var timer: SceneTreeTimer = get_tree().create_timer(7.0)
-	timer.timeout.connect(func() -> void:
-		if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
-			_tutorial_panel.visible = false
-	)
+	_tutorial_remaining = TUTORIAL_CARD_SECONDS
+	GameState.flags["tut_shown.%s" % step] = true
+	if not _tutorial_shown_steps.has(step):
+		_tutorial_shown_steps.append(step)
+
+
+## 关闭当前卡并弹下一张。自动计时与调试/测试都走这里。
+func close_tutorial_card() -> void:
+	if _tutorial_active.is_empty():
+		_tutorial_pump()
+		return
+	var closed_step: String = str(_tutorial_active.get("step", ""))
+	_tutorial_active = {}
+	_tutorial_remaining = 0.0
+	if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+		_tutorial_panel.visible = false
+	# 图鉴卡关闭后接神血卡，保证不看图鉴也能走完 11 张。
+	if closed_step == "move_done":
+		_tutorial_show_keys("blood", "tut.blood.title", "tut.blood.body")
+	_tutorial_pump()
+
+
+## 计时只在 HUD 可见、非战斗/序章/对话时推进，避免卡在看不见的时候被消耗。
+func _update_tutorial_card(delta: float) -> void:
+	if _tutorial_active.is_empty():
+		return
+	if not $HUD.visible or _in_battle or _prologue_pending or DialogueRunner.is_running():
+		return
+	_tutorial_remaining -= delta
+	if _tutorial_remaining <= 0.0:
+		close_tutorial_card()
 
 
 func _ensure_tutorial_panel() -> void:
@@ -552,6 +609,27 @@ func _ensure_tutorial_panel() -> void:
 ## 引导卡数量口径（文档与断言统一读这里）。
 func tutorial_step_count() -> int:
 	return TUTORIAL_STEPS
+
+
+func tutorial_active_step() -> String:
+	return str(_tutorial_active.get("step", ""))
+
+
+func tutorial_queue_size() -> int:
+	return _tutorial_queue.size()
+
+
+func tutorial_shown_steps() -> Array[String]:
+	return _tutorial_shown_steps.duplicate()
+
+
+## 已入队（含已播）的卡，用于校验 11 张无漏无多。
+func tutorial_seen_steps() -> Array[String]:
+	var result: Array[String] = []
+	for step: String in TUTORIAL_CARD_STEPS:
+		if bool(GameState.flags.get("tut_seen.%s" % step, false)):
+			result.append(step)
+	return result
 
 
 ## 自检与调试：把序章演出一口气推到结束。
@@ -692,6 +770,7 @@ func _physics_process(delta: float) -> void:
 	# 世界时间不在这里累计：唯一时间源是 WorldClock，由它自己按 24 分钟一天推进。
 	GameState.play_time += delta
 	_process_atmosphere(delta)
+	_update_tutorial_card(delta)
 	# 1.19：明雷显隐只跟相机屏幕有关，站着不动也要更新（否则转身/停留会留下过期状态）。
 	_update_wild_vision(delta)
 	_sync_hud_visibility()

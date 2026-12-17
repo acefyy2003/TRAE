@@ -77,6 +77,7 @@ func _run() -> void:
 	await _test_1_20()
 	await _test_1_21()
 	await _test_1_21_1()
+	await _test_1_21_3()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -3708,6 +3709,131 @@ func _test_1_21_1() -> void:
 	_assert(str(player.get("_backdrop").texture.resource_path).ends_with("prologue_c_qingqiu_awake_640.png"),
 		"P06 用青丘醒来 key art")
 	player.queue_free()
+	await get_tree().process_frame
+
+
+## 1.21.3：引导队列。完整新游戏流程 11 张卡依次出现，同帧触发也排队，无第 12 张。
+func _test_1_21_3() -> void:
+	GameState.reset_new_game()
+	GameState.slot = 1
+	GameState.map_id = "map.shanhai"
+	GameState.zone_id = "qingqiu"
+	GameState.player_pos = WorldScale.v(Vector2(300.0, 110.0))
+	GameState.party.clear()
+	GameState.party.append(GameState.add_instance("creature.qingniao", 1))
+	GameState.flags["prologue_pending"] = true
+	WorldClock.set_time(1, 480.0)
+	WorldClock.paused = false
+	var world: Node2D = WorldScene.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	world.call("finish_prologue")
+	await get_tree().process_frame
+	_assert(str(world.call("tutorial_active_step")) == "move"
+		and int(world.call("tutorial_queue_size")) == 0,
+		"1.21.3：醒来先显示行走卡，队列为空")
+	_assert(not bool(GameState.flags.get("tut_seen.blood", false)),
+		"神血卡不再与行走卡同帧覆盖")
+
+	# 走满 40px：图鉴卡入队，不打断当前行走卡。
+	var player: Node2D = world.get("_player")
+	player.position += Vector2(WorldScale.n(50.0), 0.0)
+	world.set("_moved_since_wake", WorldScale.n(50.0))
+	world.call("_update_tutorial_steps_1_21")
+	_assert(bool(GameState.flags.get("tut_seen.move_done", false)),
+		"move_done 门槛改为 tut_seen.move_done")
+	_assert(str(world.call("tutorial_active_step")) == "move"
+		and int(world.call("tutorial_queue_size")) == 1,
+		"图鉴卡排队等行走卡关闭", "active=%s queue=%d" % [
+			str(world.call("tutorial_active_step")), int(world.call("tutorial_queue_size"))])
+	var tutorial_panel: Control = world.get_node("HUD/Root/Tutorial")
+	_assert(tutorial_panel.visible, "引导面板同一时刻只显示一张卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "move_done", "关闭行走卡后弹出图鉴卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "blood", "图鉴卡关闭后自动接神血卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "", "神血卡关闭后队列清空")
+
+	# 找隐者 → 接任务：hermit 必须先于 quest。
+	player.position = WorldScale.v(Vector2(500.0, 130.0))
+	world.call("_update_tutorial_steps_1_21")
+	_assert(str(world.call("tutorial_active_step")) == "hermit",
+		"hermit 门槛改为 tut_seen.hermit 并先弹出")
+	DialogueRunner.start("dialogue.hermit_intro")
+	var guard: int = 0
+	while DialogueRunner.choices().is_empty() and guard < 20:
+		DialogueRunner.advance()
+		guard += 1
+	DialogueRunner.choose(0)
+	_assert(str(world.call("tutorial_active_step")) == "hermit"
+		and int(world.call("tutorial_queue_size")) >= 1,
+		"接任务时 quest 排在 hermit 后面", "active=%s queue=%d" % [
+			str(world.call("tutorial_active_step")), int(world.call("tutorial_queue_size"))])
+	DialogueRunner.end()
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "quest", "hermit 关闭后才轮到 quest")
+	world.call("close_tutorial_card")
+
+	# 草坡战斗卡：不真的开战斗，只验证触发与队列。
+	world.set("_battle_autostart", false)
+	world.set("_input_locked", false)
+	player.position = WorldScale.v(Vector2(420.0, 150.0))
+	world.call("_check_first_bind_trigger")
+	_assert(str(world.call("tutorial_active_step")) == "battle", "踏入草坡触发战斗卡")
+
+	# P08 结束：first_bind 与 low_blood 同帧入队，必须依次显示。
+	GameState.flags["first_bind_done"] = true
+	world.call("_finish_first_bind_cutscene")
+	_assert(str(world.call("tutorial_active_step")) == "battle"
+		and int(world.call("tutorial_queue_size")) >= 2,
+		"首缚与血虚同帧触发时排队", "queue=%d" % int(world.call("tutorial_queue_size")))
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "first_bind", "战斗卡关闭后弹首缚卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "low_blood", "首缚卡关闭后弹血虚卡")
+	world.call("close_tutorial_card")
+
+	# 回禀 → 休养 → 回血 → 完成。
+	GameState.set_quest_state("quest.first_bind", "s2", {})
+	player.position = WorldScale.v(Vector2(500.0, 130.0))
+	world.call("_update_tutorial_steps_1_21")
+	_assert(str(world.call("tutorial_active_step")) == "rest", "回禀阶段在火边弹休养卡")
+	GameState.flags["rest_tutorial_done"] = true
+	GameState.flags["first_bind_banner_pending"] = true
+	world.call("_update_tutorial_steps_1_21")
+	_assert(str(world.call("tutorial_active_step")) == "rest"
+		and int(world.call("tutorial_queue_size")) >= 2,
+		"回血与完成卡排在休养卡后")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "rest_done", "休养卡关闭后弹回血卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == "done", "回血卡关闭后弹完成卡")
+	world.call("close_tutorial_card")
+	_assert(str(world.call("tutorial_active_step")) == ""
+		and int(world.call("tutorial_queue_size")) == 0, "11 张播完后队列为空")
+
+	var shown: Array = world.call("tutorial_shown_steps")
+	var seen: Array = world.call("tutorial_seen_steps")
+	var unique: Dictionary = {}
+	for step: Variant in shown:
+		unique[str(step)] = true
+	_assert(shown.size() == 11 and unique.size() == 11 and seen.size() == 11,
+		"完整新游戏共显示 11 张不同卡、无第 12 张",
+		"shown=%d unique=%d seen=%d" % [shown.size(), unique.size(), seen.size()])
+	var expected: Array[String] = [
+		"move", "move_done", "blood", "hermit", "quest", "battle",
+		"first_bind", "low_blood", "rest", "rest_done", "done",
+	]
+	var order_ok: bool = shown.size() == expected.size()
+	if order_ok:
+		for index: int in expected.size():
+			if str(shown[index]) != expected[index]:
+				order_ok = false
+				break
+	_assert(order_ok, "11 张卡按流程顺序出现", str(shown))
+	_assert(not tutorial_panel.visible, "全部播完后引导面板关闭")
+	world.queue_free()
 	await get_tree().process_frame
 
 
