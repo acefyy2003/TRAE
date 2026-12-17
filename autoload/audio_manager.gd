@@ -28,6 +28,8 @@ const SFX_ALIASES := {
 var _bgm_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
 var _current_bgm: String = ""
+## 自检用：成功请求播放 SFX 的次数（headless 下也计数）。
+var _sfx_play_count: int = 0
 
 
 func _ready() -> void:
@@ -107,7 +109,13 @@ func play_sfx(key: String) -> void:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		push_warning("SFX 不存在：%s" % key)
 		return
+	_sfx_play_count += 1
 	if _sfx_player == null:
 		return
 	_sfx_player.stream = load(path)
 	_sfx_player.play()
+
+
+## 自检用：SFX 播放请求次数。
+func sfx_play_count() -> int:
+	return _sfx_play_count

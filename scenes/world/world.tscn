@@ -12,11 +12,11 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
 [ext_resource type="Script" path="res://scripts/ui/weather_icon.gd" id="11_weather_icon"]
 [ext_resource type="Script" path="res://scripts/ui/tracker_panel.gd" id="12_tracker"]
-[ext_resource type="Script" path="res://scripts/ui/team_bar.gd" id="13_team_bar"]
 [ext_resource type="Script" path="res://scripts/ui/dex_panel.gd" id="14_dex"]
 [ext_resource type="Script" path="res://scripts/ui/bag_panel.gd" id="15_bag"]
 [ext_resource type="Script" path="res://scripts/ui/bottom_entries.gd" id="16_entries"]
 [ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="17_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_setup.tscn" id="18_setup"]
 
 [sub_resource type="CapsuleShape2D" id="Capsule_player"]
 radius = 5.0
@@ -119,6 +119,34 @@ text = "region"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Blood" type="Control" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 12.0
+offset_right = 352.0
+offset_bottom = 44.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HUD/Root/Blood"]
+layout_mode = 0
+offset_right = 148.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.741, 0.267, 0.231, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "神血 100/100"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HUD/Root/Blood"]
+layout_mode = 0
+offset_top = 22.0
+offset_right = 120.0
+offset_bottom = 28.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
 [node name="Tracker" type="Control" parent="HUD/Root"]
 layout_mode = 0
 offset_left = 16.0
@@ -141,18 +169,6 @@ layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("8_prompt")
-
-[node name="TeamBar" type="Control" parent="HUD/Root"]
-layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -228.0
-offset_top = 92.0
-offset_right = -16.0
-offset_bottom = 316.0
-grow_horizontal = 0
-mouse_filter = 2
-script = ExtResource("13_team_bar")
 
 [node name="BottomEntries" type="Control" parent="HUD/Root"]
 layout_mode = 0
@@ -211,3 +227,5 @@ script = ExtResource("17_settings")
 [node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]
 
 [node name="PauseMenu" parent="HUD" instance=ExtResource("10_pause")]
+
+[node name="BattleSetup" parent="HUD" instance=ExtResource("18_setup")]

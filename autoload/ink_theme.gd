@@ -99,6 +99,19 @@ func _build_theme() -> Theme:
 	built.set_stylebox("normal", "LineEdit", input)
 	built.set_stylebox("focus", "LineEdit", _focus_box())
 	built.set_color("font_color", "LineEdit", InkPalette.INK)
+	built.set_color("font_placeholder_color", "LineEdit", InkPalette.INK_SOFT)
+
+	# 勾选框 / 开关：默认灰蓝方块换成纸底墨框 + 朱砂勾，和印章按钮同一套。
+	var checked_icon: ImageTexture = _check_icon(true)
+	var unchecked_icon: ImageTexture = _check_icon(false)
+	for type_name: String in ["CheckBox", "CheckButton"]:
+		built.set_icon("checked", type_name, checked_icon)
+		built.set_icon("unchecked", type_name, unchecked_icon)
+		built.set_icon("checked_disabled", type_name, checked_icon)
+		built.set_icon("unchecked_disabled", type_name, unchecked_icon)
+		built.set_color("font_color", type_name, InkPalette.INK)
+		built.set_color("font_pressed_color", type_name, InkPalette.INK)
+		built.set_color("font_hover_color", type_name, InkPalette.INK)
 
 	return built
 
@@ -148,6 +161,80 @@ func style_secondary(button: Button) -> void:
 		_seal_box(InkPalette.AZURITE.lightened(0.12), false))
 	button.add_theme_stylebox_override("pressed",
 		_seal_box(InkPalette.AZURITE.darkened(0.18), true))
+
+
+## 1.19：半透明纸面板。存档页与信息页不再整块不透明，能透出下层的画面。
+## 纸色带 88% 不透明度，正文仍是墨色，不影响可读性。
+func apply_translucent_panel(panel: Control) -> void:
+	if panel == null:
+		return
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	var paper: Color = InkPalette.PAPER_DEEP
+	box.bg_color = Color(paper.r, paper.g, paper.b, 0.88)
+	box.border_color = InkPalette.ink_alpha(0.55)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(2)
+	box.set_content_margin_all(0)
+	panel.add_theme_stylebox_override("panel", box)
+
+
+## 1.19：主菜单用的竹简 / 符纸按钮。暖纸底、墨字、朱砂或墨色细边，
+## 和游戏内的纸纹面板、印章按钮是同一套山海经配色，不再用默认灰底。
+func style_menu_button(button: Button, primary: bool = false) -> void:
+	if button == null:
+		return
+	var paper: Color = InkPalette.PAPER_DEEP
+	var fill: Color = Color(paper.r, paper.g, paper.b, 0.94)
+	var edge: Color = InkPalette.VERMILION if primary else InkPalette.ink_alpha(0.7)
+	button.add_theme_stylebox_override("normal", _slip_box(fill, edge, 2))
+	button.add_theme_stylebox_override("hover", _slip_box(
+		Color(minf(1.0, paper.r + 0.04), minf(1.0, paper.g + 0.04), paper.b, 0.98),
+		InkPalette.GAMBOGE, 3))
+	button.add_theme_stylebox_override("pressed", _slip_box(
+		Color(paper.r * 0.9, paper.g * 0.9, paper.b * 0.9, 0.98), InkPalette.GAMBOGE, 3))
+	button.add_theme_stylebox_override("focus", _focus_box())
+	for key: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(key, InkPalette.INK)
+	button.add_theme_color_override("font_disabled_color", InkPalette.INK_SOFT)
+
+
+## 1.19.1：中文字形的墨迹重心偏左，按钮文字看起来比几何中心左 1~2px。
+## 用不对称内边距把文字整体右移 2px 做视觉校正。
+const MENU_TEXT_NUDGE := 2
+
+
+## 一张两端裁齐的纸签：细边 + 小圆角，模拟竹简/符纸的书卷感。
+func _slip_box(fill: Color, edge: Color, width: int) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(width)
+	box.set_corner_radius_all(1)
+	box.content_margin_left = 18 + MENU_TEXT_NUDGE
+	box.content_margin_right = 18 - MENU_TEXT_NUDGE
+	box.content_margin_top = 10
+	box.content_margin_bottom = 10
+	return box
+
+
+## 勾选图标：22×22 纸底墨框；选中时内嵌朱砂实心印。
+func _check_icon(filled: bool) -> ImageTexture:
+	var dimension: int = 22
+	var image: Image = Image.create(dimension, dimension, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for y: int in dimension:
+		for x: int in dimension:
+			var edge: bool = x < 2 or y < 2 or x >= dimension - 2 or y >= dimension - 2
+			if edge:
+				image.set_pixel(x, y, InkPalette.ink_alpha(0.75))
+			else:
+				image.set_pixel(x, y, Color(InkPalette.PAPER_DEEP.r, InkPalette.PAPER_DEEP.g,
+					InkPalette.PAPER_DEEP.b, 1.0))
+	if filled:
+		for y: int in range(5, dimension - 5):
+			for x: int in range(5, dimension - 5):
+				image.set_pixel(x, y, InkPalette.VERMILION)
+	return ImageTexture.create_from_image(image)
 
 
 func _flat_box(bg: Color, border: Color, radius: int) -> StyleBoxFlat:

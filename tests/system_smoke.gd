@@ -104,8 +104,12 @@ func _check_sigils() -> void:
 
 func _check_dialogue_and_quest() -> void:
 	var started: Dictionary = DialogueRunner.start("dialogue.hermit_intro")
-	_check("dialogue.start", bool(started.get("ok", false)) and DialogueRunner.current_text_key() == "dlg.first_bind_s1")
+	_check("dialogue.start", bool(started.get("ok", false)) and DialogueRunner.current_text_key() == "dlg.hermit_open_1")
 	var advanced: Dictionary = DialogueRunner.advance()
+	var guard: int = 0
+	while DialogueRunner.choices().is_empty() and bool(advanced.get("ok", false)) and guard < 20:
+		advanced = DialogueRunner.advance()
+		guard += 1
 	_check("dialogue.advance", bool(advanced.get("ok", false)) and DialogueRunner.choices().size() == 2)
 	var chosen: Dictionary = DialogueRunner.choose(0)
 	_check("dialogue.choice", bool(chosen.get("ok", false)))
@@ -263,7 +267,7 @@ func _check_migration() -> void:
 		"world": {"day": 1, "minute": 500.0, "weather": "clear"},
 	}
 	var migrated: Dictionary = SaveManager._migrate(legacy)
-	_check("migrate.version", int(migrated.get("schema_version", 0)) == 3, str(migrated.get("schema_version", 0)))
+	_check("migrate.version", int(migrated.get("schema_version", 0)) == 4, str(migrated.get("schema_version", 0)))
 	var meta: Dictionary = migrated.get("meta", {})
 	var party: Array = meta.get("party", [])
 	_check("migrate.party_to_instance", party.size() == 1 and str(party[0]).begins_with("inst_"), str(party))

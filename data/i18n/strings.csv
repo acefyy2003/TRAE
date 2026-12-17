@@ -25,7 +25,7 @@ creature.qiongqi.desc,背生双翼，虎纹自臂缠到胸口，此人双臂套�
 creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
 creature.qiongqi_king.desc,赤焰为冠的翼虎人形，黑金重甲压在虎纹肩背上，双翼火焰昼夜不熄；一声长嗥，山石应声而裂。,A winged tiger lord crowned in flame with black-gold armor on striped shoulders and fire never leaving his wings; one howl splits the rock.
 creature.bifang.name,毕方,Bifang
-creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上；所过之处，野火自草尖次第亮起。,A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg and wildfire blooms where he steps.
+creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上。《山海经》说它出现的地方会有讹火；所过之处，野火自草尖次第亮起。,"A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg. The Classic says its coming brings wildfire; where he steps, fire blooms from the grass."
 creature.baize.name,白泽,Baize
 creature.baize.desc,清瘦的学者披方领白袍，鹿角冠下，额间另有一对半闭的副眼；他手捧摊开的卷册，能一一唤出万物之名。,A lean scholar in a square-collared white robe and antler crown who keeps two half-shut eyes in his brow; his open scroll names every living thing.
 element.metal.name,金,Metal
@@ -54,17 +54,17 @@ level.floor_01.name,昆仑·山麓,Kunlun Foothills
 level.floor_02.name,昆仑·赤崖,Kunlun Red Cliff
 map.kunlun.name,昆仑,Kunlun
 enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
-quest.first_bind.name,初缚,A First Binding
-quest.first_bind.desc,隐者要你亲手画符，在青丘草丛拘住一只野生毕方。,The hermit wants you to bind a wild Bifang in the Qingqiu grass with your own talisman.
+quest.first_bind.name,初缚,First Binding
+quest.first_bind.desc,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky."
 quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
 quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,"Climb the Kunlun path, tame Qiongqi, and report back to the hermit."
 quest.dex_baize.name,山海图志·白泽,Codex: Baize
 quest.dex_baize.desc,记录一只白泽，补全山海图志。,Record one Baize to complete its codex entry.
 ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
-dlg.first_bind_s1,画符讲究一笔不散、气脉相连。你身边那只毕方还野着——去青丘草丛引一只同族，亲手画符拘住它。,A talisman lives in one unbroken stroke. Your Bifang is still wild—lure another of its kin from the Qingqiu grass and bind it with your own hand.
-dlg.first_bind_s2,符成而不散，你已入门。往赤崖去吧，那里有更凶的东西。,"Your talisman holds. You have begun. Go to the Red Cliff, where fiercer things wait."
-dlg.hermit_ask,可愿一试？,Will you try?
+dlg.first_bind_s1,青鸟是巫咸族衔药的神使，能治，不能咬。青丘草丛里有只从裂隙跌下来的毕方，翅骨断了，火性未熄。去，用这张缚灵符拘住它。它替你咬，青鸟替你续命。,"Qingniao is the Wuxian's medicine-bearing messenger. It can heal, not fight. A Bifang fell through the rift into the Qingqiu grass—wing broken, its fire still burning. Go and bind it with this talisman. It will bite for you; Qingniao will keep you alive."
+dlg.first_bind_s2,符成，契约落印。它替你咬人，青鸟替你续命。记住：画符耗的是你的神血，血空了，就回来吃口热的。往赤崖去吧，那里有更凶的东西。,"The sigil holds and the pact is sealed. It will bite for you; Qingniao will keep you standing. Remember: every talisman spends your divine blood. When it runs dry, come back and eat something hot. Go to the Red Cliff—fiercer things wait there."
+dlg.hermit_ask,敢不敢试？,Will you try?
 dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
 dlg.choice.accept,愿意一试,I will.
 dlg.choice.later,容后再议,Not yet.
@@ -174,13 +174,13 @@ skill.water_mirror.desc,对自身施加效果，100% 概率附加水镜 2 回合
 skill.water_wrath.name,沧浪之怒,Wrath of Waves
 skill.water_wrath.desc,对单体造成 136 点水系伤害。,Wrath of Waves
 skill.fire_claw.name,烈焰爪,Flame Claw
-skill.fire_claw.desc,对单体造成 78 点火系伤害，60% 概率附加灼烧 3 回合。,Flame Claw
+skill.fire_claw.desc,对单体造成 78 点火系伤害，60% 概率附加灼烧 3 回合。,Deals 78 Fire damage to one target; 60% chance to inflict Burn for 3 turns.
 skill.fire_field.name,焚野,Field Burn
-skill.fire_field.desc,对全体敌人造成 52 点火系伤害，40% 概率附加灼烧 3 回合。,Field Burn
+skill.fire_field.desc,对全体敌人造成 52 点火系伤害，40% 概率附加灼烧 3 回合。,Deals 52 Fire damage to all enemies; 40% chance to inflict Burn for 3 turns.
 skill.fire_burst.name,炎爆,Flame Burst
 skill.fire_burst.desc,对单体造成 112 点火系伤害。,Flame Burst
 skill.fire_soul.name,燃魂,Soul Ignite
-skill.fire_soul.desc,对自身施加效果，100% 概率附加战意 3 回合，自损 8% 生命。,Soul Ignite
+skill.fire_soul.desc,自身获得战意 3 回合，自损 8% 生命。,Grants self Attack Up for 3 turns; costs 8% max HP.
 skill.fire_rain.name,火雨,Fire Rain
 skill.fire_rain.desc,对全体敌人造成 62 点火系伤害，50% 概率附加灼烧 2 回合。,Fire Rain
 skill.fire_scorch.name,焦土,Scorched Earth
@@ -1031,7 +1031,7 @@ passive.earth_wall.desc,开局获得 8% 最大生命护盾。,Bulwark
 passive.fire_ash.name,余烬,Ashes
 passive.fire_ash.desc,阵亡时对全体敌人造成 30 点固定伤害。,Ashes
 passive.fire_ember.name,炽烈,Ember
-passive.fire_ember.desc,对带灼烧目标伤害 +15%。,Ember
+passive.fire_ember.desc,对已灼烧的目标伤害 +15%。,Deals +15% damage to burned targets.
 passive.fire_heart.name,焚心,Burning Heart
 passive.fire_heart.desc,生命低于 50% 时伤害 +20%。,Burning Heart
 passive.fire_seed.name,火种,Fire Seed
@@ -1061,7 +1061,7 @@ passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
 passive.wood_vigor.name,生息,Vigor
 passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
 ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
-ui.menu.subtitle,水墨神话 · 画符捕灵（1.14.3）,Ink-wash myth · talisman capture (1.14.3)
+ui.menu.subtitle,水墨神话 · 画符捕灵（1.18）,Ink-wash myth · talisman capture (1.18)
 ui.menu.new_game,新游戏,New Game
 ui.menu.continue,继续游戏,Continue
 ui.menu.load_slots,读取存档,Load Save
@@ -1069,6 +1069,8 @@ ui.menu.language,语言：{name},Language: {name}
 ui.menu.language_zh,中文,Chinese
 ui.menu.language_en,English,English
 ui.menu.hint,WASD/方向键移动，走进草丛遇敌；战斗中画符捕捉。,Move with WASD / arrows; step into grass to meet creatures; draw talismans to capture.
+ui.menu.new_save,新建存档,New Save
+ui.menu.save_name,存档名字,Save Name
 ui.saves.title,存档槽位,Save Slots
 ui.saves.hint_load,选择存档读取或删除,Choose a save to load or delete
 ui.saves.hint_manage,保存当前进度，或读取 / 删除其他存档,Save your progress or load / delete another save
@@ -1098,6 +1100,16 @@ ui.saves.confirm_delete_title,删除存档,Delete Save
 ui.saves.confirm_delete_body,确定删除槽位 {n} 的存档吗？此操作不可撤销。,Delete the save in slot {n}? This cannot be undone.
 ui.saves.confirm_overwrite_title,覆盖存档,Overwrite Save
 ui.saves.confirm_overwrite_body,槽位 {n} 已有存档，确定覆盖并重新开始吗？,Slot {n} already has a save. Overwrite and start over?
+ui.saves.new,新建,New
+ui.saves.new_slot,在此新建,New Here
+ui.saves.name_title,给存档起名,Name Your Save
+ui.saves.name_label,存档名字,Save Name
+ui.saves.name_placeholder,给这段山海旅程起个名字,Name this journey
+ui.saves.name_empty,名字不能为空,The name cannot be empty
+ui.saves.name_duplicate,已有同名存档，请换一个名字,Another save already uses this name
+ui.saves.default_name,山海行记 {n},Shanhai Journal {n}
+ui.saves.rename_hint,名字最多 16 个字,Up to 16 characters
+ui.saves.last_saved,最近保存,Last saved
 ui.world.hint,WASD/方向键移动 · E 交谈/传送 · J 任务日志 · 草丛遇敌,Move with WASD / arrows · E talk/portal · J journal · grass triggers encounters
 ui.world.save,存档,Save
 ui.world.saved,已存档,Saved
@@ -1109,6 +1121,18 @@ ui.dex.unseen,未发现,Unknown
 ui.dex.seen,已见,Seen
 ui.dex.caught,已捕获,Caught
 ui.dex.unseen_hint,尚未在野外遇见，继续探索吧,Not encountered yet. Keep exploring.
+ui.dex.form_q,Q 版,Chibi
+ui.dex.form_full,完整形态,Full Form
+ui.dex.model_title,异兽形貌,Creature Form
+ui.dex.detail_level,等级,Level
+ui.dex.detail_stats,属性,Stats
+ui.dex.detail_skills,技能,Skills
+ui.dex.detail_materials,材料,Materials
+ui.dex.not_caught,尚未捕获,Not captured
+ui.dex.owned,拥有 {n},Owned {n}
+ui.dex.none,无,None
+ui.dex.learn_level,{lv} 级习得,Learns at Lv.{lv}
+ui.dex.locked_form,完整形态未解锁,Full form locked
 ui.bag.title,乾坤袋,Qiankun Bag
 ui.bag.currency,灵币 {n},Coins {n}
 ui.bag.talismans,符纸,Talismans
@@ -1175,6 +1199,14 @@ log.enemy_down,{target} 倒下了。,{target} is defeated.
 log.player_down,{actor} 失去意识……,{actor} blacks out...
 ui.battle.switch,换宠,Switch
 ui.battle.switch_panel,换上哪一只？,Send out which one?
+ui.battle.pick_title,选择出战异兽,Choose Your Creatures
+ui.battle.pick_hint,选择 3 只异兽出战,Choose 3 creatures to fight
+ui.battle.pick_selected,已选 {n} / {total},Selected {n} / {total}
+ui.battle.pick_confirm,出战,Fight
+ui.battle.pick_cancel,取消,Cancel
+ui.battle.pick_default,默认阵容,Default Team
+ui.battle.pick_few,队伍不足 3 只，将全部出战,Fewer than 3 creatures - all will fight
+ui.battle.pick_min,至少选择 1 只,Choose at least 1
 ui.battle.team,我方队伍,Your Team
 ui.battle.enemies,敌方队伍,Enemies
 ui.battle.spirit_pool,灵力池,Spirit Pool
@@ -1253,7 +1285,7 @@ ui.world.rogue,异境入口,Otherworld gate
 ui.world.enter_rogue,按 E 进入 异境,Press E to enter the otherworld
 ui.world.team,队伍,Team
 ui.team.title,队伍,Party
-ui.team.bar_title,队伍,Party
+ui.team.detail_in_dex,详细资料与成长信息已移到「山海图志」,Detailed info and growth now live in the Shanhai Codex
 ui.team.slot_empty,空位,Empty
 ui.team.hp,气血,HP
 ui.team.empty,暂无灵兽,No creatures
@@ -1320,3 +1352,174 @@ ui.settings.language,语言,Language
 ui.settings.language_hint,切换后立即生效并自动保存。,Applies immediately and is saved automatically.
 ui.pause.settings,设置,Settings
 ui.settings.open_hint,主菜单与暂停菜单都从这里切语言。,Language is switched here from both the main and pause menus.
+npc.youdu.gateguard_south.name,戍卒·阿陶,Warden Atao
+npc.youdu.gateguard_south.desc,南门值守的年轻兵卒。,A young soldier posted at the south gate.
+npc.youdu.gateguard_east.name,戍卒·祁五,Warden Qiwu
+npc.youdu.gateguard_east.desc,东门箭楼下的老兵。,An old soldier beneath the east gate tower.
+npc.youdu.gateguard_west.name,戍卒·辛禾,Warden Xinhe
+npc.youdu.gateguard_west.desc,西门查夜归人的守卒。,The guard who checks night wanderers at the west gate.
+npc.youdu.child.name,巷童·小满,Alley Child Xiaoman
+npc.youdu.child.desc,都城巷口踢石子的孩子。,A child kicking pebbles at the city corner.
+npc.youdu.vendor_herb.name,药贩·白芷,Herbalist Baizhi
+npc.youdu.vendor_herb.desc,摊上卖草药的小贩。,A vendor selling herbs from his stall.
+npc.youdu.vendor_cloth.name,布贩·绛娘,Cloth Seller Jiangniang
+npc.youdu.vendor_cloth.desc,卖粗布与彩线的女贩。,A woman selling coarse cloth and bright thread.
+dialogue.npc.youdu_gateguard_south.name,戍卒·阿陶,Warden Atao
+dialogue.npc.youdu_gateguard_south.n1,南门风大，把帽带系紧。,The south gate is windy—tie your hat strap.
+dialogue.npc.youdu_gateguard_south.n2,夜里若听见骨响，别回头，一直往灯下走。,"If you hear bones rattle at night, don't look back. Walk toward the lamps."
+dialogue.npc.youdu_gateguard_east.name,戍卒·祁五,Warden Qiwu
+dialogue.npc.youdu_gateguard_east.n1,东门只开半边，车马走外侧。,Only half the east gate is open; carts keep to the outer lane.
+dialogue.npc.youdu_gateguard_east.n2,城里城外都是这个雾，别把雾带进来。,The fog is the same inside and out—don't carry it in.
+dialogue.npc.youdu_gateguard_west.name,戍卒·辛禾,Warden Xinhe
+dialogue.npc.youdu_gateguard_west.n1,西门查得紧，包袱打开瞧瞧。,The west gate inspects closely—open your bundle.
+dialogue.npc.youdu_gateguard_west.n2,灯油贵，别在墙根点火。,Lamp oil is dear; don't strike fire by the wall.
+dialogue.ambient.youdu_child.name,巷童·小满,Xiaoman
+dialogue.ambient.youdu_child.n1,我在数城门有几块砖，数到三百就乱了。,I'm counting the bricks in the gate. I lose count at three hundred.
+dialogue.ambient.youdu_child.n2,娘说灯亮着，就不能出城。,Mother says we can't leave the city while the lamps are lit.
+dialogue.npc.youdu_vendor_herb.name,药贩·白芷,Baizhi
+dialogue.npc.youdu_vendor_herb.n1,车前草、半夏，都是今早采的。,"Plantain and pinellia, all picked this morning."
+dialogue.npc.youdu_vendor_herb.n2,夜里咳嗽的，多半是走雾走多了。,Those who cough at night have mostly walked too long in the fog.
+dialogue.npc.youdu_vendor_cloth.name,布贩·绛娘,Jiangniang
+dialogue.npc.youdu_vendor_cloth.n1,粗布耐穿，彩线给娃儿扎辫子。,Coarse cloth wears long; bright thread for the children's braids.
+dialogue.npc.youdu_vendor_cloth.n2,城里这些颜色，全靠这几匹布。,The colour of this city comes from these few bolts.
+story.speaker.narrator,旁白,Narration
+story.speaker.highpriest,大祭师,High Priest
+story.speaker.zhurong,祝融,Zhurong
+story.speaker.gonggong,共工,Gonggong
+story.speaker.qingniao,青鸟,Qingniao
+story.speaker.player,少祭司,Young Priest
+story.goal.sky_rift.title,补天,Mend the Sky
+story.goal.sky_rift.desc,集齐《山海图志》所载可收服异兽与关键神兽之神力，以巫咸血符缝合天裂，重立山海结界。,"Gather the divine power of the catchable beasts recorded in the Shanhai Codex and of the key divine beasts, suture the rift with Wuxian blood sigils, and restore the Shanhai Ward."
+cutscene.prologue_00.name,序章·天未裂,Prologue: Before the Tear
+cutscene.prologue_00.n1,天未裂之前，巫咸族替天地传话。,"Before the sky tore, the Wuxian carried words between Heaven and Earth."
+cutscene.prologue_00.n2,传话的人，不许替天择主。,A messenger does not choose Heaven's sovereign.
+cutscene.prologue_00.n3,只许守住山下的人。,A messenger only guards the living below.
+cutscene.prologue_00.n4,十巫从此升降，百药爰在。,Ten shamans rose and descended from here; a hundred medicines are found herein.
+cutscene.prologue_00.source,——《山海经·大荒西经》,"— Classic of Mountains and Seas, Great Wilderness West"
+cutscene.prologue_01.name,序章·山巅,Prologue: The Summit
+cutscene.prologue_01.n1,不周山巅，风雪倒着往上吹。,"On Mount Buzhou, snow falls upward."
+cutscene.prologue_01.n2,火与水在半空相撞，天被烧红，又被浇灭。,"Fire and water collide in midair; the sky burns red, then drowns."
+cutscene.prologue_01.n3,少祭司立于山脊，脚下是最后一道锁岳结界。,"The young priest stands on the ridge, the last Mountain-Warding Ward beneath his feet."
+cutscene.prologue_01.n4,少祭司，听符。不周山巅，共工与祝融争帝。神力外溢，山下已经起了山火与洪水。,"Young priest. Hear the sigil. On Mount Buzhou, Gonggong and Zhurong fight for the throne. Their power spills over; fire and flood already reach below."
+cutscene.prologue_01.n5,你带青鸟上去，设「锁岳结界」。只守山，不助战。巫咸不替天择主。,Take Qingniao up and raise the Mountain-Warding Ward. Hold the mountain. Do not join the fight. The Wuxian do not choose Heaven's sovereign.
+cutscene.prologue_01.n5b,谁赢，与我们无关；山下的活人，与我们有关。若结界破了……先保住你自己。,Who wins is not our concern. The living below are. If the ward breaks... save yourself first.
+cutscene.prologue_01.n6,「弟子明白。」,"""I understand."""
+cutscene.prologue_01.n7,第一张镇岳血符落下，结界如薄纸般张开。,"The first Mountain-Warding blood sigil falls, and the ward opens like thin paper."
+cutscene.prologue_02.name,序章·三日,Prologue: Three Days
+cutscene.prologue_02.n1,第一日，火雨落在结界上，像烧红的针。,"On the first day, fire rain struck the ward like red-hot needles."
+cutscene.prologue_02.n2,第二日，水漫过山腰，结界裂了七道缝。,"On the second day, water climbed the mountainside and split the ward in seven places."
+cutscene.prologue_02.n3,第三日，两位神君都见了血。,"On the third day, both gods had drawn blood."
+cutscene.prologue_02.n4,他以神血补符，一张，又一张。,"He mended the sigils with his own blood, one after another."
+cutscene.prologue_02.n5,青鸟衔来干粮。他咽下最后一口，继续画。,Qingniao brought him rations. He swallowed the last bite and kept drawing.
+cutscene.prologue_02.n6,「还撑得住。」,"""Still standing."""
+cutscene.prologue_02.n7,神血只剩三成。再画一张，他就得倒下。,"His divine blood was down to three tenths. One more sigil, and he would fall."
+cutscene.prologue_03.name,序章·共工触山,Prologue: Gonggong Strikes the Mountain
+cutscene.prologue_03.n1,第四日，共工败了。,"On the fourth day, Gonggong lost."
+cutscene.prologue_03.n2,祝融：认输。火让人有路可走、有食可熟；你这一撞，先毁的是他们的路。,"Zhurong: Yield. Fire gave them roads to walk and food to cook. Strike now, and theirs is the first road you break."
+cutscene.prologue_03.n3,共工：路是你画的。水无常形，你偏要它走一条死道。,Gonggong: The roads are yours. Water has no fixed shape; you would force it into a dead channel.
+cutscene.prologue_03.n4,祝融：法度可改，不该由你一怒来改。,Zhurong: The law may change. It must not change in one fit of rage.
+cutscene.prologue_03.n5,共工：那就让这一怒，替天下人问一句——这帝位，凭什么你坐？,Gonggong: Then let this rage ask for every soul below—by what right do you take the throne?
+cutscene.prologue_03.n6,共工：「小子，让开。」,"Gonggong: ""Boy. Move."""
+cutscene.prologue_03.n7,少祭司：「神君，山下还有人。」,"Young Priest: ""My lord, there are still people at the foot of the mountain."""
+cutscene.prologue_03.n8,共工：「我撞的不是山。是他写好的那根柱子。」,"Gonggong: ""I am not striking the mountain. I am striking the pillar he wrote."""
+cutscene.prologue_03.n9,祝融：「共工——住手！」,"Zhurong: ""Gonggong—stop!"""
+cutscene.prologue_03.n10,他撞了上去。,He charged.
+cutscene.prologue_03.n11,共工的神魂散作万点水光，渗入地脉。他没有死透——水脉里还留着一缕气息。,Gonggong's soul scattered into water-light and seeped into the mountain's veins. He did not wholly die—a thread of him remained.
+cutscene.prologue_03.n12,没有声音。天地先白，再黑。,"There was no sound. The world went white, then black."
+cutscene.prologue_03.n13,锁岳结界裂开，像一面被石头击中的冰。,The Mountain-Warding Ward cracked like ice struck by stone.
+cutscene.prologue_03.n14,天柱折，地维绝。,The pillar of Heaven snapped. The cords of Earth broke.
+cutscene.prologue_04.name,序章·天裂,Prologue: The Sky Rift
+cutscene.prologue_04.n1,天幕裂开一道紫黑色的口子。共工散入地脉的神力被它吸住，成了裂口的底火。,A purple-black wound tore across the sky. The divine power Gonggong left in the earth was drawn into it and became the rift's ember.
+cutscene.prologue_04.n2,裂隙这头，是人间的稻禾与炊烟。,On this side lay rice fields and kitchen smoke.
+cutscene.prologue_04.n3,那一头，是异兽与神的旧土。,On the other lay the old lands of beasts and gods.
+cutscene.prologue_04.n4,兽潮涌出。有的在逃，有的在找，有的只是被卷了出来。,"The beasts poured through—some fleeing, some hunting, some simply swept out."
+cutscene.prologue_04.n5,少祭司把最后一点神力推成护罩。,The young priest shaped the last of his divine power into a shield.
+cutscene.prologue_04.n6,「青鸟，走！」,"""Qingniao, go!"""
+cutscene.prologue_04.n7,护罩碎了。裂隙的气流把他卷出山巅，他抱着半卷《山海图志》，坠了下去。,"The shield broke. The rift's current swept him off the summit. Clutching half a volume of the Shanhai Codex, he fell."
+cutscene.prologue_05.name,序章·坠入人间,Prologue: Falling
+cutscene.prologue_05.n1,风把山、火、水都吹远了。,"The wind carried the mountain, the fire, and the water away."
+cutscene.prologue_05.n2,他只记得青鸟的羽毛是暖的。,He remembered only that Qingniao's feathers were warm.
+cutscene.prologue_05.n3,然后，什么都不知道了。,Then there was nothing.
+cutscene.prologue_06.name,序章·青丘醒来,Prologue: Waking in Qingqiu
+cutscene.prologue_06.n1,再睁眼时，天是青的，草是湿的。,"When he opened his eyes, the sky was green and the grass was wet."
+cutscene.prologue_06.n2,怀里只剩半卷《山海图志》，页角沾着干涸的血。,"Only half a volume of the Shanhai Codex remained in his arms, its corners stained with dried blood."
+cutscene.prologue_06.n3,青鸟站在他胸口，歪着头看他。,"Qingniao stood on his chest, head tilted, watching him."
+cutscene.prologue_06.n4,「……我还活着。」,"""...I'm alive."""
+cutscene.prologue_06.n5,他试着起身。神血空空荡荡，像一口见底的井。,"He tried to rise. His divine blood felt hollow, like a well scraped dry."
+cutscene.prologue_06.n6,他记得山巅的每一息。记忆还在，神力却空了。,He remembered every breath on the summit. His memories remained; his divine power did not.
+cutscene.prologue_06.n7,天上没有裂缝。可他知道，那道口子还在。,There was no rift in the sky above. But he knew the wound was still there.
+cutscene.prologue_08.name,序章·初缚,Prologue: First Binding
+cutscene.prologue_08.n1,血落符成。,Blood fell. The sigil held.
+cutscene.prologue_08.n2,毕方的翅骨还在流血，眼里的火却没有熄。,"Bifang's wing was still bleeding, but the fire in its eyes had not gone out."
+cutscene.prologue_08.n3,少祭司：「跟我走。我带你去看没有裂开的天。」,"Young Priest: ""Come with me. I will show you a sky without a rift."""
+cutscene.prologue_08.n4,契约印在毕方的手背上，像一枚小小的朱砂。,"The pact mark settled on Bifang's hand, small as a grain of cinnabar."
+cutscene.prologue_08.n5,青鸟落下，替它理了理断羽。,Qingniao landed and smoothed the broken feathers.
+cutscene.prologue_08.n6,第一只战兽，收服。,His first battle-beast was bound.
+dialogue.prologue_highpriest.name,大祭师符音,The High Priest's Sigil
+dialogue.hermit_after_bind.name,初缚之后,After the First Binding
+dlg.hermit_open_1,天裂了。你也掉下来了。,The sky tore. You fell with it.
+dlg.hermit_open_2,天上……还有一道口子。,There is... still a wound in the sky.
+dlg.hermit_open_3,看得见的人不多。你现在这副样子，补不了天。,"Few can see it. And as you are now, you cannot mend it."
+dlg.hermit_why,为什么帮我？,Why help me?
+dlg.hermit_why_answer,我不是帮你。山下的人已经看见天裂了，总得有人去缝。,I am not helping you. The people below have seen the rift. Someone must sew it shut.
+dlg.hermit_boundary,青丘的界碑，是山海结界的旧钉。天裂之后，钉子松了，兽才进得来。,"The boundary stones of Qingqiu are old nails of the Shanhai Ward. When the sky tore, the nails loosened, and the beasts came through."
+dlg.hermit_goal,补天不是一日的事。集齐图志所载异兽与关键神兽的神力，才有得谈。先活下去。,Mending the sky is no single day's work. Gather the divine power of the beasts recorded in the Codex and of the key divine beasts. Stay alive until then.
+dlg.hermit_after_1,符印落得很稳。它认你了。,The pact mark settled cleanly. It knows you now.
+dlg.hermit_after_2,别急着谢。青鸟治伤，不治你的神血。画符画到血空，一样会倒下。,"Do not thank me yet. Qingniao heals wounds, not your divine blood. Draw until it runs dry and you will fall all the same."
+dlg.hermit_blood,神血只剩三成。先坐下，喝口热的。画符不是割腕逞强，血要养回来。,Your divine blood is down to three tenths. Sit. Eat something hot. Drawing talismans is not a contest in bleeding; blood must be fed.
+dlg.hermit_after_3,往昆仑去吧。山道上有更凶的东西，也有补天的线索。到了天门，问陆吾。,"Go to Kunlun. Fiercer things wait on the path—and so do clues to mending the sky. At the Heavenly Gate, ask Luwu."
+dlg.hermit_refill,符不够就来拿。别硬撑。,Out of talismans? Take two. Do not force it.
+quest.first_bind.log,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。画符耗的是你的神血，血空了就回来休养或进食。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky. Talismans spend your divine blood; when it runs dry, come back to rest or eat."
+quest.first_bind.log_done,毕方已随你。第一道契约落印，补天之路从脚下开始。,Bifang walks with you. The first pact is sealed; the road to mend the sky begins beneath your feet.
+quest.first_bind.hint,去青丘草丛找那只受伤的毕方。,Find the wounded Bifang in the Qingqiu grass.
+quest.first_bind.hint_talk,回去找隐者·陆。,Return to Hermit Lu.
+quest.first_bind.done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
+tut.move.title,行走,Moving
+tut.move.body,WASD 或方向键移动。走到发光处，按 E 互动。,Move with WASD or the arrow keys. Press E at the glow to interact.
+tut.codex.title,山海图志,Shanhai Codex
+tut.codex.body,按 C 打开山海图志，按 B 打开乾坤袋。残卷会记下你见过的每一只异兽。,Press C for the Shanhai Codex and B for the Qiankun Bag. The broken volume records every beast you meet.
+tut.blood.title,神血,Divine Blood
+tut.blood.body,画符以神血为墨。每画一张，神血有损；低于三成，便不能再画。休养或进食可以恢复。,"Talismans are inked in divine blood. Each drawing costs blood; below thirty percent, you cannot draw. Rest or eat to recover."
+tut.battle.title,战斗,Battle
+tut.battle.body,每战最多三只异兽出战。青鸟是辅助，会衔药治疗，不会攻击。,"Up to three beasts fight for you. Qingniao supports with medicine: it heals, but does not attack."
+tut.capture.title,画符收服,Binding a Beast
+tut.capture.body,选「画符」，按住左键沿灰色引导线描画，松开一笔；画完点「结符」。,"Choose Draw Talisman, hold the left button and trace the grey guide, then release each stroke. When done, confirm the sigil."
+tut.rest.title,休养,Rest
+tut.rest.body,神血见底了。回隐者的火边休养，或吃一份干粮。,"Your divine blood is spent. Rest at the hermit's fire, or eat some rations."
+tut.first_bind.title,第一只异兽,Your First Beast
+tut.first_bind.body,毕方是火属性输出型异兽，让它护在你身前；青鸟是木属性辅助，在后治疗。,"Bifang is your Fire-type damage dealer. Keep it in front; Qingniao, your Wood-type support, heals from behind."
+ui.tutorial.skip,按 Esc 跳过,Press Esc to skip
+ui.blood.label,神血,Divine Blood
+ui.blood.low,血虚,Blood-Drained
+ui.blood.low_hint,神血不足。休养或进食后方可画符。,Divine blood low. Rest or eat before drawing again.
+ui.blood.cost,神血 -{n},Divine Blood -{n}
+ui.blood.gain,神血 +{n},Divine Blood +{n}
+ui.blood.blocked,神血低于三成，无法画符。,Below thirty percent divine blood; cannot draw.
+ui.blood.rest_prompt,按 E 在火边休养,Press E to rest by the fire
+ui.blood.eat_prompt,按 E 进食,Press E to eat
+ui.blood.full,神血已满,Divine blood full
+ui.talisman.retry,符未成，再画一次。,The sigil failed. Try again.
+ui.quest.retry,毕方还在草坡。,The Bifang is still in the grass.
+item.ration.name,干粮,Dry Rations
+item.ration.desc,硬得硌牙，但能填肚子。进食回复 15 点神血。,"Hard enough to crack a tooth, but it fills the belly. Restores 15 divine blood."
+item.herb.name,草药,Herb
+item.herb.desc,晒干的青丘草药。进食回复 25 点神血。,Dried Qingqiu herbs. Restores 25 divine blood.
+item.soup_cake.name,热汤饼,Hot Soup Cake
+item.soup_cake.desc,幽都主街的热食。进食回复 30 点神血。,Hot food from the Youdu main street. Restores 30 divine blood.
+creature.qingniao.name,青鸟,Qingniao
+creature.qingniao.desc,巫咸族祭坛上的青羽小雀，鸣声清越。它衔药而来，不善争斗，却能以春生之气为同伴续命。,"A small blue-feathered bird from the Wuxian altar. It carries medicine, not weapons; its spring breath can keep companions alive."
+dialogue.hermit_rest.name,火边休养,Rest by the Fire
+dlg.hermit_rest_1,火还旺着。坐下歇会儿，血要慢慢养。,The fire is still strong. Sit a while; blood must be fed slowly.
+dlg.choice.rest,在火边休养,Rest by the fire
+log.heal,{target} 回复了 {hp} 点生命。,{target} recovered {hp} HP.
+ui.tutorial.title,引导,Guide
+ui.blood.hud,神血 {hp}/{max},Divine Blood {hp}/{max}
+ui.blood.low_toast,血虚：神血不足三成，无法画符。,"Blood-Drained: below thirty percent, cannot draw."
+ui.blood.first_bind,首缚落印，神血大损。,The first pact is sealed; your divine blood is badly spent.
+ui.battle.tutorial_capture,这一符是引导符：画满六成即可结契。,This is a guiding sigil: reach sixty percent to seal the pact.
+ui.battle.tutorial_hint,画符会消耗神血；青鸟只治疗，不攻击。,"Drawing spends divine blood; Qingniao only heals, never attacks."
+ui.result.first_bind,毕方已随你。回去找隐者·陆。,Bifang follows you. Return to Hermit Lu.
+ui.quest.first_bind_done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
+ui.common.use,使用,Use
+ui.bag.blood,神血 {hp}/{max},Divine Blood {hp}/{max}
+ui.bag.food,食物（可进食回复神血）,Food (restores divine blood)

@@ -62,6 +62,10 @@ func _speaker_name(speaker: String) -> String:
 		var npc: Dictionary = DataRegistry.get_npc(speaker)
 		if not npc.is_empty():
 			return tr(str(npc.get("name_key", speaker)))
+	# 1.21：序章旁白/大祭师/祝融/共工/少祭司等剧情说话人走 story.speaker.*。
+	if speaker.begins_with("story.speaker."):
+		var story_name: String = tr(speaker)
+		return story_name if story_name != speaker else speaker
 	return speaker
 
 

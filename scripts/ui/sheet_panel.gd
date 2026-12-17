@@ -93,6 +93,8 @@ func _build_frame() -> void:
 	_panel.name = "Panel"
 	_panel.custom_minimum_size = panel_size()
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	# 1.19：信息页背景半透明，透出下层画面，但正文仍是墨字。
+	InkTheme.apply_translucent_panel(_panel)
 	center.add_child(_panel)
 
 	var margin: MarginContainer = MarginContainer.new()

@@ -5,8 +5,9 @@ extends Node
 const SAVE_ROOT := "user://saves"
 const META_FILE := "meta.json"
 const RUN_FILE := "run.json"
-## v1 骨架 → v2 垂直切片 → v3 系统框架（灵兽个体、契印、爬塔、任务结构）。
-const SCHEMA_VERSION := 3
+## v1 骨架 → v2 垂直切片 → v3 系统框架（灵兽个体、契印、爬塔、任务结构）
+## → v4 序章（主角神血 player_hp，默认 100）。
+const SCHEMA_VERSION := 4
 ## 固定 3 个存档槽位（界面只暴露 1..3）。
 const SLOT_COUNT := 3
 ## 单存档时代的旧文件位置：早期写在 saves 根目录，引入槽位后写在 slot_0。
@@ -128,6 +129,7 @@ func slot_summary(slot: int) -> Dictionary:
 		"exists": false,
 		"saved_at": "",
 		"saved_at_unix": 0,
+		"save_name": "",
 		"region_id": "",
 		"region_name_key": "",
 		"zone_id": "",
@@ -150,6 +152,8 @@ func slot_summary(slot: int) -> Dictionary:
 	summary["exists"] = true
 	summary["saved_at"] = str(data.get("saved_at", ""))
 	summary["saved_at_unix"] = int(data.get("saved_at_unix", 0))
+	# 1.19：存档名（旧档没有就留空，界面回退为默认名）。
+	summary["save_name"] = str(meta.get("save_name", ""))
 	summary["migrated"] = bool(data.get(MIGRATED_KEY, false))
 	summary["region_id"] = str(meta.get("map", ""))
 	summary["region_name_key"] = str(DataRegistry.get_map(str(meta.get("map", ""))).get("name_key", ""))
@@ -263,6 +267,9 @@ func _migrate(payload: Dictionary) -> Dictionary:
 	if version < 3:
 		payload = _migrate_v2_to_v3(payload)
 		version = 3
+	if version < 4:
+		payload = _migrate_v3_to_v4(payload)
+		version = 4
 	payload["schema_version"] = version
 	return payload
 
@@ -326,6 +333,15 @@ func _migrate_v2_to_v3(payload: Dictionary) -> Dictionary:
 	if not world.has("daycycle"):
 		world["daycycle"] = "time.daycycle"
 	payload["world"] = world
+	return payload
+
+
+## v3 → v4：序章引入主角神血，旧档没有该字段时按满值 100 补上。
+func _migrate_v3_to_v4(payload: Dictionary) -> Dictionary:
+	var meta: Dictionary = payload.get("meta", {})
+	if not meta.has("player_hp"):
+		meta["player_hp"] = 100
+	payload["meta"] = meta
 	return payload
 
 

@@ -1,0 +1,21 @@
+{
+  "id": "npc.youdu.vendor_cloth",
+  "name_key": "npc.youdu.vendor_cloth.name",
+  "desc_key": "npc.youdu.vendor_cloth.desc",
+  "role": "merchant",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1266,
+        385
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.npc.youdu_vendor_cloth",
+  "quest_hooks": [],
+  "wander_radius": 4,
+  "wander_min": 2
+}

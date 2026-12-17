@@ -4,8 +4,16 @@ extends Node
 
 ## 出战位上限；数值真源在 data/balance.json 的 party.max_active，这里做安全上限。
 const MAX_PARTY := 3
+## 1.21：主角神血上限。神血只在画符时消耗，低于 BLOOD_LOW 进入血虚。
+const PLAYER_HP_MAX := 100
+const BLOOD_LOW := 30
+## 单次画符 / 首缚契约的神血消耗。
+const BLOOD_DRAW_COST := 8
+const BLOOD_FIRST_BIND := 24
 
 var slot: int = 0
+## 1.19：玩家给存档起的名字（新建存档时可输入）；旧档没有这个字段，读取后为空。
+var save_name: String = ""
 ## 本次游玩时长（秒），只用于存档摘要展示；世界时间唯一真源是 WorldClock。
 var play_time: float = 0.0
 var map_id: String = ""
@@ -27,6 +35,8 @@ var dex: Dictionary = {}                # species_id -> {seen,caught,count}
 ## 任务进度：quest_id -> {stage: 阶段 id, counts: {目标键: 计数}}
 var quests: Dictionary = {}
 var flags: Dictionary = {}              # 任意剧情标记
+## 1.21：主角神血（0..100，最低保留 1）。旧档缺失按 100 处理。
+var player_hp: int = PLAYER_HP_MAX
 ## 新游戏进入世界时把时钟精确落到第 1 天 08:00，避免加载期间走表。
 var pending_clock_reset: bool = false
 
@@ -35,6 +45,7 @@ var _instance_counter: int = 0
 
 func reset_new_game() -> void:
 	slot = 0
+	save_name = ""
 	play_time = 0.0
 	map_id = ""
 	zone_id = ""
@@ -49,6 +60,7 @@ func reset_new_game() -> void:
 	dex = {}
 	quests = {}
 	flags = {}
+	player_hp = PLAYER_HP_MAX
 	pending_clock_reset = false
 	_instance_counter = 0
 
@@ -94,6 +106,54 @@ func set_sigil_level(sigil_id: String, level: int) -> void:
 
 func add_item(item_id: String, amount: int = 1) -> void:
 	items[item_id] = int(items.get(item_id, 0)) + amount
+
+
+# --- 1.21 神血 ---
+
+## 当前是否血虚（低于三成，不能开始新的画符）。
+func is_blood_low() -> bool:
+	return player_hp < BLOOD_LOW
+
+
+## 扣除神血；最低保留 1，不会因画符死亡。返回实际扣除值。
+func spend_blood(amount: int) -> int:
+	var before: int = player_hp
+	player_hp = maxi(1, player_hp - maxi(0, amount))
+	EventBus.player_hp_changed.emit(player_hp, PLAYER_HP_MAX)
+	return before - player_hp
+
+
+## 恢复神血（进食 / 休养），不超过上限。返回实际恢复值。
+func gain_blood(amount: int) -> int:
+	var before: int = player_hp
+	player_hp = mini(PLAYER_HP_MAX, player_hp + maxi(0, amount))
+	EventBus.player_hp_changed.emit(player_hp, PLAYER_HP_MAX)
+	return player_hp - before
+
+
+## 首缚契约固定消耗：无论此前吃过多少，结算后必定进入血虚（教学保护）。
+func first_bind_blood() -> int:
+	var before: int = player_hp
+	player_hp = maxi(1, mini(player_hp - BLOOD_FIRST_BIND, BLOOD_LOW - 1))
+	EventBus.player_hp_changed.emit(player_hp, PLAYER_HP_MAX)
+	return before - player_hp
+
+
+## 吃一份食物：消耗 1 个道具并回复对应神血。返回实际恢复量，失败返回 0。
+func eat_item(item_id: String) -> int:
+	if int(items.get(item_id, 0)) <= 0:
+		return 0
+	# 神血已满时不进食、不消耗，避免浪费。
+	if player_hp >= PLAYER_HP_MAX:
+		return 0
+	var entry: Dictionary = DataRegistry.get_item(item_id)
+	var restore: int = int(entry.get("restore_blood", 0))
+	if restore <= 0:
+		return 0
+	items[item_id] = int(items[item_id]) - 1
+	if int(items[item_id]) <= 0:
+		items.erase(item_id)
+	return gain_blood(restore)
 
 
 # --- 灵兽个体 ---
@@ -214,6 +274,7 @@ func set_quest_state(quest_id: String, stage_id: String, counts: Dictionary = {}
 func to_dict() -> Dictionary:
 	return {
 		"slot": slot,
+		"save_name": save_name,
 		"play_time": play_time,
 		"map": map_id,
 		"zone": zone_id,
@@ -228,11 +289,14 @@ func to_dict() -> Dictionary:
 		"dex": dex,
 		"quests": quests,
 		"flags": flags,
+		"player_hp": player_hp,
 	}
 
 
 func from_dict(data: Dictionary) -> void:
 	slot = int(data.get("slot", 0))
+	# 旧档没有 save_name：留空，界面按槽位给默认名。
+	save_name = str(data.get("save_name", ""))
 	play_time = float(data.get("play_time", 0.0))
 	map_id = str(data.get("map", ""))
 	# 旧档没有 zone 字段：留空，界面只显示区域名。
@@ -249,4 +313,6 @@ func from_dict(data: Dictionary) -> void:
 	dex = data.get("dex", {})
 	quests = data.get("quests", {})
 	flags = data.get("flags", {})
+	# 1.21：旧档没有 player_hp，按满值处理；非法值夹到 1..100。
+	player_hp = clampi(int(data.get("player_hp", PLAYER_HP_MAX)), 1, PLAYER_HP_MAX)
 	_instance_counter = maxi(_instance_counter, roster.size())

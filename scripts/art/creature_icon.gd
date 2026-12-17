@@ -11,6 +11,8 @@ const SILHOUETTE_COLOR := Color(0.14, 0.13, 0.11, 1.0)
 var species_id: String = ""
 var wash_color: Color = Color(0, 0, 0, 0)
 var framed: bool = false
+## 1.19：左右朝向（战斗站位用）。只做镜像，不改变等比缩放的尺寸。
+var flipped: bool = false
 ## 等级上下文：0 表示没有等级（世界明雷、演出），取 Q 版。
 var level: int = 0
 ## 已解析出的形态："q" 或 "full"。
@@ -45,6 +47,11 @@ func setup(id: String, wash: Color = Color(0, 0, 0, 0), with_frame: bool = false
 	level = level_value
 	form = CreatureForms.form_for(id, level) if not id.is_empty() else "q"
 	_frames = SpriteBank.creature_frames(id, form) if not id.is_empty() else null
+	# 1.21：新生物可以借用近亲立绘占位（青鸟暂用青鸾的鸟形立绘）。
+	if _frames == null and not id.is_empty():
+		var alias: String = str(DataRegistry.get_creature(id).get("sprite", ""))
+		if not alias.is_empty():
+			_frames = SpriteBank.creature_frames(alias, form)
 	_used = _used_rect()
 	set_process(animated and _frames != null and (_idle_animated()
 		or _initial_action_available()))
@@ -124,15 +131,31 @@ func _draw() -> void:
 	if texture != null:
 		var region: Rect2 = _used if _used.size.x > 0.0 else Rect2(Vector2.ZERO, texture.get_size())
 		var drawn: Texture2D = _silhouette_of(texture) if silhouette else texture
+		if flipped:
+			draw_set_transform(Vector2(size.x, 0.0), 0.0, Vector2(-1.0, 1.0))
 		draw_texture_rect_region(drawn, _fit_rect(_icon_region(region)), region,
 			Color.WHITE if silhouette else _tint())
+		if flipped:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	# 程序化回退：第二帧整体上浮 1.2px 当作呼吸。
 	var bob: float = -1.2 if idle_frame % 2 == 1 else 0.0
-	draw_set_transform(Vector2(0.0, bob), 0.0, Vector2.ONE)
+	if flipped:
+		draw_set_transform(Vector2(size.x, bob), 0.0, Vector2(-1.0, 1.0))
+	else:
+		draw_set_transform(Vector2(0.0, bob), 0.0, Vector2.ONE)
 	CreatureArt.draw(self, species_id, Rect2(Vector2.ZERO, size),
 		SILHOUETTE_COLOR if silhouette else wash_color)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 自检用：当前绘制内容在控件里的矩形。等比缩放时宽高比必须与贴图内容一致。
+func content_fit_rect() -> Rect2:
+	var texture: Texture2D = frame_texture()
+	if texture == null:
+		return Rect2(Vector2.ZERO, size)
+	var region: Rect2 = _used if _used.size.x > 0.0 else Rect2(Vector2.ZERO, texture.get_size())
+	return _fit_rect(_icon_region(region))
 
 
 ## 当前帧贴图；没有 PNG 时返回 null。动作播放期间优先取动作帧。

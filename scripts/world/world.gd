@@ -7,8 +7,11 @@ const BATTLE_SCENE = preload("res://scenes/battle/battle.tscn")
 const SaveSlotsPanel = preload("res://scripts/ui/save_slots.gd")
 ## 1.9 Esc 功能菜单。
 const PauseMenuPanel = preload("res://scripts/ui/pause_menu.gd")
+## 1.19：战前选 3 面板。
+const BattleSetupPanel = preload("res://scripts/ui/battle_setup.gd")
 ## 1.9.1 顶部条天气图标（像素图，按天气 id 切换）。
 const WeatherIconScript = preload("res://scripts/ui/weather_icon.gd")
+const ProloguePlayerScene = preload("res://scenes/cutscene/prologue_player.tscn")
 const WORLD_SCENE := "res://scenes/world/world.tscn"
 
 const DEFAULT_MAP := "map.shanhai"
@@ -65,6 +68,8 @@ const WEATHER_TINTS := {
 }
 ## 调试用天气轮换（仅 debug 构建），方便本地验收表现层。
 const DEBUG_WEATHERS := ["clear", "rain", "fog", "storm", "snow"]
+## 1.19：昼夜 / 天气色调逐帧插值速度。数值越大越快，2.0 约 1~2 秒完成过渡。
+const ATMOSPHERE_LERP_SPEED := 2.0
 ## 传送点距区域右边界的距离。
 const PORTAL_MARGIN := 80.0
 ## 占位 NPC 按职责用统一水墨点色区分（1.3 起配色与烘焙贴图共用一份）。
@@ -88,9 +93,10 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 ## 1.13：左上角常驻任务追踪（半透明小纸片，最多 4 行）。
 @onready var _tracker: Control = $HUD/Root/Tracker
 @onready var _status_label: Label = $HUD/Root/Status
+@onready var _blood_label: Label = $HUD/Root/Blood/Label
+@onready var _blood_bar: ProgressBar = $HUD/Root/Blood/Bar
 @onready var _interact_prompt: InteractPrompt = $HUD/Root/InteractPrompt
-## 1.13：右侧常驻队伍条（3 行队员）与底部图鉴 / 背包入口。
-@onready var _team_bar: Control = $HUD/Root/TeamBar
+## 1.13：底部图鉴 / 背包入口。
 @onready var _bottom_entries: Control = $HUD/Root/BottomEntries
 @onready var _dex_panel: SheetPanel = $HUD/DexPanel
 @onready var _bag_panel: SheetPanel = $HUD/BagPanel
@@ -102,6 +108,8 @@ const ROLE_COLORS := SpriteBank.ROLE_COLORS
 @onready var _team_panel: Control = $HUD/TeamPanel
 @onready var _save_panel: SaveSlotsPanel = $HUD/SaveSlots
 @onready var _pause_menu: PauseMenuPanel = $HUD/PauseMenu
+## 1.19：每次遭遇进战斗前先选 3 只出战。
+@onready var _battle_setup: BattleSetupPanel = $HUD/BattleSetup
 @onready var _atmosphere: CanvasModulate = $WorldView/SubViewport/Atmosphere
 @onready var _weather_fx: CanvasLayer = $WeatherFX
 
@@ -167,12 +175,30 @@ var _battle_autostart: bool = true
 var _battle_open_calls: int = 0
 ## 每次遇敌请求的条目（自检断言用）。
 var _encounter_requests: Array[Dictionary] = []
+## 1.19：等待玩家选完出战阵容的遇敌条目。
+var _pending_encounter: Dictionary = {}
 var _e_was_down: bool = false
 var _j_was_down: bool = false
 var _t_was_down: bool = false
 var _b_was_down: bool = false
+## 1.19：天色目标 / 当前色。日出日落不再瞬切，逐帧插值到目标色。
+var _atmos_target: Color = Color.WHITE
+var _atmos_current: Color = Color.WHITE
+var _ground_target: Color = Color.WHITE
+var _ground_current: Color = Color.WHITE
+var _atmos_ready: bool = false
 ## 对话用 E 结束时，锁住交互直到松开 E，避免同一按键立刻重新打开对话。
 var _interact_locked: bool = false
+## 1.21：序章播放器、首缚草坡标记、引导面板。
+var _prologue: CanvasLayer = null
+var _prologue_pending: bool = false
+var _first_bind_marker: Node2D = null
+var _tutorial_panel: PanelContainer = null
+var _tutorial_title: Label = null
+var _tutorial_body: Label = null
+var _moved_since_wake: float = 0.0
+## 首缚战失败 / 逃走后，给玩家几秒缓冲再重新触发，避免站在原地立刻开战。
+var _first_bind_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -187,7 +213,6 @@ func _ready() -> void:
 	# 1.13：底部图鉴 / 背包入口与右侧常驻队伍条。
 	_bottom_entries.dex_pressed.connect(toggle_dex)
 	_bottom_entries.bag_pressed.connect(toggle_bag)
-	_team_bar.member_selected.connect(_on_team_member_selected)
 	_save_panel.slot_loaded.connect(_on_slot_loaded)
 	_save_panel.menu_requested.connect(_back_to_menu)
 	# 1.9.2：存档面板也是弹层，开着时停表；关掉后按是否还有暂停菜单决定是否恢复。
@@ -197,18 +222,22 @@ func _ready() -> void:
 	_pause_menu.save_requested.connect(_on_pause_menu_save)
 	_pause_menu.settings_requested.connect(open_settings)
 	_pause_menu.menu_requested.connect(_back_to_menu)
+	# 1.19：战前选 3：确认后按选择顺序出战，取消则放弃这场遭遇。
+	_battle_setup.confirmed.connect(_on_battle_setup_confirmed)
+	_battle_setup.cancelled.connect(_on_battle_setup_cancelled)
 	# 鼠标点交互按钮等同按 E。
 	_interact_prompt.pressed.connect(_on_interact_prompt_pressed)
 	EventBus.locale_changed.connect(_refresh_text)
 	EventBus.time_changed.connect(func(_minute: float, _day: int) -> void: _refresh_hud())
 	EventBus.weather_changed.connect(func(_weather: String) -> void: _refresh_hud(); _refresh_atmosphere())
 	EventBus.day_phase_changed.connect(func(_phase: String) -> void: _refresh_atmosphere())
-	EventBus.quest_started.connect(func(_quest_id: String) -> void: _refresh_hud())
-	EventBus.quest_stage_changed.connect(func(_quest_id: String, _stage: String) -> void: _refresh_hud())
-	EventBus.quest_completed.connect(func(_quest_id: String) -> void: _refresh_hud())
+	EventBus.quest_started.connect(func(_quest_id: String) -> void: _refresh_hud(); _on_quest_started_1_21(_quest_id))
+	EventBus.quest_stage_changed.connect(func(_quest_id: String, _stage: String) -> void: _refresh_hud(); _refresh_first_bind_marker())
+	EventBus.quest_completed.connect(func(_quest_id: String) -> void: _refresh_hud(); _on_quest_completed_1_21(_quest_id))
 	EventBus.quest_objective_progress.connect(_on_quest_objective_progress)
 	EventBus.dialogue_started.connect(_on_dialogue_started)
 	EventBus.dialogue_ended.connect(_on_dialogue_ended)
+	EventBus.player_hp_changed.connect(func(_hp: int, _max: int) -> void: _refresh_blood())
 	_setup_camera_limits()
 	_build_walls()
 	# 新游戏进入世界时把时钟精确落到第 1 天 08:00，避免加载期间走表。
@@ -225,6 +254,8 @@ func _ready() -> void:
 	_refresh_atmosphere()
 	_update_status()
 	AudioManager.play_bgm("region")
+	# 1.21：序章 P00–P06 在进世界后立刻播；期间停表、锁输入、藏 HUD。
+	_start_prologue_if_pending()
 
 
 func _on_quest_objective_progress(_quest_id: String, _stage: String, _index: int,
@@ -251,6 +282,291 @@ func _on_dialogue_ended(_dialogue_id: String) -> void:
 	_pause_npc_walk(_talking_npc_id, false)
 	_talking_npc_id = ""
 	_update_interaction_hint()
+
+
+# --- 1.21 序章与神血 ---
+
+## 新游戏进入世界后先播 P00–P06；旧档没有 prologue_pending，直接可操作。
+func _start_prologue_if_pending() -> void:
+	if not bool(GameState.flags.get("prologue_pending", false)):
+		_refresh_blood()
+		_refresh_first_bind_marker()
+		return
+	_prologue_pending = true
+	_input_locked = true
+	WorldClock.paused = true
+	$HUD.visible = false
+	_prologue = ProloguePlayerScene.instantiate()
+	add_child(_prologue)
+	_prologue.scene_finished.connect(_on_prologue_scene_finished)
+	_prologue.gameplay_requested.connect(func() -> void: _prologue.fast_forward())
+	_prologue.play_sequence([
+		"cutscene.prologue_00", "cutscene.prologue_01", "cutscene.prologue_02",
+		"cutscene.prologue_03", "cutscene.prologue_04", "cutscene.prologue_05",
+	])
+
+
+func _on_prologue_scene_finished(scene_id: String) -> void:
+	GameState.flags["%s_done" % scene_id.replace("cutscene.", "")] = true
+	if scene_id == "cutscene.prologue_05":
+		# 坠入人间：把时钟与落点固定到青丘第 1 天 08:00，再播醒来。
+		WorldClock.set_time(1, 480.0)
+		GameState.map_id = "map.shanhai"
+		GameState.zone_id = "qingqiu"
+		GameState.player_pos = WorldScale.v(Vector2(300.0, 110.0))
+		_player.position = GameState.player_pos
+		_prologue.play("cutscene.prologue_06")
+		return
+	if scene_id == "cutscene.prologue_06":
+		_finish_prologue_wake()
+		return
+	if scene_id == "cutscene.prologue_08":
+		_finish_first_bind_cutscene()
+		return
+
+
+func _finish_prologue_wake() -> void:
+	GameState.flags["prologue_06_done"] = true
+	GameState.flags["prologue_pending"] = false
+	if not GameState.flags.has("prologue_done"):
+		GameState.flags["prologue_done"] = false
+	_prologue_pending = false
+	WorldClock.set_time(1, 480.0)
+	WorldClock.paused = false
+	_input_locked = false
+	$HUD.visible = true
+	GameState.player_hp = clampi(GameState.player_hp, 1, GameState.PLAYER_HP_MAX)
+	_refresh_blood()
+	_refresh_first_bind_marker()
+	_save_game()
+	_tutorial_show_keys("move", "tut.move.title", "tut.move.body")
+	_tutorial_show_keys("blood", "tut.blood.title", "tut.blood.body")
+
+
+## 捕获毕方后的契约演出（P08）。演完再交还控制。
+func _play_first_bind_cutscene() -> void:
+	if _prologue == null or not is_instance_valid(_prologue):
+		_prologue = ProloguePlayerScene.instantiate()
+		add_child(_prologue)
+		_prologue.scene_finished.connect(_on_prologue_scene_finished)
+	_input_locked = true
+	$HUD.visible = false
+	_prologue.play("cutscene.prologue_08")
+
+
+func _finish_first_bind_cutscene() -> void:
+	GameState.flags["first_bind_cutscene_done"] = true
+	_input_locked = false
+	$HUD.visible = true
+	_refresh_hud()
+	_refresh_blood()
+	_tutorial_show_keys("first_bind", "tut.first_bind.title", "tut.first_bind.body")
+	_tutorial_show_keys("low_blood", "ui.blood.low", "ui.blood.low_hint")
+
+
+func _refresh_blood() -> void:
+	if _blood_label == null or _blood_bar == null:
+		return
+	_blood_label.text = tr("ui.blood.hud").format({
+		"hp": GameState.player_hp, "max": GameState.PLAYER_HP_MAX,
+	})
+	_blood_bar.max_value = float(GameState.PLAYER_HP_MAX)
+	_blood_bar.value = float(GameState.player_hp)
+	if GameState.is_blood_low():
+		_blood_label.text += " · " + tr("ui.blood.low")
+		_blood_label.add_theme_color_override("font_color", InkPalette.VERMILION)
+	else:
+		_blood_label.add_theme_color_override("font_color", Color(0.741, 0.267, 0.231, 1.0))
+
+
+## 首缚草坡：任务 s1 期间在 (420,150) 附近亮一枚小标记，接任务前不出现。
+func _refresh_first_bind_marker() -> void:
+	if _first_bind_marker != null and is_instance_valid(_first_bind_marker):
+		_first_bind_marker.queue_free()
+		_first_bind_marker = null
+	if not QuestManager.is_active("quest.first_bind"):
+		return
+	if QuestManager.stage_of("quest.first_bind") != "s1" or bool(GameState.flags.get("first_bind_done", false)):
+		return
+	_first_bind_marker = Node2D.new()
+	_first_bind_marker.name = "FirstBindMarker"
+	_first_bind_marker.position = WorldScale.v(Vector2(420.0, 150.0))
+	_world_root.add_child(_first_bind_marker)
+	var glow: Polygon2D = Polygon2D.new()
+	glow.polygon = PackedVector2Array([
+		Vector2(0.0, -22.0), Vector2(16.0, 0.0), Vector2(0.0, 22.0), Vector2(-16.0, 0.0),
+	])
+	glow.color = Color(0.86, 0.42, 0.26, 0.55)
+	_first_bind_marker.add_child(glow)
+	var label: Label = Label.new()
+	label.text = "✦"
+	label.position = Vector2(-10.0, -52.0)
+	label.add_theme_font_size_override("font_size", 24)
+	label.add_theme_color_override("font_color", InkPalette.VERMILION)
+	_first_bind_marker.add_child(label)
+
+
+## 玩家走进草坡 40px（设计坐标）内触发教学战；任务未接不触发。
+func _check_first_bind_trigger() -> void:
+	if _first_bind_cooldown > 0.0:
+		_first_bind_cooldown = maxf(0.0, _first_bind_cooldown - get_physics_process_delta_time())
+		return
+	if _in_battle or _input_locked or bool(GameState.flags.get("first_bind_done", false)):
+		return
+	if not QuestManager.is_active("quest.first_bind"):
+		return
+	if QuestManager.stage_of("quest.first_bind") != "s1":
+		return
+	var point: Vector2 = WorldScale.v(Vector2(420.0, 150.0))
+	if _player.position.distance_to(point) > WorldScale.n(40.0):
+		return
+	GameState.flags["first_bind_battle_started"] = true
+	_tutorial_show_keys("battle", "tut.battle.title", "tut.battle.body")
+	_start_encounter(_first_bind_encounter())
+
+
+## 受伤毕方：Lv2、HP 12/59、只带烈焰爪、不暴击不灼烧、50% 行动、伤害 8–12。
+func _first_bind_encounter() -> Dictionary:
+	return {
+		"tier": "normal",
+		"tutorial": true,
+		"members": [{
+			"creature_id": "creature.bifang",
+			"level": 2,
+			"hp": 12,
+			"skills": ["skill.fire_claw"],
+			"passives": [],
+			"stats": {"spd": 40.0},
+			"fixed_damage": [8, 12],
+			"no_crit": true,
+			"no_status": true,
+			"action_chance": 0.5,
+			"capture_guaranteed": true,
+			"tutorial": true,
+		}],
+	}
+
+
+func _on_quest_started_1_21(quest_id: String) -> void:
+	if quest_id != "quest.first_bind":
+		return
+	_refresh_first_bind_marker()
+	_tutorial_show_keys("quest", "quest.first_bind.name", "quest.first_bind.hint")
+
+
+func _on_quest_completed_1_21(quest_id: String) -> void:
+	if quest_id != "quest.first_bind":
+		return
+	_refresh_first_bind_marker()
+	# 休养教学还没走完时，把完成横幅留到休养之后。
+	if bool(GameState.flags.get("rest_tutorial_done", false)):
+		_tutorial_show_keys("done", "quest.first_bind.name", "quest.first_bind.done")
+	else:
+		GameState.flags["first_bind_banner_pending"] = true
+
+
+## 12 步引导里跟世界状态有关的部分：行走、图鉴、神血、找隐者、休养。
+func _update_tutorial_steps_1_21() -> void:
+	if _prologue_pending or _input_locked:
+		return
+	if _moved_since_wake >= WorldScale.n(40.0) and not bool(GameState.flags.get("tut_seen.move", false)):
+		_tutorial_show_keys("move_done", "tut.codex.title", "tut.codex.body")
+	if QuestManager.is_active("quest.first_bind") \
+		and QuestManager.stage_of("quest.first_bind") == "s1" \
+		and not bool(GameState.flags.get("tut_seen.quest", false)):
+		var hermit: Dictionary = DataRegistry.get_npc("npc.hermit")
+		var placement: Dictionary = _placement_on_map(hermit)
+		if not placement.is_empty():
+			var raw: Array = placement.get("pos", [0, 0])
+			var target: Vector2 = WorldScale.v(Vector2(float(raw[0]), float(raw[1])))
+			if _player.position.distance_to(target) <= WorldScale.n(80.0):
+				_tutorial_show_keys("hermit", "quest.first_bind.name", "quest.first_bind.hint")
+	if QuestManager.is_active("quest.first_bind") \
+		and QuestManager.stage_of("quest.first_bind") == "s2" \
+		and not bool(GameState.flags.get("tut_seen.rest", false)):
+		var hermit2: Dictionary = DataRegistry.get_npc("npc.hermit")
+		var place2: Dictionary = _placement_on_map(hermit2)
+		if not place2.is_empty():
+			var raw2: Array = place2.get("pos", [0, 0])
+			var target2: Vector2 = WorldScale.v(Vector2(float(raw2[0]), float(raw2[1])))
+			if _player.position.distance_to(target2) <= WorldScale.n(60.0):
+				_tutorial_show_keys("rest", "tut.rest.title", "tut.rest.body")
+	if bool(GameState.flags.get("rest_tutorial_done", false)) \
+		and not bool(GameState.flags.get("tut_seen.rest_done", false)):
+		_tutorial_show_keys("rest_done", "tut.rest.title", "ui.blood.gain", {"n": 46})
+	if bool(GameState.flags.get("first_bind_banner_pending", false)) \
+		and bool(GameState.flags.get("rest_tutorial_done", false)):
+		GameState.flags["first_bind_banner_pending"] = false
+		_tutorial_show_keys("done", "quest.first_bind.name", "quest.first_bind.done")
+
+
+## 引导面板：左下角一条纸片，标题 + 一句正文；同一步只弹一次。
+func _tutorial_show_keys(step: String, title_key: String, body_key: String,
+		args: Dictionary = {}) -> void:
+	var seen_key: String = "tut_seen.%s" % step
+	if bool(GameState.flags.get(seen_key, false)):
+		return
+	GameState.flags[seen_key] = true
+	_ensure_tutorial_panel()
+	_tutorial_title.text = tr(title_key)
+	_tutorial_body.text = tr(body_key)
+	if not args.is_empty():
+		_tutorial_body.text = _tutorial_body.text.format(args)
+	_tutorial_panel.visible = true
+	var timer: SceneTreeTimer = get_tree().create_timer(7.0)
+	timer.timeout.connect(func() -> void:
+		if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+			_tutorial_panel.visible = false
+	)
+
+
+func _ensure_tutorial_panel() -> void:
+	if _tutorial_panel != null and is_instance_valid(_tutorial_panel):
+		return
+	_tutorial_panel = PanelContainer.new()
+	_tutorial_panel.name = "Tutorial"
+	_tutorial_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_tutorial_panel.offset_left = 24.0
+	_tutorial_panel.offset_top = -150.0
+	_tutorial_panel.offset_right = 464.0
+	_tutorial_panel.offset_bottom = -24.0
+	_tutorial_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$HUD/Root.add_child(_tutorial_panel)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	_tutorial_panel.add_child(box)
+	_tutorial_title = Label.new()
+	_tutorial_title.add_theme_font_size_override("font_size", InkTheme.font_px(11))
+	_tutorial_title.add_theme_color_override("font_color", InkPalette.VERMILION)
+	box.add_child(_tutorial_title)
+	_tutorial_body = Label.new()
+	_tutorial_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tutorial_body.add_theme_font_size_override("font_size", InkTheme.font_px(9))
+	_tutorial_body.add_theme_color_override("font_color", InkPalette.INK)
+	box.add_child(_tutorial_body)
+	_tutorial_panel.visible = false
+
+
+## 自检与调试：把序章演出一口气推到结束。
+func finish_prologue() -> void:
+	if _prologue == null or not is_instance_valid(_prologue):
+		return
+	var guard: int = 0
+	while _prologue.is_playing() and guard < 400:
+		_prologue.advance(5.0)
+		guard += 1
+
+
+func prologue_player() -> CanvasLayer:
+	return _prologue
+
+
+func prologue_pending() -> bool:
+	return _prologue_pending
+
+
+func first_bind_marker() -> Node2D:
+	return _first_bind_marker
 
 
 ## 当前地图：优先用存档里的地图，数据不存在时回落到默认大地图。
@@ -368,6 +684,9 @@ func _physics_process(delta: float) -> void:
 	# 累计游玩时长（写进槽位元信息，显示成“1小时23分”）。
 	# 世界时间不在这里累计：唯一时间源是 WorldClock，由它自己按 24 分钟一天推进。
 	GameState.play_time += delta
+	_process_atmosphere(delta)
+	# 1.19：明雷显隐只跟相机屏幕有关，站着不动也要更新（否则转身/停留会留下过期状态）。
+	_update_wild_vision(delta)
 	_sync_hud_visibility()
 	_refresh_hud_clock()
 	var e_down: bool = Input.is_physical_key_pressed(KEY_E)
@@ -391,7 +710,7 @@ func _physics_process(delta: float) -> void:
 
 	if _in_battle or _dialogue_box.is_open() or _quest_log.is_open() \
 		or _rogue_panel.is_open() or _team_panel.is_open() or _save_panel.is_open() \
-		or _pause_menu.is_open() or _sheet_open():
+		or _pause_menu.is_open() or _battle_setup.is_open() or _sheet_open():
 		_player.velocity = Vector2.ZERO
 		return
 	# 遇敌演出期间锁住玩家输入，只推进演出本身。
@@ -408,7 +727,6 @@ func _physics_process(delta: float) -> void:
 	_player.velocity = direction * PLAYER_SPEED
 	_player.move_and_slide()
 	_update_player_art(direction)
-	_update_wild_vision(delta)
 	_update_player_height()
 	_update_zone(false)
 	_update_occlusion()
@@ -417,6 +735,12 @@ func _physics_process(delta: float) -> void:
 	_update_interaction_hint()
 	# 草丛状态每帧都刷（站着不动也要在 HUD 上看出来在不在草里）。
 	_in_grass = _in_grass_at(_player.position)
+	if direction != Vector2.ZERO:
+		_moved_since_wake += PLAYER_SPEED * delta
+	_update_tutorial_steps_1_21()
+	_check_first_bind_trigger()
+	if _input_locked:
+		return
 	_update_status()
 	# 明雷：靠近或撞上直接进战斗，不再走草丛判定。
 	if _check_wild_contact():
@@ -754,22 +1078,44 @@ func _build_zone_props(zone_id: String, zone: Dictionary, rect: Rect2) -> void:
 	_zone_props[zone_id] = nodes
 
 
-## 1.13：幽都的都城布局。全部坐标落在本区矩形内：东西主街 + 南北十字街，
-## 北侧一段城墙与中央城门（门洞可通行），街两侧成排房屋，街边石灯与挑灯。
+## 1.20：幽都的都城。城池缩到 1520×1150（不再横贯整个幽都），四面都有城墙，
+## 每面正中开一座门：南北用带门洞的城门楼，东西用两座门楼夹出可通行的缺口；
+## 墙外留出旷野。城内：东西主街 + 南北十字街、两排临街房屋、路边固定摊位与灯笼。
 func _youdu_city_layout(rect: Rect2) -> Dictionary:
 	var cx: float = rect.position.x + rect.size.x * 0.5
 	var cy: float = rect.position.y + 900.0
-	var main_street: Rect2 = Rect2(cx - 864.0, cy - 110.0, 1728.0, 220.0)
-	# 1.13.1：十字街往北一直铺到城门（原来城门到街口还差约 140px 土路），
-	# 合成一条连续路面，避免在路口多出一道多余的路缘缝。
-	var cross_street: Rect2 = Rect2(cx - 100.0, cy - 560.0, 200.0, 980.0)
+	var half_w: float = 760.0
+	var half_h: float = 575.0
+	var gate_w: float = 118.0
+	var main_street: Rect2 = Rect2(cx - 640.0, cy - 110.0, 1280.0, 220.0)
+	# 十字街从北门一直铺到南门，两座城门都在铺装路面上。
+	var cross_street: Rect2 = Rect2(cx - 100.0, cy - half_h, 200.0, half_h * 2.0)
 	return {
 		"center": Vector2(cx, cy),
-		"rect": Rect2(cx - 1000.0, cy - 660.0, 2000.0, 1240.0),
+		"rect": Rect2(cx - half_w, cy - half_h, half_w * 2.0, half_h * 2.0),
+		"half_width": half_w,
+		"half_height": half_h,
+		"gate_width": gate_w,
 		"streets": [main_street, cross_street],
-		"wall_y": cy - 560.0,
-		"house_rows": [cy - 180.0, cy + 180.0],
-		"lantern_rows": [cy - 100.0, cy + 100.0],
+		"wall_y": cy - half_h,
+		"wall_x": cx - half_w,
+		"gates": {
+			"north": Vector2(cx, cy - half_h), "south": Vector2(cx, cy + half_h),
+			"west": Vector2(cx - half_w, cy), "east": Vector2(cx + half_w, cy),
+		},
+		# 两排临街房屋：每排 6 间，避开十字街与城门轴线。
+		"house_rows": [cy - 300.0, cy + 300.0],
+		"house_cols": [-560.0, -380.0, -150.0, 150.0, 380.0, 560.0],
+		# 街边灯笼：北侧人行道一排（避开摊位与摊主）、南侧房前一排，都落在房屋之前。
+		"lantern_bands": [
+			{"y": cy - 150.0, "cols": [-660.0, -180.0, 180.0, 660.0]},
+			{"y": cy + 450.0, "cols": [-620.0, -390.0, -110.0, 110.0, 390.0, 620.0]},
+		],
+		# 主街北缘的四个固定摊位：底面 36px，压在路缘外，不挡主路。
+		"stalls": [
+			Vector2(cx - 540.0, cy - 165.0), Vector2(cx - 300.0, cy - 165.0),
+			Vector2(cx + 300.0, cy - 165.0), Vector2(cx + 540.0, cy - 165.0),
+		],
 		# 十字街口四角各一盏双灯架，路口晚上也照得亮。
 		"cross_lanterns": [
 			Vector2(cx - 150.0, cy - 120.0), Vector2(cx + 150.0, cy - 120.0),
@@ -797,22 +1143,11 @@ func _build_youdu_city(city: Dictionary, zone_id: String, rng: RandomNumberGener
 	if holder != null:
 		(holder as Node).add_child(street)
 
-	# 城墙与城门：北面一整道墙，中间城门留 118px 门洞，可以走进去。
-	var wall_y: float = float(city.get("wall_y", center.y - 560.0))
-	for offset: float in [-640.0, -380.0, 380.0, 640.0]:
-		var wall: WorldProp = _make_prop("wall", zone_id, 0.5, true, 1 if absf(offset) < 500.0 else 0)
-		wall.position = Vector2(center.x + offset, wall_y)
-		placed.append(Rect2(wall.position - Vector2(130.0, 20.0), Vector2(260.0, 40.0)))
-		nodes.append(wall)
-	var gate: WorldProp = _make_prop("gate", zone_id, 0.5, true, 0)
-	gate.position = Vector2(center.x, wall_y)
-	gate.name = "CityGate"
-	placed.append(Rect2(gate.position - Vector2(210.0, 20.0), Vector2(420.0, 40.0)))
-	nodes.append(gate)
+	_build_city_walls(city, zone_id, placed, nodes)
 
 	# 两排临街房屋（避开十字街与城门轴线）。
 	for row_y: float in city.get("house_rows", []):
-		for offset: float in [-880.0, -590.0, -280.0, 280.0, 590.0, 880.0]:
+		for offset: float in city.get("house_cols", []):
 			var point: Vector2 = Vector2(center.x + offset, row_y)
 			if not _city_ground(zone_id, point) or not _spot_free(point, reserved, placed, 100.0):
 				continue
@@ -821,17 +1156,34 @@ func _build_youdu_city(city: Dictionary, zone_id: String, rng: RandomNumberGener
 			placed.append(Rect2(point - Vector2(126.0, 30.0), Vector2(252.0, 60.0)))
 			nodes.append(house)
 
+	# 路边固定摊位：木棚 + 柜台，底面 36px 只压路缘，主街照常通行。
+	# 摊位与灯笼是固定布景，不参与 NPC 站位避让（它们就摆在摊主旁边），只避让已放道具。
+	var fixed: Array[Rect2] = []
+	var stall_index: int = 0
+	for point: Variant in city.get("stalls", []):
+		var stall_point: Vector2 = point
+		if not _city_ground(zone_id, stall_point) \
+			or not _spot_free(stall_point, fixed, placed, 40.0):
+			continue
+		var stall: WorldProp = _make_prop("stall", zone_id, 0.5, true, stall_index % 2)
+		stall.position = stall_point
+		placed.append(Rect2(stall_point - Vector2(88.0, 18.0), Vector2(176.0, 36.0)))
+		nodes.append(stall)
+		stall_index += 1
+
 	# 街边灯笼：石灯 / 挑灯 / 双灯架轮着来，避开十字街口。
-	for row_y: float in city.get("lantern_rows", []):
+	for band: Variant in city.get("lantern_bands", []):
+		var band_data: Dictionary = band
+		var row_y: float = float(band_data.get("y", center.y))
 		var index: int = 0
-		for offset: int in range(-840, 841, 240):
-			if absi(offset) <= 130:
-				continue
+		for offset: Variant in band_data.get("cols", []):
 			var point: Vector2 = Vector2(center.x + float(offset), row_y)
-			if not _city_ground(zone_id, point) or not _spot_free(point, reserved, placed, 40.0):
+			if not _city_ground(zone_id, point) or not _spot_free(point, fixed, placed, 20.0):
 				continue
 			var lantern: WorldProp = _make_prop("lantern", zone_id, 0.5, true, index % 3)
 			lantern.position = point
+			# 1.20：灯笼统一画在房屋之前（z 高于同层道具），灯杆、灯罩不会被人家的屋顶切掉。
+			lantern.z_index = 1
 			placed.append(Rect2(point - Vector2(40.0, 12.0), Vector2(80.0, 24.0)))
 			nodes.append(lantern)
 			index += 1
@@ -839,12 +1191,103 @@ func _build_youdu_city(city: Dictionary, zone_id: String, rng: RandomNumberGener
 	# 十字街口四角：统一用双灯架，站位固定、不参与随机避让（路口本来就空）。
 	for point: Variant in city.get("cross_lanterns", []):
 		var cross_point: Vector2 = point
-		if not _city_ground(zone_id, cross_point) or not _spot_free(cross_point, reserved, placed, 30.0):
+		if not _city_ground(zone_id, cross_point) or not _spot_free(cross_point, fixed, placed, 20.0):
 			continue
 		var cross_lantern: WorldProp = _make_prop("lantern", zone_id, 0.5, true, 2)
 		cross_lantern.position = cross_point
+		cross_lantern.z_index = 1
 		placed.append(Rect2(cross_point - Vector2(40.0, 12.0), Vector2(80.0, 24.0)))
 		nodes.append(cross_lantern)
+
+
+## 1.20：四面城墙 + 四座门。南北墙用带门洞的城门楼，东西墙用两座门楼夹出缺口；
+## 每面墙都是若干段城墙首尾相接铺满，门洞净宽 118px，主角与 NPC 都能通行。
+func _build_city_walls(city: Dictionary, zone_id: String, placed: Array[Rect2],
+		nodes: Array[Node2D]) -> void:
+	var center: Vector2 = city.get("center", Vector2.ZERO)
+	var half_w: float = float(city.get("half_width", 760.0))
+	var half_h: float = float(city.get("half_height", 575.0))
+	var gate_half: float = float(city.get("gate_width", 118.0)) * 0.5
+	# 南北墙：左右两段，中央留门洞。
+	for side: int in [-1, 1]:
+		var wall_y: float = center.y + float(side) * half_h
+		_wall_run_h(wall_y, center.x - half_w, center.x - gate_half, zone_id, placed, nodes,
+			false, true)
+		_wall_run_h(wall_y, center.x + gate_half, center.x + half_w, zone_id, placed, nodes,
+			true, false)
+		var gate: WorldProp = _make_prop("gate", zone_id, 0.5, true, 0)
+		gate.position = Vector2(center.x, wall_y)
+		gate.name = "CityGateNorth" if side < 0 else "CityGateSouth"
+		placed.append(Rect2(gate.position - Vector2(210.0, 20.0), Vector2(420.0, 40.0)))
+		nodes.append(gate)
+	# 东西墙：上下两段 + 缺口两侧各一座门楼 + 缺口下方的门框（1.20.2，1.20.3 调整位置）。
+	for side: int in [-1, 1]:
+		var wall_x: float = center.x + float(side) * half_w
+		_wall_run_v(wall_x, center.y - half_h, center.y - gate_half, zone_id, placed, nodes,
+			false, true)
+		_wall_run_v(wall_x, center.y + gate_half, center.y + half_h, zone_id, placed, nodes,
+			true, false)
+		# 1.20.3：两座门楼沿墙挪出门洞。北楼底边贴住门框顶（门洞上方），
+		# 南楼顶边落在门洞下沿之外，门洞 y 841~959 不再被门楼贴图盖住。
+		for tower_side: int in [-1, 1]:
+			var tower_y: float = center.y - 236.0 if tower_side < 0 else center.y + 280.0
+			var tower: WorldProp = _make_prop("tower", zone_id, 0.5, true, 0)
+			tower.position = Vector2(wall_x, tower_y)
+			tower.name = "CityTower"
+			placed.append(Rect2(tower.position - Vector2(60.0, 18.0), Vector2(120.0, 36.0)))
+			nodes.append(tower)
+		# 门框只做视觉（无碰撞）：门洞净宽 118，门框落地线压到门洞下沿，
+		# 贴图里镂空的拱门正好覆盖 y 841~959，玩家站在门洞正中不会被门框挡住。
+		var frame: WorldProp = _make_prop("gate_v", zone_id, 0.5, true, 0)
+		frame.position = Vector2(wall_x, center.y + gate_half)
+		frame.name = "CityGateEast" if side > 0 else "CityGateWest"
+		nodes.append(frame)
+
+
+## 横向一段城墙：按 236px 的墙段铺满。1.20.3 起首末两段贴着门洞摆，
+## 中间均分，避免末段伸进 118px 门洞把净宽吃掉；贴着门洞的一段还要裁掉 12px 檐边。
+func _wall_run_h(wall_y: float, x0: float, x1: float, zone_id: String,
+		placed: Array[Rect2], nodes: Array[Node2D],
+		gate_at_start: bool = false, gate_at_end: bool = false) -> void:
+	var length: float = x1 - x0
+	if length <= 8.0:
+		return
+	var count: int = maxi(1, int(ceil(length / 236.0)))
+	for index: int in count:
+		var x: float = (x0 + x1) * 0.5
+		if count > 1:
+			x = x0 + 118.0 + (length - 236.0) * float(index) / float(count - 1)
+		var wall: WorldProp = _make_prop("wall", zone_id, 0.5, true, index % 2)
+		wall.position = Vector2(x, wall_y)
+		if index == 0 and gate_at_start:
+			wall.clip_sprite(12.0, 0.0, 0.0, 0.0)
+		elif index == count - 1 and gate_at_end:
+			wall.clip_sprite(0.0, 0.0, 12.0, 0.0)
+		placed.append(Rect2(wall.position - Vector2(130.0, 20.0), Vector2(260.0, 40.0)))
+		nodes.append(wall)
+
+
+## 纵向一段城墙（东西两侧），用南北向墙段铺满；裁切规则同上（上下各 16px 檐边）。
+func _wall_run_v(wall_x: float, y0: float, y1: float, zone_id: String,
+		placed: Array[Rect2], nodes: Array[Node2D],
+		gate_at_start: bool = false, gate_at_end: bool = false) -> void:
+	var length: float = y1 - y0
+	if length <= 8.0:
+		return
+	var count: int = maxi(1, int(ceil(length / 236.0)))
+	for index: int in count:
+		var y: float = (y0 + y1) * 0.5
+		if count > 1:
+			y = y0 + 118.0 + (length - 236.0) * float(index) / float(count - 1)
+		var wall: WorldProp = _make_prop("wall_v", zone_id, 0.5, true, index % 2)
+		wall.position = Vector2(wall_x, y)
+		if index == 0 and gate_at_start:
+			wall.clip_sprite(0.0, 16.0, 0.0, 0.0)
+		elif index == count - 1 and gate_at_end:
+			# 门洞北侧还要多让出拱顶的 18px，拱心里不会露出一块墙皮。
+			wall.clip_sprite(0.0, 0.0, 0.0, 34.0)
+		placed.append(Rect2(wall.position - Vector2(20.0, 130.0), Vector2(40.0, 260.0)))
+		nodes.append(wall)
 
 
 ## 城池布景只放在可走的平地上，压到水面/高台就跳过这一件。
@@ -1031,6 +1474,7 @@ func _npc_squares(zone: Dictionary) -> Array[Rect2]:
 		if placement.is_empty():
 			continue
 		var raw: Array = placement.get("pos", [0, 0])
+		# 1.20：NPC 站位方块 140px，随机道具与固定布景都避开，别把人压在石头/树下面。
 		squares.append(_square(WorldScale.v(Vector2(float(raw[0]), float(raw[1]))), 140.0))
 	return squares
 
@@ -1200,7 +1644,7 @@ func _rebuild_wild_creatures() -> void:
 
 ## 每帧推进刷新节拍：回收离视野太久的、补足同屏数量。
 func _update_wild_spawning(delta: float) -> void:
-	if _in_battle or _input_locked:
+	if _in_battle or _input_locked or _encounters_blocked():
 		return
 	_wild_spawn_cooldown = maxf(0.0, _wild_spawn_cooldown - delta)
 	_recycle_far_wilds(delta)
@@ -1494,7 +1938,7 @@ func wild_creature_ids() -> Array[String]:
 	return result
 
 
-## 玩家附近的明雷（靠近提示 / E 键触发都走这里）。扇形外的个体不参与交互。
+## 玩家附近的明雷（靠近提示 / E 键触发都走这里）。屏幕外的个体不参与交互。
 func nearby_wild_creature(range_px: float = INTERACT_RANGE) -> WorldCreature:
 	var best: WorldCreature = null
 	var best_distance: float = range_px
@@ -1519,11 +1963,15 @@ func wild_encounter_entry(wild: WorldCreature) -> Dictionary:
 	}
 
 
-## 靠近或撞到明雷：直接进战斗，不再掷草丛判定。扇形外的个体不会触发遭遇。
+## 靠近或撞到明雷：直接进战斗，不再掷草丛判定。屏幕外的个体不会触发遭遇。
 func _check_wild_contact() -> bool:
+	if _encounters_blocked():
+		return false
 	for wild: WorldCreature in _wild_creatures:
 		if not is_instance_valid(wild) or not wild.in_view:
 			continue
+		# 1.19：完全重合（含背对）也必须触发。先看脚底矩形，再看零距离圆心，
+		# 不再依赖朝向或视野角度。
 		var touching: bool = wild.contact_rect().intersects(_player_body_rect()) \
 			or wild.distance_to_point(_player.position) <= WILD_PROXIMITY
 		if not touching:
@@ -1630,7 +2078,11 @@ func _make_npc(npc: Dictionary, origin: Vector2, placement: Dictionary) -> Node2
 	art.set_state("down", false)
 	npc_node.add_child(art)
 	npc_node.art = art
-	npc_node.setup(spawn, NpcWalker.WANDER_RADIUS, _npc_walk_check(str(npc.get("zone", ""))))
+	# 1.20：城门守卫、摊主这类岗位 NPC 在数据里写较小的 wander_radius，站得住不跑远。
+	# 1.20.3：再补一个 wander_min（最小游荡距离），摊主/守卫才能把活动范围收成一小圈。
+	var radius: float = float(npc.get("wander_radius", NpcWalker.WANDER_RADIUS))
+	var min_radius: float = float(npc.get("wander_min", NpcWalker.WANDER_MIN))
+	npc_node.setup(spawn, radius, _npc_walk_check(str(npc.get("zone", ""))), min_radius)
 
 	if str(npc.get("role", "")) == "quest_giver":
 		var marker: Label = Label.new()
@@ -1663,6 +2115,11 @@ func _npc_walk_check(zone_id: String) -> Callable:
 					continue
 				# 先用距离粗筛，再量视觉框，避免每次挑点都遍历全部道具的矩形。
 				if prop.global_position.distance_squared_to(point) > 32400.0:
+					continue
+				# 1.20.2：城门/门框中间是门洞通道，站位判定放行（实墙仍由碰撞体拦截）。
+				var passage: Rect2 = prop.passage_rect()
+				if passage.size.length_squared() > 0.0 \
+					and passage.has_point(point - prop.global_position):
 					continue
 				if prop.visual_rect().grow(6.0).has_point(point):
 					return false
@@ -1820,13 +2277,20 @@ func _update_player_art(direction: Vector2) -> void:
 		_player_art.set_state(_player_art.direction(), false)
 
 
-## 1.13 视野：明雷只显示在主角面朝扇形（约 100°、220px）内，边缘淡入淡出。
-## 扇形外的个体不渲染、不可交互、不触发遭遇（交互与遭遇判定都看 in_view）。
-## 1.13.1：把帧间隔传给明雷，进出视野用短暂过渡代替瞬切。
+## 1.19：视野只看相机屏幕范围：屏幕内的明雷全部可见、可交互、可触发遭遇，
+## 不再有 40° 面朝扇形限制。相机外的个体做必要剔除（保留淡出），转身不影响显隐。
+## 1.13.1：把帧间隔传给明雷，进出屏幕用短暂过渡代替瞬切。
 func _update_wild_vision(delta: float) -> void:
 	var facing: float = _facing_angle()
+	var view_size: Vector2 = Vector2(_sub_viewport.size)
+	# 用主角位置换算屏幕中心（相机相对主角只有 -24 的竖直偏移），
+	# 不依赖相机平滑的瞬时值，转身、传送和自检里都稳定。
+	var center: Vector2 = _player.position + Vector2(0.0, CAMERA_Y_OFFSET)
+	# 相机边缘外扩一点，淡出中的个体不会在贴边时突然消失。
+	var screen_rect: Rect2 = Rect2(center - view_size * 0.5, view_size).grow(48.0)
 	for wild: WorldCreature in _wild_creatures:
 		if is_instance_valid(wild):
+			wild.set_on_screen(screen_rect.has_point(wild.global_position))
 			wild.update_vision(_player.position, facing, delta)
 
 
@@ -2101,6 +2565,10 @@ func toggle_dex() -> void:
 	_close_sheets()
 	if opening:
 		_dex_panel.open_panel()
+	else:
+		# 1.21 引导第 2 步：打开并关上图鉴后，把注意力交回神血条。
+		GameState.flags["codex_tutorial_done"] = true
+		_tutorial_show_keys("blood", "tut.blood.title", "tut.blood.body")
 	_sync_hud_visibility()
 
 
@@ -2128,13 +2596,6 @@ func toggle_settings() -> void:
 	_sync_hud_visibility()
 
 
-## 点右侧队伍条某一行：收起其它弹层，打开该队员的详情面板。
-func _on_team_member_selected(instance_id: String) -> void:
-	_close_sheets()
-	_team_panel.open_for(instance_id)
-	_sync_hud_visibility()
-
-
 ## 图鉴 / 背包 / 任务日志 / 队伍详情：同一时间只开一个，避免叠在一起。
 func _close_sheets() -> void:
 	if _quest_log.is_open():
@@ -2157,7 +2618,7 @@ func _sheet_open() -> bool:
 func _sync_hud_visibility() -> void:
 	var modal_open: bool = _quest_log.is_open() or _team_panel.is_open() \
 		or _rogue_panel.is_open() or _save_panel.is_open() or _pause_menu.is_open() \
-		or _sheet_open()
+		or _battle_setup.is_open() or _sheet_open()
 	var root: CanvasItem = $HUD/Root
 	root.visible = not (modal_open or _in_battle)
 
@@ -2196,7 +2657,7 @@ func _restore_hidden_wild() -> void:
 	for wild: WorldCreature in _hidden_wild:
 		if is_instance_valid(wild):
 			wild.suppressed = false
-			# 按当前视野扇形恢复显隐（跨区/转身后不会把明雷永久吞掉）。
+			# 按当前屏幕裁剪恢复显隐（跨区/转身后不会把明雷永久吞掉）。
 			wild.update_vision(_player.position, _facing_angle())
 	_hidden_wild.clear()
 
@@ -2242,14 +2703,57 @@ func _on_cutscene_finished(entry: Dictionary) -> void:
 	_input_locked = false
 	# 演出结束（或被跳过）就把同种明雷放回场上。
 	_restore_hidden_wild()
-	_open_battle(entry)
+	_request_battle(entry)
 
 
-## 真正打开战斗界面。自检可以关掉自动开战，只统计“战斗被请求”次数。
-func _open_battle(entry: Dictionary) -> void:
+## 1.19：进战斗前的统一入口。先记一次开战请求，再弹「选 3 只出战」。
+func _request_battle(entry: Dictionary) -> void:
 	_battle_open_calls += 1
 	if not _battle_autostart:
 		return
+	# 1.21：首缚引导战不弹选 3（队伍里只有青鸟），直接进战斗。
+	if bool(entry.get("tutorial", false)):
+		_input_locked = false
+		_open_battle(entry)
+		return
+	_pending_encounter = entry
+	_input_locked = true
+	_battle_setup.open_panel()
+	_sync_hud_visibility()
+
+
+## 玩家确认阵容：按选择顺序调整队伍前 N 位，再进战斗。
+func _on_battle_setup_confirmed(instance_ids: Array) -> void:
+	var entry: Dictionary = _pending_encounter
+	_pending_encounter = {}
+	if entry.is_empty():
+		_input_locked = false
+		return
+	var ordered: Array[String] = []
+	for item: Variant in instance_ids:
+		var instance_id: String = str(item)
+		if GameState.party.has(instance_id) and not ordered.has(instance_id):
+			ordered.append(instance_id)
+	for instance_id: String in GameState.party:
+		if not ordered.has(instance_id):
+			ordered.append(instance_id)
+	GameState.party.assign(ordered)
+	EventBus.party_changed.emit()
+	_input_locked = false
+	_open_battle(entry)
+
+
+## 玩家取消：放弃这场遭遇，回到世界（明雷已隐藏，稍后自然刷新）。
+func _on_battle_setup_cancelled() -> void:
+	_pending_encounter = {}
+	_input_locked = false
+	if _battle_setup != null:
+		_battle_setup.close_panel()
+	_sync_hud_visibility()
+
+
+## 真正打开战斗界面（选好阵容之后）。
+func _open_battle(entry: Dictionary) -> void:
 	# 记录已开战次数：首只保底与“连败补偿”都靠它判定。
 	GameState.flags["battle_count"] = int(GameState.flags.get("battle_count", 0)) + 1
 	_in_battle = true
@@ -2336,12 +2840,28 @@ func _on_battle_closed() -> void:
 	_distance_since_roll = 0.0
 	_save_game()
 	_refresh_hud()
+	_refresh_first_bind_marker()
 	_update_nearest_interactable()
 	_update_interaction_hint()
+	# 1.21：首缚捕获成功后播契约演出（P08），演完才交还控制。
+	if bool(GameState.flags.get("first_bind_done", false)) \
+		and not bool(GameState.flags.get("first_bind_cutscene_done", false)):
+		_play_first_bind_cutscene()
+	elif QuestManager.is_active("quest.first_bind") \
+		and QuestManager.stage_of("quest.first_bind") == "s1":
+		# 失败 / 逃走 / 符纸用完：留在草坡，给 5 秒缓冲后可再触发。
+		_first_bind_cooldown = 5.0
+
+
+## 首缚完成后、回隐者休养前关闭明雷与草丛遇敌，避免血虚被野怪打死。
+func _encounters_blocked() -> bool:
+	return bool(GameState.flags.get("no_encounter_until_rest", false))
 
 
 ## 按当前区域前缀、时段与天气过滤遇敌表，再按权重抽生物与等级。
 func _roll_encounter() -> Dictionary:
+	if _encounters_blocked():
+		return {}
 	var table_id: String = str(_map.get("encounter_table", "enc.kunlun_outer"))
 	var table: Dictionary = DataRegistry.get_encounter(table_id)
 	var zones: Array = table.get("zones", [])
@@ -2477,7 +2997,7 @@ func _can_open_pause_menu() -> bool:
 	return not _in_battle and not _input_locked and not _pause_menu.is_open() \
 		and not _dialogue_box.is_open() and not _quest_log.is_open() \
 		and not _rogue_panel.is_open() and not _team_panel.is_open() \
-		and not _save_panel.is_open()
+		and not _save_panel.is_open() and not _battle_setup.is_open()
 
 
 ## 存档面板只能从 Esc 菜单或主菜单进，任何其它弹层开着都不放行。
@@ -2522,6 +3042,7 @@ func _refresh_hud() -> void:
 		"map": tr(str(_map.get("name_key", _map_id()))),
 		"zone": tr(str(zone.get("name_key", ""))),
 	})
+	_refresh_blood()
 	_refresh_tracker()
 
 
@@ -2543,10 +3064,12 @@ func _refresh_tracker() -> void:
 
 
 ## 昼夜 + 天气色调：两者按通道相乘，夜间偏蓝、雨雾偏灰。
+## 1.19：这里只更新目标色，实际颜色由 _process_atmosphere 逐帧插值，
+## 日出 / 日落 / 入夜都是平滑过渡，不再整屏瞬间换色。
 func _refresh_atmosphere() -> void:
 	var phase_tint: Color = PHASE_TINTS.get(WorldClock.phase, Color.WHITE)
 	var weather_tint: Color = WEATHER_TINTS.get(WorldClock.weather_id, Color.WHITE)
-	_atmosphere.color = Color(
+	_atmos_target = Color(
 		minf(1.0, phase_tint.r * weather_tint.r),
 		minf(1.0, phase_tint.g * weather_tint.g),
 		minf(1.0, phase_tint.b * weather_tint.b))
@@ -2557,16 +3080,49 @@ func _refresh_atmosphere() -> void:
 		ground_tint = Color(0.88, 0.9, 0.96)
 	elif WorldClock.phase == "dusk":
 		ground_tint = Color(0.96, 0.94, 0.92)
+	_ground_target = ground_tint
+	# 首次进入世界直接落到目标色，避免读档时从白昼慢慢暗下来。
+	if not _atmos_ready:
+		_atmos_ready = true
+		_atmos_current = _atmos_target
+		_ground_current = _ground_target
+	_apply_atmosphere()
+
+
+## 每帧把环境色与地表色推向目标，delta 越大推得越多；暂停时仍收敛到当前时段。
+func _process_atmosphere(delta: float) -> void:
+	var t: float = 1.0 - exp(-maxf(0.0, delta) * ATMOSPHERE_LERP_SPEED)
+	_atmos_current = _atmos_current.lerp(_atmos_target, t)
+	_ground_current = _ground_current.lerp(_ground_target, t)
+	_apply_atmosphere()
+
+
+func _apply_atmosphere() -> void:
+	_atmosphere.color = _atmos_current
 	for holder: Node in _loaded_zones.values():
 		if holder is CanvasItem:
-			(holder as CanvasItem).modulate = ground_tint
+			(holder as CanvasItem).modulate = _ground_current
 	_update_occlusion()
+
+
+## 自检用：当前环境色 / 目标色 / 地表色。
+func atmosphere_info() -> Dictionary:
+	return {
+		"current": _atmos_current,
+		"target": _atmos_target,
+		"ground": _ground_current,
+	}
 
 
 ## 调试键：F7 轮换天气（仅 debug 构建），用于本地验收雨雪雾与暴风。
 func _unhandled_input(event: InputEvent) -> void:
 	# Esc：先收起队伍 / 任务面板，其次开功能菜单（继续 / 存档 / 回主菜单）。
 	if event.is_action_pressed("ui_cancel"):
+		# 1.19：战前选 3 面板开着时，Esc 等同取消，不进战斗。
+		if _battle_setup.is_open():
+			_on_battle_setup_cancelled()
+			get_viewport().set_input_as_handled()
+			return
 		if _settings_panel.is_open():
 			_settings_panel.close_panel()
 			_sync_hud_visibility()

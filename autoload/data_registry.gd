@@ -28,6 +28,9 @@ const COLLECTIONS := {
 	"passive": "passives",
 	"boss_phase": "bosses",
 	"evolution_cutscene": "cutscenes",
+	# 1.21 序章过场：独立于进化演出，放 data/story。
+	"story_cutscene": "story",
+	"item": "items",
 	"npc": "npcs",
 	"shop": "shops",
 	"sigil_recipe": "sigil_recipes",
@@ -57,6 +60,9 @@ const ID_PREFIXES := {
 	"passive": "passive.",
 	"boss_phase": "boss_phase.",
 	"evolution_cutscene": "cutscene.",
+	# 序章 id 沿用脚本文档的 cutscene.prologue_*，与进化演出同前缀但不共用目录。
+	"story_cutscene": "cutscene.",
+	"item": "item.",
 	"npc": "npc.",
 	"shop": "shop.",
 	"sigil_recipe": "sigil_recipe.",
@@ -270,6 +276,15 @@ func get_boss_phase(id: String) -> Dictionary:
 
 func get_cutscene(id: String) -> Dictionary:
 	return get_entry("evolution_cutscene", id)
+
+
+## 序章过场数据（data/story）。
+func get_story_cutscene(id: String) -> Dictionary:
+	return get_entry("story_cutscene", id)
+
+
+func get_item(id: String) -> Dictionary:
+	return get_entry("item", id)
 
 
 func get_shop(id: String) -> Dictionary:

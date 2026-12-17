@@ -1,0 +1,42 @@
+{
+  "id": "dialogue.hermit_after_bind",
+  "name_key": "dialogue.hermit_after_bind.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_after_1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_after_2",
+      "next": "n3",
+      "choices": []
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_blood",
+      "next": "n4",
+      "choices": []
+    },
+    {
+      "id": "n4",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_after_3",
+      "next": "",
+      "choices": [],
+      "actions": [
+        { "type": "rest", "heal_to": 60, "minutes": 60 },
+        { "type": "give_item", "id": "item.soup_cake", "n": 1 },
+        { "type": "set_flag", "id": "rest_tutorial_done", "value": true },
+        { "type": "set_flag", "id": "prologue_done", "value": true }
+      ]
+    }
+  ]
+}

@@ -5,18 +5,15 @@ extends Node2D
 ## 行走时按实际朝向播四向行走帧，停下回 idle。节点原点就是脚底，挂在 y-sort 容器里，
 ## 玩家 y 小于它时会被它挡住。玩家靠近 WILD_PROXIMITY 或撞上时触发战斗
 ## （不再走草丛遇敌判定）。
-## 1.13：游荡范围加大但限制在本区可走地面内；只有落在主角面朝扇形里的个体才渲染、
-## 可交互、会触发遭遇，扇形边缘按角度与距离淡入淡出。
+## 1.13：游荡范围加大但限制在本区可走地面内。
+## 1.19：取消 40° 面朝扇形限制。屏幕内（相机裁剪范围内）的明雷全部渲染、可交互、
+## 可触发遭遇；相机外的个体只做必要的剔除，不再看玩家朝向。
+## 1.13.1：进/出屏幕的过渡仍然保留，快速转身或移动时明雷淡入淡出，不会瞬隐。
 
 ## 游荡半径与移动速度。
 const WANDER_RADIUS := 96.0
 const WALK_SPEED := 18.0
-## 视野扇形：约 100°、220px，边缘 30% 内淡出。
-const VISION_RADIUS := 220.0
-const VISION_HALF_ANGLE := 0.8726646
-## 扇形边缘的淡出区间（比例）。
-const VISION_EDGE_START := 0.66
-## 1.13.1：进/出视野的过渡时长（秒）。快速转身时明雷淡出而不是瞬隐，回头再淡入。
+## 1.13.1：进/出视野的过渡时长（秒）。
 const VISION_FADE_IN := 0.12
 const VISION_FADE_OUT := 0.22
 ## Q 版行走帧的播放速度（帧/秒）；比清单默认 9fps 慢一点，小短腿才不显得抽搐。
@@ -30,9 +27,11 @@ var level: int = 5
 var home: Vector2 = Vector2.ZERO
 ## 本区可走判定（由 world 注入）：留在区内、只走平地。
 var walkable: Callable = Callable()
-## 是否落在主角面朝扇形内（世界每帧更新）。
+## 是否在相机可见范围内（世界每帧更新）。
+## 1.19：in_view 只看屏幕，不再看主角朝向；屏幕内即可见、可交互、可遭遇。
 var in_view: bool = true
-## 遇敌演出期间临时收起（与视野扇形叠加，避免演出时又自己显形）。
+var _on_screen: bool = true
+## 遇敌演出期间临时收起（与屏幕裁剪叠加，避免演出时又自己显形）。
 var suppressed: bool = false
 
 var _sprite: AnimatedSprite2D
@@ -157,33 +156,18 @@ func _can_walk(point: Vector2) -> bool:
 	return bool(walkable.call(point))
 
 
-## 1.13 视野扇形：落在主角面朝扇形内才显示；角度/距离越靠边越淡，
-## 完全出扇就隐藏——world 的交互与遭遇判定都只看 in_view。
-## 1.13.1：显隐不再瞬切，进出视野各有一段过渡（淡入 0.12s / 淡出 0.22s），
-## 快速转身时明雷只淡出、不会一闪就没；in_view 本身仍是即时的，
-## 保证扇形外依旧不可交互、不触发遭遇。
-func update_vision(player_position: Vector2, facing_angle: float,
+## 1.19：视野只看相机屏幕范围。world 每帧把是否在屏幕内写进来，
+## 屏幕内全部可见 / 可交互 / 可遭遇，屏幕外才淡出剔除。
+## 淡入淡出只服务于“进/出屏幕”，不再有面朝扇形与角度淡出。
+func set_on_screen(value: bool) -> void:
+	_on_screen = value
+
+
+func update_vision(_player_position: Vector2, _facing_angle: float,
 		delta: float = 1.0 / 60.0) -> void:
-	var offset: Vector2 = global_position - player_position
-	var distance: float = offset.length()
-	var visible_now: bool = false
-	var alpha: float = 1.0
-	if distance <= 14.0:
-		# 贴身（几乎重叠）时方向没有意义，直接算在视野内，避免站在明雷身上却看不见。
-		visible_now = true
-	elif distance <= VISION_RADIUS:
-		var delta_angle: float = absf(angle_difference(facing_angle, offset.angle()))
-		if delta_angle <= VISION_HALF_ANGLE:
-			visible_now = true
-			var dist_t: float = clampf((distance / VISION_RADIUS - VISION_EDGE_START)
-				/ (1.0 - VISION_EDGE_START), 0.0, 1.0)
-			var angle_t: float = clampf((delta_angle / VISION_HALF_ANGLE - VISION_EDGE_START)
-				/ (1.0 - VISION_EDGE_START), 0.0, 1.0)
-			# 角度与距离合起来算淡出；最靠边也留一点轮廓，免得像突然消失。
-			alpha = clampf(1.0 - maxf(dist_t, angle_t), 0.18, 1.0)
-	in_view = visible_now
-	if visible_now:
-		_vision_edge_alpha = alpha
+	in_view = _on_screen
+	if in_view:
+		_vision_edge_alpha = 1.0
 		_vision_fade = minf(1.0, _vision_fade + delta / VISION_FADE_IN)
 	else:
 		_vision_fade = maxf(0.0, _vision_fade - delta / VISION_FADE_OUT)

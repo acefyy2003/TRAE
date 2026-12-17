@@ -1,0 +1,51 @@
+{
+  "id": "creature.qingniao",
+  "name_key": "creature.qingniao.name",
+  "desc_key": "creature.qingniao.desc",
+  "sprite": "creature.qingniao",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 80,
+    "atk": 24,
+    "def": 40,
+    "spd": 60,
+    "spirit": 48
+  },
+  "growth": {
+    "hp": 4.0,
+    "atk": 2.0,
+    "def": 3.0,
+    "spd": 4.0,
+    "spirit": 4.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_spring",
+      "lv": 1
+    }
+  ],
+  "capture": {
+    "base": 255,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "story"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 2,
+    "crit_resist": 0,
+    "resist": {}
+  },
+  "passives": []
+}

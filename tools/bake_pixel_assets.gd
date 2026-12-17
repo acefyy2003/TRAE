@@ -25,9 +25,15 @@ const PROP_SIZES := {
 	"shrub": [Vector2i(48, 40)],
 	"shrine": [Vector2i(92, 116)],
 	# 1.13 都城：灯笼 / 城墙 / 城门（与 art_props.PROP_SIZES 保持一致）。
-	"lantern": [Vector2i(44, 96), Vector2i(40, 128), Vector2i(72, 116)],
+	# 1.20：挑灯画布加宽（右侧红灯不再被裁）、城门加高（门楼屋顶不再出界），
+	#   并新增南北向城墙段 / 门楼 / 路边摊位。
+	"lantern": [Vector2i(44, 96), Vector2i(56, 128), Vector2i(72, 116)],
 	"wall": [Vector2i(260, 120), Vector2i(260, 140)],
-	"gate": [Vector2i(420, 240)],
+	"wall_v": [Vector2i(72, 268), Vector2i(72, 268)],
+	"tower": [Vector2i(140, 210)],
+	"stall": [Vector2i(184, 132), Vector2i(176, 124)],
+	"gate": [Vector2i(420, 300)],
+	"gate_v": [Vector2i(160, 300)],
 }
 ## 区域列表：五区 + 山海通用兜底，Each 一套配色道具。
 const REGIONS := ["qingqiu", "youdu", "guixu", "kunlun", "danxue", "shanhai"]
@@ -62,10 +68,12 @@ func _ready() -> void:
 		creature_q_manifest, tile_manifest)
 	_save_previews()
 	var player_h: int = _bbox_height(_frames["down"]["idle"][0])
-	var npc_probe: Image = _npc_frame(NPC_FACE_SETS[0], 0)
+	var probe_ids: Array = NPC_SPECS.keys()
+	probe_ids.sort()
+	var npc_probe: Image = _npc_frame(_npc_face(str(probe_ids[0])), 0)
 	_outline(npc_probe, INK)
 	var npc_h: int = _bbox_height(npc_probe)
-	print("1.13 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(5 套脸/四向行走/实测 %dpx 高) / 道具 %d 张(2×) / 灵兽 %d 只(完整形态 18 帧/Q 版 12 帧) / 地表 %d 区"
+	print("1.20 像素资产烘焙完成：主角 %d 帧(%dx%d/实测 %dpx 高) / NPC %d 个(各自造型/四向行走/实测 %dpx 高) / 道具 %d 张(含城墙/城门/门楼/摊位) / 灵兽 %d 只 / 地表 %d 区"
 		% [_frame_total(), FRAME_W, FRAME_H, player_h, npc_manifest.size(), npc_h,
 			_prop_count(prop_manifest), creature_manifest.size(), tile_manifest.size()])
 	get_tree().quit()
@@ -133,25 +141,67 @@ func _save_characters() -> void:
 ## 六帧行走：触地帧摆最大、过渡帧回中；待机只做 1px 呼吸与袖口轻摆。
 ## 主角一帧：交给 art_hero 的 40×64 成年比例画法，四方向行走/待机 + 战斗姿势。
 func _char_frame(dir: String, mode: String, frame: int) -> Image:
-	var img: Image = _hero.frame(dir, mode, frame)
+	# 主角是唯一披披风的人，NPC 的披风由各自的造型表决定。
+	var img: Image = _hero.frame(dir, mode, frame, {"cape": true})
 	_outline(img, INK)
 	return img
 
 
-const NPC_FACES := {
-	"npc.qingqiu.warden": 0,
-	"npc.kunlun.guard": 0,
-	"npc.danxue.flamekeeper": 0,
-	"npc.qingqiu.child": 1,
-	"npc.guixu.ferryman": 1,
-	"npc.shop.qingqiu": 2,
-	"npc.dex.keeper": 2,
-	"npc.danxue.priest": 2,
-	"npc.kunlun.smith": 3,
-	"npc.youdu.bonesmith": 3,
-	"npc.hermit": 4,
-	"npc.guixu.pearlwright": 4,
-	"npc.youdu.shaman": 4,
+## 1.20 NPC 造型表：每人一套脸 + 一个身份剪影（剪裁 / 头饰 / 手持物 / 配色），
+## 不再所有人共用「白袍 + 披风」模板。cape 默认关，只有巫祝、隐者、丹穴祭司 3 人披风。
+## body：robe 长袍 / vest 短褂 / apron 围裙 / armor 甲胄 / rags 破布。
+const NPC_SPECS := {
+	# --- 青丘 ---
+	"npc.qingqiu.warden": {"face": 0, "hat": "wrap", "body": "armor", "prop": "spear",
+		"robe": Color("6d7c58"), "sash": Color("8a5a2c"), "boots": Color("3a3229")},
+	"npc.qingqiu.child": {"face": 1, "hat": "bun", "body": "vest", "height": "child",
+		"robe": Color("c9975e"), "sash": Color("b0472f"), "boots": Color("5b4a38")},
+	"npc.hermit": {"face": 2, "hat": "straw", "body": "robe", "prop": "staff", "cape": true,
+		"robe": Color("8d967e"), "sash": Color("46697a"), "boots": Color("3a3229")},
+	"npc.shop.qingqiu": {"face": 4, "hat": "wrap", "body": "apron", "prop": "basket",
+		"robe": Color("9b6a43"), "sash": Color("2f4c5a"), "boots": Color("4a3c2e")},
+	"npc.dex.keeper": {"face": 2, "hat": "scholar", "body": "robe", "prop": "book",
+		"robe": Color("5c6f86"), "sash": Color("2f4c5a"), "boots": Color("3a3229")},
+	# --- 幽都（都城）---
+	"npc.youdu.gateguard": {"face": 3, "hat": "helm", "body": "armor", "prop": "halberd",
+		"robe": Color("59636b"), "sash": Color("8a2f24"), "boots": Color("2f2a25")},
+	"npc.youdu.gateguard_south": {"face": 0, "hat": "helm", "body": "armor", "prop": "spear",
+		"robe": Color("5e6b5a"), "sash": Color("8a2f24"), "boots": Color("2f2a25")},
+	"npc.youdu.gateguard_east": {"face": 3, "hat": "helm", "body": "armor", "prop": "spear",
+		"robe": Color("6a5f52"), "sash": Color("8a2f24"), "boots": Color("2f2a25")},
+	"npc.youdu.gateguard_west": {"face": 0, "hat": "helm", "body": "armor", "prop": "halberd",
+		"robe": Color("54606b"), "sash": Color("8a2f24"), "boots": Color("2f2a25")},
+	"npc.youdu.shaman": {"face": 4, "hat": "feather", "body": "robe", "prop": "staff",
+		"cape": true, "robe": Color("40394c"), "sash": Color("8a2f24"),
+		"boots": Color("2f2a25")},
+	"npc.youdu.bonesmith": {"face": 2, "hat": "hood", "body": "apron", "prop": "saw",
+		"robe": Color("4c4a50"), "sash": Color("6d5a3c"), "boots": Color("2f2a25")},
+	"npc.youdu.lanternkeeper": {"face": 2, "hat": "band", "body": "robe", "prop": "lantern",
+		"robe": Color("7a6844"), "sash": Color("8a2f24"), "boots": Color("3a3229")},
+	"npc.youdu.vendor": {"face": 0, "hat": "band", "body": "apron", "prop": "basket",
+		"robe": Color("9c6b45"), "sash": Color("2f4c5a"), "boots": Color("4a3c2e")},
+	"npc.youdu.vendor_herb": {"face": 1, "hat": "wrap", "body": "vest", "prop": "basket",
+		"robe": Color("5d7a52"), "sash": Color("8a5a2c"), "boots": Color("4a3c2e")},
+	"npc.youdu.vendor_cloth": {"face": 4, "hat": "wrap", "body": "apron", "prop": "basket",
+		"robe": Color("7a4f62"), "sash": Color("2f4c5a"), "boots": Color("4a3c2e")},
+	"npc.youdu.child": {"face": 1, "hat": "hood", "body": "vest", "height": "child",
+		"robe": Color("5f6f8a"), "sash": Color("b0472f"), "boots": Color("4a3c2e")},
+	# --- 归墟 ---
+	"npc.guixu.ferryman": {"face": 3, "hat": "straw", "body": "vest", "prop": "oar",
+		"robe": Color("4f6b6a"), "sash": Color("8a5a2c"), "boots": Color("3a3229")},
+	"npc.guixu.pearlwright": {"face": 0, "hat": "band", "body": "vest", "prop": "basket",
+		"robe": Color("4b6d7a"), "sash": Color("2f4c5a"), "boots": Color("4a3c2e")},
+	# --- 昆仑 ---
+	"npc.kunlun.guard": {"face": 3, "hat": "helm", "body": "armor", "prop": "halberd",
+		"robe": Color("7c8794"), "sash": Color("2f4c5a"), "boots": Color("2f2a25")},
+	"npc.kunlun.smith": {"face": 3, "hat": "bald", "body": "apron", "prop": "hammer",
+		"robe": Color("6b5a4a"), "sash": Color("8a5a2c"), "boots": Color("3a3229")},
+	# --- 丹穴 ---
+	"npc.danxue.flamekeeper": {"face": 1, "hat": "band", "body": "robe", "prop": "lantern",
+		"robe": Color("b07a4a"), "sash": Color("8a2f24"), "boots": Color("3a3229")},
+	"npc.danxue.priest": {"face": 4, "hat": "feather", "body": "robe", "prop": "staff",
+		"cape": true, "robe": Color("9c4b3a"), "sash": Color("2f4c5a"),
+		"boots": Color("3a3229")},
 }
 
 ## 五套脸原型：脸型宽度、眉眼、胡须、头饰、肤色深浅各不相同。
@@ -179,19 +229,17 @@ const NPC_FACE_SETS := [
 ]
 
 
-## 每个 NPC 烘自己的 2 帧待机 + 四向行走各 2 帧（脸不同、袍色按职责）。
-## 1.13：NPC 会在本区走动，行走帧沿用主角骨架，取步幅最大的第 0 / 3 帧。
+## 每个 NPC 烘自己的 2 帧待机 + 四向行走各 2 帧（脸、剪裁、颜色、手持物各不相同）。
 func _save_npcs(npcs: Dictionary) -> Dictionary:
 	var manifest: Dictionary = {}
-	for npc_id: String in npcs:
-		var role: String = str(npcs[npc_id].get("role", "quest_giver"))
-		var robe: Color = SpriteBank.ROLE_COLORS.get(role, SpriteBank.ROLE_COLORS["quest_giver"])
-		var face: Dictionary = NPC_FACE_SETS[_face_index(npc_id)]
-		var slug: String = npc_id.trim_prefix("npc.").replace(".", "_")
+	var ids: Array = npcs.keys()
+	ids.sort()
+	for npc_id: String in ids:
+		var face: Dictionary = _npc_face(str(npc_id))
+		var slug: String = str(npc_id).trim_prefix("npc.").replace(".", "_")
 		var files: Array = []
 		for f: int in 2:
-			var img: Image = _npc_frame(face, f)
-			_recolor_robe(img, robe)
+			var img: Image = _hero.frame("down", "idle", f, face)
 			_outline(img, INK)
 			var rel: String = "npc/%s_idle_%d.png" % [slug, f]
 			_save(img, rel)
@@ -201,7 +249,6 @@ func _save_npcs(npcs: Dictionary) -> Dictionary:
 			var walk: Array = []
 			for f: int in [0, 3]:
 				var img: Image = _hero.frame(dir, "walk", f, face)
-				_recolor_robe(img, robe)
 				_outline(img, INK)
 				var rel: String = "npc/%s_walk_%s_%d.png" % [slug, dir, walk.size()]
 				_save(img, rel)
@@ -211,35 +258,33 @@ func _save_npcs(npcs: Dictionary) -> Dictionary:
 	return manifest
 
 
-func _face_index(npc_id: String) -> int:
-	if NPC_FACES.has(npc_id):
-		return int(NPC_FACES[npc_id])
-	return absi(hash(npc_id)) % NPC_FACE_SETS.size()
+## 取身份造型；没登记的新 NPC 按 id 哈希稳定落一套，保证外观仍有区分。
+func _npc_spec(npc_id: String) -> Dictionary:
+	if NPC_SPECS.has(npc_id):
+		return NPC_SPECS[npc_id]
+	var keys: Array = NPC_SPECS.keys()
+	keys.sort()
+	return NPC_SPECS[keys[absi(hash(npc_id)) % keys.size()]]
 
 
-## NPC 待机帧：同一套 40×64 身体，只换脸型 / 眉眼 / 胡须 / 头饰。
+## 把身份造型合进脸谱：脸型 + 头饰 + 剪裁 + 颜色 + 手持物 + 体型。
+func _npc_face(npc_id: String) -> Dictionary:
+	var spec: Dictionary = _npc_spec(npc_id)
+	var face: Dictionary = (NPC_FACE_SETS[int(spec.get("face", 0))] as Dictionary).duplicate()
+	face["hat"] = str(spec.get("hat", face.get("hat", "wrap")))
+	face["body"] = str(spec.get("body", "robe"))
+	face["prop"] = str(spec.get("prop", ""))
+	face["cape"] = bool(spec.get("cape", false))
+	face["height"] = str(spec.get("height", "adult"))
+	face["robe"] = spec.get("robe", ROBE)
+	face["sash"] = spec.get("sash", AZURITE)
+	face["boots"] = spec.get("boots", BOOT)
+	return face
+
+
+## NPC 待机帧：同一套 40×64 骨架，但脸型 / 头饰 / 剪裁 / 颜色按身份表来。
 func _npc_frame(face: Dictionary, frame: int) -> Image:
 	return _hero.frame("down", "idle", frame, face)
-
-
-## 把白袍像素按职责色重新上色：白袍 -> 职责色，腰带保持石青，肤色与墨线不动。
-func _recolor_robe(img: Image, robe: Color) -> void:
-	var mid: Color = robe.lerp(INK, 0.12)
-	var shade: Color = robe.lerp(INK, 0.3)
-	var deep: Color = robe.lerp(INK, 0.46)
-	for y: int in img.get_height():
-		for x: int in img.get_width():
-			var color: Color = img.get_pixel(x, y)
-			if color.a < 0.5:
-				continue
-			if color == ROBE:
-				img.set_pixel(x, y, robe)
-			elif color == ROBE_MID:
-				img.set_pixel(x, y, mid)
-			elif color == ROBE_SHADE:
-				img.set_pixel(x, y, shade)
-			elif color == ROBE_DEEP:
-				img.set_pixel(x, y, deep)
 
 
 # ================================================================ 道具
@@ -513,7 +558,7 @@ func _save_previews() -> void:
 		player_files.append("player/idle_%s_0.png" % dir)
 	_grid_sheet(player_files, 4, 8, Vector2i(FRAME_W, FRAME_H), "preview/player_dirs_x8.png")
 	var npc_files: Array = []
-	var npc_ids: Array = NPC_FACES.keys()
+	var npc_ids: Array = NPC_SPECS.keys()
 	npc_ids.sort()
 	for npc_id: String in npc_ids:
 		npc_files.append("npc/%s_idle_0.png"

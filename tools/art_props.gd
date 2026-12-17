@@ -13,9 +13,16 @@ const PROP_SIZES := {
 	"shrub": [Vector2i(48, 40)],
 	"shrine": [Vector2i(92, 116)],
 	# 1.13 都城：石灯 / 挑灯木杆 / 双灯架，城墙两型与城门（中间留门洞）。
-	"lantern": [Vector2i(44, 96), Vector2i(40, 128), Vector2i(72, 116)],
+	# 1.20：挑灯画布加宽到 56（原来 40，右侧红灯被裁掉 3px），城门加高到 300（门楼屋顶不再出界）。
+	"lantern": [Vector2i(44, 96), Vector2i(56, 128), Vector2i(72, 116)],
 	"wall": [Vector2i(260, 120), Vector2i(260, 140)],
-	"gate": [Vector2i(420, 240)],
+	# 1.20 都城四面围墙：南北向城墙段 + 东西门两侧的门楼 + 路边摊位。
+	"wall_v": [Vector2i(72, 268), Vector2i(72, 268)],
+	"tower": [Vector2i(140, 210)],
+	"stall": [Vector2i(184, 132), Vector2i(176, 124)],
+	"gate": [Vector2i(420, 300)],
+	# 1.20.2：东西两门的门框（中间门洞镂空，与南北门同一套门洞口径）。
+	"gate_v": [Vector2i(160, 300)],
 }
 ## 门洞净高：1.6 定死 60px，主角约 52px 高，进门不顶头。
 const DOOR_H := 60
@@ -46,8 +53,16 @@ func prop_image(kind: String, shape: int, region: String, size: Vector2i) -> Ima
 			_prop_lantern(img, shape, region)
 		"wall":
 			_prop_wall(img, shape, region)
+		"wall_v":
+			_prop_wall_v(img, shape, region)
+		"tower":
+			_prop_tower(img, region)
+		"stall":
+			_prop_stall(img, shape, region)
 		"gate":
 			_prop_gate(img, region)
+		"gate_v":
+			_prop_gate_v(img, region)
 	return img
 
 
@@ -1142,12 +1157,13 @@ func _prop_wall(img: Image, shape: int, region: String) -> void:
 
 ## 城门：整段城墙 + 中央门洞 + 上方门楼。门洞是深色甬道，两侧实墙带碰撞，
 ## 中间留出可走通道，因此它既是都城的视觉大门，也不会把区域封死。
+## 1.20：墙身与门楼全部按 ground 相对定位（原来 wall_top=56 写死，门楼屋顶 y=-24 被裁掉半截）。
 func _prop_gate(img: Image, region: String) -> void:
 	var cs: Dictionary = palette_for(region)
 	var ground: int = img.get_height() - 1
 	var w: int = img.get_width()
 	var cx: int = w / 2
-	var wall_top: int = 56
+	var wall_top: int = ground - 178
 	# 台基与主墙。
 	_rect(img, 0, ground - 10, w, 11, cs.stone_dark)
 	_rect(img, 0, wall_top, w, ground - wall_top - 9, cs.stone)
@@ -1164,7 +1180,7 @@ func _prop_gate(img: Image, region: String) -> void:
 		y += 12
 	# 门洞：深色甬道 + 半圆拱 + 石拱圈。
 	var door_w: int = 118
-	var door_top: int = 96
+	var door_top: int = ground - 132
 	var door_bottom: int = ground - 10
 	_rect(img, cx - door_w / 2, door_top, door_w, door_bottom - door_top, Color("2b2622"))
 	_ellipse(img, cx, door_top, door_w / 2 + 5, 33, cs.stone_light)
@@ -1193,14 +1209,14 @@ func _prop_gate(img: Image, region: String) -> void:
 		_ellipse(img, lx, door_top + 34, 5, 7, Color("b0412f"))
 		_rect(img, lx - 4, door_top + 25, 9, 3, cs.wood_dark)
 		_vline(img, lx, door_top + 41, door_top + 47, GAMBOGE)
-	# 门楼：檐口 + 匾额 + 瓦顶 + 鸱尾。
+	# 门楼：檐口 + 匾额 + 瓦顶 + 鸱尾，全部落在画布内。
 	_rect(img, 6, wall_top - 8, w - 12, 10, cs.wood_dark)
 	_rect(img, cx - 46, wall_top - 34, 93, 27, cs.wood_dark)
 	_rect(img, cx - 42, wall_top - 30, 85, 19, cs.wood)
 	_hline(img, cx - 30, cx + 30, wall_top - 23, cs.accent)
 	_hline(img, cx - 22, cx + 22, wall_top - 17, cs.accent.lerp(cs.wood, 0.35))
-	_tile_roof(img, cs, 8, w - 9, wall_top - 74, wall_top - 33, 46, 8)
-	_ridge(img, cs, 54, w - 55, wall_top - 80, 5)
+	_tile_roof(img, cs, 8, w - 9, wall_top - 70, wall_top - 33, 46, 8)
+	_ridge(img, cs, 54, w - 55, wall_top - 76, 5)
 	# 城头垛口：两侧各一排。
 	for side: int in [-1, 1]:
 		var start: int = 4 if side < 0 else cx + 78
@@ -1211,3 +1227,219 @@ func _prop_gate(img: Image, region: String) -> void:
 			_hline(img, x, x + 16, wall_top - 1, cs.stone_dark)
 	# 苔痕。
 	_speckle(img, 10, ground - 30, w - 20, 20, cs.stone.lerp(Color("5d6b4a"), 0.45), 11)
+
+
+## 1.20：南北向城墙段（东西两侧的围墙用）。俯视看是一段沿 y 轴延伸的墙体：
+## 左侧是背光的墙外皮，右侧是朝内的受光面，顶部沿长度方向留一列垛口凹口。
+func _prop_wall_v(img: Image, _shape: int, region: String) -> void:
+	var cs: Dictionary = palette_for(region)
+	var ground: int = img.get_height() - 1
+	var w: int = img.get_width()
+	var x0: int = 16
+	var x1: int = w - 16
+	# 墙身：整段从画布顶铺到底（南北向城墙是沿 y 延长的条带，没有“地面接触点”）。
+	_rect(img, x0, 2, x1 - x0 + 1, ground - 1, cs.stone)
+	# 东侧受光面提亮、西侧背光压深，读得出厚度。
+	_rect(img, x1 - 8, 2, 9, ground - 1, cs.stone_light)
+	_rect(img, x0, 2, 7, ground - 1, cs.stone_dark)
+	# 砖缝：横缝每 12 行，竖缝逐层错开。
+	var row: int = 0
+	var y: int = 30
+	while y < ground - 10:
+		_hline(img, x0 + 1, x1 - 1, y, cs.stone_dark.lerp(cs.stone, 0.35))
+		var offset: int = 0 if row % 2 == 0 else 12
+		var x: int = x0 + 6 + offset
+		while x < x1 - 2:
+			_vline(img, x, y, mini(y + 11, ground - 9), cs.stone_dark.lerp(cs.stone, 0.35))
+			x += 24
+		row += 1
+		y += 12
+	# 垛口：沿墙顶每 28 行一个凹口，说明这是一段城墙而不是石条。
+	var notch: int = 20
+	while notch < ground - 16:
+		_rect(img, x1 - 9, notch, 10, 8, cs.stone)
+		_hline(img, x1 - 9, x1, notch, cs.stone_light)
+		notch += 28
+	# 墙头压顶：沿整段铺满，接缝处不出断口。
+	_vline(img, x1, 1, ground, cs.stone_light)
+	_vline(img, x0 - 1, 1, ground, cs.stone_dark)
+	# 苔痕。
+	_speckle(img, x0 + 2, 8, x1 - x0 - 4, ground - 12, cs.stone.lerp(Color("5d6b4a"), 0.45), 9)
+	_speckle(img, x0 + 4, 6, x1 - x0 - 8, 60, cs.stone_light, 9)
+
+
+## 1.20.2：东西两门的门框。中间门洞整块镂空（不填色），只画两根石柱、门楣、瓦檐与拱边，
+## 这样门洞与南北门一致，玩家从门里穿过时也不会被贴图糊住。
+## 1.20.3：门洞压到底部 118px（与城墙净宽同高），门楣到拱顶补满石墙，门洞上方不再透空。
+func _prop_gate_v(img: Image, region: String) -> void:
+	var cs: Dictionary = palette_for(region)
+	var ground: int = img.get_height() - 1
+	var w: int = img.get_width()
+	var mid: int = w / 2
+	var pillar: int = 20
+	var lintel_top: int = 54
+	# 1.20.3：门洞高度对齐真正能走的净宽 118，拱门整段落在贴图底部，
+	# 门框落地时拱洞正好盖住城墙缺口 y 841~959。
+	var arch_y: int = ground - 117
+	var door_l: int = pillar
+	var door_r: int = w - pillar
+	# 两根石柱：柱础 + 砖缝 + 受光边。
+	for side: int in [0, 1]:
+		var x0: int = 0 if side == 0 else w - pillar
+		_rect(img, x0, lintel_top, pillar, ground - lintel_top + 1, cs.stone)
+		_rect(img, x0 + (pillar - 7 if side == 0 else 0), lintel_top, 7,
+			ground - lintel_top + 1, cs.stone_light)
+		_rect(img, x0, ground - 8, pillar, 9, cs.stone_dark)
+		var y: int = lintel_top + 12
+		while y < ground - 12:
+			_hline(img, x0 + 1, x0 + pillar - 2, y, cs.stone_dark)
+			y += 14
+	# 门楣与匾额。
+	_rect(img, 2, lintel_top, w - 4, 40, cs.stone)
+	_hline(img, 2, w - 3, lintel_top, cs.stone_light)
+	_hline(img, 2, w - 3, lintel_top + 39, cs.stone_dark)
+	_rect(img, 40, lintel_top + 8, w - 80, 26, cs.wood_dark)
+	_rect(img, 44, lintel_top + 12, w - 88, 18, cs.wood)
+	_hline(img, 56, w - 57, lintel_top + 20, cs.accent)
+	_hline(img, 62, w - 63, lintel_top + 27, cs.accent.lerp(cs.wood, 0.35))
+	# 瓦檐：与南北门门楼同一套画法，只是窄一档。
+	_tile_roof(img, cs, 0, w - 1, 26, lintel_top, 16, 4)
+	_ridge(img, cs, 5, w - 6, 20, 3)
+	# 门楣到拱顶之间的石墙：填满砖石，免得门洞上方透出墙后的东西。
+	var face_top: int = lintel_top + 40
+	var band_top: int = arch_y - 18
+	_rect(img, door_l, face_top, door_r - door_l, band_top - face_top, cs.stone)
+	var face_row: int = 0
+	var face_y: int = face_top + 9
+	while face_y < band_top - 2:
+		_hline(img, door_l + 1, door_r - 1, face_y, cs.stone_dark)
+		var face_x: int = door_l + 2 + (0 if face_row % 2 == 0 else 13)
+		while face_x < door_r - 2:
+			_vline(img, face_x, face_y, mini(face_y + 10, band_top - 1), cs.stone_dark)
+			face_x += 26
+		face_row += 1
+		face_y += 12
+	# 拱顶：逐列按半圆补石，门洞上沿是弧而不是平顶。
+	for x: int in range(door_l, door_r):
+		var ratio: float = float(x - door_l) / float(door_r - door_l)
+		var curve: int = arch_y - int(round(sin(PI * ratio) * 18.0))
+		if curve > band_top:
+			_rect(img, x, band_top, 1, curve - band_top, cs.stone)
+	# 门洞：中间镂空，只描一圈石拱边（上下各一档灰，读出厚度）。
+	_rect(img, door_l - 4, arch_y, 4, ground - arch_y + 1, cs.stone_light)
+	_rect(img, door_r, arch_y, 4, ground - arch_y + 1, cs.stone_dark)
+	var rx: float = float(door_r - door_l) * 0.5
+	for index: int in 33:
+		var angle: float = PI * float(index) / 32.0
+		var px: int = mid - int(round(cos(angle) * rx))
+		var py: int = arch_y - int(round(sin(angle) * 18.0))
+		_px(img, px, py, cs.stone_light)
+		_px(img, px, py + 1, cs.stone_dark)
+	# 门槛石：横在门洞下沿，只做视觉，不占通行。
+	_rect(img, door_l - 6, ground - 7, door_r - door_l + 13, 8, cs.stone_light)
+	_hline(img, door_l - 6, door_r + 6, ground - 7, cs.stone_dark)
+	# 门洞内缘各挂一盏小灯，夜里指路。
+	for side: int in [-1, 1]:
+		var lx: int = mid + side * (door_r - door_l) / 2 - side * 4
+		_ellipse(img, lx, arch_y + 22, 5, 7, Color("b0412f"))
+		_rect(img, lx - 4, arch_y + 13, 9, 3, cs.wood_dark)
+		_vline(img, lx, arch_y + 29, arch_y + 35, GAMBOGE)
+	# 苔痕。
+	_speckle(img, 1, ground - 26, pillar - 1, 16, cs.stone.lerp(Color("5d6b4a"), 0.45), 5)
+	_speckle(img, w - pillar, ground - 26, pillar - 1, 16,
+		cs.stone.lerp(Color("5d6b4a"), 0.45), 5)
+
+
+## 1.20：门楼。东西两门的门洞是城墙缺口，用两座门楼夹住缺口，
+## 正面朝向镜头，屋顶、箭窗、朱旗都在画布内。
+func _prop_tower(img: Image, region: String) -> void:
+	var cs: Dictionary = palette_for(region)
+	var ground: int = img.get_height() - 1
+	var w: int = img.get_width()
+	var cx: int = w / 2
+	# 台基与墙身。
+	_rect(img, cx - 62, ground - 7, 125, 8, cs.stone_dark)
+	_rect(img, 14, 58, w - 28, ground - 58 - 6, cs.stone)
+	var row: int = 0
+	var y: int = 70
+	while y < ground - 8:
+		_hline(img, 16, w - 17, y, cs.stone_dark)
+		var offset: int = 0 if row % 2 == 0 else 14
+		var x: int = 18 + offset
+		while x < w - 18:
+			_vline(img, x, y, mini(y + 11, ground - 8), cs.stone_dark)
+			x += 28
+		row += 1
+		y += 12
+	# 箭窗：三竖条深色。
+	for lx: int in [cx - 30, cx, cx + 30]:
+		_rect(img, lx - 3, 96, 7, 16, Color("2b2622"))
+		_hline(img, lx - 3, lx + 3, 96, cs.stone_light)
+	# 城头垛口。
+	for x: int in range(14, w - 22, 26):
+		_rect(img, x, 46, 16, 13, cs.stone_light)
+		_hline(img, x, x + 15, 46, cs.stone)
+		_hline(img, x, x + 15, 58, cs.stone_dark)
+	# 屋顶。
+	_tile_roof(img, cs, 10, w - 11, 24, 46, 22, 6)
+	_ridge(img, cs, cx - 24, cx + 24, 18, 3)
+	# 朱旗：旗杆 + 旗面，风往右甩。
+	_vline(img, cx + 44, 30, 96, cs.wood_dark)
+	_rect(img, cx + 45, 34, 20, 12, Color("b0412f"))
+	_hline(img, cx + 45, cx + 64, 34, Color("d2604a"))
+	_px(img, cx + 60, 46, Color("b0412f"))
+	# 苔痕。
+	_speckle(img, 18, ground - 28, w - 36, 18, cs.stone.lerp(Color("5d6b4a"), 0.45), 9)
+
+
+## 1.20：路边摊位。两根木柱撑起布棚，前有一张摆满瓦罐竹篮的柜台，
+## 棚下一块幌子；底面只占 36px 深，压在路缘上也不挡主路。
+func _prop_stall(img: Image, shape: int, region: String) -> void:
+	var cs: Dictionary = palette_for(region)
+	var ground: int = img.get_height() - 1
+	var w: int = img.get_width()
+	var left: int = 18
+	var right: int = w - 18
+	var cloth: Color = Color("b0472f") if shape == 0 else Color("547a8b")
+	var cloth_light: Color = Color("d2604a") if shape == 0 else Color("7e9aa6")
+	# 立柱。
+	for x: int in [left, right - 4]:
+		_rect(img, x, 34, 5, ground - 36, cs.wood_dark)
+		_rect(img, x + 1, 34, 2, ground - 36, cs.wood)
+	# 布棚：上沿直、下沿打了三个波浪，边缘压深一档。
+	_rect(img, left - 6, 18, right - left + 12, 26, cloth)
+	for row: int in 20:
+		var t: float = float(row) / 19.0
+		var tone: Color = cloth.lerp(cloth_light, t * 0.5)
+		_hline(img, left - 6, right + 5, 18 + row, tone)
+	for index: int in 4:
+		var x: int = left - 4 + index * ((right - left) / 3 + 2)
+		_rect(img, x, 44, 12, 3, cloth)
+		_px(img, x, 46, cloth_light)
+	# 棚沿横杆与幌子。
+	_hline(img, left - 8, right + 7, 44, cs.wood_dark)
+	_rect(img, left - 10, 46, 8, 20, Color("efe6d3"))
+	_hline(img, left - 10, left - 3, 52, Color("b0472f"))
+	_hline(img, left - 10, left - 3, 58, Color("b0472f"))
+	# 柜台：桌面 + 前板 + 两条桌腿。
+	_rect(img, left + 4, 92, right - left - 8, 6, cs.wood)
+	_hline(img, left + 4, right - 4, 92, cs.wood_dark)
+	_rect(img, left + 4, 98, right - left - 8, 18, cs.wood_dark)
+	for index: int in 3:
+		_hline(img, left + 8 + index * 4, right - 8 - index * 4, 104 + index * 4,
+			cs.wood.lerp(cs.wood_dark, 0.4))
+	for x: int in [left + 10, right - 16]:
+		_rect(img, x, 116, 5, ground - 116, cs.wood_dark)
+	# 货品：两只瓦罐、一篮果子、一卷布。
+	_ellipse(img, left + 26, 86, 7, 6, Color("8d7a5c"))
+	_rect(img, left + 17, 86, 18, 7, Color("8d7a5c"))
+	_hline(img, left + 17, left + 34, 86, Color("b7a077"))
+	_ellipse(img, left + 50, 88, 6, 5, Color("a88a58"))
+	_ellipse(img, right - 34, 87, 8, 5, Color("c9a35a"))
+	_px(img, right - 38, 84, Color("b0472f"))
+	_px(img, right - 32, 84, Color("b0472f"))
+	_px(img, right - 35, 83, Color("b0472f"))
+	_rect(img, right - 62, 82, 14, 9, cloth_light)
+	_hline(img, right - 62, right - 49, 84, Color("efe6d3"))
+	# 地面阴影。
+	_rect(img, left + 2, ground - 3, right - left, 3, Color(0, 0, 0, 0.14))

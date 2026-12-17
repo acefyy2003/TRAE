@@ -15,6 +15,9 @@ signal time_changed(minute_of_day: float, day: int)
 signal day_phase_changed(phase: String)
 signal weather_changed(weather_id: String)
 
+# --- 1.21 主角神血 ---
+signal player_hp_changed(hp: int, hp_max: int)
+
 # --- 战斗 ---
 signal battle_started(context: Dictionary)
 signal battle_ended(result: Dictionary)

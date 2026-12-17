@@ -1,0 +1,21 @@
+{
+  "id": "npc.youdu.gateguard_west",
+  "name_key": "npc.youdu.gateguard_west.name",
+  "desc_key": "npc.youdu.gateguard_west.desc",
+  "role": "wanderer",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1174,
+        464
+      ],
+      "facing": "right"
+    }
+  ],
+  "dialogue": "dialogue.npc.youdu_gateguard_west",
+  "quest_hooks": [],
+  "wander_radius": 8,
+  "wander_min": 3
+}

@@ -140,25 +140,11 @@ func _build_detail() -> void:
 	_detail.add_child(_label("%s  Lv.%d" % [
 		tr(str(species.get("name_key", species_id))), level,
 	], 13))
+	# 1.19：详细资料（等级曲线、属性、图鉴进度、描述）统一放进山海图志，
+	# 队伍面板只保留养成操作与形态解锁提示。
+	_detail.add_child(_label(tr("ui.team.detail_in_dex"), 10, InkPalette.INK_SOFT))
 	if not unlocked:
 		_detail.add_child(_locked_row(species_id))
-	_detail.add_child(_label(tr("ui.team.exp").format({
-		"exp": int(instance.get("exp", 0)),
-		"need": MetaProgression.exp_required(level),
-	}), 11))
-	var record: Dictionary = GameState.dex.get(species_id, {})
-	_detail.add_child(_label(tr("ui.team.dex").format({
-		"seen": 1 if bool(record.get("seen", false)) else 0,
-		"caught": 1 if bool(record.get("caught", false)) else 0,
-	}), 11))
-	_detail.add_child(_label(tr(str(species.get("desc_key", ""))), 11))
-	_detail.add_child(_label(_stats_text(instance), 11))
-	_detail.add_child(_label(tr("ui.team.affinity").format({
-		"n": int(instance.get("affinity", 0)),
-	}), 11))
-	_detail.add_child(_label(tr("ui.team.sigil_bonus").format({
-		"text": _sigil_bonus_text(),
-	}), 11))
 
 	# 三个养成操作放在滚动区外的固定行，任何时候都完整可见。
 	_clear(_actions)
@@ -178,29 +164,6 @@ func _build_detail() -> void:
 	_build_sigil_rows()
 	_detail.add_child(_label(tr("ui.team.crafting"), 11))
 	_build_craft_rows()
-
-
-func _stats_text(instance: Dictionary) -> String:
-	var stats: Dictionary = MetaProgression.effective_stats(_selected)
-	var parts: PackedStringArray = PackedStringArray()
-	for key: String in ["hp", "atk", "def", "spd", "spirit"]:
-		parts.append("%s %d" % [tr("stat.%s" % key), int(stats.get(key, 0))])
-	return "  ".join(parts)
-
-
-func _sigil_bonus_text() -> String:
-	var totals: Dictionary = SigilSystem.stat_totals(_selected)
-	if totals.is_empty():
-		return tr("ui.team.no_sigil")
-	var parts: PackedStringArray = PackedStringArray()
-	for stat: String in totals:
-		var entry: Dictionary = totals[stat]
-		var flat: float = float(entry.get("flat", 0.0))
-		var percent: float = float(entry.get("percent", 0.0))
-		if is_zero_approx(flat) and is_zero_approx(percent):
-			continue
-		parts.append("%s %+d / %+d%%" % [tr("stat.%s" % stat), int(flat), int(percent)])
-	return "  ".join(parts) if not parts.is_empty() else tr("ui.team.no_sigil")
 
 
 func _build_skill_rows(species: Dictionary) -> void:
@@ -401,11 +364,13 @@ func _clear(container: Node) -> void:
 		child.queue_free()
 
 
-func _label(text_value: String, font_size: int) -> Label:
+func _label(text_value: String, font_size: int,
+		font_color: Color = InkPalette.INK) -> Label:
 	var label: Label = Label.new()
 	label.text = text_value
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", InkTheme.font_px(font_size))
+	label.add_theme_color_override("font_color", font_color)
 	return label
 
 

@@ -27,10 +27,10 @@ show_seal = false
 
 [node name="LogPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 32
-offset_top = 20
-offset_right = 600
-offset_bottom = 336
+offset_left = 24
+offset_top = 16
+offset_right = 430
+offset_bottom = 160
 
 [node name="Margin" type="MarginContainer" parent="LogPanel"]
 layout_mode = 2
@@ -47,10 +47,10 @@ autowrap_mode = 3
 
 [node name="EnemyPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 624
-offset_top = 20
-offset_right = 1248
-offset_bottom = 336
+offset_left = 846
+offset_top = 16
+offset_right = 1256
+offset_bottom = 240
 
 [node name="Margin" type="MarginContainer" parent="EnemyPanel"]
 layout_mode = 2
@@ -73,17 +73,17 @@ theme_override_constants/separation = 8
 
 [node name="PlayerPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 32
-offset_top = 356
-offset_right = 600
-offset_bottom = 692
+offset_left = 24
+offset_top = 409
+offset_right = 620
+offset_bottom = 704
 
 [node name="Margin" type="MarginContainer" parent="PlayerPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 92
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 148
+theme_override_constants/margin_bottom = 10
 
 [node name="VBox" type="VBoxContainer" parent="PlayerPanel/Margin"]
 layout_mode = 2
@@ -129,21 +129,21 @@ text = "-"
 
 [node name="CommandPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 624
-offset_top = 356
-offset_right = 1248
-offset_bottom = 692
+offset_left = 636
+offset_top = 430
+offset_right = 1256
+offset_bottom = 704
 
 [node name="Margin" type="MarginContainer" parent="CommandPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="CommandPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="CommandPanel/Margin/VBox"]
 layout_mode = 2
@@ -154,37 +154,37 @@ layout_mode = 2
 columns = 2
 
 [node name="AttackButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(260, 62)
 layout_mode = 2
 text = "attack"
 
 [node name="SkillButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(260, 62)
 layout_mode = 2
 text = "skill"
 
 [node name="CaptureButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(260, 62)
 layout_mode = 2
 text = "capture"
 
 [node name="SwitchButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(260, 62)
 layout_mode = 2
 text = "switch"
 
 [node name="FleeButton" type="Button" parent="CommandPanel/Margin/VBox/Grid"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(260, 62)
 layout_mode = 2
 text = "flee"
 
 [node name="SkillPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 624
-offset_top = 356
-offset_right = 1248
-offset_bottom = 692
+offset_left = 636
+offset_top = 340
+offset_right = 1256
+offset_bottom = 704
 
 [node name="Margin" type="MarginContainer" parent="SkillPanel"]
 layout_mode = 2
@@ -212,10 +212,10 @@ text = "back"
 [node name="SwitchPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 624
-offset_top = 356
-offset_right = 1248
-offset_bottom = 692
+offset_left = 636
+offset_top = 340
+offset_right = 1256
+offset_bottom = 704
 
 [node name="Margin" type="MarginContainer" parent="SwitchPanel"]
 layout_mode = 2
@@ -243,10 +243,10 @@ text = "back"
 [node name="TalismanPanel" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 624
-offset_top = 356
-offset_right = 1248
-offset_bottom = 692
+offset_left = 636
+offset_top = 340
+offset_right = 1256
+offset_bottom = 704
 
 [node name="Margin" type="MarginContainer" parent="TalismanPanel"]
 layout_mode = 2

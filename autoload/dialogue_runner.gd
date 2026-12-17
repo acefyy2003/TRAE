@@ -146,6 +146,17 @@ func _run_action(action: Variant) -> void:
 			GameState.flags[str(action.get("id", ""))] = action.get("value", true)
 		"give_talisman":
 			GameState.add_talisman(str(action.get("id", "")), int(action.get("n", 1)))
+		# 1.21：只发一次（用 flag 记），避免玩家反复接取对话刷符纸。
+		"give_talisman_once":
+			var gift_flag: String = str(action.get("flag", ""))
+			if gift_flag.is_empty():
+				gift_flag = "gift.%s" % str(action.get("id", ""))
+			if not bool(GameState.flags.get(gift_flag, false)):
+				GameState.add_talisman(str(action.get("id", "")), int(action.get("n", 1)))
+				GameState.flags[gift_flag] = true
+		# 1.21：火边休养。heal_to 补到指定值，heal 直接加；分钟数推进 WorldClock。
+		"rest":
+			_rest(action)
 		"give_item":
 			GameState.add_item(str(action.get("id", "")), int(action.get("n", 1)))
 		"add_currency":
@@ -164,6 +175,22 @@ func _run_action(action: Variant) -> void:
 			return
 		_:
 			push_warning("未知对话动作：%s" % action_type)
+
+
+## 火边休养：补神血并推进游戏时间。补到 heal_to（不超过上限）或直接加 heal。
+func _rest(action: Dictionary) -> void:
+	var minutes: float = float(action.get("minutes", 0.0))
+	if minutes > 0.0:
+		WorldClock.advance(minutes)
+	if action.has("heal_to"):
+		var target: int = clampi(int(action.get("heal_to", 0)), 1, GameState.PLAYER_HP_MAX)
+		if GameState.player_hp < target:
+			GameState.gain_blood(target - GameState.player_hp)
+	else:
+		GameState.gain_blood(int(action.get("heal", 0)))
+	# 1.21：休养完成后恢复明雷遇敌，并记下休养教学已完成。
+	GameState.flags["rest_tutorial_done"] = true
+	GameState.flags["no_encounter_until_rest"] = false
 
 
 ## 最小商店：货币足够时扣款并给货，不足则静默失败（界面后续可补提示）。

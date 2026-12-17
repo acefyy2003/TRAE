@@ -65,6 +65,8 @@ const PROP_SHAPES := {
 	"house": 4, "pine": 3, "broadleaf": 3, "rock": 4,
 	"fence": 1, "shrub": 1, "shrine": 1,
 	"lantern": 3, "wall": 2, "gate": 1,
+	# 1.20 都城：南北向城墙段 / 门楼 / 路边摊位；1.20.2 加东西门门框。
+	"wall_v": 2, "tower": 1, "stall": 2, "gate_v": 1,
 }
 
 static var _manifest: Dictionary = {}

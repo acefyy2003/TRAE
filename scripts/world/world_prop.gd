@@ -18,6 +18,12 @@ const KIND_SHRINE := "shrine"
 const KIND_LANTERN := "lantern"
 const KIND_WALL := "wall"
 const KIND_GATE := "gate"
+## 1.20 都城：南北向城墙段 / 门楼 / 路边摊位。
+const KIND_WALL_V := "wall_v"
+const KIND_TOWER := "tower"
+const KIND_STALL := "stall"
+## 1.20.2：东西两门的门框（门洞视觉，本身不带碰撞，通行由两侧门楼与城墙负责）。
+const KIND_GATE_V := "gate_v"
 
 var kind: String = KIND_PINE
 var region: String = "qingqiu"
@@ -69,7 +75,11 @@ func _apply_sprite() -> void:
 	_sprite.centered = false
 	_sprite.scale = Vector2(SpriteBank.SPRITE_SCALE, SpriteBank.SPRITE_SCALE)
 	# 帧内脚底锚点对齐节点原点，和程序化绘制的落点一致。
-	_sprite.position = -Vector2(info.get("anchor", Vector2.ZERO))
+	var anchor: Vector2 = info.get("anchor", Vector2.ZERO)
+	# 1.20.2：南北向墙段是沿 y 延展的条带，贴图以节点为中心（否则北侧墙段会盖住东西门洞）。
+	if kind == KIND_WALL_V:
+		anchor.y *= 0.5
+	_sprite.position = -anchor
 	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_sprite)
 
@@ -79,15 +89,55 @@ func has_sprite() -> bool:
 	return _sprite != null
 
 
+## 1.20.3：按像素裁掉贴图四边。城墙首末段裁掉伸进门洞的檐边，
+## 门洞才看得见、扫掠净宽才是完整的 118px。
+func clip_sprite(left: float, top: float, right: float, bottom: float) -> void:
+	if _sprite == null or _sprite.texture == null:
+		return
+	var size: Vector2 = _sprite.texture.get_size()
+	var width: float = size.x - left - right
+	var height: float = size.y - top - bottom
+	if width <= 2.0 or height <= 2.0:
+		return
+	_sprite.region_enabled = true
+	_sprite.region_rect = Rect2(left, top, width, height)
+	# 区域贴图从节点左上角开始画，裁掉的上/左边要补回来，剩下的内容才不会整体上移。
+	_sprite.position += Vector2(left, top)
+
+
+## 自检用：贴图实际绘制的世界矩形（已计入裁剪）。
+func sprite_rect() -> Rect2:
+	if _sprite == null or _sprite.texture == null:
+		return Rect2()
+	var size: Vector2 = _sprite.region_rect.size if _sprite.region_enabled \
+		else _sprite.texture.get_size()
+	return Rect2(global_position + _sprite.position, size)
+
+
 ## 会挡住角色的物件：树、房、石、山神龛，以及木栏（1.3 起也参与遮挡）。
 func is_occluder() -> bool:
 	return kind in [KIND_PINE, KIND_BROADLEAF, KIND_HOUSE, KIND_ROCK, KIND_SHRINE, KIND_FENCE,
-		KIND_LANTERN, KIND_WALL, KIND_GATE]
+		KIND_LANTERN, KIND_WALL, KIND_GATE, KIND_WALL_V, KIND_TOWER, KIND_STALL,
+		KIND_GATE_V]
 
 
 ## 世界坐标下的视觉包围盒，遮挡判定用。
 func visual_rect() -> Rect2:
 	return Rect2(global_position + visual_offset, visual_size)
+
+
+## 1.20.2：门洞通道（局部坐标）。城门/门框的贴图是实心的，但中间那截是让人走的，
+## 站位与游荡判定不该把人挡在门口；这里给出可站的通道，`_npc_walk_check` 会放行。
+func passage_rect() -> Rect2:
+	match kind:
+		KIND_GATE:
+			# 南北门：门洞净宽 118，从门槛往上 132（门洞高度）。
+			return Rect2(-59.0, -132.0, 118.0, 136.0)
+		KIND_GATE_V:
+			# 东西门：门框中间的缺口，沿 x 方向穿过，净宽 118。
+			# 1.20.3：门框落地线压到门洞下沿，拱门整段落在节点上方 118px 内。
+			return Rect2(-120.0, -118.0, 240.0, 118.0)
+	return Rect2()
 
 
 ## 按种类给出尺寸、视觉包围盒与碰撞体。
@@ -144,13 +194,37 @@ func _build_shape() -> void:
 			_add_rect(footprint, Vector2.ZERO)
 			visual_size = Vector2(260.0, 150.0)
 			visual_offset = Vector2(-130.0, -150.0)
+		KIND_WALL_V:
+			# 南北向墙段：窄而深，碰撞按 y 方向排；贴图沿 y 居中铺开（上下各溢 16px 接缝）。
+			footprint = Vector2(30.0, 236.0)
+			_add_rect(footprint, Vector2.ZERO)
+			visual_size = Vector2(72.0, 272.0)
+			visual_offset = Vector2(-36.0, -136.0)
+		KIND_TOWER:
+			# 门楼：只占 36px 进深，墙体与门洞由两侧城墙负责。
+			footprint = Vector2(110.0, 36.0)
+			_add_rect(footprint, Vector2.ZERO)
+			visual_size = Vector2(140.0, 212.0)
+			visual_offset = Vector2(-70.0, -212.0)
+		KIND_STALL:
+			# 摊位：柜台进深 36px，压在路缘外，主路照常通行。
+			footprint = Vector2(160.0, 36.0)
+			_add_rect(footprint, Vector2.ZERO)
+			visual_size = Vector2(184.0, 134.0)
+			visual_offset = Vector2(-92.0, -134.0)
 		KIND_GATE:
 			# 两侧各一段实墙，中间留出可走的门洞（门洞不受碰撞）。
 			footprint = Vector2(392.0, 36.0)
 			_add_rect(Vector2(134.0, 36.0), Vector2(-131.0, 0.0))
 			_add_rect(Vector2(134.0, 36.0), Vector2(131.0, 0.0))
-			visual_size = Vector2(420.0, 240.0)
-			visual_offset = Vector2(-210.0, -240.0)
+			# 1.20.2：贴图已加高到 300（门楼屋顶不再出界），视觉框同步。
+			visual_size = Vector2(420.0, 300.0)
+			visual_offset = Vector2(-210.0, -300.0)
+		KIND_GATE_V:
+			# 东西门的门框：只有视觉，没有碰撞（不调用 _add_rect）；中间门洞交给 passage_rect 放行。
+			footprint = Vector2(160.0, 36.0)
+			visual_size = Vector2(160.0, 300.0)
+			visual_offset = Vector2(-80.0, -300.0)
 		_:
 			footprint = Vector2(32.0, 16.0) * (0.7 + variant * 0.6)
 			visual_size = Vector2(48.0, 36.0)
@@ -198,8 +272,10 @@ func _draw() -> void:
 			_shrine(accent, hill, rng)
 		KIND_LANTERN:
 			_lantern_fallback(accent)
-		KIND_WALL, KIND_GATE:
+		KIND_WALL, KIND_GATE, KIND_WALL_V, KIND_TOWER:
 			_stone_fallback(accent, hill)
+		KIND_STALL:
+			_stall_fallback(accent, hill)
 		_:
 			_shrub(accent, rng)
 
@@ -224,6 +300,20 @@ func _stone_fallback(accent: Color, hill: Color) -> void:
 	for y: float in [-h + 10.0, -h + 22.0, -h + 34.0]:
 		draw_line(Vector2(-w * 0.5, y), Vector2(w * 0.5, y), InkPalette.ink_alpha(0.22), 1.0)
 	draw_rect(Rect2(-w * 0.5, -h - 6.0, w, 7.0), InkPalette.wash(InkPalette.PAPER, accent, 0.30))
+
+
+## 摊位缺图时的回退：两根木柱 + 布棚 + 柜台。
+func _stall_fallback(accent: Color, hill: Color) -> void:
+	var w: float = footprint.x
+	var cloth: Color = InkPalette.wash(InkPalette.VERMILION, accent, 0.20)
+	draw_rect(Rect2(-w * 0.5, -104.0, w, 30.0), cloth)
+	draw_rect(Rect2(-w * 0.5, -104.0, w, 30.0), InkPalette.ink_alpha(0.35), false, 1.2)
+	for x: float in [-w * 0.5 + 6.0, w * 0.5 - 10.0]:
+		draw_rect(Rect2(x, -82.0, 5.0, 74.0), InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.55))
+	draw_rect(Rect2(-w * 0.5 + 8.0, -46.0, w - 16.0, 8.0),
+		InkPalette.wash(InkPalette.PAPER, accent, 0.35))
+	draw_rect(Rect2(-w * 0.5 + 8.0, -38.0, w - 16.0, 34.0),
+		InkPalette.wash(InkPalette.PAPER_DEEP, hill, 0.40))
 
 
 ## 松：树干 + 塔形树冠。0 三层塔松 / 1 高瘦松（四层）/ 2 圆冠松。

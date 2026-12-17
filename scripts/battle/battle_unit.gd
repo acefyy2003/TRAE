@@ -26,9 +26,24 @@ var _passives_ready: bool = false
 var _survive_used: bool = false
 ## 厚土叠甲层数（earth_mount）。
 var _mount_stacks: int = 0
+## 1.21：剧情战覆写。为空时完全沿用 data/creatures 的配置。
+var skill_override: Array = []
+var passive_override: Array = []
+var _has_skill_override: bool = false
+var _has_passive_override: bool = false
+## 固定伤害区间（序章受伤毕方 8–12），x>0 时跳过常规伤害公式。
+var fixed_damage: Vector2i = Vector2i.ZERO
+var no_crit: bool = false
+var no_status: bool = false
+## 每回合行动概率（受伤毕方 0.5）。
+var action_chance: float = 1.0
+## 首缚保底：覆盖率 ≥0.6 必定捕获。
+var capture_guaranteed: bool = false
+var tutorial: bool = false
 
 
-func _init(creature_id_value: String = "", level_value: int = 5, player_side: bool = false) -> void:
+func _init(creature_id_value: String = "", level_value: int = 5, player_side: bool = false,
+		overrides: Dictionary = {}) -> void:
 	if creature_id_value.is_empty():
 		return
 	var creature_data: Dictionary = DataRegistry.get_creature(creature_id_value)
@@ -40,10 +55,37 @@ func _init(creature_id_value: String = "", level_value: int = 5, player_side: bo
 	var growth: Dictionary = creature_data.get("growth", {})
 	for key: String in STAT_KEYS:
 		stats[key] = float(base_stats.get(key, 1)) + float(growth.get(key, 0.0)) * float(growth_steps)
+	_apply_overrides(overrides)
 	max_hp = maxi(1, int(round(float(stats["hp"]))))
 	hp = max_hp
+	if overrides.has("hp"):
+		hp = clampi(int(overrides["hp"]), 1, max_hp)
 	max_spirit = maxi(0, int(round(float(stats["spirit"]))))
 	spirit = max_spirit
+
+
+## 剧情战覆写：五维、技能、被动、固定伤害与行为限制。
+func _apply_overrides(overrides: Dictionary) -> void:
+	if overrides.is_empty():
+		return
+	var override_stats: Dictionary = overrides.get("stats", {})
+	for key: String in STAT_KEYS:
+		if override_stats.has(key):
+			stats[key] = float(override_stats[key])
+	if overrides.has("skills"):
+		skill_override = overrides.get("skills", [])
+		_has_skill_override = true
+	if overrides.has("passives"):
+		passive_override = overrides.get("passives", [])
+		_has_passive_override = true
+	var damage: Array = overrides.get("fixed_damage", [])
+	if damage.size() >= 2:
+		fixed_damage = Vector2i(int(damage[0]), int(damage[1]))
+	no_crit = bool(overrides.get("no_crit", false))
+	no_status = bool(overrides.get("no_status", false))
+	action_chance = clampf(float(overrides.get("action_chance", 1.0)), 0.0, 1.0)
+	capture_guaranteed = bool(overrides.get("capture_guaranteed", false))
+	tutorial = bool(overrides.get("tutorial", false))
 
 
 func data() -> Dictionary:
@@ -123,6 +165,14 @@ func _collect_modifiers(modifiers: Array, stat_name: String) -> Vector2:
 
 ## 生物 passives 引用到的被动数据，整场只解析一次。
 func passives() -> Array:
+	if _has_passive_override:
+		_passives_ready = true
+		if _passives_cache.is_empty():
+			for passive_id: Variant in passive_override:
+				var passive: Dictionary = DataRegistry.get_passive(str(passive_id))
+				if not passive.is_empty():
+					_passives_cache.append(passive)
+		return _passives_cache
 	if _passives_ready:
 		return _passives_cache
 	_passives_ready = true
@@ -144,6 +194,8 @@ func passive_name() -> String:
 
 ## 出战技能：按等级解锁后最多取前 SKILL_SLOTS 个主动技能。
 func skill_ids() -> Array:
+	if _has_skill_override:
+		return skill_override.duplicate()
 	var result: Array = []
 	for slot: Dictionary in data().get("skill_pool", []):
 		if int(slot.get("lv", 1)) > level:

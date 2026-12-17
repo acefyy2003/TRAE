@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.npc.youdu_gateguard_east",
+  "name_key": "dialogue.npc.youdu_gateguard_east.name",
+  "speaker_default": "npc.youdu.gateguard_east",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.gateguard_east",
+      "text_key": "dialogue.npc.youdu_gateguard_east.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.gateguard_east",
+      "text_key": "dialogue.npc.youdu_gateguard_east.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

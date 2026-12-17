@@ -13,6 +13,15 @@ const TalismanDrawScene = preload("res://scenes/ui/talisman_draw.tscn")
 const ELEMENT_GLYPHS := {
 	"fire": "火", "water": "水", "wood": "木", "metal": "金", "earth": "土",
 }
+## 1.19：宝可梦式站位。双方各三格：前排靠中线，后排斜向错开。
+## 坐标为脚底锚点（场地 1280×720 设计坐标）。
+const PLAYER_SLOTS: Array[Vector2] = [
+	Vector2(438.0, 406.0), Vector2(300.0, 414.0), Vector2(168.0, 416.0),
+]
+const ENEMY_SLOTS: Array[Vector2] = [
+	Vector2(842.0, 406.0), Vector2(980.0, 414.0), Vector2(1112.0, 416.0),
+]
+const FIELD_SLOT_SIZE := Vector2(150.0, 150.0)
 
 @onready var _backdrop: InkBackdrop = $Background
 @onready var _vfx: InkVfx = $Vfx
@@ -59,6 +68,16 @@ var _row_actions: Dictionary = {}
 ## 上一次刷新的血量快照：掉血的一方播受击动作（敌方回合打人也能看到）。
 var _last_player_hp: Array = []
 var _last_enemy_hp: Array = []
+## 1.19：场地站位层与双方立绘槽位。
+var _field: Control
+var _player_slots: Array[Control] = []
+var _enemy_slots: Array[Control] = []
+var _field_player_hp: Array = []
+var _field_enemy_hp: Array = []
+## 1.19.1：场上次序签名。只有队伍组成变化才重建槽位，避免刷新把正在播放的前冲 tween 一起释放。
+var _field_signature: String = ""
+## 1.21：战斗内神血小条（世界 HUD 在战斗时隐藏，这里单独显示）。
+var _blood_label: Label
 
 
 func _ready() -> void:
@@ -78,17 +97,16 @@ func _ready() -> void:
 	_talisman_draw.drawn.connect(_on_talisman_drawn)
 	_talisman_draw.cancelled.connect(_on_talisman_cancelled)
 	_result_panel.visible = false
+	_build_field()
+	_build_blood_label()
 	# 1.8：符纸行独占页脚第二行，字号收到 20，两种符纸的中英文全串都能一行排下。
 	_talisman_label.add_theme_font_size_override("font_size", InkTheme.font_px(10))
 	_refresh_static_text()
 	# 战斗里也保留白袍道士：在玩家面板右侧立一个像素版的自己，并切到战斗姿势。
-	# 1.5.2：缩到 2×（64×96），整幅立在“我方队伍”面板内的右侧留白带里，
-	# 不再向上越过面板顶边、跨在战斗日志与队伍面板的交界上。
+	# 1.19：面板下移到屏幕底部，立绘仍整幅落在面板右侧留白带里，等比 2×。
 	var portrait: PlayerArt = PlayerArt.new()
 	portrait.name = "PlayerPortrait"
-	# 脚底原点 (524, 208)：贴图向左 32px、向上 88px，落在面板 x 524~588、y 476~572。
-	# PlayerPanel/Margin 的 margin_right = 92 把队伍行收在 x ≤ 508，留出 16px 间距。
-	portrait.position = Vector2(524.0, 208.0)
+	portrait.position = Vector2(516.0, 200.0)
 	portrait.scale = Vector2(2.0, 2.0)
 	$PlayerPanel.add_child(portrait)
 	portrait.set_state("down", false)
@@ -110,7 +128,7 @@ func begin(payload: Dictionary) -> void:
 			continue
 		player_units.append(BattleUnit.new(species_id, int(instance.get("level", 5)), true))
 	if player_units.is_empty():
-		player_units.append(BattleUnit.new("creature.bifang", 5, true))
+		player_units.append(BattleUnit.new("creature.qingniao", 1, true))
 
 	var members: Array = payload.get("members", [])
 	if members.is_empty() and payload.has("creature_id"):
@@ -124,7 +142,15 @@ func begin(payload: Dictionary) -> void:
 		if DataRegistry.get_creature(creature_id).is_empty():
 			continue
 		GameState.mark_seen(creature_id)
-		enemy_units.append(BattleUnit.new(creature_id, int(member.get("level", 5)), false))
+		var overrides: Dictionary = {}
+		var raw_overrides: Variant = member.get("overrides", {})
+		if typeof(raw_overrides) == TYPE_DICTIONARY:
+			overrides = (raw_overrides as Dictionary).duplicate()
+		for key: String in ["hp", "skills", "passives", "stats", "fixed_damage", "no_crit",
+				"no_status", "action_chance", "capture_guaranteed", "tutorial"]:
+			if member.has(key):
+				overrides[key] = member[key]
+		enemy_units.append(BattleUnit.new(creature_id, int(member.get("level", 5)), false, overrides))
 	if enemy_units.is_empty():
 		GameState.mark_seen("creature.bifang")
 		enemy_units.append(BattleUnit.new("creature.bifang", 5, false))
@@ -138,6 +164,9 @@ func begin(payload: Dictionary) -> void:
 	controller.battle_finished.connect(_on_battle_finished)
 	controller.setup(player_units, enemy_units, 0, tier)
 	controller.begin()
+	if controller.enemy != null and controller.enemy.tutorial:
+		_append_log(tr("ui.battle.tutorial_hint"))
+		_append_log(tr("ui.battle.tutorial_capture"))
 
 	_show_commands()
 	_refresh_hud()
@@ -154,6 +183,9 @@ func _on_attack() -> void:
 	_store_row_action("enemy", controller.enemy_index, "hurt")
 	controller.player_attack()
 	_after_action()
+	# 1.19.1：出手后的前冲由动作显式触发，放在最终刷新之后，
+	# 不再依赖“敌方掉血”判定（未命中也要有挥击动作）。
+	_lunge("player", controller.player_index, 1.0)
 
 
 func _on_flee() -> void:
@@ -196,6 +228,7 @@ func _on_skill_selected(skill_id: String) -> void:
 			_store_row_action("enemy", index, "hurt")
 	controller.player_skill(skill_id)
 	_after_action()
+	_lunge("player", controller.player_index, 1.0)
 
 
 func _on_switch_menu() -> void:
@@ -233,6 +266,14 @@ func _on_switch_selected(index: int) -> void:
 func _on_capture_menu() -> void:
 	if controller == null:
 		return
+	# 1.21：神血低于三成不能开始新的画符，符纸也不会被扣。
+	if GameState.is_blood_low():
+		_append_log(tr("ui.blood.blocked"))
+		_show_commands()
+		return
+	if controller.enemy != null and controller.enemy.tutorial:
+		_append_log(tr("ui.battle.tutorial_capture"))
+		GameState.flags["tut_seen.battle_turn"] = true
 	_hide_panels()
 	_talisman_title.text = tr("ui.battle.capture")
 	_talisman_back.text = tr("ui.battle.back")
@@ -259,6 +300,9 @@ func _on_capture_menu() -> void:
 
 func _on_talisman_selected(talisman_id: String) -> void:
 	_hide_panels()
+	if controller != null and controller.enemy != null and controller.enemy.tutorial:
+		GameState.flags["tut_seen.draw"] = true
+		_append_log(tr("ui.battle.tutorial_capture"))
 	_talisman_draw.open(talisman_id)
 
 
@@ -285,6 +329,20 @@ func _after_action() -> void:
 		_hide_panels()
 	else:
 		_show_commands()
+		# 敌方回合紧随其后：稍晚一点起跳，形成一来一回的站位演出。
+		_counter_lunge()
+
+
+## 敌方反击前冲：延迟 0.16s 起跳，避免和我方出手完全重叠。
+func _counter_lunge() -> void:
+	if controller == null or controller.enemy == null or controller.enemy.is_down():
+		return
+	var timer: SceneTreeTimer = get_tree().create_timer(0.16)
+	timer.timeout.connect(func() -> void:
+		if not is_inside_tree() or controller == null:
+			return
+		_lunge("enemy", controller.enemy_index, -1.0)
+	)
 
 
 func _show_commands() -> void:
@@ -323,6 +381,208 @@ func _refresh_hud() -> void:
 	_spirit_text.tooltip_text = _spirit_text.text
 	_talisman_label.tooltip_text = _talisman_label.text
 	_switch_button.disabled = _switchable_count() <= 0
+	_refresh_blood_label()
+	_refresh_field()
+
+
+## --- 1.19 场地站位 ---
+
+## 建一个场地层：背景之上、面板之下，双方异兽按前/后排站位站在那里。
+func _build_field() -> void:
+	_field = Control.new()
+	_field.name = "Field"
+	_field.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_field.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_field)
+	move_child(_field, 1)
+
+
+## 1.21：战斗左上角神血小条。世界 HUD 在战斗时整体隐藏，神血不能跟着消失。
+func _build_blood_label() -> void:
+	_blood_label = Label.new()
+	_blood_label.name = "BloodLabel"
+	# 避让左上角战报面板（24,16–430,160）。
+	_blood_label.position = Vector2(24.0, 168.0)
+	_blood_label.add_theme_font_size_override("font_size", InkTheme.font_px(10))
+	_blood_label.add_theme_color_override("font_color", InkPalette.VERMILION)
+	_blood_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_blood_label)
+	_refresh_blood_label()
+
+
+func _refresh_blood_label() -> void:
+	if _blood_label == null:
+		return
+	_blood_label.text = tr("ui.blood.hud").format({
+		"hp": GameState.player_hp, "max": GameState.PLAYER_HP_MAX,
+	})
+	if GameState.is_blood_low():
+		_blood_label.text += "  ·  " + tr("ui.blood.low")
+		_blood_label.add_theme_color_override("font_color", InkPalette.VERMILION)
+	else:
+		_blood_label.add_theme_color_override("font_color", InkPalette.INK)
+
+
+## 刷新双方立绘：队伍组成没变就只更新名字 / 血条 / 选中态，不重建节点。
+## 1.19.1：以前每次刷新都重建槽位，攻击时 controller 的 hud_changed 与 _after_action
+## 各刷一次，第二次重建会把第一次刚起的突进 tween 连节点一起释放，看起来位移为 0。
+func _refresh_field() -> void:
+	if _field == null or controller == null:
+		return
+	var signature: String = _field_signature_of()
+	var rebuilt: bool = signature != _field_signature \
+		or _player_slots.size() != controller.player_team.size() \
+		or _enemy_slots.size() != controller.enemy_team.size()
+	if rebuilt:
+		_rebuild_field()
+	_update_field_slots()
+	_field_player_hp = _hp_snapshot(controller.player_team)
+	_field_enemy_hp = _hp_snapshot(controller.enemy_team)
+
+
+## 队伍组成签名：物种 + 等级 + 数量。等级在一场战斗内不变，足以判断是否需要重建。
+func _field_signature_of() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for unit: RefCounted in controller.player_team:
+		parts.append("P:%s:%d" % [str(unit.creature_id), int(unit.level)])
+	for unit: RefCounted in controller.enemy_team:
+		parts.append("E:%s:%d" % [str(unit.creature_id), int(unit.level)])
+	return "|".join(parts)
+
+
+## 重建：清空并重新生成双方槽位。
+func _rebuild_field() -> void:
+	for child: Node in _field.get_children():
+		_field.remove_child(child)
+		child.queue_free()
+	_player_slots.clear()
+	_enemy_slots.clear()
+	for index: int in controller.player_team.size():
+		_player_slots.append(_make_field_slot(
+			controller.player_team[index], index == controller.player_index, false, index))
+	for index: int in controller.enemy_team.size():
+		_enemy_slots.append(_make_field_slot(
+			controller.enemy_team[index], index == controller.enemy_index, true, index))
+	_field_signature = _field_signature_of()
+
+
+## 只更新已有槽位：名字、选中标记、血条、倒下灰显；不动 position，tween 不会被取消。
+func _update_field_slots() -> void:
+	for index: int in _player_slots.size():
+		if index < controller.player_team.size():
+			_update_field_slot(_player_slots[index], controller.player_team[index],
+				index == controller.player_index, false)
+	for index: int in _enemy_slots.size():
+		if index < controller.enemy_team.size():
+			_update_field_slot(_enemy_slots[index], controller.enemy_team[index],
+				index == controller.enemy_index, true)
+
+
+func _update_field_slot(holder: Control, unit: RefCounted, active: bool,
+		is_enemy: bool) -> void:
+	if not is_instance_valid(holder):
+		return
+	var display_name: String = unit.display_name()
+	if is_enemy and _is_same_species_as_team(str(unit.creature_id)):
+		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
+	var name_label: Label = holder.get_node_or_null("Name")
+	if name_label != null:
+		name_label.text = "%s%s" % ["▶ " if active else "", display_name] if is_enemy \
+			else "%s%s Lv.%d" % ["▶ " if active else "", display_name, int(unit.level)]
+		name_label.add_theme_color_override("font_color",
+			InkPalette.VERMILION if active else InkPalette.INK)
+	var bar: ProgressBar = holder.get_node_or_null("HpBar")
+	if bar != null:
+		bar.max_value = float(maxi(unit.max_hp, 1))
+		bar.value = float(unit.hp)
+	holder.modulate = Color(0.5, 0.5, 0.5, 0.75) if unit.is_down() else Color.WHITE
+
+
+## 一尊站位立绘：名字 + 血条 + 等比缩放的异兽模型，按朝向镜像。
+func _make_field_slot(unit: RefCounted, active: bool, is_enemy: bool,
+		index: int) -> Control:
+	var slots: Array[Vector2] = ENEMY_SLOTS if is_enemy else PLAYER_SLOTS
+	var anchor: Vector2 = slots[mini(index, slots.size() - 1)]
+	var holder: VBoxContainer = VBoxContainer.new()
+	holder.name = "%s_%d" % ["Enemy" if is_enemy else "Player", index]
+	holder.custom_minimum_size = FIELD_SLOT_SIZE
+	holder.add_theme_constant_override("separation", 2)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.position = anchor - Vector2(FIELD_SLOT_SIZE.x * 0.5, FIELD_SLOT_SIZE.y)
+	holder.set_meta("base_pos", holder.position)
+	_field.add_child(holder)
+
+	var display_name: String = unit.display_name()
+	if is_enemy and _is_same_species_as_team(str(unit.creature_id)):
+		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
+	var name_label: Label = Label.new()
+	name_label.name = "Name"
+	# 场地上的名字保持短：等级已在两侧队伍面板里，站位标签只留名字与野生标记。
+	name_label.text = "%s%s" % ["▶ " if active else "", display_name] if is_enemy \
+		else "%s%s Lv.%d" % ["▶ " if active else "", display_name, int(unit.level)]
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.add_theme_font_size_override("font_size", InkTheme.font_px(9))
+	# 场地底色偏浅：墨字 + 纸白描边，站位名字在草地 / 水面都清楚。
+	name_label.add_theme_color_override("font_color",
+		InkPalette.VERMILION if active else InkPalette.INK)
+	name_label.add_theme_color_override("font_shadow_color", Color(1.0, 0.99, 0.95, 0.85))
+	name_label.add_theme_constant_override("shadow_offset_x", 1)
+	name_label.add_theme_constant_override("shadow_offset_y", 1)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(name_label)
+
+	var bar: ProgressBar = ProgressBar.new()
+	bar.name = "HpBar"
+	bar.max_value = float(maxi(unit.max_hp, 1))
+	bar.value = float(unit.hp)
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0.0, 10.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(bar)
+
+	var icon: CreatureIcon = CreatureIcon.new()
+	icon.name = "Icon"
+	icon.custom_minimum_size = Vector2(FIELD_SLOT_SIZE.x, FIELD_SLOT_SIZE.y - 42.0)
+	icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	icon.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.flipped = is_enemy
+	icon.setup(str(unit.creature_id), Color(0, 0, 0, 0), false, int(unit.level))
+	holder.add_child(icon)
+
+	if unit.is_down():
+		holder.modulate = Color(0.5, 0.5, 0.5, 0.75)
+	return holder
+
+
+func _hp_snapshot(team: Array) -> Array:
+	var snapshot: Array = []
+	for unit: RefCounted in team:
+		snapshot.append(int(unit.hp))
+	return snapshot
+
+
+func _hp_dropped(team: Array, previous: Array) -> bool:
+	for index: int in team.size():
+		if index < previous.size() and int(team[index].hp) < int(previous[index]):
+			return true
+	return false
+
+
+## 攻击突进：朝对手方向前冲一小段再回位，属于站位演出，不做拉伸。
+func _lunge(side: String, index: int, direction: float) -> void:
+	var slots: Array[Control] = _enemy_slots if side == "enemy" else _player_slots
+	if index < 0 or index >= slots.size():
+		return
+	var slot: Control = slots[index]
+	if not is_instance_valid(slot):
+		return
+	var base: Vector2 = slot.get_meta("base_pos", slot.position)
+	var tween: Tween = create_tween()
+	tween.tween_property(slot, "position", base + Vector2(28.0 * direction, -4.0), 0.12)
+	tween.tween_property(slot, "position", base, 0.2)
 
 
 ## 某标签当前字体下的文本像素宽（向上取整），用于按内容给最小宽。
@@ -427,6 +687,7 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false,
 		display_name = tr("ui.battle.wild_prefix").format({"name": display_name})
 	name_label.text = "%s%s Lv.%d" % ["▶ " if is_active else "", display_name, unit.level]
 	name_label.tooltip_text = name_label.text
+	name_label.add_theme_font_size_override("font_size", InkTheme.font_px(10))
 	# 名字过长时裁切，不再把状态挤到面板外。
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -438,6 +699,7 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false,
 	status.name = "Status"
 	status.text = "-" if unit.statuses.is_empty() else ", ".join(unit.status_names())
 	status.tooltip_text = status.text
+	status.add_theme_font_size_override("font_size", InkTheme.font_px(9))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.custom_minimum_size = Vector2(76.0, 0.0)
 	# 状态多时裁切并加省略号，悬停看全名。
@@ -452,7 +714,7 @@ func _make_row(unit: RefCounted, is_active: bool, is_enemy: bool = false,
 	bar.max_value = float(maxi(unit.max_hp, 1))
 	bar.value = float(unit.hp)
 	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0.0, 16.0)
+	bar.custom_minimum_size = Vector2(0.0, 14.0)
 	bar.size_flags_horizontal = Control.SIZE_FILL
 	info.add_child(bar)
 
@@ -508,6 +770,12 @@ func _on_battle_finished(result: Dictionary) -> void:
 			if str(entry.get("where", "")) == "box":
 				lines.append(tr("ui.result.sent_to_box").format({"name": _creature_name(str(entry.get("id", "")))}))
 	lines.append(tr("ui.result.exp_party").format({"exp": int(last_summary.get("exp", 0))}))
+	# 1.21：首缚成功的引导提示（只显示一次）。
+	if bool(result.get("caught", false)) and GameState.flags.get("first_bind_done") \
+		and not GameState.flags.get("first_bind_result_shown") \
+		and (result.get("captured", []) as Array).has("creature.bifang"):
+		lines.append(tr("ui.result.first_bind"))
+		GameState.flags["first_bind_result_shown"] = true
 	for growth: Dictionary in last_summary.get("levels", []):
 		if bool(growth.get("level_up", false)):
 			# growth.id 是个体 id，显示名字要先取回物种。

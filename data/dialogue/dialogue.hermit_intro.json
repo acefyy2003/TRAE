@@ -7,19 +7,68 @@
     {
       "id": "n1",
       "speaker": "npc.hermit",
-      "text_key": "dlg.first_bind_s1",
+      "text_key": "dlg.hermit_open_1",
       "next": "n2",
       "choices": []
     },
     {
       "id": "n2",
+      "speaker": "story.speaker.player",
+      "text_key": "dlg.hermit_open_2",
+      "next": "n3",
+      "choices": []
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_open_3",
+      "next": "n4",
+      "choices": []
+    },
+    {
+      "id": "n4",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.first_bind_s1",
+      "next": "n5",
+      "choices": []
+    },
+    {
+      "id": "n5",
+      "speaker": "story.speaker.player",
+      "text_key": "dlg.hermit_why",
+      "next": "n6",
+      "choices": []
+    },
+    {
+      "id": "n6",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_why_answer",
+      "next": "n7",
+      "choices": []
+    },
+    {
+      "id": "n7",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_boundary",
+      "next": "n8",
+      "choices": []
+    },
+    {
+      "id": "n8",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_goal",
+      "next": "n9",
+      "choices": []
+    },
+    {
+      "id": "n9",
       "speaker": "npc.hermit",
       "text_key": "dlg.hermit_ask",
       "next": "",
       "choices": [
         {
           "text_key": "dlg.choice.accept",
-          "next": "n3",
+          "next": "n10",
           "action": { "type": "start_quest", "id": "quest.first_bind" }
         },
         {
@@ -30,11 +79,14 @@
       ]
     },
     {
-      "id": "n3",
+      "id": "n10",
       "speaker": "npc.hermit",
       "text_key": "dlg.hermit_accept",
       "next": "",
-      "choices": []
+      "choices": [],
+      "actions": [
+        { "type": "give_talisman_once", "id": "talisman.bind", "n": 3, "flag": "hermit_bind_gift" }
+      ]
     }
   ]
 }

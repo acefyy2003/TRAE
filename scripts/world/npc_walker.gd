@@ -5,6 +5,8 @@ extends Node2D
 
 ## 游荡半径与移动速度（世界像素）。
 const WANDER_RADIUS := 120.0
+## 1.20.3：默认的最小游荡距离，岗位 NPC 在数据里用 wander_min 压低。
+const WANDER_MIN := 20.0
 const WALK_SPEED := 20.0
 ## 到达目标后歇多久（秒）。
 const PAUSE_MIN := 1.0
@@ -12,6 +14,9 @@ const PAUSE_MAX := 3.0
 
 var home: Vector2 = Vector2.ZERO
 var wander_radius: float = WANDER_RADIUS
+## 1.20.3：一次游荡的最小距离。岗位 NPC（守卫、摊主）把它压小、半径也压小，
+## 就会在原点附近小幅挪动，不会飘出岗位范围。
+var wander_min: float = WANDER_MIN
 ## 可走判定（由 world 注入：区内 + 平地 + 不压道具）。
 var walkable: Callable = Callable()
 ## 外观节点（四向行走帧由它播）。
@@ -25,9 +30,12 @@ var _has_target: bool = false
 var paused: bool = false
 
 
-func setup(home_position: Vector2, radius: float, check: Callable) -> void:
+func setup(home_position: Vector2, radius: float, check: Callable,
+		min_distance: float = 20.0) -> void:
 	home = home_position
-	wander_radius = maxf(24.0, radius)
+	# 1.20.3：下限 24 → 1，岗位 NPC（商贩 4px、守卫 8px）才能真正把活动范围收到岗位旁。
+	wander_radius = maxf(1.0, radius)
+	wander_min = clampf(min_distance, 1.0, wander_radius)
 	walkable = check
 	_rng.seed = int(hash(str(home_position)) + 20260113)
 	_target = home
@@ -89,7 +97,7 @@ func _physics_process(delta: float) -> void:
 func _pick_target() -> void:
 	for attempt: int in 14:
 		var angle: float = _rng.randf() * TAU
-		var distance: float = _rng.randf_range(20.0, wander_radius)
+		var distance: float = _rng.randf_range(wander_min, wander_radius)
 		var point: Vector2 = home + Vector2(cos(angle), sin(angle) * 0.75) * distance
 		if _can_walk(point):
 			_target = point

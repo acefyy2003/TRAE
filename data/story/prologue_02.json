@@ -1,0 +1,29 @@
+{
+  "id": "cutscene.prologue_02",
+  "name_key": "cutscene.prologue_02.name",
+  "skippable": true,
+  "total_duration": 110.0,
+  "tint": "#23242c",
+  "backdrop": "res://assets/art/prologue/prologue_a_zhurong_gonggong_640.png",
+  "timeline": [
+    { "at": 0.0, "type": "fade_in", "duration": 1.0 },
+    { "at": 0.0, "type": "title", "text_key": "cutscene.prologue_02.name", "duration": 2.0 },
+    { "at": 0.0, "type": "text", "text_key": "cutscene.prologue_02.n1", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 4.0, "type": "fx", "duration": 8.0 },
+    { "at": 12.0, "type": "blood", "to": 78, "duration": 2.0 },
+    { "at": 13.0, "type": "blood", "to": 90, "duration": 2.0 },
+    { "at": 14.0, "type": "text", "text_key": "cutscene.prologue_02.n2", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 18.0, "type": "fx", "duration": 8.0 },
+    { "at": 26.0, "type": "blood", "to": 68, "duration": 2.0 },
+    { "at": 27.0, "type": "blood", "to": 78, "duration": 2.0 },
+    { "at": 28.0, "type": "text", "text_key": "cutscene.prologue_02.n3", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 32.0, "type": "text", "text_key": "cutscene.prologue_02.n4", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 36.0, "type": "blood", "to": 48, "duration": 2.0 },
+    { "at": 38.0, "type": "text", "text_key": "cutscene.prologue_02.n5", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 42.0, "type": "blood", "to": 58, "duration": 2.0 },
+    { "at": 44.0, "type": "text", "text_key": "cutscene.prologue_02.n6", "speaker": "story.speaker.player", "duration": 3.0 },
+    { "at": 47.0, "type": "text", "text_key": "cutscene.prologue_02.n7", "speaker": "story.speaker.narrator", "duration": 5.0 },
+    { "at": 52.0, "type": "hold", "duration": 50.0 },
+    { "at": 102.0, "type": "fade_out", "duration": 8.0 }
+  ]
+}

@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
+REPO_ROOT = DATA_ROOT.parent
 
 KINDS = {
     "creature": "creatures",
@@ -41,6 +42,8 @@ KINDS = {
     "passive": "passives",
     "boss_phase": "bosses",
     "evolution_cutscene": "cutscenes",
+    "story_cutscene": "story",
+    "item": "items",
     "npc": "npcs",
     "shop": "shops",
     "sigil_recipe": "sigil_recipes",
@@ -70,6 +73,8 @@ ID_PREFIXES = {
     "passive": "passive.",
     "boss_phase": "boss_phase.",
     "evolution_cutscene": "cutscene.",
+    "story_cutscene": "cutscene.",
+    "item": "item.",
     "npc": "npc.",
     "shop": "shop.",
     "sigil_recipe": "sigil_recipe.",
@@ -95,6 +100,11 @@ REWARD_TYPES = {"talisman", "item", "currency", "exp", "sigil", "unlock", "flag"
 REWARD_SCOPES = {"party", "all", "instance"}
 PHASE_ENTRY_TYPES = {"hp_ratio_below", "hp_ratio_above", "turn_reached", "always"}
 CUTSCENE_STEPS = {"fade", "sprite_swap", "text", "shake", "flash", "sfx", "bgm", "wait", "hold"}
+# 1.21 序章播放器支持的步骤类型（叠化、标题、出处、神血、镜头、简单特效等）。
+STORY_STEPS = {
+    "fade_in", "fade_out", "text", "title", "source", "sprite", "blood", "tint",
+    "backdrop", "flash", "shake", "sfx", "bgm", "camera", "fx", "gameplay", "hold", "wait",
+}
 SHOP_ITEM_TYPES = {"talisman", "item", "sigil"}
 SHOP_CURRENCIES = {"spirit"}
 SHOP_REFRESH = {"daily", "weekly", "never"}
@@ -103,12 +113,14 @@ ACTION_TYPES = {
     "start_quest",
     "set_flag",
     "give_talisman",
+    "give_talisman_once",
     "give_item",
     "add_currency",
     "notify",
     "start_run",
     "unlock",
     "buy",
+    "rest",
 }
 
 errors: list[str] = []
@@ -856,13 +868,21 @@ def check_action(action, quests, talismans, maps, i18n_keys, ctx: str) -> None:
     if action_type == "start_quest":
         if action.get("id") not in quests:
             error(f"{ctx}.id: 不存在的任务 {action.get('id')}")
-    elif action_type in {"give_talisman", "give_item"}:
-        if action_type == "give_talisman" and action.get("id") not in talismans:
+    elif action_type in {"give_talisman", "give_item", "give_talisman_once"}:
+        if action_type in {"give_talisman", "give_talisman_once"} \
+                and action.get("id") not in talismans:
             error(f"{ctx}.id: 不存在的符 {action.get('id')}")
         if not action.get("id"):
             error(f"{ctx}.id: 必须给 id")
         if not isinstance(action.get("n", 1), int):
             error(f"{ctx}.n: 必须是整数")
+        if action_type == "give_talisman_once" and not isinstance(action.get("flag", ""), str):
+            error(f"{ctx}.flag: 必须是字符串")
+    elif action_type == "rest":
+        if not action.get("heal_to") and not action.get("heal"):
+            error(f"{ctx}: rest 动作需要 heal_to 或 heal")
+        if not isinstance(action.get("minutes", 0), (int, float)):
+            error(f"{ctx}.minutes: 必须是数字")
     elif action_type == "add_currency":
         if not isinstance(action.get("n"), int):
             error(f"{ctx}.n: 必须是整数")
@@ -1196,6 +1216,106 @@ def check_cutscenes(table, creatures, i18n_keys) -> None:
                     error(f"{step_ctx}.duration: 必须是非负数字")
         if not isinstance(entry.get("skippable", True), bool):
             error(f"{ctx}.skippable: 必须是布尔值")
+
+
+def check_items(table) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        need(entry, "desc_key", str, ctx)
+        restore = entry.get("restore_blood")
+        if restore is not None:
+            if not isinstance(restore, int) or restore <= 0 or restore > 100:
+                error(f"{ctx}.restore_blood: 应为 1..100 的整数")
+        if entry.get("kind") not in {"food", "material", "quest"}:
+            error(f"{ctx}.kind: 应为 food / material / quest")
+
+
+def check_story_cutscenes(table, creatures, i18n_keys) -> None:
+    for entry_id, entry in table.items():
+        ctx = entry_id
+        need(entry, "name_key", str, ctx)
+        timeline = need(entry, "timeline", list, ctx) or []
+        if not timeline:
+            error(f"{ctx}.timeline: 至少一个步骤")
+        total = need(entry, "total_duration", (int, float), ctx)
+        if total is not None and total <= 0:
+            error(f"{ctx}.total_duration: 必须大于 0")
+        backdrop = entry.get("backdrop", "")
+        if backdrop:
+            if not isinstance(backdrop, str) or not backdrop.startswith("res://"):
+                error(f"{ctx}.backdrop: 必须是 res:// 路径")
+            elif not (REPO_ROOT / backdrop.removeprefix("res://")).exists():
+                error(f"{ctx}.backdrop: 文件不存在 {backdrop}")
+        last_at: float = -1.0
+        for position, step in enumerate(timeline):
+            step_ctx = f"{ctx}.timeline[{position}]"
+            if not isinstance(step, dict):
+                error(f"{step_ctx}: 必须是对象")
+                continue
+            at = need(step, "at", (int, float), step_ctx)
+            if at is not None:
+                if at < 0:
+                    error(f"{step_ctx}.at: 不能为负")
+                if at < last_at:
+                    error(f"{step_ctx}.at: 时间轴必须递增（{at} < {last_at}）")
+                last_at = at
+                if isinstance(total, (int, float)) and at > total:
+                    error(f"{step_ctx}.at: 超过 total_duration {total}")
+            step_type = step.get("type")
+            if step_type not in STORY_STEPS:
+                error(f"{step_ctx}.type: 应为 {sorted(STORY_STEPS)}")
+            if step_type in {"text", "title", "source"} \
+                    and step.get("text_key") not in i18n_keys:
+                error(f"{step_ctx}.text_key: i18n 中不存在 {step.get('text_key')}")
+            if step_type == "sprite" and step.get("creature") not in creatures:
+                error(f"{step_ctx}.creature: 不存在的生物 {step.get('creature')}")
+            if step_type == "backdrop":
+                path = step.get("file", "")
+                if not isinstance(path, str) or not path.startswith("res://"):
+                    error(f"{step_ctx}.file: 必须是 res:// 路径")
+                elif not (REPO_ROOT / path.removeprefix("res://")).exists():
+                    error(f"{step_ctx}.file: 文件不存在 {path}")
+            if step_type == "blood":
+                value = step.get("to")
+                if not isinstance(value, int) or not 1 <= value <= 100:
+                    error(f"{step_ctx}.to: 神血应为 1..100 的整数")
+        if not isinstance(entry.get("skippable", True), bool):
+            error(f"{ctx}.skippable: 必须是布尔值")
+
+
+def check_prologue_content(tables) -> None:
+    """1.21 硬性内容：毕方火系、火弱水、青鸟初始、食物与首缚奖励。"""
+    bifang = tables["creature"].get("creature.bifang", {})
+    if bifang.get("elements") != ["fire"]:
+        error("1.21: creature.bifang 必须是火属性")
+    pool = [entry.get("id") for entry in bifang.get("skill_pool", [])]
+    if pool != ["skill.fire_claw", "skill.fire_field", "skill.fire_soul"]:
+        error(f"1.21: 毕方技能应为 fire_claw/fire_field/fire_soul，实际 {pool}")
+    if bifang.get("passives") != ["passive.fire_ember"]:
+        error("1.21: 毕方被动应为 passive.fire_ember")
+    fire = tables["element"].get("element.fire", {})
+    if not isinstance(fire.get("weak"), dict) or "water" not in fire["weak"] \
+            or "wood" in fire["weak"]:
+        error("1.21: element.fire 的 weak 应改为 water")
+    qingniao = tables["creature"].get("creature.qingniao", {})
+    if not qingniao:
+        error("1.21: 缺少 creature.qingniao")
+    elif qingniao.get("elements") != ["wood"] or qingniao.get("evolution"):
+        error("1.21: 青鸟应为木系、不接进化链")
+    expected_food = {"item.ration": 15, "item.herb": 25, "item.soup_cake": 30}
+    for item_id, restore in expected_food.items():
+        entry = tables["item"].get(item_id, {})
+        if int(entry.get("restore_blood", 0)) != restore:
+            error(f"1.21: {item_id} 应回复 {restore} 神血")
+    quest = tables["quest"].get("quest.first_bind", {})
+    dialogues = [stage.get("dialogue") for stage in quest.get("stages", [])]
+    if "dialogue.hermit_after_bind" not in dialogues:
+        error("1.21: quest.first_bind s2 应改用 dialogue.hermit_after_bind")
+    rewards = quest.get("rewards", [])
+    if not any(r.get("type") == "talisman" and r.get("n") == 3 for r in rewards) \
+            or not any(r.get("type") == "currency" and r.get("n") == 80 for r in rewards):
+        error("1.21: quest.first_bind 奖励应为 3 符 + 80 灵钱")
 
 
 def check_npcs(table, maps, dialogues, quests, shops) -> None:
@@ -1568,6 +1688,9 @@ def main() -> int:
             warn(f"{empty_kind}: 内容尚未填充（schema 与校验已就绪）")
     check_boss_phases(tables["boss_phase"], tables["creature"], tables["skill"], i18n)
     check_cutscenes(tables["evolution_cutscene"], tables["creature"], i18n)
+    check_story_cutscenes(tables["story_cutscene"], tables["creature"], i18n)
+    check_items(tables["item"])
+    check_prologue_content(tables)
     check_npcs(
         tables["npc"],
         tables["map"],

@@ -8,12 +8,14 @@
     {
       "map": "map.shanhai",
       "pos": [
-        1461,
-        215
+        1536,
+        190
       ],
       "facing": "down"
     }
   ],
   "dialogue": "dialogue.npc.youdu_gateguard",
-  "quest_hooks": []
+  "quest_hooks": [],
+  "wander_radius": 18,
+  "wander_min": 6
 }

@@ -3,7 +3,7 @@
   "name_key": "creature.bifang.name",
   "desc_key": "creature.bifang.desc",
   "elements": [
-    "wood"
+    "fire"
   ],
   "rarity": 2,
   "stats": {
@@ -22,15 +22,15 @@
   },
   "skill_pool": [
     {
-      "id": "skill.wood_vine_snare",
+      "id": "skill.fire_claw",
       "lv": 1
     },
     {
-      "id": "skill.wood_petal_storm",
+      "id": "skill.fire_field",
       "lv": 6
     },
     {
-      "id": "skill.fire_claw",
+      "id": "skill.fire_soul",
       "lv": 12
     }
   ],
@@ -58,6 +58,6 @@
     "resist": {}
   },
   "passives": [
-    "passive.wood_bloom"
+    "passive.fire_ember"
   ]
 }

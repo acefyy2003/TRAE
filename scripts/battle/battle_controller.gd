@@ -165,6 +165,7 @@ func player_switch(index: int) -> bool:
 
 ## 画符捕捉：scoring 来自 rules/talisman_scoring.gd。符纸在尝试时消耗。
 ## 捕获成功后该敌人离场；场上还有敌人则战斗继续。
+## 1.21：成功画符扣神血 -8（首缚固定 -24）；引导战覆盖率 <0.6 不扣符不扣血。
 func player_capture(scoring: Dictionary, talisman_id: String) -> bool:
 	if state != STATE_AWAITING or enemy == null:
 		return false
@@ -175,23 +176,42 @@ func player_capture(scoring: Dictionary, talisman_id: String) -> bool:
 		_log("log.no_talisman", {})
 		return false
 
-	GameState.consume_talisman(talisman_id, 1)
-	# 任务目标：使用符纸（无论捕获成功与否都算消耗）。
-	QuestManager.notify("talisman", {"id": talisman_id})
-	hud_changed.emit()
-
-	if not bool(scoring.get("success", false)):
-		_log("log.draw_fail", {"target": enemy.display_name()})
+	var target: RefCounted = enemy
+	var coverage: float = float(scoring.get("coverage", 0.0))
+	var draw_ok: bool = bool(scoring.get("success", false)) \
+		or (target.capture_guaranteed and coverage >= 0.6)
+	if not draw_ok:
+		# 引导战不消耗符纸与神血，也不进入敌方回合，允许原地重画。
+		if target.tutorial:
+			_log("ui.talisman.retry", {})
+			hud_changed.emit()
+			return false
+		GameState.consume_talisman(talisman_id, 1)
+		QuestManager.notify("talisman", {"id": talisman_id})
+		_log("log.draw_fail", {"target": target.display_name()})
+		hud_changed.emit()
 		_after_player_action()
 		return false
 
+	GameState.consume_talisman(talisman_id, 1)
+	# 任务目标：使用符纸（无论捕获成功与否都算消耗）。
+	QuestManager.notify("talisman", {"id": talisman_id})
+	# 画符以神血为墨：首缚走剧情固定消耗，普通画符 -8。
+	var blood_cost: int = GameState.BLOOD_FIRST_BIND if target.capture_guaranteed \
+		else GameState.BLOOD_DRAW_COST
+	if target.capture_guaranteed:
+		GameState.first_bind_blood()
+	else:
+		GameState.spend_blood(blood_cost)
+	_log("ui.blood.cost", {"n": blood_cost})
+	hud_changed.emit()
+
 	_log("log.draw_quality", {
-		"coverage": int(round(float(scoring.get("coverage", 0.0)) * 100.0)),
+		"coverage": int(round(coverage * 100.0)),
 		"order": int(round(float(scoring.get("stroke_order_score", 0.0)) * 100.0)),
 		"quality": int(round(float(scoring.get("quality", 0.0)) * 100.0)),
 	})
 
-	var target: RefCounted = enemy
 	var info: Dictionary = CombatRules.capture_chance(
 		target.data(), target.hp, target.max_hp, target.status_count(), talisman,
 		float(scoring.get("quality", 0.0))
@@ -201,11 +221,15 @@ func player_capture(scoring: Dictionary, talisman_id: String) -> bool:
 		"target": target.display_name(),
 		"pct": int(round(last_capture_chance * 100.0)),
 	})
-	if _rng.randf() <= last_capture_chance:
+	var caught: bool = target.capture_guaranteed or _rng.randf() <= last_capture_chance
+	if caught:
 		AudioManager.play_sfx("capture")
 		_log("log.capture_success", {"target": target.display_name()})
 		captured_ids.append(target.creature_id)
 		earned_exp += CombatRules.exp_reward(target.level, int(target.data().get("rarity", 1)))
+		if target.capture_guaranteed:
+			GameState.flags["first_bind_done"] = true
+			GameState.flags["no_encounter_until_rest"] = true
 		_remove_active_enemy()
 		if _enemy_all_down():
 			_finish("captured", {"scoring": scoring, "talisman": talisman_id})
@@ -297,6 +321,11 @@ func _announce_enemy_switch(fallen_name: String) -> void:
 func _enemy_turn() -> void:
 	if enemy == null or player == null:
 		return
+	# 1.21：受伤毕方每回合只有 50% 概率行动。
+	if enemy.action_chance < 1.0 and _rng.randf() > enemy.action_chance:
+		_log("log.enemy_hesitate", {"actor": enemy.display_name()})
+		hud_changed.emit()
+		return
 	_log("log.turn_enemy", {"actor": enemy.display_name()})
 	var profile_id: String = EnemyAI.resolve_profile(enemy, tier)
 	var decision: Dictionary = EnemyAI.choose(enemy, player, profile_id, _rng)
@@ -381,8 +410,23 @@ func _resolve_skill(caster: RefCounted, skill: Dictionary, targets: Array) -> vo
 				float(crit.get("mult", 0.0)),
 				str(skill.get("category", "physical")),
 			)
+	# 1.21：治疗技能（青鸟·春生）按最大生命百分比回血；此前只写了数值没有结算。
+	var heal_percent: float = float(skill.get("heal_percent", 0.0))
+	if heal_percent > 0.0:
+		for target: RefCounted in hits:
+			if target == null or target.is_down():
+				continue
+			var heal: int = maxi(1, int(round(float(target.max_hp) * heal_percent / 100.0)))
+			var actual: int = mini(heal, target.max_hp - target.hp)
+			if actual <= 0:
+				continue
+			target.hp += actual
+			_log("log.heal", {"target": target.display_name(), "hp": actual})
 	for target: RefCounted in hits:
 		if power > 0 and target.is_down():
+			continue
+		# 1.21：剧情重伤的毕方不挂灼烧。
+		if caster.no_status:
 			continue
 		_apply_effects(caster, target, skill)
 	hud_changed.emit()
@@ -410,22 +454,32 @@ func _resolve_attack(
 	if _rng.randf() * 100.0 > hit_chance:
 		_log("log.miss", {"actor": attacker.display_name(), "target": defender.display_name()})
 		return
-	var mult: float = CombatRules.element_multiplier([element], defender.element_keys())
-	var roll: Dictionary = CombatRules.damage_roll(
-		attacker.level, attacker.stat("atk"), defender.stat("def"), power, mult, defender.hp, _rng
-	)
-	var damage: int = int(roll.get("damage", 1))
+	var damage: int
+	var mult: float = 1.0
+	if attacker.fixed_damage.x > 0:
+		# 1.21：序章受伤毕方按剧情固定伤害 8–12，不走五行倍率。
+		damage = _rng.randi_range(attacker.fixed_damage.x, attacker.fixed_damage.y)
+	else:
+		mult = CombatRules.element_multiplier([element], defender.element_keys())
+		var roll: Dictionary = CombatRules.damage_roll(
+			attacker.level, attacker.stat("atk"), defender.stat("def"), power, mult, defender.hp, _rng
+		)
+		damage = int(roll.get("damage", 1))
 	# 暴击：基础 + 技能 + 被动 crit_percent - 守方暴击抗性，受上限约束。
 	var chance: float = float(combat.get("crit_chance_base", 5.0)) + crit_chance \
 		+ attacker.crit_chance_bonus() - defender.crit_resist()
 	chance = clampf(chance, 0.0, float(combat.get("crit_chance_cap", 60.0)))
+	if attacker.no_crit:
+		chance = 0.0
 	var is_crit: bool = _rng.randf() * 100.0 < chance
 	if is_crit:
 		var ratio: float = crit_mult if crit_mult > 0.0 else float(combat.get("crit_mult_default", 1.5))
 		ratio = minf(ratio, float(combat.get("crit_mult_cap", 3.0)))
 		damage = maxi(1, int(round(float(damage) * ratio)))
 	# 被动：攻方 on_hit（额外伤害 / 破盾 / 附带状态），守方 on_damaged（减伤 / 反伤）。
-	var offense: Dictionary = attacker.passive_on_hit(damage, defender, category, _rng)
+	var offense: Dictionary = {"damage": damage, "statuses": []}
+	if not attacker.no_status:
+		offense = attacker.passive_on_hit(damage, defender, category, _rng)
 	damage = int(offense.get("damage", damage))
 	var guard: Dictionary = defender.passive_on_damaged(damage, category)
 	damage = int(guard.get("damage", damage))

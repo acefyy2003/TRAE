@@ -28,7 +28,7 @@
           "count": 1
         }
       ],
-      "dialogue": "dialogue.hermit_intro",
+      "dialogue": "dialogue.hermit_after_bind",
       "next": ""
     }
   ],

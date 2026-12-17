@@ -14,7 +14,7 @@
       "facing": "down"
     }
   ],
-  "dialogue": "dialogue.hermit_intro",
+  "dialogue": "dialogue.hermit_rest",
   "quest_hooks": [
     "quest.first_bind",
     "quest.main.kunlun_2",

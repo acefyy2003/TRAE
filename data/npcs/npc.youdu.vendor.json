@@ -9,11 +9,13 @@
       "map": "map.shanhai",
       "pos": [
         1686,
-        440
+        385
       ],
-      "facing": "left"
+      "facing": "down"
     }
   ],
   "dialogue": "dialogue.npc.youdu_vendor",
-  "quest_hooks": []
+  "quest_hooks": [],
+  "wander_radius": 4,
+  "wander_min": 2
 }
