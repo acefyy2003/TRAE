@@ -496,3 +496,19 @@
   （v0.3 剧情文案仍全部落库）。
 - **回归**：slice **863 通过 / 0 失败**（1.21.3 的 854 条全绿 + 9 条固定顺序/文案断言）；
   `system_smoke` 80/0；`validate_data` 0 错 1 警告。
+
+## 1.21.5 — 青鸟完整形态 6 帧动作接入
+
+- **动作帧**：`assets/sprites/pixel/creature/` 新增 6 张专绘动作帧
+  `full_qingniao_{attack,hurt,skill}_{0,1}.png`，画布 160×144、脚底落在最后一行（y=143）、锚点 (80,144)；
+  与 1.21.1 的 10 张基础帧同一造型 / 配色 / 比例。
+- **帧表**：`creature_full.creature.qingniao` 的 `attack` / `hurt` / `skill` 改为上述 6 张，
+  不再借用 `walk_down` / `walk_left` / `walk_up` 占位；完整形态仍为 18 帧
+  （idle 4 + 四向各 2 + attack/hurt/skill 各 2 = 10 基础 + 6 动作 + idle 补 2）。
+- **同源**：动画表由 `assets/sprites/manifest.json` 驱动，`SpriteBank.creature_frames("creature.qingniao", "full")`
+  直接构建 `SpriteFrames`；战斗出手/受击/技能、图鉴详情、队伍列表共用同一份贴图，无第二份配置。
+- **复验**：1.21.4 链路未发现新的 P2；1.21.1 的历史 P2（P02 黑屏）回归断言仍通过。
+- **新增断言**：6 张动作帧的路径（含 `full_qingniao_attack/hurt/skill` 且不含 `walk_`）、字节数、
+  160×144 画布、脚底行、锚点；动画表三段各 2 帧且首帧与 manifest 同源；18 帧总数；战斗侧 `play_action("attack")`
+  命中完整形态动作帧。回归 slice **900 通过 / 0 失败**（1.21.4 的 864 条全绿 + 36 条动作帧断言）；
+  `system_smoke` 80/0；`validate_data` 0 错 1 警告。

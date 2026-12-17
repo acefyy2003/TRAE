@@ -1230,16 +1230,16 @@
         "pixel/creature/full_qingniao_walk_right_1.png"
       ],
       "attack": [
-        "pixel/creature/full_qingniao_walk_down_0.png",
-        "pixel/creature/full_qingniao_walk_down_1.png"
+        "pixel/creature/full_qingniao_attack_0.png",
+        "pixel/creature/full_qingniao_attack_1.png"
       ],
       "hurt": [
-        "pixel/creature/full_qingniao_walk_left_0.png",
-        "pixel/creature/full_qingniao_walk_left_1.png"
+        "pixel/creature/full_qingniao_hurt_0.png",
+        "pixel/creature/full_qingniao_hurt_1.png"
       ],
       "skill": [
-        "pixel/creature/full_qingniao_walk_up_0.png",
-        "pixel/creature/full_qingniao_walk_up_1.png"
+        "pixel/creature/full_qingniao_skill_0.png",
+        "pixel/creature/full_qingniao_skill_1.png"
       ]
     }
   },

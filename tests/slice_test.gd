@@ -79,6 +79,7 @@ func _run() -> void:
 	await _test_1_21_1()
 	await _test_1_21_3()
 	await _test_1_21_4()
+	await _test_1_21_5()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -3893,6 +3894,67 @@ func _test_1_21_4() -> void:
 		"支路二：blood 关闭后才轮到 hermit")
 	world.call("close_tutorial_card")
 	world.queue_free()
+	await get_tree().process_frame
+
+
+## 1.21.5：青鸟完整形态接入 6 帧动作（attack / hurt / skill 各 2 帧），
+## 画布 160×144、脚底锚点 (80,144)，战斗 / 图鉴 / 队伍同源。
+func _test_1_21_5() -> void:
+	var full: Dictionary = SpriteBank.manifest().get("creature_full", {}).get("creature.qingniao", {})
+	# 美术交付的 6 张动作帧：字节数用于确认没拿旧行走帧凑数。
+	var expected: Dictionary = {
+		"attack": [1397, 1450],
+		"hurt": [1119, 1245],
+		"skill": [1428, 1576],
+	}
+	for anim: String in expected:
+		var paths: Array = full.get(anim, [])
+		_assert(paths.size() == 2, "1.21.5：%s 两帧" % anim, str(paths))
+		for i: int in mini(paths.size(), 2):
+			var path: String = str(paths[i])
+			_assert(path.contains("full_qingniao_%s_%d" % [anim, i]) and not path.contains("walk_"),
+				"1.21.5：%s_%d 用专属动作帧，不再行走帧占位" % [anim, i], path)
+			var res_path: String = "res://assets/sprites/" + path
+			var bytes: int = FileAccess.get_file_as_bytes(res_path).size()
+			_assert(bytes == int(expected[anim][i]), "1.21.5：%s_%d 字节数 %d" %
+				[anim, i, int(expected[anim][i])], str(bytes))
+			var img: Image = Image.load_from_file(ProjectSettings.globalize_path(res_path))
+			_assert(img != null and img.get_size() == Vector2i(160, 144),
+				"1.21.5：%s_%d 画布 160×144" % [anim, i],
+				str(img.get_size()) if img != null else "缺图")
+			if img != null:
+				_assert(_image_bottom(img) == 143, "1.21.5：%s_%d 脚底落在画布最后一行" % [anim, i],
+					str(_image_bottom(img)))
+			var tex: Texture2D = SpriteBank.texture(path)
+			_assert(tex != null and SpriteBank.creature_anchor(tex) == Vector2(80.0, 144.0),
+				"1.21.5：%s_%d 脚底锚点 (80,144)" % [anim, i],
+				str(SpriteBank.creature_anchor(tex)) if tex != null else "缺图")
+
+	# 动画表：6 帧进 SpriteFrames，动作帧贴图与 manifest 同源。
+	var frames: SpriteFrames = SpriteBank.creature_frames("creature.qingniao", "full")
+	var anim_bad: String = ""
+	for anim: String in expected:
+		if frames == null or not frames.has_animation(anim) or frames.get_frame_count(anim) != 2:
+			anim_bad += "%s 缺失或帧数不对; " % anim
+		elif frames.get_frame_texture(anim, 0) != SpriteBank.texture(str(full[anim][0])):
+			anim_bad += "%s 首帧与 manifest 不同源; " % anim
+	_assert(anim_bad.is_empty(), "1.21.5：动画表 attack/hurt/skill 各 2 帧且与 manifest 同源", anim_bad)
+
+	# 18 帧结构不变（10 基础 + 6 动作 + idle 补 2）。
+	var total: int = 0
+	for anim: String in full:
+		total += (full[anim] as Array).size()
+	_assert(total == 18, "1.21.5：青鸟完整形态仍 18 帧", str(total))
+
+	# 战斗 / 图鉴 / 队伍播放动作时命中专属帧，不会回退到行走帧。
+	var icon: CreatureIcon = CreatureIcon.new()
+	add_child(icon)
+	icon.setup("creature.qingniao", Color(0, 0, 0, 0), false, 60)
+	icon.play_action("attack", 0.5)
+	_assert(icon.action == "attack" and icon.form == "full",
+		"1.21.5：战斗播放 attack 命中完整形态动作帧",
+		"action=%s form=%s" % [icon.action, icon.form])
+	icon.queue_free()
 	await get_tree().process_frame
 
 
