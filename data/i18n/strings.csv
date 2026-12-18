@@ -25,7 +25,7 @@ creature.qiongqi.desc,背生双翼，虎纹自臂缠到胸口，此人双臂套�
 creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
 creature.qiongqi_king.desc,赤焰为冠的翼虎人形，黑金重甲压在虎纹肩背上，双翼火焰昼夜不熄；一声长嗥，山石应声而裂。,A winged tiger lord crowned in flame with black-gold armor on striped shoulders and fire never leaving his wings; one howl splits the rock.
 creature.bifang.name,毕方,Bifang
-creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上。《山海经》说它出现的地方会有讹火；所过之处，野火自草尖次第亮起。,"A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg. The Classic says its coming brings wildfire; where he steps, fire blooms from the grass."
+creature.bifang.desc,毕方走到哪，哪里就容易起火，一条腿站在崖上像根火把。,"Wherever Bifang goes, fires start—it stands on one leg like a torch on a cliff."
 creature.baize.name,白泽,Baize
 creature.baize.desc,清瘦的学者披方领白袍，鹿角冠下，额间另有一对半闭的副眼；他手捧摊开的卷册，能一一唤出万物之名。,A lean scholar in a square-collared white robe and antler crown who keeps two half-shut eyes in his brow; his open scroll names every living thing.
 element.metal.name,金,Metal
@@ -54,21 +54,21 @@ level.floor_01.name,昆仑·山麓,Kunlun Foothills
 level.floor_02.name,昆仑·赤崖,Kunlun Red Cliff
 map.kunlun.name,昆仑,Kunlun
 enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
-quest.first_bind.name,初缚,First Binding
-quest.first_bind.desc,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky."
+quest.first_bind.name,收服毕方,Bind Bifang
+quest.first_bind.desc,你身边只有青鸟。它会治疗，不会打架。去青丘草丛收服一只火属性毕方，让它保护你。,"Only Qingniao is with you. It can heal, but it can't fight. Bind a Fire-type Bifang in the Qingqiu grass so it can protect you."
 quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
 quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,"Climb the Kunlun path, tame Qiongqi, and report back to the hermit."
 quest.dex_baize.name,山海图志·白泽,Codex: Baize
 quest.dex_baize.desc,记录一只白泽，补全山海图志。,Record one Baize to complete its codex entry.
 ai.aggressive.name,凶悍,Ferocious
 ai.tactician.name,善谋,Cunning
-dlg.first_bind_s1,青鸟是巫咸族衔药的神使，能治，不能咬。青丘草丛里有只从裂隙跌下来的毕方，翅骨断了，火性未熄。去，用这张缚灵符拘住它。它替你咬，青鸟替你续命。,"Qingniao is the Wuxian's medicine-bearing messenger. It can heal, not fight. A Bifang fell through the rift into the Qingqiu grass—wing broken, its fire still burning. Go and bind it with this talisman. It will bite for you; Qingniao will keep you alive."
-dlg.first_bind_s2,符成，契约落印。它替你咬人，青鸟替你续命。记住：画符耗的是你的神血，血空了，就回来吃口热的。往赤崖去吧，那里有更凶的东西。,"The sigil holds and the pact is sealed. It will bite for you; Qingniao will keep you standing. Remember: every talisman spends your divine blood. When it runs dry, come back and eat something hot. Go to the Red Cliff—fiercer things wait there."
-dlg.hermit_ask,敢不敢试？,Will you try?
-dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
-dlg.choice.accept,愿意一试,I will.
-dlg.choice.later,容后再议,Not yet.
-dlg.dex_baize_report,白泽之名已入山海图志。它知道的事，比你我多得多。,Baize is recorded. It knows far more than you or I.
+dlg.first_bind_s1,青鸟会治疗，不会打架。草坡里有只毕方，从裂缝掉下来的。它翅膀断了，火还在。去，用这张符收服它。,"Qingniao can heal, but it can't fight. There's a Bifang in the grass. It fell through the rift. Its wing is broken, but its fire is still burning. Go and bind it with this talisman."
+dlg.first_bind_s2,符成了，契也结了。它负责打，青鸟负责治。记住，画符用的是你的血。血空了，就回来吃点热的。往赤崖走吧，那边有更凶的东西。,"The talisman held. The pact is sealed. It fights. Qingniao heals. Remember, drawing talismans uses your blood. When it's low, come back and eat something hot. Head to Red Cliff. There are worse things there."
+dlg.hermit_ask,敢试吗？,Think you can do it?
+dlg.hermit_accept,去吧。,Go.
+dlg.choice.accept,我试试。,I'll try.
+dlg.choice.later,以后再说。,Not now.
+dlg.dex_baize_report,白泽记进山海图志了。它知道的事，比你我多得多。,Baize is in the Codex now. It knows far more than we do.
 weather.clear.name,晴,Clear
 weather.rain.name,雨,Rain
 weather.fog.name,雾,Fog
@@ -1389,105 +1389,103 @@ story.speaker.gonggong,共工,Gonggong
 story.speaker.qingniao,青鸟,Qingniao
 story.speaker.player,少祭司,Young Priest
 story.goal.sky_rift.title,补天,Mend the Sky
-story.goal.sky_rift.desc,集齐《山海图志》所载可收服异兽与关键神兽之神力，以巫咸血符缝合天裂，重立山海结界。,"Gather the divine power of the catchable beasts recorded in the Shanhai Codex and of the key divine beasts, suture the rift with Wuxian blood sigils, and restore the Shanhai Ward."
-cutscene.prologue_00.name,序章·天未裂,Prologue: Before the Tear
-cutscene.prologue_00.n1,天未裂之前，巫咸族替天地传话。,"Before the sky tore, the Wuxian carried words between Heaven and Earth."
-cutscene.prologue_00.n2,传话的人，不许替天择主。,A messenger does not choose Heaven's sovereign.
-cutscene.prologue_00.n3,只许守住山下的人。,A messenger only guards the living below.
-cutscene.prologue_00.n4,十巫从此升降，百药爰在。,Ten shamans rose and descended from here; a hundred medicines are found herein.
-cutscene.prologue_00.source,——《山海经·大荒西经》,"— Classic of Mountains and Seas, Great Wilderness West"
-cutscene.prologue_01.name,序章·山巅,Prologue: The Summit
-cutscene.prologue_01.n1,不周山巅，风雪倒着往上吹。,"On Mount Buzhou, snow falls upward."
-cutscene.prologue_01.n2,火与水在半空相撞，天被烧红，又被浇灭。,"Fire and water collide in midair; the sky burns red, then drowns."
-cutscene.prologue_01.n3,少祭司立于山脊，脚下是最后一道锁岳结界。,"The young priest stands on the ridge, the last Mountain-Warding Ward beneath his feet."
-cutscene.prologue_01.n4,少祭司，听符。不周山巅，共工与祝融争帝。神力外溢，山下已经起了山火与洪水。,"Young priest. Hear the sigil. On Mount Buzhou, Gonggong and Zhurong fight for the throne. Their power spills over; fire and flood already reach below."
-cutscene.prologue_01.n5,你带青鸟上去，设「锁岳结界」。只守山，不助战。巫咸不替天择主。,Take Qingniao up and raise the Mountain-Warding Ward. Hold the mountain. Do not join the fight. The Wuxian do not choose Heaven's sovereign.
-cutscene.prologue_01.n5b,谁赢，与我们无关；山下的活人，与我们有关。若结界破了……先保住你自己。,Who wins is not our concern. The living below are. If the ward breaks... save yourself first.
-cutscene.prologue_01.n6,「弟子明白。」,"""I understand."""
-cutscene.prologue_01.n7,第一张镇岳血符落下，结界如薄纸般张开。,"The first Mountain-Warding blood sigil falls, and the ward opens like thin paper."
-cutscene.prologue_02.name,序章·三日,Prologue: Three Days
-cutscene.prologue_02.n1,第一日，火雨落在结界上，像烧红的针。,"On the first day, fire rain struck the ward like red-hot needles."
-cutscene.prologue_02.n2,第二日，水漫过山腰，结界裂了七道缝。,"On the second day, water climbed the mountainside and split the ward in seven places."
-cutscene.prologue_02.n3,第三日，两位神君都见了血。,"On the third day, both gods had drawn blood."
-cutscene.prologue_02.n4,他以神血补符，一张，又一张。,"He mended the sigils with his own blood, one after another."
-cutscene.prologue_02.n5,青鸟衔来干粮。他咽下最后一口，继续画。,Qingniao brought him rations. He swallowed the last bite and kept drawing.
-cutscene.prologue_02.n6,「还撑得住。」,"""Still standing."""
-cutscene.prologue_02.n7,神血只剩三成。再画一张，他就得倒下。,"His divine blood was down to three tenths. One more sigil, and he would fall."
-cutscene.prologue_03.name,序章·共工触山,Prologue: Gonggong Strikes the Mountain
-cutscene.prologue_03.n1,第四日，共工败了。,"On the fourth day, Gonggong lost."
-cutscene.prologue_03.n2,祝融：认输。火让人有路可走、有食可熟；你这一撞，先毁的是他们的路。,"Zhurong: Yield. Fire gave them roads to walk and food to cook. Strike now, and theirs is the first road you break."
-cutscene.prologue_03.n3,共工：路是你画的。水无常形，你偏要它走一条死道。,Gonggong: The roads are yours. Water has no fixed shape; you would force it into a dead channel.
-cutscene.prologue_03.n4,祝融：法度可改，不该由你一怒来改。,Zhurong: The law may change. It must not change in one fit of rage.
-cutscene.prologue_03.n5,共工：那就让这一怒，替天下人问一句——这帝位，凭什么你坐？,Gonggong: Then let this rage ask for every soul below—by what right do you take the throne?
-cutscene.prologue_03.n6,共工：「小子，让开。」,"Gonggong: ""Boy. Move."""
-cutscene.prologue_03.n7,少祭司：「神君，山下还有人。」,"Young Priest: ""My lord, there are still people at the foot of the mountain."""
-cutscene.prologue_03.n8,共工：「我撞的不是山。是他写好的那根柱子。」,"Gonggong: ""I am not striking the mountain. I am striking the pillar he wrote."""
-cutscene.prologue_03.n9,祝融：「共工——住手！」,"Zhurong: ""Gonggong—stop!"""
+story.goal.sky_rift.desc,找齐《山海图志》上记着的异兽，借它们的神力，再用巫咸血符把天补好。,Find the beasts recorded in the Shanhai Codex. Borrow their power. Then mend the sky with Wuxian blood sigils.
+cutscene.prologue_00.name,序章·传话的人,Prologue: The Messengers
+cutscene.prologue_00.n1,天还没裂的时候，巫咸族替天地传话。,"Before the sky tore, the Wuxian carried messages between heaven and earth."
+cutscene.prologue_00.n2,他们不帮任何一边争位。,They didn't take sides when gods fought for the throne.
+cutscene.prologue_00.n3,只守山下的人。,They only protected the people below.
+cutscene.prologue_01.name,序章·守山,Prologue: Hold the Mountain
+cutscene.prologue_01.n1,不周山顶，风很大。,The wind on Mount Buzhou was fierce.
+cutscene.prologue_01.n2,火和水撞在一起，天一会儿红，一会儿黑。,"Fire and water crashed together. The sky turned red, then black."
+cutscene.prologue_01.n3,少祭司站在山脊上，脚边是巫咸族的小祭坛。,The young priest stood on the ridge. The Wuxian altar was at his feet.
+cutscene.prologue_01.n4,少祭司，听我说。,Young priest. Listen.
+cutscene.prologue_01.n5,共工和祝融在争帝位。他们的神力漏到山下，已经起火、发水了。,Gonggong and Zhurong are fighting for the throne. Their power is spilling down the mountain. Fires and floods have already started.
+cutscene.prologue_01.n5b,你带青鸟上去，设结界。只守山，别帮任何一边，山下还有人。结界破了，先保住自己。,"Take Qingniao up and set the ward. Hold the mountain, don't take sides—there are still people below. If the ward breaks, save yourself first."
+cutscene.prologue_01.n6,弟子明白。,I understand.
+cutscene.prologue_01.n7,第一张血符落下，结界撑开了。,The first blood sigil fell. The ward opened.
+cutscene.prologue_02.name,序章·三天,Prologue: Three Days
+cutscene.prologue_02.n1,第一天，火雨打在结界上。,Day one. Fire rain hit the ward.
+cutscene.prologue_02.n2,第二天，水漫到山腰，结界裂了。,Day two. Water reached the mountainside. The ward cracked.
+cutscene.prologue_02.n3,第三天，两边都受伤了。,Day three. Both gods were hurt.
+cutscene.prologue_02.n4,他用自己的血补符。一张，又一张。,He used his own blood to patch the sigils. One after another.
+cutscene.prologue_02.n5,青鸟叼来干粮。他吃两口，接着画。,Qingniao brought him food. He took two bites and kept drawing.
+cutscene.prologue_02.n6,还撑得住。,Still standing.
+cutscene.prologue_02.n7,血只剩三成。再画一张，他就会倒下。,"Only three tenths of his blood was left. One more sigil, and he would drop."
+cutscene.prologue_03.name,序章·撞山,Prologue: The Crash
+cutscene.prologue_03.n1,第四天，共工输了。,Day four. Gonggong lost.
+cutscene.prologue_03.n2,祝融：认输吧。火让人有路走，有熟食吃。你这一撞，先毁的是他们的路。,"Zhurong: Yield. Fire gave people roads and cooked food. If you crash into the mountain, you destroy their roads first."
+cutscene.prologue_03.n3,共工：路是你画的。水本来就没有固定形状，你偏要它走一条死路。,Gonggong: You drew those roads. Water has no fixed shape. You want it to run in a dead channel.
+cutscene.prologue_03.n4,祝融：规矩可以改。但不该由你一怒之下改。,Zhurong: Rules can change. But not in one fit of rage.
+cutscene.prologue_03.n5,共工：那我就用这一撞，替山下的人问一句——这帝位，凭什么你坐？,Gonggong: Then I'll use this crash to ask for the people below—what gives you the right to sit on that throne?
+cutscene.prologue_03.n6,共工：小子，让开。,Gonggong: Kid. Move.
+cutscene.prologue_03.n7,少祭司：山下还有人。,Young Priest: There are still people down there.
+cutscene.prologue_03.n8,共工：我撞的不是山。是他写好的那根柱子。,Gonggong: I'm not hitting the mountain. I'm hitting the pillar he wrote.
+cutscene.prologue_03.n9,祝融：共工，住手！,Zhurong: Gonggong—stop!
 cutscene.prologue_03.n10,他撞了上去。,He charged.
-cutscene.prologue_03.n11,共工的神魂散作万点水光，渗入地脉。他没有死透——水脉里还留着一缕气息。,Gonggong's soul scattered into water-light and seeped into the mountain's veins. He did not wholly die—a thread of him remained.
-cutscene.prologue_03.n12,没有声音。天地先白，再黑。,"There was no sound. The world went white, then black."
-cutscene.prologue_03.n13,锁岳结界裂开，像一面被石头击中的冰。,The Mountain-Warding Ward cracked like ice struck by stone.
-cutscene.prologue_03.n14,天柱折，地维绝。,The pillar of Heaven snapped. The cords of Earth broke.
-cutscene.prologue_04.name,序章·天裂,Prologue: The Sky Rift
-cutscene.prologue_04.n1,天幕裂开一道紫黑色的口子。共工散入地脉的神力被它吸住，成了裂口的底火。,A purple-black wound tore across the sky. The divine power Gonggong left in the earth was drawn into it and became the rift's ember.
-cutscene.prologue_04.n2,裂隙这头，是人间的稻禾与炊烟。,On this side lay rice fields and kitchen smoke.
-cutscene.prologue_04.n3,那一头，是异兽与神的旧土。,On the other lay the old lands of beasts and gods.
-cutscene.prologue_04.n4,兽潮涌出。有的在逃，有的在找，有的只是被卷了出来。,"The beasts poured through—some fleeing, some hunting, some simply swept out."
-cutscene.prologue_04.n5,少祭司把最后一点神力推成护罩。,The young priest shaped the last of his divine power into a shield.
-cutscene.prologue_04.n6,「青鸟，走！」,"""Qingniao, go!"""
-cutscene.prologue_04.n7,护罩碎了。裂隙的气流把他卷出山巅，他抱着半卷《山海图志》，坠了下去。,"The shield broke. The rift's current swept him off the summit. Clutching half a volume of the Shanhai Codex, he fell."
-cutscene.prologue_05.name,序章·坠入人间,Prologue: Falling
+cutscene.prologue_03.n11,共工的身体散成水光，渗进地脉。他没死透，水脉里还留着一口气。,Gonggong's body broke into water-light and sank into the earth. He didn't die completely. A breath of him stayed in the water veins.
+cutscene.prologue_03.n12,没有声音。天先白，再黑。,"There was no sound. The world went white, then black."
+cutscene.prologue_03.n13,结界裂了。,The ward cracked.
+cutscene.prologue_03.n14,天柱断了。地也塌了。,The pillar of heaven broke. The ground caved in.
+cutscene.prologue_04.name,序章·天裂,Prologue: The Rift
+cutscene.prologue_04.n1,天上裂开一道紫黑色的口子。共工留下的神力被吸了进去。,A purple-black wound opened in the sky. The power Gonggong left behind was pulled into it.
+cutscene.prologue_04.n2,这边是人间的田地。,On this side were human fields.
+cutscene.prologue_04.n3,那边是异兽住的地方。,On the other side was where the beasts lived.
+cutscene.prologue_04.n4,异兽一只接一只掉下来。有的在跑，有的在追。,"Beasts fell through, one after another. Some ran. Some chased."
+cutscene.prologue_04.n5,少祭司把最后一点神力撑成护罩。,The young priest turned the last of his power into a shield.
+cutscene.prologue_04.n6,青鸟，走！,"Qingniao, go!"
+cutscene.prologue_04.n7,护罩碎了。他被裂缝的气流卷下山，怀里只剩半本《山海图志》。,The shield broke. The rift's wind swept him off the mountain. He fell with half a Codex in his arms.
+cutscene.prologue_05.name,序章·坠落,Prologue: Falling
 cutscene.prologue_05.n1,风把山、火、水都吹远了。,"The wind carried the mountain, the fire, and the water away."
-cutscene.prologue_05.n2,他只记得青鸟的羽毛是暖的。,He remembered only that Qingniao's feathers were warm.
-cutscene.prologue_05.n3,然后，什么都不知道了。,Then there was nothing.
-cutscene.prologue_06.name,序章·青丘醒来,Prologue: Waking in Qingqiu
-cutscene.prologue_06.n1,再睁眼时，天是青的，草是湿的。,"When he opened his eyes, the sky was green and the grass was wet."
-cutscene.prologue_06.n2,怀里只剩半卷《山海图志》，页角沾着干涸的血。,"Only half a volume of the Shanhai Codex remained in his arms, its corners stained with dried blood."
-cutscene.prologue_06.n3,青鸟站在他胸口，歪着头看他。,"Qingniao stood on his chest, head tilted, watching him."
-cutscene.prologue_06.n4,「……我还活着。」,"""...I'm alive."""
-cutscene.prologue_06.n5,他试着起身。神血空空荡荡，像一口见底的井。,"He tried to rise. His divine blood felt hollow, like a well scraped dry."
-cutscene.prologue_06.n6,他记得山巅的每一息。记忆还在，神力却空了。,He remembered every breath on the summit. His memories remained; his divine power did not.
-cutscene.prologue_06.n7,天上没有裂缝。可他知道，那道口子还在。,There was no rift in the sky above. But he knew the wound was still there.
-cutscene.prologue_08.name,序章·初缚,Prologue: First Binding
-cutscene.prologue_08.n1,血落符成。,Blood fell. The sigil held.
-cutscene.prologue_08.n2,毕方的翅骨还在流血，眼里的火却没有熄。,"Bifang's wing was still bleeding, but the fire in its eyes had not gone out."
-cutscene.prologue_08.n3,少祭司：「跟我走。我带你去看没有裂开的天。」,"Young Priest: ""Come with me. I will show you a sky without a rift."""
-cutscene.prologue_08.n4,契约印在毕方的手背上，像一枚小小的朱砂。,"The pact mark settled on Bifang's hand, small as a grain of cinnabar."
-cutscene.prologue_08.n5,青鸟落下，替它理了理断羽。,Qingniao landed and smoothed the broken feathers.
-cutscene.prologue_08.n6,第一只战兽，收服。,His first battle-beast was bound.
+cutscene.prologue_05.n2,他只记得青鸟的羽毛是暖的。,All he remembered was that Qingniao's feathers were warm.
+cutscene.prologue_05.n3,然后什么都不知道了。,Then everything went dark.
+cutscene.prologue_06.name,序章·醒来,Prologue: Waking Up
+cutscene.prologue_06.n1,再睁眼时，天是青的。,"When he opened his eyes, the sky was green."
+cutscene.prologue_06.n2,怀里只剩半本《山海图志》。,Only half the Shanhai Codex was left in his arms.
+cutscene.prologue_06.n3,青鸟站在我胸口，看着我。,"Qingniao stood on my chest, looking at me."
+cutscene.prologue_06.n4,……我还活着。,...I'm alive.
+cutscene.prologue_06.n5,我想站起来，可腿是软的。,"I tried to stand, but my legs gave out."
+cutscene.prologue_06.n6,山上那一仗，我记得。神血和神力都没了。,I remember the fight on the mountain. My blood and power are gone.
+cutscene.prologue_06.n7,这里安静得不正常。,It's too quiet here.
+cutscene.prologue_08.name,序章·收服,Prologue: The First Beast
+cutscene.prologue_08.n1,血落在符上，符成了。,Blood fell on the talisman. It held.
+cutscene.prologue_08.n2,毕方的翅膀还在流血，眼里的火没灭。,Bifang's wing was still bleeding. The fire in its eyes was still there.
+cutscene.prologue_08.n3,跟我走。我不会丢下你。,Come with me. I won't leave you behind.
+cutscene.prologue_08.n4,一道印记落在毕方手背上。,A mark appeared on Bifang's hand.
+cutscene.prologue_08.n5,青鸟落下来，帮它理了理断羽。,Qingniao landed and smoothed its broken feathers.
+cutscene.prologue_08.n6,第一只能打的异兽，收服了。,He had caught his first fighter.
 dialogue.prologue_highpriest.name,大祭师符音,The High Priest's Sigil
 dialogue.hermit_after_bind.name,初缚之后,After the First Binding
-dlg.hermit_open_1,天裂了。你也掉下来了。,The sky tore. You fell with it.
-dlg.hermit_open_2,天上……还有一道口子。,There is... still a wound in the sky.
-dlg.hermit_open_3,看得见的人不多。你现在这副样子，补不了天。,"Few can see it. And as you are now, you cannot mend it."
-dlg.hermit_why,为什么帮我？,Why help me?
-dlg.hermit_why_answer,我不是帮你。山下的人已经看见天裂了，总得有人去缝。,I am not helping you. The people below have seen the rift. Someone must sew it shut.
-dlg.hermit_boundary,青丘的界碑，是山海结界的旧钉。天裂之后，钉子松了，兽才进得来。,"The boundary stones of Qingqiu are old nails of the Shanhai Ward. When the sky tore, the nails loosened, and the beasts came through."
-dlg.hermit_goal,补天不是一日的事。集齐图志所载异兽与关键神兽的神力，才有得谈。先活下去。,Mending the sky is no single day's work. Gather the divine power of the beasts recorded in the Codex and of the key divine beasts. Stay alive until then.
-dlg.hermit_after_1,符印落得很稳。它认你了。,The pact mark settled cleanly. It knows you now.
-dlg.hermit_after_2,别急着谢。青鸟治伤，不治你的神血。画符画到血空，一样会倒下。,"Do not thank me yet. Qingniao heals wounds, not your divine blood. Draw until it runs dry and you will fall all the same."
-dlg.hermit_blood,神血只剩三成。先坐下，喝口热的。画符不是割腕逞强，血要养回来。,Your divine blood is down to three tenths. Sit. Eat something hot. Drawing talismans is not a contest in bleeding; blood must be fed.
-dlg.hermit_after_3,往昆仑去吧。山道上有更凶的东西，也有补天的线索。到了天门，问陆吾。,"Go to Kunlun. Fiercer things wait on the path—and so do clues to mending the sky. At the Heavenly Gate, ask Luwu."
+dlg.hermit_open_1,天裂了。你也掉下来了。,The sky tore. You fell too.
+dlg.hermit_open_2,天上还有一道口子。,There's still a hole in the sky.
+dlg.hermit_open_3,看得见的人不多。你现在这样，补不了天。,Not many people can see it. And you can't fix it like this.
+dlg.hermit_why,你为什么帮我？,Why are you helping me?
+dlg.hermit_why_answer,我不是帮你。山下的人已经看见天裂了，总得有人去补。,I'm not helping you. The people below have seen the rift. Someone has to fix it.
+dlg.hermit_boundary,青丘的界碑，是山海结界的一部分。天裂以后，界碑松了，兽就进来了。,"The boundary stone in Qingqiu is part of the Shanhai Ward. When the sky tore, it loosened, and the beasts got in."
+dlg.hermit_goal,补天不是一天的事。先把图志上记着的异兽找齐。先活下去。,"Mending the sky won't take a day. First, find the beasts in the Codex. Stay alive."
+dlg.hermit_after_1,符印很稳。它认你了。,The mark is steady. It knows you now.
+dlg.hermit_after_2,别急着谢。青鸟治伤，不回你的神血。画符画到血空，你一样会倒。,"Don't thank me yet. Qingniao heals wounds, not your blood. If you draw until your blood runs out, you'll drop just the same."
+dlg.hermit_blood,神血只剩三成了。坐下，喝口热的。血要慢慢养。,Your blood is down to three tenths. Sit. Have something hot. Blood comes back slowly.
+dlg.hermit_after_3,去昆仑吧。山路上有更凶的东西，也有补天的线索。到了天门，问陆吾。,"Go to Kunlun. There are worse things on the road, and clues to fixing the sky. When you reach the Heavenly Gate, ask Luwu."
 dlg.hermit_refill,符不够就来拿。别硬撑。,Out of talismans? Take two. Do not force it.
-quest.first_bind.log,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。画符耗的是你的神血，血空了就回来休养或进食。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky. Talismans spend your divine blood; when it runs dry, come back to rest or eat."
-quest.first_bind.log_done,毕方已随你。第一道契约落印，补天之路从脚下开始。,Bifang walks with you. The first pact is sealed; the road to mend the sky begins beneath your feet.
-quest.first_bind.hint,去青丘草丛找那只受伤的毕方。,Find the wounded Bifang in the Qingqiu grass.
-quest.first_bind.hint_talk,回去找隐者·陆。,Return to Hermit Lu.
-quest.first_bind.done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
-tut.move.title,行走,Moving
-tut.move.body,WASD 或方向键移动。走到发光处，按 E 互动。,Move with WASD or the arrow keys. Press E at the glow to interact.
+quest.first_bind.log,青鸟会治疗，不会打架。去青丘草丛收服一只火属性毕方，让它保护你。画符会消耗神血，神血少了就回来休息或吃东西。,"Qingniao can heal, but it can't fight. Bind a Fire-type Bifang in the Qingqiu grass so it can protect you. Drawing talismans costs divine blood. When it's low, come back to rest or eat."
+quest.first_bind.log_done,毕方跟你走了。这是你收服的第一只异兽。,Bifang is with you now. This is the first beast you've caught.
+quest.first_bind.hint,去青丘草丛，找那只受伤的毕方。,Find the wounded Bifang in the Qingqiu grass.
+quest.first_bind.hint_talk,回去找隐者·陆。,Go back to Hermit Lu.
+quest.first_bind.done,你收服了毕方。昆仑的山路开了。,You caught Bifang. The Kunlun road is open.
+tut.move.title,走路,Moving
+tut.move.body,用 WASD 或方向键走路。走到发光的地方，按 E 互动。,Use WASD or the arrow keys to walk. Press E at the glow to interact.
 tut.codex.title,山海图志,Shanhai Codex
-tut.codex.body,按 C 打开山海图志，按 B 打开乾坤袋。残卷会记下你见过的每一只异兽。,Press C for the Shanhai Codex and B for the Qiankun Bag. The broken volume records every beast you meet.
+tut.codex.body,按 C 打开山海图志，按 B 打开乾坤袋。你见过的异兽都会记在图志里。,"Press C for the Shanhai Codex, B for the Qiankun Bag. Every beast you meet gets recorded."
 tut.blood.title,神血,Divine Blood
-tut.blood.body,画符以神血为墨。每画一张，神血有损；低于三成，便不能再画。休养或进食可以恢复。,"Talismans are inked in divine blood. Each drawing costs blood; below thirty percent, you cannot draw. Rest or eat to recover."
+tut.blood.body,画符要用你的血。每画一张，神血都会少一点。神血低于三成，就不能再画。休息或吃东西可以恢复。,"Drawing talismans uses your blood. Every talisman costs some. Below three tenths, you can't draw. Rest or eat to get it back."
 tut.battle.title,战斗,Battle
-tut.battle.body,每战最多三只异兽出战。青鸟是辅助，会衔药治疗，不会攻击。,"Up to three beasts fight for you. Qingniao supports with medicine: it heals, but does not attack."
-tut.capture.title,画符收服,Binding a Beast
-tut.capture.body,选「画符」，按住左键沿灰色引导线描画，松开一笔；画完点「结符」。,"Choose Draw Talisman, hold the left button and trace the grey guide, then release each stroke. When done, confirm the sigil."
-tut.rest.title,休养,Rest
-tut.rest.body,神血见底了。回隐者的火边休养，或吃一份干粮。,"Your divine blood is spent. Rest at the hermit's fire, or eat some rations."
+tut.battle.body,每场最多三只异兽出战。青鸟会治疗，不会攻击。,Up to three beasts fight for you. Qingniao heals. It doesn't attack.
+tut.capture.title,收服异兽,Catching Beasts
+tut.capture.body,选「画符」，按住左键沿着灰线描。画完点「结符」。,"Choose Draw Talisman, hold the left button and trace the grey line. Click Seal when you're done."
+tut.rest.title,休息,Rest
+tut.rest.body,神血见底了。回隐者的火边休息，或者吃干粮。,"Your blood is almost gone. Rest at the hermit's fire, or eat some rations."
 tut.first_bind.title,第一只异兽,Your First Beast
-tut.first_bind.body,毕方是火属性输出型异兽，让它护在你身前；青鸟是木属性辅助，在后治疗。,"Bifang is your Fire-type damage dealer. Keep it in front; Qingniao, your Wood-type support, heals from behind."
+tut.first_bind.body,毕方负责打，青鸟负责治。让毕方站在前面。,Bifang fights. Qingniao heals. Keep Bifang in front.
 ui.tutorial.skip,按 Esc 跳过,Press Esc to skip
 ui.blood.label,神血,Divine Blood
 ui.blood.low,血虚,Blood-Drained
@@ -1509,12 +1507,12 @@ item.soup_cake.desc,幽都主街的热食。进食回复 30 点神血。,Hot foo
 creature.qingniao.name,青鸟,Qingniao
 creature.qingniao.desc,巫咸族祭坛上的青羽小雀，鸣声清越。它衔药而来，不善争斗，却能以春生之气为同伴续命。,"A small blue-feathered bird from the Wuxian altar. It carries medicine, not weapons; its spring breath can keep companions alive."
 dialogue.hermit_rest.name,火边休养,Rest by the Fire
-dlg.hermit_rest_1,火还旺着。坐下歇会儿，血要慢慢养。,The fire is still strong. Sit a while; blood must be fed slowly.
-dlg.choice.rest,在火边休养,Rest by the fire
+dlg.hermit_rest_1,火还旺着。坐下歇会儿。血得慢慢补。,The fire's still going. Sit down for a while. Blood comes back slowly.
+dlg.choice.rest,在火边休息。,Rest by the fire.
 log.heal,{target} 回复了 {hp} 点生命。,{target} recovered {hp} HP.
 ui.tutorial.title,引导,Guide
 ui.blood.hud,神血 {hp}/{max},Divine Blood {hp}/{max}
-tut.hermit.title,寻访隐者,Seek the Hermit
+tut.hermit.title,找隐者,Find the Hermit
 ui.blood.first_bind,首缚落印，神血大损。,The first pact is sealed; your divine blood is badly spent.
 ui.battle.tutorial_capture,这一符是引导符：画满六成即可结契。,This is a guiding sigil: reach sixty percent to seal the pact.
 ui.battle.tutorial_hint,画符会消耗神血；青鸟只治疗，不攻击。,"Drawing spends divine blood; Qingniao only heals, never attacks."
@@ -1522,4 +1520,4 @@ ui.result.first_bind,毕方已随你。回去找隐者·陆。,Bifang follows yo
 ui.quest.first_bind_done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
 ui.common.use,使用,Use
 ui.bag.blood,神血 {hp}/{max},Divine Blood {hp}/{max}
-tut.hermit.body,往青丘坡上走，找火边的隐者·陆。他手上有缚灵符，也知道毕方在哪。,Head up the Qingqiu slope to Hermit Lu by the fire. He keeps the binding talismans and knows where Bifang is.
+tut.hermit.body,沿青丘坡往上走，找火边的隐者·陆。他有缚灵符，也知道毕方在哪。,Head up the Qingqiu slope. Look for Hermit Lu by the fire. He has binding talismans and knows where Bifang is.

@@ -1,19 +1,24 @@
 class_name MenuWarArt
 extends Control
-## 1.21.6 主菜单主视觉：山海经世界全景，运行时只加载一张 640×360 像素画，
+## 1.21.10 主菜单主视觉：山海经世界全景，运行时只加载一张 640×360 像素画，
 ## 最近邻 2×/3× 整数放大，再叠四类局部粒子（15fps）。
 ##
-## 底图 `assets/art/menu_shanhai_640.png` 由 tools/menu_shanhai_pil.py 生成：
+## 底图 `assets/art/menu_shanhai_640.png` 由 tools/menu_shanhai_pil.py 生成，
+## 画法与序章插画 P06 对齐：48 色、1px 墨线、2px 棋盘抖动，所有面按 2×2 块
+## 求受光值（块内不撒点），主光在淡月（右上）、次光在天裂（冷青）。
 ## 左侧 x<196 是安全带（标题与按钮列），主体在右侧 2/3——
-## 淡月与毕方掠过 → 天裂自不周山断口撕上天 → 不周山断柱（蒙版定形，
-## 斜劈断口 + 崩角 + 贯穿裂）→ 昆仑玉峰；中景是幽都城、青丘古木与三层云海，
-## 鲲背从云里拱起；前景右侧断崖上立九尾狐与提灯行者，青鸟衔光横穿夜空。
+## 星空与月晕 → 淡月与掠月的毕方 → 天裂自不周山断口撕上天 → 昆仑玉峰（雪线压顶）
+## → 远中两层淡墨山（脚部化进亮雾，空气透视）→ 谷底的幽都城与青丘古木
+## → 不周山断柱（蒙版定形，斜劈断口 + 崩角 + 贯穿裂，右棱整条吃月光）
+## → 谷底零散的云团与断柱脚的云 → 前景水面（横向水纹 + 碎金倒影）
+## → 破水拱起的鲲 → 右崖上的九尾狐与提灯行者 → 高空青鸟衔光。
 ## 水墨青绿为主，朱砂只点幽都灯笼、毕方火羽、九尾尖与行者提灯。
 
 const CANVAS := Vector2(640.0, 360.0)
 ## 左侧菜单安全带（设计像素）：标题与按钮列右缘到此为止，画面主体不压上去。
 const MENU_SAFE_X := 196.0
-## 纵深：夜空星野 → 淡月与天裂 → 三地剪影 → 不周山断柱 → 云海 → 前景断崖。
+## 纵深：夜空星野 → 淡月与天裂 → 远中两层淡墨山 → 谷底城郭与林 → 不周山断柱
+## → 谷底云团 → 前景水面与断崖。
 const LAYER_COUNT := 6
 const SOURCE := preload("res://assets/art/menu_shanhai_640.png")
 const TEXTURE_SIZE := Vector2(640.0, 360.0)
@@ -28,23 +33,23 @@ const RIFT_END := Vector2(388.0, 96.0)
 const PILLAR_TOP := 96.0
 const PILLAR_BASE := 300.0
 const PILLAR_RECT := Rect2(336.0, 96.0, 134.0, 204.0)
-## 云海：云脊从这条线往上鼓。
+## 云海：零散云团从这条线以下铺到水面，柱子与崖根各有云团托底。
 const CLOUD_TOP := 232.0
 ## 异兽与人物落点：毕方在月前、青鸟在高空、九尾狐与行者踩前景崖沿。
 const BIFANG_C := Vector2(494.0, 100.0)
 const QINGNIAO_C := Vector2(252.0, 62.0)
 const FOX_FEET := Vector2(566.0, 314.0)
 const HERO_FEET := Vector2(508.0, 314.0)
-## 鲲背脊最高点（云海里拱起来的那一段）。
-const KUN_APEX := Vector2(230.0, 302.0)
+## 鲲背脊最高点（破水拱起来的那一段）。
+const KUN_APEX := Vector2(230.0, 306.0)
 
 ## 与底图同源的粒子色：青雾、天裂神光、朱砂火星、崖前浮尘。
-const C_MIST := Color("3f6b66")
-const C_MIST_HI := Color("a9c9b8")
-const C_HOLY := Color("e2eed3")
-const C_EMBER := Color("bf4a29")
-const C_EMBER_HI := Color("e08347")
-const C_DUST := Color("4f6d6b")
+const C_MIST := Color("326055")
+const C_MIST_HI := Color("8dc2a7")
+const C_HOLY := Color("dce8cb")
+const C_EMBER := Color("ba4426")
+const C_EMBER_HI := Color("df7545")
+const C_DUST := Color("2d534d")
 
 var _time: float = 0.0
 var _redraw_left: float = 0.0
