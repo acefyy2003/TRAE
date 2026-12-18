@@ -369,40 +369,49 @@ def draw_qingqiu(img):
 
 
 def draw_kunlun(img):
-    """昆仑：锯齿玉峰 + 两级横台，峰顶积雪色，崖面挂细瀑。"""
-    ridge = [(452, 268), (462, 232), (472, 212), (480, 226), (490, 194), (500, 212),
-             (510, 182), (520, 206), (530, 188), (540, 212), (550, 196), (560, 220),
-             (572, 200), (584, 226), (596, 208), (608, 230), (620, 212), (634, 234),
-             (640, 226), (640, 268)]
-    fill(img, ridge, JADE[1])
-    for i in range(len(ridge) - 2):
-        stroke(img, [ridge[i], ridge[i + 1]], JADE[2])
-    near = [(484, 274), (484, 246), (504, 246), (504, 232), (528, 232), (528, 246),
-            (554, 246), (554, 226), (580, 226), (580, 244), (606, 244), (606, 224),
-            (640, 224), (640, 274)]
-    fill(img, near, JADE[0])
-    for a, b in (((484, 246), (484, 274)), ((504, 232), (504, 246)),
-                 ((554, 226), (554, 246)), ((606, 224), (606, 244))):
-        stroke(img, [a, b], JADE[2])
-    for y, x0, x1 in ((232, 504, 528), (246, 528, 554), (226, 554, 580), (244, 580, 606)):
-        stroke(img, [(x0, y), (x1, y)], JADE[1])
-    for x in range(508, 518):
-        px(img, x, 182 + abs(x - 512) // 2, MIST_HI)
-    for x in range(598, 614):
-        if x % 2 == 0:
-            px(img, x, 224, MIST_HI)
-    for x in range(520, 540):
-        if x % 3 == 0:
-            px(img, x, 232, JADE_HI)
-    for y in range(226, 274):
-        x = 566 + int(math.sin(y * 0.45) * 1.2)
-        img.putpixel((x, y), MIST[3] if y % 6 else MIST_HI)
+    """昆仑：三座宽峰叠成玉山，峰顶积雪色，山腰两级横台，崖面挂细瀑。"""
+    # 远脊：低缓的一道山影
+    far = [(430, 272), (446, 246), (464, 232), (486, 226), (506, 232), (526, 222),
+           (548, 228), (570, 218), (592, 226), (614, 218), (632, 228), (640, 224),
+           (640, 272)]
+    fill(img, far, JADE[0])
+    # 主峰（右）与次峰（中），都是宽底三角，坡面带台阶
+    main = [(526, 278), (540, 236), (552, 226), (566, 190), (580, 172), (592, 184),
+            (606, 220), (618, 236), (630, 240), (640, 268), (640, 278)]
+    fill(img, main, JADE[0])
+    second = [(468, 278), (482, 248), (494, 220), (504, 204), (514, 216), (528, 248),
+              (538, 278)]
+    fill(img, second, JADE[0])
+    # 左坡受光：从峰顶沿左坡压 1px 冷光
+    for pts in (main, second):
+        for i in range(1, len(pts) - 3):
+            stroke(img, [pts[i], pts[i + 1]], MIST[2])
+    # 山腰横台：两段短石台，别做成城垛
+    for x0, x1, y in ((552, 616, 232), (556, 610, 248), (486, 526, 240)):
+        stroke(img, [(x0, y), (x1, y)], JADE[2])
+        stroke(img, [(x0, y + 1), (x1, y + 1)], INK_DEEP)
+    # 山体右侧压暗：一刀切的暗面，别用棋盘，否则整座山像砂纸
+    for x0, x1, y0, y1 in ((596, 640, 178, 268), (512, 540, 206, 268)):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if get(img, x, y) == JADE[0]:
+                    px(img, x, y, INK_DEEP)
+    # 积雪
+    for x in range(572, 590):
+        px(img, x, 176 + abs(x - 581) // 2, MIST_HI)
+    for x in range(498, 512):
+        px(img, x, 208 + abs(x - 505) // 2, JADE_HI)
+    # 细瀑：主峰左肩垂到云海
+    for y in range(232, 278):
+        x = 552 + int(math.sin(y * 0.5) * 1.2)
+        px(img, x, y, MIST[3] if y % 6 else MIST_HI)
         if ch(x + 1, y) and h2(x, y, 61) < 0.6:
-            img.putpixel((x + 1, y), MIST[2])
-    for x in range(482, 640):
-        for y in range(258, 274):
-            if ch(x, y) and h2(x, y, 62) < 0.4:
-                img.putpixel((x, y), MIST[1])
+            px(img, x + 1, y, MIST[2])
+    # 山脚化雾
+    for x in range(434, 640):
+        for y in range(258, 278):
+            if ch(x, y) and h2(x, y, 62) < 0.42:
+                px(img, x, y, MIST[1])
 
 
 # ═══════════════ 不周山断柱 ═══════════════
@@ -592,75 +601,93 @@ def hump(img, cx, cy, rx, ry, body, crest=None, ratio=1.0):
             px(img, x, yy + 1, crest)
 
 
-def cloud(img, cx, cy, w, h, body, rim=None, shade=None, rim_ratio=1.0):
-    """一朵云：三到五个鼓包取并集、削平底，顶上一线亮边、底下一线暗边。"""
-    mask = Image.new("L", (W, H), 0)
-    md = ImageDraw.Draw(mask)
-    n = 3 if w < 74 else 5
-    for i in range(n):
-        fx = -0.36 + 0.72 * i / (n - 1)
-        edge = i in (0, n - 1)
-        rx = w * (0.30 if edge else 0.36)
-        ry = h * (0.76 if edge else 1.0)
-        hx = cx + fx * w * 0.5
-        md.ellipse([hx - rx, cy - ry, hx + rx, cy + ry], fill=255)
-    md.rectangle([0, int(cy + h * 0.5), W, H], fill=0)
-    mk = mask.load()
-    box = mask.getbbox()
-    if box is None:
-        return
-    for y in range(box[1], box[3]):
-        for x in range(box[0], box[2]):
-            if mk[x, y]:
-                img.putpixel((x, y), body)
-    if rim is not None:
-        for y in range(box[1], box[3]):
-            for x in range(box[0], box[2]):
-                if mk[x, y] and not mk[x, y - 1] and h2(x, y, 5) < rim_ratio:
-                    img.putpixel((x, y), rim)
-                    if h2(x, y, 6) < rim_ratio * 0.5:
-                        px(img, x, y - 1, rim)
-    if shade is not None:
-        for y in range(box[1], box[3]):
-            for x in range(box[0], box[2]):
-                if mk[x, y] and not mk[x, y + 1] and ch(x, y):
-                    img.putpixel((x, y), shade)
+def sea(img, base, amps, body, crest, shade, phase, lobes, lobe_tone, ratio=0.8):
+    """一层云海：一条起伏连续的云脊 + 几朵压在脊上的云球，读成海而不是一排泡泡。"""
+    prof = []
+    for x in range(W):
+        hh = 0.0
+        for k, (amp, freq) in enumerate(amps):
+            hh += amp * math.sin(x * freq + phase * (k + 1))
+        prof.append(int(base - hh))
+    for x in range(W):
+        top = prof[x]
+        for y in range(top, min(H, base + 46)):
+            img.putpixel((x, y), body)
+    # 云脊：一线亮边 + 一线抖动，下面压 3px 影
+    for x in range(W):
+        top = prof[x]
+        if h2(x, top, 11) < ratio:
+            px(img, x, top, crest)
+            if h2(x, top, 12) < ratio * 0.45:
+                px(img, x, top - 1, crest)
+        if h2(x, top + 1, 13) < ratio * 0.6:
+            px(img, x, top + 1, lobe_tone)
+        for k in range(2, 5):
+            if h2(x, top + k, 15) < 0.42 - k * 0.08:
+                px(img, x, top + k, shade)
+    # 云球：只压在脊线上，顶面再亮一层
+    rng = random.Random(int(base) * 7 + 3)
+    for index in range(lobes):
+        cx = rng.randrange(0, W)
+        w = rng.randrange(26, 54)
+        h = rng.randrange(9, 15)
+        cy = prof[min(W - 1, cx)] + rng.randrange(0, 4)
+        for y in range(cy - h, cy + h + 1):
+            for x in range(cx - w, cx + w + 1):
+                if not (0 <= x < W and 0 <= y < H):
+                    continue
+                if ((x - cx) / w) ** 2 + ((y - cy) / h) ** 2 <= 1.0 and y <= cy + 2:
+                    img.putpixel((x, y), body)
+        for x in range(cx - w, cx + w + 1):
+            k = (x - cx) / w
+            if abs(k) >= 1.0:
+                continue
+            yy = cy - int(h * math.sqrt(max(0.0, 1 - k * k)))
+            if h2(x, yy, 17) < ratio:
+                px(img, x, yy, crest)
+                px(img, x, yy + 1, lobe_tone)
 
 
 def draw_clouds(img):
-    """云海：远中近三层云团，靠下越沉；另在断柱脚下与右侧起两根云柱。"""
+    """云海：远中近三层连续云脊，月亮一侧提亮；断柱脚下与右侧另起两根云柱。"""
+    sea(img, 238, ((6, 0.014), (3, 0.041)), MIST[1], MIST[3], MIST[0], 1.7, 10,
+        MIST[2], 0.3)
+    sea(img, 260, ((9, 0.011), (4, 0.037)), MIST[0], MIST[3], INK_DEEP, 4.2, 11,
+        MIST[1], 0.3)
+    sea(img, 288, ((11, 0.009), (5, 0.033)), INK, MIST[2], NIGHT, 2.5, 10,
+        MIST[0], 0.24)
+    # 月光照亮的一段：右上再压一层近白的云脊
+    for cx, w, h in ((452, 44, 7), (510, 52, 8), (572, 40, 6), (628, 46, 7)):
+        cy = 244 + int(3 * math.sin(cx * 0.05))
+        for y in range(cy - h, cy + 3):
+            for x in range(cx - w, cx + w + 1):
+                if 0 <= x < W and 0 <= y < H:
+                    if ((x - cx) / w) ** 2 + ((y - cy) / h) ** 2 <= 1.0:
+                        img.putpixel((x, y), MIST[1])
+        for x in range(cx - w, cx + w + 1):
+            k = (x - cx) / w
+            if abs(k) >= 1.0:
+                continue
+            yy = cy - int(h * math.sqrt(max(0.0, 1 - k * k)))
+            px(img, x, yy, MIST_HI)
+    # 云柱：断柱脚下与右侧各一根，往上顶
+    for base, cx, hh in ((238, 348, 30), (250, 600, 24)):
+        for i in range(hh):
+            y = base - i
+            half = int(9 * math.sqrt(max(0.0, 1 - (i / hh) ** 2)) + 4)
+            for x in range(cx - half, cx + half):
+                if 0 <= x < W and 0 <= y < H:
+                    px(img, x, y, MIST[1])
+            if h2(cx, y, 21) < 0.6:
+                px(img, cx - half, y, MIST[2])
+                px(img, cx + half - 1, y, MIST[2])
+    # 云隙
     rng = random.Random(9021)
-    # 远层：小而密，亮脊细
-    for cx, w, h in ((-10, 130, 16), (86, 120, 14), (176, 140, 17), (268, 120, 13),
-                     (352, 150, 18), (448, 130, 15), (536, 140, 17), (624, 130, 15)):
-        cloud(img, cx, 240, w, h, MIST[1], MIST[3], MIST[0], 0.7)
-    # 中层：主体，月亮一侧加亮
-    for cx, w, h in ((20, 170, 24), (150, 160, 21), (286, 180, 26), (420, 170, 23),
-                     (552, 190, 27), (660, 160, 22)):
-        lit = cx > 380
-        cloud(img, cx, 262, w, h, MIST[0], MIST_HI if lit else MIST[3],
-              INK_DEEP, 0.55 if lit else 0.5)
-    # 近层：最沉，压住云脚
-    for cx, w, h in ((-20, 220, 30), (170, 210, 26), (350, 220, 30), (520, 230, 32),
-                     (690, 220, 28)):
-        cloud(img, cx, 292, w, h, INK, MIST[2], NIGHT, 0.4)
-    # 云柱：断柱脚下与右侧各起一根，破掉横平
-    for cy, hh in ((238, 20), (224, 16), (210, 12)):
-        cloud(img, 350, cy, 80, hh, MIST[1], MIST[2], MIST[0], 0.5)
-    for cy, hh in ((242, 18), (228, 14)):
-        cloud(img, 600, cy, 72, hh, MIST[1], MIST[3], MIST[0], 0.5)
-    # 月光照亮的一段：右侧再压一层近白
-    for cx, w, h in ((470, 90, 14), (560, 100, 16), (640, 84, 13)):
-        cloud(img, cx, 250, w, h, MIST[1], MIST_HI, MIST[0], 0.55)
-    # 九尾狐与行者身后垫一朵亮云：剪影才有背景可衬
-    cloud(img, 576, 292, 118, 24, MIST[1], MIST_HI, MIST[0], 0.6)
-    cloud(img, 520, 304, 84, 16, MIST[1], MIST[3], MIST[0], 0.55)
-    # 云隙：几道深色撕开云体
-    for _ in range(28):
+    for _ in range(26):
         x = rng.randrange(0, W)
         y = rng.randrange(252, 320)
         for i in range(rng.randrange(8, 24)):
-            if ch(x + i, y) and h2(x + i, y, 81) < 0.45:
+            if ch(x + i, y) and h2(x + i, y, 81) < 0.4:
                 px(img, x + i, y, INK_DEEP)
     for x in range(W):
         for y in range(310, 332):
@@ -802,7 +829,7 @@ def draw_fox(img):
             ex, ey = root_x + dx, root_y + dy
             mx = root_x + dx * 0.55 + 2
             my = root_y + dy * 0.55 - 5
-            d.line([(root_x, root_y), (mx, my), (ex, ey)], fill=255, width=3)
+            d.line([(root_x, root_y), (mx, my), (ex, ey)], fill=255, width=4)
         # 躯干
         d.polygon([(fx - 13, fy - 1), (fx - 13, fy - 11), (fx - 8, fy - 15),
                    (fx + 1, fy - 16), (fx + 10, fy - 13), (fx + 13, fy - 7),
@@ -835,9 +862,11 @@ def draw_fox(img):
         ex, ey = root_x + dx, root_y + dy
         px(img, ex, ey, VERM[2])
         px(img, ex - 1, ey, VERM[2])
+        px(img, ex - 2, ey, VERM[2])
         px(img, ex, ey + 1, VERM[1])
         px(img, ex - 1, ey + 1, VERM[1])
         px(img, ex - 2, ey + 1, VERM[1])
+        px(img, ex, ey - 1, VERM[1])
     rim_light(img, mask, JADE[2], 0.65)
     # 眼
     px(img, fx - 9, fy - 19, VERM[3])
@@ -890,7 +919,7 @@ def draw_foreground(img):
             y = int(y0 + (y1 - y0) * s / steps)
             px(img, x, y, JADE[2] if h2(x, y, 91) < 0.5 else JADE[1])
     rng = random.Random(3388)
-    for _ in range(50):
+    for _ in range(90):
         x = rng.randrange(404, 638)
         y = rng.randrange(318, 358)
         hh = rng.randrange(4, 16)
@@ -926,15 +955,17 @@ def draw_mist(img):
 
 
 def draw_left_vignette(img):
-    for x in range(0, 200):
-        k = (200 - x) / 200.0
-        k = k * k * 0.85
+    """左栏只做极轻的两档压深（纸色按钮自带描边，不需要重暗角）。"""
+    for x in range(0, 176):
+        k = (176 - x) / 176.0
         for y in range(0, H):
             c = img.getpixel((x, y))
-            if c in (NIGHT, INK_DEEP) or sum(c) < 60:
+            if c in (NIGHT, INK_DEEP, SKY[0], SKY[1]):
                 continue
-            if h2(x, y, 111) < k and ch(x, y):
-                img.putpixel((x, y), SKY[0] if k > 0.6 else INK_DEEP)
+            if k > 0.55 and h2(x, y, 111) < 0.16:
+                img.putpixel((x, y), SKY[1])
+            elif k > 0.25 and h2(x, y, 112) < 0.08:
+                img.putpixel((x, y), SKY[2])
 
 
 def to_palette(img):
