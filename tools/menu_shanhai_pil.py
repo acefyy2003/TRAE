@@ -1203,11 +1203,21 @@ def draw_fox(img):
              for i in range(9)]
 
     def body(d):
-        for dx, dy in tails:
+        # 九条尾：整扇先并根，再在尾与尾之间开 1px 缝，1× 下数得清
+        for i, (dx, dy) in enumerate(tails):
             ex, ey = root_x + dx, root_y + dy
             mx = root_x + dx * 0.55 + 2
             my = root_y + dy * 0.55 - 5
             d.line([(root_x, root_y), (mx, my), (ex, ey)], fill=255, width=4)
+        for i in range(len(tails) - 1):
+            ax, ay = tails[i]
+            bx, by = tails[i + 1]
+            for k in range(39, 50):
+                t = k / 48.0
+                x = root_x + (ax + bx) * 0.5 * t
+                y = root_y + (ay + by) * 0.5 * t - 3 * t
+                d.point([(x, y)], fill=0)
+
         d.polygon([(fx - 13, fy - 1), (fx - 13, fy - 11), (fx - 8, fy - 15),
                    (fx + 1, fy - 16), (fx + 10, fy - 13), (fx + 13, fy - 7),
                    (fx + 13, fy - 1)], fill=255)
