@@ -1,0 +1,25 @@
+{
+  "id": "sigil_recipe.shangui_3",
+  "name_key": "sigil_recipe.shangui_3.name",
+  "desc_key": "sigil_recipe.shangui_3.desc",
+  "output": "sigil.shangui_3",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.essence.wood",
+      "n": 3
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.shangui_1",
+      "n": 1
+    }
+  ],
+  "cost": {
+    "currency": 500
+  },
+  "success_rate": 0.75,
+  "unlock_flag": "",
+  "workshop": "guixu"
+}

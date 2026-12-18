@@ -1,0 +1,27 @@
+{
+  "id": "skill.earth_roar",
+  "name_key": "skill.earth_roar.name",
+  "desc_key": "skill.earth_roar.desc",
+  "element": "earth",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 3,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.taunt",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.earth_roar",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

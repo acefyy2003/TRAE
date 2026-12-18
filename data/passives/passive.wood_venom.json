@@ -1,0 +1,23 @@
+{
+  "id": "passive.wood_venom",
+  "name_key": "passive.wood_venom.name",
+  "desc_key": "passive.wood_venom.desc",
+  "triggers": [
+    "on_hit"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "status": "status.poison",
+    "chance": 30,
+    "turns": 2
+  },
+  "element": "wood"
+}

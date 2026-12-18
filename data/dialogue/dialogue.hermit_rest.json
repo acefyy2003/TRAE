@@ -1,0 +1,26 @@
+{
+  "id": "dialogue.hermit_rest",
+  "name_key": "dialogue.hermit_rest.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dlg.hermit_rest_1",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dlg.choice.rest",
+          "next": "",
+          "action": { "type": "rest", "heal": 30, "minutes": 60 }
+        },
+        {
+          "text_key": "dlg.choice.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    }
+  ]
+}

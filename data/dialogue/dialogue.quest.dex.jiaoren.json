@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.jiaoren",
+  "name_key": "dialogue.quest.dex.jiaoren.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiaoren.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiaoren.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.jiaoren.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.jiaoren"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.jiaoren.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiaoren.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

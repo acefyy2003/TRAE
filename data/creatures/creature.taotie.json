@@ -1,0 +1,51 @@
+{
+  "id": "creature.taotie",
+  "name_key": "creature.taotie.name",
+  "desc_key": "creature.taotie.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 4,
+  "stats": {
+    "hp": 98,
+    "atk": 90,
+    "def": 80,
+    "spd": 52,
+    "spirit": 60
+  },
+  "growth": {
+    "hp": 8.2,
+    "atk": 7.5,
+    "def": 6.7,
+    "spd": 4.3,
+    "spirit": 5.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_burst",
+      "lv": 26
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo"
+  ],
+  "body_size": 3,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 20,
+    "resist": {}
+  },
+  "passives": []
+}

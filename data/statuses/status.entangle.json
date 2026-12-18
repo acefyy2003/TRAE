@@ -1,0 +1,16 @@
+{
+  "id": "status.entangle",
+  "name_key": "status.entangle.name",
+  "stack_max": 1,
+  "tick": "turn_start",
+  "modifiers": [
+    { "stat": "spd", "mode": "percent", "value": -40 }
+  ],
+  "dispel": ["cleanse", "burn"],
+  "element": "wood",
+  "flags": {
+    "skip_turn": true,
+    "force_target": "",
+    "reflect": { "ratio": 0.0, "tags": [] }
+  }
+}

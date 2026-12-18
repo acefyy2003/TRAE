@@ -1,0 +1,27 @@
+{
+  "id": "passive.wood_vigor",
+  "name_key": "passive.wood_vigor.name",
+  "desc_key": "passive.wood_vigor.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": 3
+    }
+  ],
+  "params": {
+    "heal_percent": 3
+  },
+  "element": "wood"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "skill.fire_rain",
+  "name_key": "skill.fire_rain.name",
+  "desc_key": "skill.fire_rain.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 62,
+  "accuracy": 85,
+  "cost": {
+    "spirit": 5
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.burn",
+      "chance": 50,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.fire_rain",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
+}

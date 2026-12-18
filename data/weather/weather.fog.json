@@ -1,0 +1,14 @@
+{
+  "id": "weather.fog",
+  "name_key": "weather.fog.name",
+  "capture_mult": 1.15,
+  "encounter_weight_mult": 1.3,
+  "stat_modifiers": [],
+  "tags": [
+    "dim",
+    "rare_up"
+  ],
+  "vfx": "fx.weather_fog",
+  "rare_weight_mult": 1.6,
+  "tolerance_delta": -0.02
+}

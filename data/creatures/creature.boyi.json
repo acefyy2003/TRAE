@@ -1,0 +1,62 @@
+{
+  "id": "creature.boyi",
+  "name_key": "creature.boyi.name",
+  "desc_key": "creature.boyi.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 56,
+    "atk": 50,
+    "def": 44,
+    "spd": 56,
+    "spirit": 48
+  },
+  "growth": {
+    "hp": 4.7,
+    "atk": 4.2,
+    "def": 3.7,
+    "spd": 4.7,
+    "spirit": 4.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_spring",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_ward",
+      "lv": 7
+    },
+    {
+      "id": "skill.wood_renew",
+      "lv": 15
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "qingqiu",
+    "forest",
+    "day"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 11,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_bloom"
+  ]
+}

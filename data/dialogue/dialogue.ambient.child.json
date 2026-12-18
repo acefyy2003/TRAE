@@ -1,0 +1,33 @@
+{
+  "id": "dialogue.ambient.child",
+  "name_key": "dialogue.ambient.child.name",
+  "speaker_default": "npc.qingqiu.child",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.qingqiu.child",
+      "text_key": "dialogue.ambient.child.n1",
+      "next": "n2",
+      "choices": [
+        {
+          "text_key": "dialogue.ambient.child.n1.choice1",
+          "next": "n2",
+          "action": {}
+        },
+        {
+          "text_key": "dialogue.ambient.child.n1.choice2",
+          "next": "n2",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.qingqiu.child",
+      "text_key": "dialogue.ambient.child.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

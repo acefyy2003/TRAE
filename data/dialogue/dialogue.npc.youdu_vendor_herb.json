@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.npc.youdu_vendor_herb",
+  "name_key": "dialogue.npc.youdu_vendor_herb.name",
+  "speaker_default": "npc.youdu.vendor_herb",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.vendor_herb",
+      "text_key": "dialogue.npc.youdu_vendor_herb.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.vendor_herb",
+      "text_key": "dialogue.npc.youdu_vendor_herb.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

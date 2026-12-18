@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.npc.youdu_vendor",
+  "name_key": "dialogue.npc.youdu_vendor.name",
+  "speaker_default": "npc.youdu.vendor",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.vendor",
+      "text_key": "dialogue.npc.youdu_vendor.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.vendor",
+      "text_key": "dialogue.npc.youdu_vendor.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

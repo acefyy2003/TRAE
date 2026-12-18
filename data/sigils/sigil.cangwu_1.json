@@ -1,0 +1,36 @@
+{
+  "id": "sigil.cangwu_1",
+  "name_key": "sigil.cangwu_1.name",
+  "desc_key": "sigil.cangwu_1.desc",
+  "set_id": "sigil_set.cangwu",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": 4
+    }
+  ],
+  "tags": [
+    "cangwu"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 150
+      },
+      {
+        "currency": 350
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "hp",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

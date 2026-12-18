@@ -1,0 +1,29 @@
+{
+  "id": "shop.qingqiu",
+  "name_key": "shop.qingqiu.name",
+  "currency": "spirit",
+  "refresh": "daily",
+  "items": [
+    {
+      "type": "talisman",
+      "id": "talisman.plain",
+      "price": 30,
+      "stock": -1,
+      "unlock_flag": ""
+    },
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "price": 90,
+      "stock": 10,
+      "unlock_flag": ""
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.xuanyu_1",
+      "price": 240,
+      "stock": 2,
+      "unlock_flag": ""
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.chiru",
+  "name_key": "dialogue.quest.dex.chiru.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.chiru.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.chiru.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.chiru.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.chiru"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.chiru.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.chiru.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

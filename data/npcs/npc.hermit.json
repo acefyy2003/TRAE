@@ -1,0 +1,28 @@
+{
+  "id": "npc.hermit",
+  "name_key": "npc.hermit.name",
+  "desc_key": "npc.hermit.desc",
+  "role": "quest_giver",
+  "zone": "qingqiu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        500,
+        130
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.hermit_rest",
+  "quest_hooks": [
+    "quest.first_bind",
+    "quest.main.kunlun_2",
+    "quest.main.kunlun_3",
+    "quest.main_kunlun_01",
+    "quest.side.kunlun_1",
+    "quest.side.kunlun_2",
+    "quest.side.kunlun_3",
+    "quest.side.kunlun_4"
+  ]
+}

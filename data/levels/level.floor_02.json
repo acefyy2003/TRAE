@@ -1,0 +1,22 @@
+{
+  "id": "level.floor_02",
+  "name_key": "level.floor_02.name",
+  "floor": 2,
+  "map": "map.kunlun",
+  "encounter": "enc.kunlun_outer",
+  "waves": [
+    { "creature": "creature.baize", "level": 6, "count": 1 },
+    { "creature": "creature.qiongqi", "level": 7, "count": 1 }
+  ],
+  "boss": "creature.qiongqi_king",
+  "reward_pool": [
+    { "type": "talisman", "id": "talisman.seal", "weight": 60 },
+    { "type": "talisman", "id": "talisman.bind", "weight": 40 }
+  ],
+  "modifiers": [
+    { "stat": "atk", "mode": "percent", "value": 10, "scope": "enemy" }
+  ],
+  "next": [],
+  "weather_pool": { "rain": 60, "fog": 40 },
+  "time_range": [1080, 1440]
+}

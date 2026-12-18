@@ -1,0 +1,27 @@
+{
+  "id": "passive.earth_wall",
+  "name_key": "passive.earth_wall.name",
+  "desc_key": "passive.earth_wall.desc",
+  "triggers": [
+    "battle_start"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 8
+    }
+  ],
+  "params": {
+    "shield_percent": 8
+  },
+  "element": "earth"
+}

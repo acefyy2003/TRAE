@@ -1,0 +1,36 @@
+{
+  "id": "sigil.canglang_3",
+  "name_key": "sigil.canglang_3.name",
+  "desc_key": "sigil.canglang_3.desc",
+  "set_id": "sigil_set.canglang",
+  "slot": 3,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": 6
+    }
+  ],
+  "tags": [
+    "canglang"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "spd",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

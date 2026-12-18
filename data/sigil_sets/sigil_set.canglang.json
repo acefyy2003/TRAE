@@ -1,0 +1,31 @@
+{
+  "id": "sigil_set.canglang",
+  "name_key": "sigil_set.canglang.name",
+  "desc_key": "sigil_set.canglang.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "spd",
+          "mode": "percent",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "spd",
+          "mode": "percent",
+          "value": 6
+        }
+      ],
+      "special": {
+        "extra_action_chance": 25
+      }
+    }
+  ]
+}

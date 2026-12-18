@@ -1,0 +1,14 @@
+{
+  "id": "passive.stone_ward",
+  "name_key": "passive.stone_ward.name",
+  "desc_key": "passive.stone_ward.desc",
+  "triggers": ["on_hit"],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": { "ratio": 0.2, "tags": ["physical"] }
+  },
+  "effects": [
+    { "stat": "def", "mode": "percent", "value": 6 }
+  ]
+}

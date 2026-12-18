@@ -1,0 +1,25 @@
+{
+  "id": "status.stun",
+  "name_key": "status.stun.name",
+  "stack_max": 1,
+  "tick": "turn_start",
+  "modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -100
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "earth",
+  "flags": {
+    "skip_turn": true,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.jiao",
+  "name_key": "dialogue.quest.dex.jiao.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiao.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiao.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.jiao.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.jiao"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.jiao.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.jiao.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.side.danxue_3",
+  "name_key": "dialogue.quest.side.danxue_3.name",
+  "speaker_default": "npc.danxue.priest",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.danxue.priest",
+      "text_key": "dialogue.quest.side.danxue_3.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.danxue.priest",
+      "text_key": "dialogue.quest.side.danxue_3.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.side.danxue_3.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.side.danxue_3"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.side.danxue_3.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.danxue.priest",
+      "text_key": "dialogue.quest.side.danxue_3.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

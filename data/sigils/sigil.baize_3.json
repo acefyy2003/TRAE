@@ -1,0 +1,36 @@
+{
+  "id": "sigil.baize_3",
+  "name_key": "sigil.baize_3.name",
+  "desc_key": "sigil.baize_3.desc",
+  "set_id": "sigil_set.baize",
+  "slot": 3,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "spirit",
+      "mode": "percent",
+      "value": 6
+    }
+  ],
+  "tags": [
+    "baize"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "spirit",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

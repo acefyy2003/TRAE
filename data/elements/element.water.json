@@ -1,0 +1,7 @@
+{
+  "id": "element.water",
+  "name_key": "element.water.name",
+  "strong": { "fire": 1.5 },
+  "weak": { "earth": 0.5 },
+  "color": "#4a6fa5"
+}

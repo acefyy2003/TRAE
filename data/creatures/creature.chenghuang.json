@@ -1,0 +1,50 @@
+{
+  "id": "creature.chenghuang",
+  "name_key": "creature.chenghuang.name",
+  "desc_key": "creature.chenghuang.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 90,
+    "atk": 74,
+    "def": 74,
+    "spd": 72,
+    "spirit": 66
+  },
+  "growth": {
+    "hp": 7.5,
+    "atk": 6.2,
+    "def": 6.2,
+    "spd": 6.0,
+    "spirit": 5.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_thorn_wood",
+      "lv": 22
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo"
+  ],
+  "body_size": 3,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 18,
+    "resist": {}
+  },
+  "passives": []
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.wangxiang",
+  "name_key": "dialogue.quest.dex.wangxiang.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.wangxiang.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.wangxiang.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.wangxiang.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.wangxiang"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.wangxiang.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.wangxiang.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

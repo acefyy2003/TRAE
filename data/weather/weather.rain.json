@@ -1,0 +1,24 @@
+{
+  "id": "weather.rain",
+  "name_key": "weather.rain.name",
+  "capture_mult": 1.1,
+  "encounter_weight_mult": 1.2,
+  "stat_modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -5,
+      "scope": "all"
+    }
+  ],
+  "tags": [
+    "wet",
+    "fire_weak"
+  ],
+  "vfx": "fx.weather_rain",
+  "element_damage": {
+    "water": 1.12,
+    "fire": 0.9
+  },
+  "burn_chance_mult": 0.7
+}

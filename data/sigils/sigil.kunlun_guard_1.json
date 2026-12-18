@@ -1,0 +1,37 @@
+{
+  "id": "sigil.kunlun_guard_1",
+  "name_key": "sigil.kunlun_guard_1.name",
+  "desc_key": "sigil.kunlun_guard_1.desc",
+  "set_id": "sigil_set.kunlun_guard",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    {
+      "stat": "def",
+      "mode": "flat",
+      "value": 6
+    }
+  ],
+  "tags": [
+    "guard",
+    "earth"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 200
+      },
+      {
+        "currency": 450
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "def",
+        "mode": "flat",
+        "value": 2
+      }
+    ]
+  }
+}

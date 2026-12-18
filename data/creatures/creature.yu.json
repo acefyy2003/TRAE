@@ -1,0 +1,63 @@
+{
+  "id": "creature.yu",
+  "name_key": "creature.yu.name",
+  "desc_key": "creature.yu.desc",
+  "elements": [
+    "earth"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 64,
+    "atk": 62,
+    "def": 54,
+    "spd": 62,
+    "spirit": 54
+  },
+  "growth": {
+    "hp": 5.3,
+    "atk": 5.2,
+    "def": 4.5,
+    "spd": 5.2,
+    "spirit": 4.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.earth_spike",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_sand",
+      "lv": 7
+    },
+    {
+      "id": "skill.earth_bulk",
+      "lv": 12
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.tactician",
+  "spawn_tags": [
+    "youdu",
+    "cave",
+    "day"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 14,
+    "resist": {}
+  },
+  "passives": [
+    "passive.earth_still"
+  ]
+}

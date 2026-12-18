@@ -1,0 +1,27 @@
+{
+  "id": "skill.water_bind",
+  "name_key": "skill.water_bind.name",
+  "desc_key": "skill.water_bind.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 1,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.slow",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.water_bind",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

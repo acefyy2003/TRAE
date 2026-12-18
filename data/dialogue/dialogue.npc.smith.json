@@ -1,0 +1,29 @@
+{
+  "id": "dialogue.npc.smith",
+  "name_key": "dialogue.npc.smith.name",
+  "speaker_default": "npc.kunlun.smith",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.kunlun.smith",
+      "text_key": "dialogue.npc.smith.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.kunlun.smith",
+      "text_key": "dialogue.npc.smith.n2",
+      "next": "n3",
+      "choices": []
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.kunlun.smith",
+      "text_key": "dialogue.npc.smith.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

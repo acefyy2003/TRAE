@@ -1,0 +1,7 @@
+{
+  "id": "element.earth",
+  "name_key": "element.earth.name",
+  "strong": { "water": 1.5 },
+  "weak": { "wood": 0.5 },
+  "color": "#a8894f"
+}

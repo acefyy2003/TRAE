@@ -1,0 +1,44 @@
+{
+  "id": "quest.side.qingqiu_2",
+  "name_key": "quest.side.qingqiu_2.name",
+  "desc_key": "quest.side.qingqiu_2.desc",
+  "type": "side",
+  "chain": "chain.qingqiu",
+  "giver": "npc.qingqiu.warden",
+  "prereq": [
+    "quest.main.qingqiu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.zhen",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.qingqiu_2",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "day"
+    ],
+    "level_min": 5
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 90
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 70,
+      "scope": "party"
+    }
+  ]
+}

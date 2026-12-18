@@ -1,0 +1,20 @@
+{
+  "id": "npc.youdu.child",
+  "name_key": "npc.youdu.child.name",
+  "desc_key": "npc.youdu.child.desc",
+  "role": "wanderer",
+  "zone": "youdu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        1470,
+        430
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.ambient.youdu_child",
+  "quest_hooks": [],
+  "wander_radius": 40
+}

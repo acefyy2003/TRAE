@@ -1,0 +1,231 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="2_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="3_quest_log"]
+[ext_resource type="PackedScene" path="res://scenes/ui/rogue_panel.tscn" id="4_rogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/team_panel.tscn" id="5_team"]
+[ext_resource type="Script" path="res://scripts/world/weather_fx.gd" id="6_weather"]
+[ext_resource type="Script" path="res://scripts/world/player_art.gd" id="7_player_art"]
+[ext_resource type="Script" path="res://scripts/ui/interact_prompt.gd" id="8_prompt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="9_slots"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="10_pause"]
+[ext_resource type="Script" path="res://scripts/ui/weather_icon.gd" id="11_weather_icon"]
+[ext_resource type="Script" path="res://scripts/ui/tracker_panel.gd" id="12_tracker"]
+[ext_resource type="Script" path="res://scripts/ui/dex_panel.gd" id="14_dex"]
+[ext_resource type="Script" path="res://scripts/ui/bag_panel.gd" id="15_bag"]
+[ext_resource type="Script" path="res://scripts/ui/bottom_entries.gd" id="16_entries"]
+[ext_resource type="Script" path="res://scripts/ui/settings_panel.gd" id="17_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/battle_setup.tscn" id="18_setup"]
+
+[sub_resource type="CapsuleShape2D" id="Capsule_player"]
+radius = 5.0
+height = 16.0
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="WorldView" type="SubViewportContainer" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+stretch_shrink = 2
+
+[node name="SubViewport" type="SubViewport" parent="WorldView"]
+handle_input_locally = false
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="YSortWorld" type="Node2D" parent="WorldView/SubViewport"]
+y_sort_enabled = true
+
+[node name="Player" type="CharacterBody2D" parent="WorldView/SubViewport/YSortWorld"]
+position = Vector2(600, 220)
+
+[node name="Art" type="Node2D" parent="WorldView/SubViewport/YSortWorld/Player"]
+script = ExtResource("7_player_art")
+
+[node name="Shape" type="CollisionShape2D" parent="WorldView/SubViewport/YSortWorld/Player"]
+position = Vector2(0, -8)
+shape = SubResource("Capsule_player")
+
+[node name="Camera2D" type="Camera2D" parent="WorldView/SubViewport/YSortWorld/Player"]
+position = Vector2(0, -24)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Atmosphere" type="CanvasModulate" parent="WorldView/SubViewport"]
+
+[node name="WeatherFX" type="CanvasLayer" parent="."]
+script = ExtResource("6_weather")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Time" type="Label" parent="HUD/Root/TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 28
+text = "08:00"
+vertical_alignment = 1
+
+[node name="Weather" type="Control" parent="HUD/Root/TopBar"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+script = ExtResource("11_weather_icon")
+
+[node name="Region" type="Label" parent="HUD/Root"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 10.0
+offset_right = 280.0
+offset_bottom = 46.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.968, 0.941, 0.882, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 24
+text = "region"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Blood" type="Control" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 12.0
+offset_right = 352.0
+offset_bottom = 44.0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="HUD/Root/Blood"]
+layout_mode = 0
+offset_right = 148.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.741, 0.267, 0.231, 1)
+theme_override_colors/font_outline_color = Color(0.106, 0.098, 0.086, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "神血 100/100"
+vertical_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="HUD/Root/Blood"]
+layout_mode = 0
+offset_top = 22.0
+offset_right = 120.0
+offset_bottom = 28.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="Tracker" type="Control" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 48.0
+offset_right = 212.0
+offset_bottom = 150.0
+mouse_filter = 2
+script = ExtResource("12_tracker")
+
+[node name="Status" type="Label" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24
+offset_top = 222
+offset_right = 520
+offset_bottom = 250
+text = ""
+
+[node name="InteractPrompt" type="Control" parent="HUD/Root"]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("8_prompt")
+
+[node name="BottomEntries" type="Control" parent="HUD/Root"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -276.0
+offset_top = -112.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("16_entries")
+
+[node name="DialogueBox" parent="HUD" instance=ExtResource("2_dialogue")]
+
+[node name="QuestLog" parent="HUD" instance=ExtResource("3_quest_log")]
+
+[node name="RoguePanel" parent="HUD" instance=ExtResource("4_rogue")]
+
+[node name="TeamPanel" parent="HUD" instance=ExtResource("5_team")]
+
+[node name="DexPanel" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("14_dex")
+
+[node name="BagPanel" type="Control" parent="HUD"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_bag")
+
+[node name="SettingsPanel" type="Control" parent="HUD"]
+visible = false
+z_index = 40
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("17_settings")
+
+[node name="SaveSlots" parent="HUD" instance=ExtResource("9_slots")]
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("10_pause")]
+
+[node name="BattleSetup" parent="HUD" instance=ExtResource("18_setup")]

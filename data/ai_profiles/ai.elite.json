@@ -1,0 +1,21 @@
+{
+  "id": "ai.elite",
+  "name_key": "ai.elite.name",
+  "tier": 3,
+  "knowledge": "full",
+  "noise": 0.08,
+  "aggression": 0.7,
+  "target_policy": "lowest_def",
+  "item_use": "low_hp",
+  "switch_policy": "on_disadvantage",
+  "flee_hp_ratio": 0.15,
+  "memory_turns": 5,
+  "weights": {
+    "lethal": 45,
+    "damage": 25,
+    "element_advantage": 30,
+    "status": 25,
+    "self_preserve": 30,
+    "resource_save": 20
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "boss_phase.fenghuang",
+  "name_key": "boss_phase.fenghuang.name",
+  "boss": "creature.fenghuang",
+  "phases": [
+    {
+      "index": 1,
+      "enter_when": {
+        "type": "always",
+        "value": 0
+      },
+      "skill_pool": [
+        {
+          "id": "skill.fire_claw",
+          "weight": 30
+        },
+        {
+          "id": "skill.fire_field",
+          "weight": 30
+        },
+        {
+          "id": "skill.fire_rain",
+          "weight": 25
+        },
+        {
+          "id": "skill.fire_guard",
+          "weight": 15
+        }
+      ],
+      "skill_axis": [],
+      "text_key": "boss_phase.fenghuang.p1",
+      "on_enter": []
+    },
+    {
+      "index": 2,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.7
+      },
+      "skill_pool": [
+        {
+          "id": "skill.fire_burst",
+          "weight": 30
+        },
+        {
+          "id": "skill.fire_rain",
+          "weight": 25
+        },
+        {
+          "id": "skill.fire_scorch",
+          "weight": 25
+        },
+        {
+          "id": "skill.fire_guard",
+          "weight": 20
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.fire_burst"
+        }
+      ],
+      "text_key": "boss_phase.fenghuang.p2",
+      "on_enter": []
+    },
+    {
+      "index": 3,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.4
+      },
+      "skill_pool": [
+        {
+          "id": "skill.fire_pyre",
+          "weight": 35
+        },
+        {
+          "id": "skill.fire_rain",
+          "weight": 25
+        },
+        {
+          "id": "skill.fire_scorch",
+          "weight": 25
+        },
+        {
+          "id": "skill.fire_soul",
+          "weight": 15
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.fire_pyre"
+        }
+      ],
+      "text_key": "boss_phase.fenghuang.p3",
+      "on_enter": []
+    },
+    {
+      "index": 4,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.1
+      },
+      "skill_pool": [
+        {
+          "id": "skill.fire_pyre",
+          "weight": 50
+        },
+        {
+          "id": "skill.fire_burst",
+          "weight": 30
+        },
+        {
+          "id": "skill.fire_claw",
+          "weight": 20
+        }
+      ],
+      "skill_axis": [],
+      "text_key": "boss_phase.fenghuang.p4",
+      "on_enter": []
+    }
+  ]
+}

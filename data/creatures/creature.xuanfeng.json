@@ -1,0 +1,63 @@
+{
+  "id": "creature.xuanfeng",
+  "name_key": "creature.xuanfeng.name",
+  "desc_key": "creature.xuanfeng.desc",
+  "elements": [
+    "earth"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 50,
+    "atk": 58,
+    "def": 46,
+    "spd": 60,
+    "spirit": 42
+  },
+  "growth": {
+    "hp": 4.2,
+    "atk": 4.8,
+    "def": 3.8,
+    "spd": 5.0,
+    "spirit": 3.5
+  },
+  "skill_pool": [
+    {
+      "id": "skill.earth_spike",
+      "lv": 1
+    },
+    {
+      "id": "skill.earth_rock",
+      "lv": 6
+    },
+    {
+      "id": "skill.earth_slide",
+      "lv": 12
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "youdu",
+    "cave",
+    "night"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 12,
+    "resist": {}
+  },
+  "passives": [
+    "passive.earth_rebound"
+  ]
+}

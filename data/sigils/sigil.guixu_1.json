@@ -1,0 +1,36 @@
+{
+  "id": "sigil.guixu_1",
+  "name_key": "sigil.guixu_1.name",
+  "desc_key": "sigil.guixu_1.desc",
+  "set_id": "sigil_set.guixu",
+  "slot": 1,
+  "rarity": 2,
+  "effects": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 4
+    }
+  ],
+  "tags": [
+    "guixu"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 150
+      },
+      {
+        "currency": 350
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "def",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

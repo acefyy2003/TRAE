@@ -1,0 +1,24 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/ink_chunk.gd" id="1_ink"]
+
+[node name="ChunkDanxue" type="Node2D"]
+
+[node name="InkChunk" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("1_ink")
+region = "danxue"
+size = Vector2(1024, 5120)
+
+[node name="Ground" type="Polygon2D" parent="."]
+z_index = -20
+polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 5120, 0, 5120)
+color = Color(0, 0, 0, 0)
+
+[node name="Grass1" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(122, 163, 430, 163, 430, 409, 122, 409)
+color = Color(0.52, 0.36, 0.28, 0.4)
+
+[node name="Grass2" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(563, 532, 901, 532, 901, 778, 563, 778)
+color = Color(0.52, 0.36, 0.28, 0.4)

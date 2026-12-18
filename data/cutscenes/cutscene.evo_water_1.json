@@ -1,0 +1,59 @@
+{
+  "id": "cutscene.evo_water_1",
+  "name_key": "cutscene.evo_water_1.name",
+  "from": "creature.lingyu",
+  "to": "creature.jiaoren",
+  "timeline": [
+    {
+      "type": "fade",
+      "at": 0.0,
+      "duration": 0.6,
+      "fx": ""
+    },
+    {
+      "type": "bgm",
+      "at": 0.6,
+      "fx": "se.evo.water"
+    },
+    {
+      "type": "text",
+      "at": 1.0,
+      "text_key": "cutscene.evo_water_1.a"
+    },
+    {
+      "type": "flash",
+      "at": 1.6,
+      "duration": 0.12,
+      "fx": "fx.evo_tide"
+    },
+    {
+      "type": "sfx",
+      "at": 1.6,
+      "fx": "se.evo.water"
+    },
+    {
+      "type": "shake",
+      "at": 1.7,
+      "duration": 0.18,
+      "fx": ""
+    },
+    {
+      "type": "text",
+      "at": 2.2,
+      "text_key": "cutscene.evo_water_1.b"
+    },
+    {
+      "type": "sprite_swap",
+      "at": 2.8,
+      "fx": "lingyu->jiaoren"
+    },
+    {
+      "type": "fade",
+      "at": 3.7,
+      "duration": 0.5,
+      "fx": ""
+    }
+  ],
+  "total_duration": 4.2,
+  "skippable": true
+}

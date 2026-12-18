@@ -1,0 +1,22 @@
+{
+  "id": "dialogue.ambient.youdu_child",
+  "name_key": "dialogue.ambient.youdu_child.name",
+  "speaker_default": "npc.youdu.child",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.child",
+      "text_key": "dialogue.ambient.youdu_child.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.child",
+      "text_key": "dialogue.ambient.youdu_child.n2",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.tulou",
+  "name_key": "dialogue.quest.dex.tulou.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.tulou.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.tulou.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.tulou.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.tulou"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.tulou.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.tulou.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

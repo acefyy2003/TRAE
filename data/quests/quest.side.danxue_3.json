@@ -1,0 +1,44 @@
+{
+  "id": "quest.side.danxue_3",
+  "name_key": "quest.side.danxue_3.name",
+  "desc_key": "quest.side.danxue_3.desc",
+  "type": "side",
+  "chain": "chain.danxue",
+  "giver": "npc.danxue.priest",
+  "prereq": [
+    "quest.main.danxue_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "talisman",
+          "id": "talisman.bind",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.danxue_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "level_min": 29
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 70
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 262,
+      "scope": "party"
+    }
+  ]
+}

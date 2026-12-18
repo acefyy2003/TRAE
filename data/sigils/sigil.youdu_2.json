@@ -1,0 +1,36 @@
+{
+  "id": "sigil.youdu_2",
+  "name_key": "sigil.youdu_2.name",
+  "desc_key": "sigil.youdu_2.desc",
+  "set_id": "sigil_set.youdu",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "youdu"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "atk",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

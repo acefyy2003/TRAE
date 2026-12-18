@@ -1,0 +1,49 @@
+{
+  "id": "quest.side.kunlun_4",
+  "name_key": "quest.side.kunlun_4.name",
+  "desc_key": "quest.side.kunlun_4.desc",
+  "type": "side",
+  "chain": "chain.kunlun",
+  "giver": "npc.hermit",
+  "prereq": [
+    "quest.main_kunlun_01"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "npc.hermit",
+          "count": 1
+        },
+        {
+          "type": "reach",
+          "map": "map.shanhai",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.side.kunlun_4",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dawn"
+    ],
+    "level_min": 23
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.plain",
+      "n": 3
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 214,
+      "scope": "party"
+    }
+  ]
+}

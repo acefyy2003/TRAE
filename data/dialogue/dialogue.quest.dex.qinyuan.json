@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.qinyuan",
+  "name_key": "dialogue.quest.dex.qinyuan.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.qinyuan.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.qinyuan.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.qinyuan.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.qinyuan"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.qinyuan.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.qinyuan.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

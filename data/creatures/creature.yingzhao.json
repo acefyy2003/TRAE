@@ -1,0 +1,63 @@
+{
+  "id": "creature.yingzhao",
+  "name_key": "creature.yingzhao.name",
+  "desc_key": "creature.yingzhao.desc",
+  "elements": [
+    "metal"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 68,
+    "atk": 66,
+    "def": 52,
+    "spd": 62,
+    "spirit": 56
+  },
+  "growth": {
+    "hp": 5.7,
+    "atk": 5.5,
+    "def": 4.3,
+    "spd": 5.2,
+    "spirit": 4.7
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_cleave",
+      "lv": 1
+    },
+    {
+      "id": "skill.metal_thousand",
+      "lv": 8
+    },
+    {
+      "id": "skill.metal_disarm",
+      "lv": 14
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "kunlun",
+    "mountain",
+    "day"
+  ],
+  "body_size": 2,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 13,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_guard"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "npc.kunlun.smith",
+  "name_key": "npc.kunlun.smith.name",
+  "desc_key": "npc.kunlun.smith.desc",
+  "role": "merchant",
+  "zone": "kunlun",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        3342,
+        1500
+      ],
+      "facing": "up"
+    }
+  ],
+  "dialogue": "dialogue.npc.smith",
+  "quest_hooks": [],
+  "shop": "shop.kunlun"
+}

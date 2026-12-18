@@ -1,0 +1,57 @@
+{
+  "id": "quest.main.danxue_3",
+  "name_key": "quest.main.danxue_3.name",
+  "desc_key": "quest.main.danxue_3.desc",
+  "type": "main",
+  "chain": "chain.danxue",
+  "giver": "npc.danxue.priest",
+  "prereq": [
+    "quest.main.danxue_2"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.fenghuang",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.danxue.priest",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.danxue_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "weather": [
+      "storm"
+    ],
+    "level_min": 27
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 720
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 246,
+      "scope": "party"
+    }
+  ]
+}

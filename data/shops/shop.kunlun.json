@@ -1,0 +1,29 @@
+{
+  "id": "shop.kunlun",
+  "name_key": "shop.kunlun.name",
+  "currency": "spirit",
+  "refresh": "never",
+  "items": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "price": 380,
+      "stock": 2,
+      "unlock_flag": ""
+    },
+    {
+      "type": "talisman",
+      "id": "talisman.void",
+      "price": 900,
+      "stock": 1,
+      "unlock_flag": ""
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.kunlun_guard_1",
+      "price": 260,
+      "stock": 3,
+      "unlock_flag": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "quest.main.kunlun_2",
+  "name_key": "quest.main.kunlun_2.name",
+  "desc_key": "quest.main.kunlun_2.desc",
+  "type": "main",
+  "chain": "chain.kunlun",
+  "giver": "npc.hermit",
+  "prereq": [
+    "quest.main_kunlun_01"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "capture",
+          "creature": "creature.jiao",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.kunlun_2",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dawn"
+    ],
+    "weather": [
+      "snow"
+    ],
+    "level_min": 21
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.seal",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 520
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 198,
+      "scope": "party"
+    }
+  ]
+}

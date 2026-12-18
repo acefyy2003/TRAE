@@ -1,0 +1,7 @@
+{
+  "id": "item.herb",
+  "name_key": "item.herb.name",
+  "desc_key": "item.herb.desc",
+  "kind": "food",
+  "restore_blood": 25
+}

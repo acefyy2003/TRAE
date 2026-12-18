@@ -1,0 +1,27 @@
+{
+  "id": "skill.earth_wrath",
+  "name_key": "skill.earth_wrath.name",
+  "desc_key": "skill.earth_wrath.desc",
+  "element": "earth",
+  "category": "physical",
+  "power": 124,
+  "accuracy": 85,
+  "cost": {
+    "spirit": 6
+  },
+  "priority": -1,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.stun",
+      "chance": 40,
+      "turns": 1
+    }
+  ],
+  "fx": "fx.earth_wrath",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
+}

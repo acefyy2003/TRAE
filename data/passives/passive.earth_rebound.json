@@ -1,0 +1,23 @@
+{
+  "id": "passive.earth_rebound",
+  "name_key": "passive.earth_rebound.name",
+  "desc_key": "passive.earth_rebound.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.1,
+      "tags": [
+        "physical"
+      ]
+    }
+  },
+  "effects": [],
+  "params": {
+    "reflect_percent": 10
+  },
+  "element": "earth"
+}

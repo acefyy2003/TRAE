@@ -1,0 +1,54 @@
+{
+  "id": "creature.qiongqi_king",
+  "name_key": "creature.qiongqi_king.name",
+  "desc_key": "creature.qiongqi_king.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 4,
+  "stats": {
+    "hp": 96,
+    "atk": 88,
+    "def": 70,
+    "spd": 72,
+    "spirit": 64
+  },
+  "growth": {
+    "hp": 8.0,
+    "atk": 6.4,
+    "def": 5.0,
+    "spd": 4.6,
+    "spirit": 4.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_burst",
+      "lv": 18
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "fog",
+      "snow"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo",
+    "mountain",
+    "night",
+    "boss"
+  ],
+  "body_size": 3,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 18,
+    "resist": {}
+  },
+  "passives": []
+}

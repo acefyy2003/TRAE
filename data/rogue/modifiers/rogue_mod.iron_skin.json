@@ -1,0 +1,12 @@
+{
+  "id": "rogue_mod.iron_skin",
+  "name_key": "rogue_mod.iron_skin.name",
+  "desc_key": "rogue_mod.iron_skin.desc",
+  "rarity": 1,
+  "stack_max": 5,
+  "scope": "run",
+  "effects": [
+    { "stat": "def", "mode": "flat", "value": 4 }
+  ],
+  "tags": ["defense", "earth"]
+}

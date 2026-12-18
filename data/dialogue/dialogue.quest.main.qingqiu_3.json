@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.main.qingqiu_3",
+  "name_key": "dialogue.quest.main.qingqiu_3.name",
+  "speaker_default": "npc.qingqiu.warden",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.qingqiu.warden",
+      "text_key": "dialogue.quest.main.qingqiu_3.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.qingqiu.warden",
+      "text_key": "dialogue.quest.main.qingqiu_3.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.main.qingqiu_3.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.main.qingqiu_3"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.main.qingqiu_3.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.qingqiu.warden",
+      "text_key": "dialogue.quest.main.qingqiu_3.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

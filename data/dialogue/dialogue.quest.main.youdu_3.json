@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.main.youdu_3",
+  "name_key": "dialogue.quest.main.youdu_3.name",
+  "speaker_default": "npc.youdu.shaman",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.youdu.shaman",
+      "text_key": "dialogue.quest.main.youdu_3.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.youdu.shaman",
+      "text_key": "dialogue.quest.main.youdu_3.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.main.youdu_3.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.main.youdu_3"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.main.youdu_3.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.youdu.shaman",
+      "text_key": "dialogue.quest.main.youdu_3.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

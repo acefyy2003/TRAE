@@ -1,0 +1,27 @@
+{
+  "id": "npc.guixu.ferryman",
+  "name_key": "npc.guixu.ferryman.name",
+  "desc_key": "npc.guixu.ferryman.desc",
+  "role": "quest_giver",
+  "zone": "guixu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        2300,
+        1500
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.quest.main.guixu_1",
+  "quest_hooks": [
+    "quest.main.guixu_1",
+    "quest.main.guixu_2",
+    "quest.main.guixu_3",
+    "quest.side.guixu_1",
+    "quest.side.guixu_2",
+    "quest.side.guixu_3",
+    "quest.side.guixu_4"
+  ]
+}

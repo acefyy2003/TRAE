@@ -1,0 +1,31 @@
+{
+  "id": "sigil_set.xuanyu",
+  "name_key": "sigil_set.xuanyu.name",
+  "desc_key": "sigil_set.xuanyu.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "atk",
+          "mode": "percent",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "atk",
+          "mode": "percent",
+          "value": 8
+        }
+      ],
+      "special": {
+        "crit_damage_percent": 25
+      }
+    }
+  ]
+}

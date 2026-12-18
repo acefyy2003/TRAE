@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.dex.zhen",
+  "name_key": "dialogue.quest.dex.zhen.name",
+  "speaker_default": "npc.dex.keeper",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.zhen.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.zhen.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.dex.zhen.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.dex.zhen"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.dex.zhen.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.dex.keeper",
+      "text_key": "dialogue.quest.dex.zhen.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "quest.main.youdu_1",
+  "name_key": "quest.main.youdu_1.name",
+  "desc_key": "quest.main.youdu_1.desc",
+  "type": "main",
+  "chain": "chain.youdu",
+  "giver": "npc.youdu.shaman",
+  "prereq": [
+    "quest.main.qingqiu_3"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "reach",
+          "map": "map.shanhai",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.youdu.shaman",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.youdu_1",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "night"
+    ],
+    "weather": [
+      "fog"
+    ],
+    "level_min": 9
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.bind",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 200
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 102,
+      "scope": "party"
+    }
+  ]
+}

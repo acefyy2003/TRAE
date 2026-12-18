@@ -1,0 +1,28 @@
+{
+  "id": "passive.fire_heart",
+  "name_key": "passive.fire_heart.name",
+  "desc_key": "passive.fire_heart.desc",
+  "triggers": [
+    "turn_start"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "atk",
+      "mode": "percent",
+      "value": 10
+    }
+  ],
+  "params": {
+    "damage_percent": 20,
+    "hp_threshold": 50
+  },
+  "element": "fire"
+}

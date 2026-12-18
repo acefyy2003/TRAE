@@ -1,0 +1,25 @@
+{
+  "id": "status.root",
+  "name_key": "status.root.name",
+  "stack_max": 1,
+  "tick": "turn_start",
+  "modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -100
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "wood",
+  "flags": {
+    "skip_turn": true,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
+}

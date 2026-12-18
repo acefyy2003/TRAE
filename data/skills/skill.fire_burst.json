@@ -1,0 +1,20 @@
+{
+  "id": "skill.fire_burst",
+  "name_key": "skill.fire_burst.name",
+  "desc_key": "skill.fire_burst.desc",
+  "element": "fire",
+  "category": "special",
+  "power": 112,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 5
+  },
+  "priority": -1,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.fire_burst",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
+}

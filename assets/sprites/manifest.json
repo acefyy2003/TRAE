@@ -1,0 +1,4260 @@
+{
+  "creature": {
+    "creature.baize": [
+      "pixel/creature/baize_idle_0.png",
+      "pixel/creature/baize_idle_1.png"
+    ],
+    "creature.bifang": [
+      "pixel/creature/bifang_idle_0.png",
+      "pixel/creature/bifang_idle_1.png"
+    ],
+    "creature.boyi": [
+      "pixel/creature/boyi_idle_0.png",
+      "pixel/creature/boyi_idle_1.png"
+    ],
+    "creature.chenghuang": [
+      "pixel/creature/chenghuang_idle_0.png",
+      "pixel/creature/chenghuang_idle_1.png"
+    ],
+    "creature.chiru": [
+      "pixel/creature/chiru_idle_0.png",
+      "pixel/creature/chiru_idle_1.png"
+    ],
+    "creature.fenghuang": [
+      "pixel/creature/fenghuang_idle_0.png",
+      "pixel/creature/fenghuang_idle_1.png"
+    ],
+    "creature.guanguan": [
+      "pixel/creature/guanguan_idle_0.png",
+      "pixel/creature/guanguan_idle_1.png"
+    ],
+    "creature.heluo": [
+      "pixel/creature/heluo_idle_0.png",
+      "pixel/creature/heluo_idle_1.png"
+    ],
+    "creature.jiao": [
+      "pixel/creature/jiao_idle_0.png",
+      "pixel/creature/jiao_idle_1.png"
+    ],
+    "creature.jiaoren": [
+      "pixel/creature/jiaoren_idle_0.png",
+      "pixel/creature/jiaoren_idle_1.png"
+    ],
+    "creature.jiuweihu": [
+      "pixel/creature/jiuweihu_idle_0.png",
+      "pixel/creature/jiuweihu_idle_1.png"
+    ],
+    "creature.kun": [
+      "pixel/creature/kun_idle_0.png",
+      "pixel/creature/kun_idle_1.png"
+    ],
+    "creature.lingyu": [
+      "pixel/creature/lingyu_idle_0.png",
+      "pixel/creature/lingyu_idle_1.png"
+    ],
+    "creature.lushu": [
+      "pixel/creature/lushu_idle_0.png",
+      "pixel/creature/lushu_idle_1.png"
+    ],
+    "creature.luwu": [
+      "pixel/creature/luwu_idle_0.png",
+      "pixel/creature/luwu_idle_1.png"
+    ],
+    "creature.qingluan": [
+      "pixel/creature/qingluan_idle_0.png",
+      "pixel/creature/qingluan_idle_1.png"
+    ],
+    "creature.qinyuan": [
+      "pixel/creature/qinyuan_idle_0.png",
+      "pixel/creature/qinyuan_idle_1.png"
+    ],
+    "creature.qiongqi": [
+      "pixel/creature/qiongqi_idle_0.png",
+      "pixel/creature/qiongqi_idle_1.png"
+    ],
+    "creature.qiongqi_king": [
+      "pixel/creature/qiongqi_king_idle_0.png",
+      "pixel/creature/qiongqi_king_idle_1.png"
+    ],
+    "creature.shangao": [
+      "pixel/creature/shangao_idle_0.png",
+      "pixel/creature/shangao_idle_1.png"
+    ],
+    "creature.taotie": [
+      "pixel/creature/taotie_idle_0.png",
+      "pixel/creature/taotie_idle_1.png"
+    ],
+    "creature.tiangou": [
+      "pixel/creature/tiangou_idle_0.png",
+      "pixel/creature/tiangou_idle_1.png"
+    ],
+    "creature.tulou": [
+      "pixel/creature/tulou_idle_0.png",
+      "pixel/creature/tulou_idle_1.png"
+    ],
+    "creature.wangxiang": [
+      "pixel/creature/wangxiang_idle_0.png",
+      "pixel/creature/wangxiang_idle_1.png"
+    ],
+    "creature.wenyao": [
+      "pixel/creature/wenyao_idle_0.png",
+      "pixel/creature/wenyao_idle_1.png"
+    ],
+    "creature.xuanfeng": [
+      "pixel/creature/xuanfeng_idle_0.png",
+      "pixel/creature/xuanfeng_idle_1.png"
+    ],
+    "creature.yingzhao": [
+      "pixel/creature/yingzhao_idle_0.png",
+      "pixel/creature/yingzhao_idle_1.png"
+    ],
+    "creature.yu": [
+      "pixel/creature/yu_idle_0.png",
+      "pixel/creature/yu_idle_1.png"
+    ],
+    "creature.zhen": [
+      "pixel/creature/zhen_idle_0.png",
+      "pixel/creature/zhen_idle_1.png"
+    ],
+    "creature.zhu": [
+      "pixel/creature/zhu_idle_0.png",
+      "pixel/creature/zhu_idle_1.png"
+    ],
+    "creature.qingniao": [
+      "pixel/creature/q_qingniao_idle_0.png",
+      "pixel/creature/q_qingniao_idle_1.png"
+    ]
+  },
+  "creature_full": {
+    "creature.baize": {
+      "attack": [
+        "pixel/creature/full_baize_attack_0.png",
+        "pixel/creature/full_baize_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_baize_hurt_0.png",
+        "pixel/creature/full_baize_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_baize_idle_0.png",
+        "pixel/creature/full_baize_idle_1.png",
+        "pixel/creature/full_baize_idle_2.png",
+        "pixel/creature/full_baize_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_baize_skill_0.png",
+        "pixel/creature/full_baize_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_baize_walk_down_0.png",
+        "pixel/creature/full_baize_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_baize_walk_left_0.png",
+        "pixel/creature/full_baize_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_baize_walk_right_0.png",
+        "pixel/creature/full_baize_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_baize_walk_up_0.png",
+        "pixel/creature/full_baize_walk_up_1.png"
+      ]
+    },
+    "creature.bifang": {
+      "attack": [
+        "pixel/creature/full_bifang_attack_0.png",
+        "pixel/creature/full_bifang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_bifang_hurt_0.png",
+        "pixel/creature/full_bifang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_bifang_idle_0.png",
+        "pixel/creature/full_bifang_idle_1.png",
+        "pixel/creature/full_bifang_idle_2.png",
+        "pixel/creature/full_bifang_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_bifang_skill_0.png",
+        "pixel/creature/full_bifang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_bifang_walk_down_0.png",
+        "pixel/creature/full_bifang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_bifang_walk_left_0.png",
+        "pixel/creature/full_bifang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_bifang_walk_right_0.png",
+        "pixel/creature/full_bifang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_bifang_walk_up_0.png",
+        "pixel/creature/full_bifang_walk_up_1.png"
+      ]
+    },
+    "creature.boyi": {
+      "attack": [
+        "pixel/creature/full_boyi_attack_0.png",
+        "pixel/creature/full_boyi_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_boyi_hurt_0.png",
+        "pixel/creature/full_boyi_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_boyi_idle_0.png",
+        "pixel/creature/full_boyi_idle_1.png",
+        "pixel/creature/full_boyi_idle_2.png",
+        "pixel/creature/full_boyi_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_boyi_skill_0.png",
+        "pixel/creature/full_boyi_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_boyi_walk_down_0.png",
+        "pixel/creature/full_boyi_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_boyi_walk_left_0.png",
+        "pixel/creature/full_boyi_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_boyi_walk_right_0.png",
+        "pixel/creature/full_boyi_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_boyi_walk_up_0.png",
+        "pixel/creature/full_boyi_walk_up_1.png"
+      ]
+    },
+    "creature.chenghuang": {
+      "attack": [
+        "pixel/creature/full_chenghuang_attack_0.png",
+        "pixel/creature/full_chenghuang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_chenghuang_hurt_0.png",
+        "pixel/creature/full_chenghuang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_chenghuang_idle_0.png",
+        "pixel/creature/full_chenghuang_idle_1.png",
+        "pixel/creature/full_chenghuang_idle_2.png",
+        "pixel/creature/full_chenghuang_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_chenghuang_skill_0.png",
+        "pixel/creature/full_chenghuang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_chenghuang_walk_down_0.png",
+        "pixel/creature/full_chenghuang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_chenghuang_walk_left_0.png",
+        "pixel/creature/full_chenghuang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_chenghuang_walk_right_0.png",
+        "pixel/creature/full_chenghuang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_chenghuang_walk_up_0.png",
+        "pixel/creature/full_chenghuang_walk_up_1.png"
+      ]
+    },
+    "creature.chiru": {
+      "attack": [
+        "pixel/creature/full_chiru_attack_0.png",
+        "pixel/creature/full_chiru_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_chiru_hurt_0.png",
+        "pixel/creature/full_chiru_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_chiru_idle_0.png",
+        "pixel/creature/full_chiru_idle_1.png",
+        "pixel/creature/full_chiru_idle_2.png",
+        "pixel/creature/full_chiru_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_chiru_skill_0.png",
+        "pixel/creature/full_chiru_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_chiru_walk_down_0.png",
+        "pixel/creature/full_chiru_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_chiru_walk_left_0.png",
+        "pixel/creature/full_chiru_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_chiru_walk_right_0.png",
+        "pixel/creature/full_chiru_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_chiru_walk_up_0.png",
+        "pixel/creature/full_chiru_walk_up_1.png"
+      ]
+    },
+    "creature.fenghuang": {
+      "attack": [
+        "pixel/creature/full_fenghuang_attack_0.png",
+        "pixel/creature/full_fenghuang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_fenghuang_hurt_0.png",
+        "pixel/creature/full_fenghuang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_fenghuang_idle_0.png",
+        "pixel/creature/full_fenghuang_idle_1.png",
+        "pixel/creature/full_fenghuang_idle_2.png",
+        "pixel/creature/full_fenghuang_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_fenghuang_skill_0.png",
+        "pixel/creature/full_fenghuang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_fenghuang_walk_down_0.png",
+        "pixel/creature/full_fenghuang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_fenghuang_walk_left_0.png",
+        "pixel/creature/full_fenghuang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_fenghuang_walk_right_0.png",
+        "pixel/creature/full_fenghuang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_fenghuang_walk_up_0.png",
+        "pixel/creature/full_fenghuang_walk_up_1.png"
+      ]
+    },
+    "creature.guanguan": {
+      "attack": [
+        "pixel/creature/full_guanguan_attack_0.png",
+        "pixel/creature/full_guanguan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_guanguan_hurt_0.png",
+        "pixel/creature/full_guanguan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_guanguan_idle_0.png",
+        "pixel/creature/full_guanguan_idle_1.png",
+        "pixel/creature/full_guanguan_idle_2.png",
+        "pixel/creature/full_guanguan_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_guanguan_skill_0.png",
+        "pixel/creature/full_guanguan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_guanguan_walk_down_0.png",
+        "pixel/creature/full_guanguan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_guanguan_walk_left_0.png",
+        "pixel/creature/full_guanguan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_guanguan_walk_right_0.png",
+        "pixel/creature/full_guanguan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_guanguan_walk_up_0.png",
+        "pixel/creature/full_guanguan_walk_up_1.png"
+      ]
+    },
+    "creature.heluo": {
+      "attack": [
+        "pixel/creature/full_heluo_attack_0.png",
+        "pixel/creature/full_heluo_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_heluo_hurt_0.png",
+        "pixel/creature/full_heluo_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_heluo_idle_0.png",
+        "pixel/creature/full_heluo_idle_1.png",
+        "pixel/creature/full_heluo_idle_2.png",
+        "pixel/creature/full_heluo_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_heluo_skill_0.png",
+        "pixel/creature/full_heluo_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_heluo_walk_down_0.png",
+        "pixel/creature/full_heluo_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_heluo_walk_left_0.png",
+        "pixel/creature/full_heluo_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_heluo_walk_right_0.png",
+        "pixel/creature/full_heluo_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_heluo_walk_up_0.png",
+        "pixel/creature/full_heluo_walk_up_1.png"
+      ]
+    },
+    "creature.jiao": {
+      "attack": [
+        "pixel/creature/full_jiao_attack_0.png",
+        "pixel/creature/full_jiao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_jiao_hurt_0.png",
+        "pixel/creature/full_jiao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_jiao_idle_0.png",
+        "pixel/creature/full_jiao_idle_1.png",
+        "pixel/creature/full_jiao_idle_2.png",
+        "pixel/creature/full_jiao_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_jiao_skill_0.png",
+        "pixel/creature/full_jiao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_jiao_walk_down_0.png",
+        "pixel/creature/full_jiao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_jiao_walk_left_0.png",
+        "pixel/creature/full_jiao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_jiao_walk_right_0.png",
+        "pixel/creature/full_jiao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_jiao_walk_up_0.png",
+        "pixel/creature/full_jiao_walk_up_1.png"
+      ]
+    },
+    "creature.jiaoren": {
+      "attack": [
+        "pixel/creature/full_jiaoren_attack_0.png",
+        "pixel/creature/full_jiaoren_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_jiaoren_hurt_0.png",
+        "pixel/creature/full_jiaoren_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_jiaoren_idle_0.png",
+        "pixel/creature/full_jiaoren_idle_1.png",
+        "pixel/creature/full_jiaoren_idle_2.png",
+        "pixel/creature/full_jiaoren_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_jiaoren_skill_0.png",
+        "pixel/creature/full_jiaoren_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_jiaoren_walk_down_0.png",
+        "pixel/creature/full_jiaoren_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_jiaoren_walk_left_0.png",
+        "pixel/creature/full_jiaoren_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_jiaoren_walk_right_0.png",
+        "pixel/creature/full_jiaoren_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_jiaoren_walk_up_0.png",
+        "pixel/creature/full_jiaoren_walk_up_1.png"
+      ]
+    },
+    "creature.jiuweihu": {
+      "attack": [
+        "pixel/creature/full_jiuweihu_attack_0.png",
+        "pixel/creature/full_jiuweihu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_jiuweihu_hurt_0.png",
+        "pixel/creature/full_jiuweihu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_jiuweihu_idle_0.png",
+        "pixel/creature/full_jiuweihu_idle_1.png",
+        "pixel/creature/full_jiuweihu_idle_2.png",
+        "pixel/creature/full_jiuweihu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_jiuweihu_skill_0.png",
+        "pixel/creature/full_jiuweihu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_jiuweihu_walk_down_0.png",
+        "pixel/creature/full_jiuweihu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_jiuweihu_walk_left_0.png",
+        "pixel/creature/full_jiuweihu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_jiuweihu_walk_right_0.png",
+        "pixel/creature/full_jiuweihu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_jiuweihu_walk_up_0.png",
+        "pixel/creature/full_jiuweihu_walk_up_1.png"
+      ]
+    },
+    "creature.kun": {
+      "attack": [
+        "pixel/creature/full_kun_attack_0.png",
+        "pixel/creature/full_kun_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_kun_hurt_0.png",
+        "pixel/creature/full_kun_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_kun_idle_0.png",
+        "pixel/creature/full_kun_idle_1.png",
+        "pixel/creature/full_kun_idle_2.png",
+        "pixel/creature/full_kun_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_kun_skill_0.png",
+        "pixel/creature/full_kun_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_kun_walk_down_0.png",
+        "pixel/creature/full_kun_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_kun_walk_left_0.png",
+        "pixel/creature/full_kun_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_kun_walk_right_0.png",
+        "pixel/creature/full_kun_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_kun_walk_up_0.png",
+        "pixel/creature/full_kun_walk_up_1.png"
+      ]
+    },
+    "creature.lingyu": {
+      "attack": [
+        "pixel/creature/full_lingyu_attack_0.png",
+        "pixel/creature/full_lingyu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_lingyu_hurt_0.png",
+        "pixel/creature/full_lingyu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_lingyu_idle_0.png",
+        "pixel/creature/full_lingyu_idle_1.png",
+        "pixel/creature/full_lingyu_idle_2.png",
+        "pixel/creature/full_lingyu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_lingyu_skill_0.png",
+        "pixel/creature/full_lingyu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_lingyu_walk_down_0.png",
+        "pixel/creature/full_lingyu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_lingyu_walk_left_0.png",
+        "pixel/creature/full_lingyu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_lingyu_walk_right_0.png",
+        "pixel/creature/full_lingyu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_lingyu_walk_up_0.png",
+        "pixel/creature/full_lingyu_walk_up_1.png"
+      ]
+    },
+    "creature.lushu": {
+      "attack": [
+        "pixel/creature/full_lushu_attack_0.png",
+        "pixel/creature/full_lushu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_lushu_hurt_0.png",
+        "pixel/creature/full_lushu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_lushu_idle_0.png",
+        "pixel/creature/full_lushu_idle_1.png",
+        "pixel/creature/full_lushu_idle_2.png",
+        "pixel/creature/full_lushu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_lushu_skill_0.png",
+        "pixel/creature/full_lushu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_lushu_walk_down_0.png",
+        "pixel/creature/full_lushu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_lushu_walk_left_0.png",
+        "pixel/creature/full_lushu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_lushu_walk_right_0.png",
+        "pixel/creature/full_lushu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_lushu_walk_up_0.png",
+        "pixel/creature/full_lushu_walk_up_1.png"
+      ]
+    },
+    "creature.luwu": {
+      "attack": [
+        "pixel/creature/full_luwu_attack_0.png",
+        "pixel/creature/full_luwu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_luwu_hurt_0.png",
+        "pixel/creature/full_luwu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_luwu_idle_0.png",
+        "pixel/creature/full_luwu_idle_1.png",
+        "pixel/creature/full_luwu_idle_2.png",
+        "pixel/creature/full_luwu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_luwu_skill_0.png",
+        "pixel/creature/full_luwu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_luwu_walk_down_0.png",
+        "pixel/creature/full_luwu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_luwu_walk_left_0.png",
+        "pixel/creature/full_luwu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_luwu_walk_right_0.png",
+        "pixel/creature/full_luwu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_luwu_walk_up_0.png",
+        "pixel/creature/full_luwu_walk_up_1.png"
+      ]
+    },
+    "creature.qingluan": {
+      "attack": [
+        "pixel/creature/full_qingluan_attack_0.png",
+        "pixel/creature/full_qingluan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_qingluan_hurt_0.png",
+        "pixel/creature/full_qingluan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_qingluan_idle_0.png",
+        "pixel/creature/full_qingluan_idle_1.png",
+        "pixel/creature/full_qingluan_idle_2.png",
+        "pixel/creature/full_qingluan_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_qingluan_skill_0.png",
+        "pixel/creature/full_qingluan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_qingluan_walk_down_0.png",
+        "pixel/creature/full_qingluan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_qingluan_walk_left_0.png",
+        "pixel/creature/full_qingluan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_qingluan_walk_right_0.png",
+        "pixel/creature/full_qingluan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_qingluan_walk_up_0.png",
+        "pixel/creature/full_qingluan_walk_up_1.png"
+      ]
+    },
+    "creature.qinyuan": {
+      "attack": [
+        "pixel/creature/full_qinyuan_attack_0.png",
+        "pixel/creature/full_qinyuan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_qinyuan_hurt_0.png",
+        "pixel/creature/full_qinyuan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_qinyuan_idle_0.png",
+        "pixel/creature/full_qinyuan_idle_1.png",
+        "pixel/creature/full_qinyuan_idle_2.png",
+        "pixel/creature/full_qinyuan_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_qinyuan_skill_0.png",
+        "pixel/creature/full_qinyuan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_qinyuan_walk_down_0.png",
+        "pixel/creature/full_qinyuan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_qinyuan_walk_left_0.png",
+        "pixel/creature/full_qinyuan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_qinyuan_walk_right_0.png",
+        "pixel/creature/full_qinyuan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_qinyuan_walk_up_0.png",
+        "pixel/creature/full_qinyuan_walk_up_1.png"
+      ]
+    },
+    "creature.qiongqi": {
+      "attack": [
+        "pixel/creature/full_qiongqi_attack_0.png",
+        "pixel/creature/full_qiongqi_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_qiongqi_hurt_0.png",
+        "pixel/creature/full_qiongqi_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_qiongqi_idle_0.png",
+        "pixel/creature/full_qiongqi_idle_1.png",
+        "pixel/creature/full_qiongqi_idle_2.png",
+        "pixel/creature/full_qiongqi_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_qiongqi_skill_0.png",
+        "pixel/creature/full_qiongqi_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_qiongqi_walk_down_0.png",
+        "pixel/creature/full_qiongqi_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_qiongqi_walk_left_0.png",
+        "pixel/creature/full_qiongqi_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_qiongqi_walk_right_0.png",
+        "pixel/creature/full_qiongqi_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_qiongqi_walk_up_0.png",
+        "pixel/creature/full_qiongqi_walk_up_1.png"
+      ]
+    },
+    "creature.qiongqi_king": {
+      "attack": [
+        "pixel/creature/full_qiongqi_king_attack_0.png",
+        "pixel/creature/full_qiongqi_king_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_qiongqi_king_hurt_0.png",
+        "pixel/creature/full_qiongqi_king_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_qiongqi_king_idle_0.png",
+        "pixel/creature/full_qiongqi_king_idle_1.png",
+        "pixel/creature/full_qiongqi_king_idle_2.png",
+        "pixel/creature/full_qiongqi_king_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_qiongqi_king_skill_0.png",
+        "pixel/creature/full_qiongqi_king_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_qiongqi_king_walk_down_0.png",
+        "pixel/creature/full_qiongqi_king_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_qiongqi_king_walk_left_0.png",
+        "pixel/creature/full_qiongqi_king_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_qiongqi_king_walk_right_0.png",
+        "pixel/creature/full_qiongqi_king_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_qiongqi_king_walk_up_0.png",
+        "pixel/creature/full_qiongqi_king_walk_up_1.png"
+      ]
+    },
+    "creature.shangao": {
+      "attack": [
+        "pixel/creature/full_shangao_attack_0.png",
+        "pixel/creature/full_shangao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_shangao_hurt_0.png",
+        "pixel/creature/full_shangao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_shangao_idle_0.png",
+        "pixel/creature/full_shangao_idle_1.png",
+        "pixel/creature/full_shangao_idle_2.png",
+        "pixel/creature/full_shangao_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_shangao_skill_0.png",
+        "pixel/creature/full_shangao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_shangao_walk_down_0.png",
+        "pixel/creature/full_shangao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_shangao_walk_left_0.png",
+        "pixel/creature/full_shangao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_shangao_walk_right_0.png",
+        "pixel/creature/full_shangao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_shangao_walk_up_0.png",
+        "pixel/creature/full_shangao_walk_up_1.png"
+      ]
+    },
+    "creature.taotie": {
+      "attack": [
+        "pixel/creature/full_taotie_attack_0.png",
+        "pixel/creature/full_taotie_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_taotie_hurt_0.png",
+        "pixel/creature/full_taotie_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_taotie_idle_0.png",
+        "pixel/creature/full_taotie_idle_1.png",
+        "pixel/creature/full_taotie_idle_2.png",
+        "pixel/creature/full_taotie_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_taotie_skill_0.png",
+        "pixel/creature/full_taotie_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_taotie_walk_down_0.png",
+        "pixel/creature/full_taotie_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_taotie_walk_left_0.png",
+        "pixel/creature/full_taotie_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_taotie_walk_right_0.png",
+        "pixel/creature/full_taotie_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_taotie_walk_up_0.png",
+        "pixel/creature/full_taotie_walk_up_1.png"
+      ]
+    },
+    "creature.tiangou": {
+      "attack": [
+        "pixel/creature/full_tiangou_attack_0.png",
+        "pixel/creature/full_tiangou_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_tiangou_hurt_0.png",
+        "pixel/creature/full_tiangou_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_tiangou_idle_0.png",
+        "pixel/creature/full_tiangou_idle_1.png",
+        "pixel/creature/full_tiangou_idle_2.png",
+        "pixel/creature/full_tiangou_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_tiangou_skill_0.png",
+        "pixel/creature/full_tiangou_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_tiangou_walk_down_0.png",
+        "pixel/creature/full_tiangou_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_tiangou_walk_left_0.png",
+        "pixel/creature/full_tiangou_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_tiangou_walk_right_0.png",
+        "pixel/creature/full_tiangou_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_tiangou_walk_up_0.png",
+        "pixel/creature/full_tiangou_walk_up_1.png"
+      ]
+    },
+    "creature.tulou": {
+      "attack": [
+        "pixel/creature/full_tulou_attack_0.png",
+        "pixel/creature/full_tulou_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_tulou_hurt_0.png",
+        "pixel/creature/full_tulou_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_tulou_idle_0.png",
+        "pixel/creature/full_tulou_idle_1.png",
+        "pixel/creature/full_tulou_idle_2.png",
+        "pixel/creature/full_tulou_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_tulou_skill_0.png",
+        "pixel/creature/full_tulou_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_tulou_walk_down_0.png",
+        "pixel/creature/full_tulou_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_tulou_walk_left_0.png",
+        "pixel/creature/full_tulou_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_tulou_walk_right_0.png",
+        "pixel/creature/full_tulou_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_tulou_walk_up_0.png",
+        "pixel/creature/full_tulou_walk_up_1.png"
+      ]
+    },
+    "creature.wangxiang": {
+      "attack": [
+        "pixel/creature/full_wangxiang_attack_0.png",
+        "pixel/creature/full_wangxiang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_wangxiang_hurt_0.png",
+        "pixel/creature/full_wangxiang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_wangxiang_idle_0.png",
+        "pixel/creature/full_wangxiang_idle_1.png",
+        "pixel/creature/full_wangxiang_idle_2.png",
+        "pixel/creature/full_wangxiang_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_wangxiang_skill_0.png",
+        "pixel/creature/full_wangxiang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_wangxiang_walk_down_0.png",
+        "pixel/creature/full_wangxiang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_wangxiang_walk_left_0.png",
+        "pixel/creature/full_wangxiang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_wangxiang_walk_right_0.png",
+        "pixel/creature/full_wangxiang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_wangxiang_walk_up_0.png",
+        "pixel/creature/full_wangxiang_walk_up_1.png"
+      ]
+    },
+    "creature.wenyao": {
+      "attack": [
+        "pixel/creature/full_wenyao_attack_0.png",
+        "pixel/creature/full_wenyao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_wenyao_hurt_0.png",
+        "pixel/creature/full_wenyao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_wenyao_idle_0.png",
+        "pixel/creature/full_wenyao_idle_1.png",
+        "pixel/creature/full_wenyao_idle_2.png",
+        "pixel/creature/full_wenyao_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_wenyao_skill_0.png",
+        "pixel/creature/full_wenyao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_wenyao_walk_down_0.png",
+        "pixel/creature/full_wenyao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_wenyao_walk_left_0.png",
+        "pixel/creature/full_wenyao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_wenyao_walk_right_0.png",
+        "pixel/creature/full_wenyao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_wenyao_walk_up_0.png",
+        "pixel/creature/full_wenyao_walk_up_1.png"
+      ]
+    },
+    "creature.xuanfeng": {
+      "attack": [
+        "pixel/creature/full_xuanfeng_attack_0.png",
+        "pixel/creature/full_xuanfeng_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_xuanfeng_hurt_0.png",
+        "pixel/creature/full_xuanfeng_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_xuanfeng_idle_0.png",
+        "pixel/creature/full_xuanfeng_idle_1.png",
+        "pixel/creature/full_xuanfeng_idle_2.png",
+        "pixel/creature/full_xuanfeng_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_xuanfeng_skill_0.png",
+        "pixel/creature/full_xuanfeng_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_xuanfeng_walk_down_0.png",
+        "pixel/creature/full_xuanfeng_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_xuanfeng_walk_left_0.png",
+        "pixel/creature/full_xuanfeng_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_xuanfeng_walk_right_0.png",
+        "pixel/creature/full_xuanfeng_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_xuanfeng_walk_up_0.png",
+        "pixel/creature/full_xuanfeng_walk_up_1.png"
+      ]
+    },
+    "creature.yingzhao": {
+      "attack": [
+        "pixel/creature/full_yingzhao_attack_0.png",
+        "pixel/creature/full_yingzhao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_yingzhao_hurt_0.png",
+        "pixel/creature/full_yingzhao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_yingzhao_idle_0.png",
+        "pixel/creature/full_yingzhao_idle_1.png",
+        "pixel/creature/full_yingzhao_idle_2.png",
+        "pixel/creature/full_yingzhao_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_yingzhao_skill_0.png",
+        "pixel/creature/full_yingzhao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_yingzhao_walk_down_0.png",
+        "pixel/creature/full_yingzhao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_yingzhao_walk_left_0.png",
+        "pixel/creature/full_yingzhao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_yingzhao_walk_right_0.png",
+        "pixel/creature/full_yingzhao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_yingzhao_walk_up_0.png",
+        "pixel/creature/full_yingzhao_walk_up_1.png"
+      ]
+    },
+    "creature.yu": {
+      "attack": [
+        "pixel/creature/full_yu_attack_0.png",
+        "pixel/creature/full_yu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_yu_hurt_0.png",
+        "pixel/creature/full_yu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_yu_idle_0.png",
+        "pixel/creature/full_yu_idle_1.png",
+        "pixel/creature/full_yu_idle_2.png",
+        "pixel/creature/full_yu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_yu_skill_0.png",
+        "pixel/creature/full_yu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_yu_walk_down_0.png",
+        "pixel/creature/full_yu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_yu_walk_left_0.png",
+        "pixel/creature/full_yu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_yu_walk_right_0.png",
+        "pixel/creature/full_yu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_yu_walk_up_0.png",
+        "pixel/creature/full_yu_walk_up_1.png"
+      ]
+    },
+    "creature.zhen": {
+      "attack": [
+        "pixel/creature/full_zhen_attack_0.png",
+        "pixel/creature/full_zhen_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_zhen_hurt_0.png",
+        "pixel/creature/full_zhen_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_zhen_idle_0.png",
+        "pixel/creature/full_zhen_idle_1.png",
+        "pixel/creature/full_zhen_idle_2.png",
+        "pixel/creature/full_zhen_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_zhen_skill_0.png",
+        "pixel/creature/full_zhen_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_zhen_walk_down_0.png",
+        "pixel/creature/full_zhen_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_zhen_walk_left_0.png",
+        "pixel/creature/full_zhen_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_zhen_walk_right_0.png",
+        "pixel/creature/full_zhen_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_zhen_walk_up_0.png",
+        "pixel/creature/full_zhen_walk_up_1.png"
+      ]
+    },
+    "creature.zhu": {
+      "attack": [
+        "pixel/creature/full_zhu_attack_0.png",
+        "pixel/creature/full_zhu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_zhu_hurt_0.png",
+        "pixel/creature/full_zhu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/full_zhu_idle_0.png",
+        "pixel/creature/full_zhu_idle_1.png",
+        "pixel/creature/full_zhu_idle_2.png",
+        "pixel/creature/full_zhu_idle_3.png"
+      ],
+      "skill": [
+        "pixel/creature/full_zhu_skill_0.png",
+        "pixel/creature/full_zhu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_zhu_walk_down_0.png",
+        "pixel/creature/full_zhu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_zhu_walk_left_0.png",
+        "pixel/creature/full_zhu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_zhu_walk_right_0.png",
+        "pixel/creature/full_zhu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_zhu_walk_up_0.png",
+        "pixel/creature/full_zhu_walk_up_1.png"
+      ]
+    },
+    "creature.qingniao": {
+      "idle": [
+        "pixel/creature/full_qingniao_idle_0.png",
+        "pixel/creature/full_qingniao_idle_1.png",
+        "pixel/creature/full_qingniao_idle_0.png",
+        "pixel/creature/full_qingniao_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/full_qingniao_walk_down_0.png",
+        "pixel/creature/full_qingniao_walk_down_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/full_qingniao_walk_up_0.png",
+        "pixel/creature/full_qingniao_walk_up_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/full_qingniao_walk_left_0.png",
+        "pixel/creature/full_qingniao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/full_qingniao_walk_right_0.png",
+        "pixel/creature/full_qingniao_walk_right_1.png"
+      ],
+      "attack": [
+        "pixel/creature/full_qingniao_attack_0.png",
+        "pixel/creature/full_qingniao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/full_qingniao_hurt_0.png",
+        "pixel/creature/full_qingniao_hurt_1.png"
+      ],
+      "skill": [
+        "pixel/creature/full_qingniao_skill_0.png",
+        "pixel/creature/full_qingniao_skill_1.png"
+      ]
+    }
+  },
+  "creature_q": {
+    "creature.baize": {
+      "attack": [
+        "pixel/creature/q_baize_attack_0.png",
+        "pixel/creature/q_baize_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_baize_hurt_0.png",
+        "pixel/creature/q_baize_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_baize_idle_0.png",
+        "pixel/creature/q_baize_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_baize_skill_0.png",
+        "pixel/creature/q_baize_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_baize_walk_down_0.png",
+        "pixel/creature/q_baize_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_baize_walk_left_0.png",
+        "pixel/creature/q_baize_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_baize_walk_right_0.png",
+        "pixel/creature/q_baize_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_baize_walk_up_0.png",
+        "pixel/creature/q_baize_walk_up_1.png"
+      ]
+    },
+    "creature.bifang": {
+      "attack": [
+        "pixel/creature/q_bifang_attack_0.png",
+        "pixel/creature/q_bifang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_bifang_hurt_0.png",
+        "pixel/creature/q_bifang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_bifang_idle_0.png",
+        "pixel/creature/q_bifang_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_bifang_skill_0.png",
+        "pixel/creature/q_bifang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_bifang_walk_down_0.png",
+        "pixel/creature/q_bifang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_bifang_walk_left_0.png",
+        "pixel/creature/q_bifang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_bifang_walk_right_0.png",
+        "pixel/creature/q_bifang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_bifang_walk_up_0.png",
+        "pixel/creature/q_bifang_walk_up_1.png"
+      ]
+    },
+    "creature.boyi": {
+      "attack": [
+        "pixel/creature/q_boyi_attack_0.png",
+        "pixel/creature/q_boyi_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_boyi_hurt_0.png",
+        "pixel/creature/q_boyi_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_boyi_idle_0.png",
+        "pixel/creature/q_boyi_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_boyi_skill_0.png",
+        "pixel/creature/q_boyi_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_boyi_walk_down_0.png",
+        "pixel/creature/q_boyi_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_boyi_walk_left_0.png",
+        "pixel/creature/q_boyi_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_boyi_walk_right_0.png",
+        "pixel/creature/q_boyi_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_boyi_walk_up_0.png",
+        "pixel/creature/q_boyi_walk_up_1.png"
+      ]
+    },
+    "creature.chenghuang": {
+      "attack": [
+        "pixel/creature/q_chenghuang_attack_0.png",
+        "pixel/creature/q_chenghuang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_chenghuang_hurt_0.png",
+        "pixel/creature/q_chenghuang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_chenghuang_idle_0.png",
+        "pixel/creature/q_chenghuang_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_chenghuang_skill_0.png",
+        "pixel/creature/q_chenghuang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_chenghuang_walk_down_0.png",
+        "pixel/creature/q_chenghuang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_chenghuang_walk_left_0.png",
+        "pixel/creature/q_chenghuang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_chenghuang_walk_right_0.png",
+        "pixel/creature/q_chenghuang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_chenghuang_walk_up_0.png",
+        "pixel/creature/q_chenghuang_walk_up_1.png"
+      ]
+    },
+    "creature.chiru": {
+      "attack": [
+        "pixel/creature/q_chiru_attack_0.png",
+        "pixel/creature/q_chiru_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_chiru_hurt_0.png",
+        "pixel/creature/q_chiru_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_chiru_idle_0.png",
+        "pixel/creature/q_chiru_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_chiru_skill_0.png",
+        "pixel/creature/q_chiru_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_chiru_walk_down_0.png",
+        "pixel/creature/q_chiru_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_chiru_walk_left_0.png",
+        "pixel/creature/q_chiru_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_chiru_walk_right_0.png",
+        "pixel/creature/q_chiru_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_chiru_walk_up_0.png",
+        "pixel/creature/q_chiru_walk_up_1.png"
+      ]
+    },
+    "creature.fenghuang": {
+      "attack": [
+        "pixel/creature/q_fenghuang_attack_0.png",
+        "pixel/creature/q_fenghuang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_fenghuang_hurt_0.png",
+        "pixel/creature/q_fenghuang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_fenghuang_idle_0.png",
+        "pixel/creature/q_fenghuang_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_fenghuang_skill_0.png",
+        "pixel/creature/q_fenghuang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_fenghuang_walk_down_0.png",
+        "pixel/creature/q_fenghuang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_fenghuang_walk_left_0.png",
+        "pixel/creature/q_fenghuang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_fenghuang_walk_right_0.png",
+        "pixel/creature/q_fenghuang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_fenghuang_walk_up_0.png",
+        "pixel/creature/q_fenghuang_walk_up_1.png"
+      ]
+    },
+    "creature.guanguan": {
+      "attack": [
+        "pixel/creature/q_guanguan_attack_0.png",
+        "pixel/creature/q_guanguan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_guanguan_hurt_0.png",
+        "pixel/creature/q_guanguan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_guanguan_idle_0.png",
+        "pixel/creature/q_guanguan_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_guanguan_skill_0.png",
+        "pixel/creature/q_guanguan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_guanguan_walk_down_0.png",
+        "pixel/creature/q_guanguan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_guanguan_walk_left_0.png",
+        "pixel/creature/q_guanguan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_guanguan_walk_right_0.png",
+        "pixel/creature/q_guanguan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_guanguan_walk_up_0.png",
+        "pixel/creature/q_guanguan_walk_up_1.png"
+      ]
+    },
+    "creature.heluo": {
+      "attack": [
+        "pixel/creature/q_heluo_attack_0.png",
+        "pixel/creature/q_heluo_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_heluo_hurt_0.png",
+        "pixel/creature/q_heluo_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_heluo_idle_0.png",
+        "pixel/creature/q_heluo_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_heluo_skill_0.png",
+        "pixel/creature/q_heluo_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_heluo_walk_down_0.png",
+        "pixel/creature/q_heluo_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_heluo_walk_left_0.png",
+        "pixel/creature/q_heluo_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_heluo_walk_right_0.png",
+        "pixel/creature/q_heluo_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_heluo_walk_up_0.png",
+        "pixel/creature/q_heluo_walk_up_1.png"
+      ]
+    },
+    "creature.jiao": {
+      "attack": [
+        "pixel/creature/q_jiao_attack_0.png",
+        "pixel/creature/q_jiao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_jiao_hurt_0.png",
+        "pixel/creature/q_jiao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_jiao_idle_0.png",
+        "pixel/creature/q_jiao_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_jiao_skill_0.png",
+        "pixel/creature/q_jiao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_jiao_walk_down_0.png",
+        "pixel/creature/q_jiao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_jiao_walk_left_0.png",
+        "pixel/creature/q_jiao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_jiao_walk_right_0.png",
+        "pixel/creature/q_jiao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_jiao_walk_up_0.png",
+        "pixel/creature/q_jiao_walk_up_1.png"
+      ]
+    },
+    "creature.jiaoren": {
+      "attack": [
+        "pixel/creature/q_jiaoren_attack_0.png",
+        "pixel/creature/q_jiaoren_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_jiaoren_hurt_0.png",
+        "pixel/creature/q_jiaoren_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_jiaoren_idle_0.png",
+        "pixel/creature/q_jiaoren_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_jiaoren_skill_0.png",
+        "pixel/creature/q_jiaoren_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_jiaoren_walk_down_0.png",
+        "pixel/creature/q_jiaoren_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_jiaoren_walk_left_0.png",
+        "pixel/creature/q_jiaoren_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_jiaoren_walk_right_0.png",
+        "pixel/creature/q_jiaoren_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_jiaoren_walk_up_0.png",
+        "pixel/creature/q_jiaoren_walk_up_1.png"
+      ]
+    },
+    "creature.jiuweihu": {
+      "attack": [
+        "pixel/creature/q_jiuweihu_attack_0.png",
+        "pixel/creature/q_jiuweihu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_jiuweihu_hurt_0.png",
+        "pixel/creature/q_jiuweihu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_jiuweihu_idle_0.png",
+        "pixel/creature/q_jiuweihu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_jiuweihu_skill_0.png",
+        "pixel/creature/q_jiuweihu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_jiuweihu_walk_down_0.png",
+        "pixel/creature/q_jiuweihu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_jiuweihu_walk_left_0.png",
+        "pixel/creature/q_jiuweihu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_jiuweihu_walk_right_0.png",
+        "pixel/creature/q_jiuweihu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_jiuweihu_walk_up_0.png",
+        "pixel/creature/q_jiuweihu_walk_up_1.png"
+      ]
+    },
+    "creature.kun": {
+      "attack": [
+        "pixel/creature/q_kun_attack_0.png",
+        "pixel/creature/q_kun_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_kun_hurt_0.png",
+        "pixel/creature/q_kun_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_kun_idle_0.png",
+        "pixel/creature/q_kun_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_kun_skill_0.png",
+        "pixel/creature/q_kun_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_kun_walk_down_0.png",
+        "pixel/creature/q_kun_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_kun_walk_left_0.png",
+        "pixel/creature/q_kun_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_kun_walk_right_0.png",
+        "pixel/creature/q_kun_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_kun_walk_up_0.png",
+        "pixel/creature/q_kun_walk_up_1.png"
+      ]
+    },
+    "creature.lingyu": {
+      "attack": [
+        "pixel/creature/q_lingyu_attack_0.png",
+        "pixel/creature/q_lingyu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_lingyu_hurt_0.png",
+        "pixel/creature/q_lingyu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_lingyu_idle_0.png",
+        "pixel/creature/q_lingyu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_lingyu_skill_0.png",
+        "pixel/creature/q_lingyu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_lingyu_walk_down_0.png",
+        "pixel/creature/q_lingyu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_lingyu_walk_left_0.png",
+        "pixel/creature/q_lingyu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_lingyu_walk_right_0.png",
+        "pixel/creature/q_lingyu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_lingyu_walk_up_0.png",
+        "pixel/creature/q_lingyu_walk_up_1.png"
+      ]
+    },
+    "creature.lushu": {
+      "attack": [
+        "pixel/creature/q_lushu_attack_0.png",
+        "pixel/creature/q_lushu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_lushu_hurt_0.png",
+        "pixel/creature/q_lushu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_lushu_idle_0.png",
+        "pixel/creature/q_lushu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_lushu_skill_0.png",
+        "pixel/creature/q_lushu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_lushu_walk_down_0.png",
+        "pixel/creature/q_lushu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_lushu_walk_left_0.png",
+        "pixel/creature/q_lushu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_lushu_walk_right_0.png",
+        "pixel/creature/q_lushu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_lushu_walk_up_0.png",
+        "pixel/creature/q_lushu_walk_up_1.png"
+      ]
+    },
+    "creature.luwu": {
+      "attack": [
+        "pixel/creature/q_luwu_attack_0.png",
+        "pixel/creature/q_luwu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_luwu_hurt_0.png",
+        "pixel/creature/q_luwu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_luwu_idle_0.png",
+        "pixel/creature/q_luwu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_luwu_skill_0.png",
+        "pixel/creature/q_luwu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_luwu_walk_down_0.png",
+        "pixel/creature/q_luwu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_luwu_walk_left_0.png",
+        "pixel/creature/q_luwu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_luwu_walk_right_0.png",
+        "pixel/creature/q_luwu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_luwu_walk_up_0.png",
+        "pixel/creature/q_luwu_walk_up_1.png"
+      ]
+    },
+    "creature.qingluan": {
+      "attack": [
+        "pixel/creature/q_qingluan_attack_0.png",
+        "pixel/creature/q_qingluan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_qingluan_hurt_0.png",
+        "pixel/creature/q_qingluan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_qingluan_idle_0.png",
+        "pixel/creature/q_qingluan_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_qingluan_skill_0.png",
+        "pixel/creature/q_qingluan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_qingluan_walk_down_0.png",
+        "pixel/creature/q_qingluan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_qingluan_walk_left_0.png",
+        "pixel/creature/q_qingluan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_qingluan_walk_right_0.png",
+        "pixel/creature/q_qingluan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_qingluan_walk_up_0.png",
+        "pixel/creature/q_qingluan_walk_up_1.png"
+      ]
+    },
+    "creature.qinyuan": {
+      "attack": [
+        "pixel/creature/q_qinyuan_attack_0.png",
+        "pixel/creature/q_qinyuan_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_qinyuan_hurt_0.png",
+        "pixel/creature/q_qinyuan_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_qinyuan_idle_0.png",
+        "pixel/creature/q_qinyuan_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_qinyuan_skill_0.png",
+        "pixel/creature/q_qinyuan_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_qinyuan_walk_down_0.png",
+        "pixel/creature/q_qinyuan_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_qinyuan_walk_left_0.png",
+        "pixel/creature/q_qinyuan_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_qinyuan_walk_right_0.png",
+        "pixel/creature/q_qinyuan_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_qinyuan_walk_up_0.png",
+        "pixel/creature/q_qinyuan_walk_up_1.png"
+      ]
+    },
+    "creature.qiongqi": {
+      "attack": [
+        "pixel/creature/q_qiongqi_attack_0.png",
+        "pixel/creature/q_qiongqi_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_qiongqi_hurt_0.png",
+        "pixel/creature/q_qiongqi_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_qiongqi_idle_0.png",
+        "pixel/creature/q_qiongqi_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_qiongqi_skill_0.png",
+        "pixel/creature/q_qiongqi_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_qiongqi_walk_down_0.png",
+        "pixel/creature/q_qiongqi_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_qiongqi_walk_left_0.png",
+        "pixel/creature/q_qiongqi_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_qiongqi_walk_right_0.png",
+        "pixel/creature/q_qiongqi_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_qiongqi_walk_up_0.png",
+        "pixel/creature/q_qiongqi_walk_up_1.png"
+      ]
+    },
+    "creature.qiongqi_king": {
+      "attack": [
+        "pixel/creature/q_qiongqi_king_attack_0.png",
+        "pixel/creature/q_qiongqi_king_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_qiongqi_king_hurt_0.png",
+        "pixel/creature/q_qiongqi_king_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_qiongqi_king_idle_0.png",
+        "pixel/creature/q_qiongqi_king_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_qiongqi_king_skill_0.png",
+        "pixel/creature/q_qiongqi_king_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_qiongqi_king_walk_down_0.png",
+        "pixel/creature/q_qiongqi_king_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_qiongqi_king_walk_left_0.png",
+        "pixel/creature/q_qiongqi_king_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_qiongqi_king_walk_right_0.png",
+        "pixel/creature/q_qiongqi_king_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_qiongqi_king_walk_up_0.png",
+        "pixel/creature/q_qiongqi_king_walk_up_1.png"
+      ]
+    },
+    "creature.shangao": {
+      "attack": [
+        "pixel/creature/q_shangao_attack_0.png",
+        "pixel/creature/q_shangao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_shangao_hurt_0.png",
+        "pixel/creature/q_shangao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_shangao_idle_0.png",
+        "pixel/creature/q_shangao_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_shangao_skill_0.png",
+        "pixel/creature/q_shangao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_shangao_walk_down_0.png",
+        "pixel/creature/q_shangao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_shangao_walk_left_0.png",
+        "pixel/creature/q_shangao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_shangao_walk_right_0.png",
+        "pixel/creature/q_shangao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_shangao_walk_up_0.png",
+        "pixel/creature/q_shangao_walk_up_1.png"
+      ]
+    },
+    "creature.taotie": {
+      "attack": [
+        "pixel/creature/q_taotie_attack_0.png",
+        "pixel/creature/q_taotie_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_taotie_hurt_0.png",
+        "pixel/creature/q_taotie_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_taotie_idle_0.png",
+        "pixel/creature/q_taotie_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_taotie_skill_0.png",
+        "pixel/creature/q_taotie_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_taotie_walk_down_0.png",
+        "pixel/creature/q_taotie_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_taotie_walk_left_0.png",
+        "pixel/creature/q_taotie_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_taotie_walk_right_0.png",
+        "pixel/creature/q_taotie_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_taotie_walk_up_0.png",
+        "pixel/creature/q_taotie_walk_up_1.png"
+      ]
+    },
+    "creature.tiangou": {
+      "attack": [
+        "pixel/creature/q_tiangou_attack_0.png",
+        "pixel/creature/q_tiangou_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_tiangou_hurt_0.png",
+        "pixel/creature/q_tiangou_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_tiangou_idle_0.png",
+        "pixel/creature/q_tiangou_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_tiangou_skill_0.png",
+        "pixel/creature/q_tiangou_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_tiangou_walk_down_0.png",
+        "pixel/creature/q_tiangou_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_tiangou_walk_left_0.png",
+        "pixel/creature/q_tiangou_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_tiangou_walk_right_0.png",
+        "pixel/creature/q_tiangou_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_tiangou_walk_up_0.png",
+        "pixel/creature/q_tiangou_walk_up_1.png"
+      ]
+    },
+    "creature.tulou": {
+      "attack": [
+        "pixel/creature/q_tulou_attack_0.png",
+        "pixel/creature/q_tulou_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_tulou_hurt_0.png",
+        "pixel/creature/q_tulou_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_tulou_idle_0.png",
+        "pixel/creature/q_tulou_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_tulou_skill_0.png",
+        "pixel/creature/q_tulou_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_tulou_walk_down_0.png",
+        "pixel/creature/q_tulou_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_tulou_walk_left_0.png",
+        "pixel/creature/q_tulou_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_tulou_walk_right_0.png",
+        "pixel/creature/q_tulou_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_tulou_walk_up_0.png",
+        "pixel/creature/q_tulou_walk_up_1.png"
+      ]
+    },
+    "creature.wangxiang": {
+      "attack": [
+        "pixel/creature/q_wangxiang_attack_0.png",
+        "pixel/creature/q_wangxiang_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_wangxiang_hurt_0.png",
+        "pixel/creature/q_wangxiang_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_wangxiang_idle_0.png",
+        "pixel/creature/q_wangxiang_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_wangxiang_skill_0.png",
+        "pixel/creature/q_wangxiang_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_wangxiang_walk_down_0.png",
+        "pixel/creature/q_wangxiang_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_wangxiang_walk_left_0.png",
+        "pixel/creature/q_wangxiang_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_wangxiang_walk_right_0.png",
+        "pixel/creature/q_wangxiang_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_wangxiang_walk_up_0.png",
+        "pixel/creature/q_wangxiang_walk_up_1.png"
+      ]
+    },
+    "creature.wenyao": {
+      "attack": [
+        "pixel/creature/q_wenyao_attack_0.png",
+        "pixel/creature/q_wenyao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_wenyao_hurt_0.png",
+        "pixel/creature/q_wenyao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_wenyao_idle_0.png",
+        "pixel/creature/q_wenyao_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_wenyao_skill_0.png",
+        "pixel/creature/q_wenyao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_wenyao_walk_down_0.png",
+        "pixel/creature/q_wenyao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_wenyao_walk_left_0.png",
+        "pixel/creature/q_wenyao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_wenyao_walk_right_0.png",
+        "pixel/creature/q_wenyao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_wenyao_walk_up_0.png",
+        "pixel/creature/q_wenyao_walk_up_1.png"
+      ]
+    },
+    "creature.xuanfeng": {
+      "attack": [
+        "pixel/creature/q_xuanfeng_attack_0.png",
+        "pixel/creature/q_xuanfeng_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_xuanfeng_hurt_0.png",
+        "pixel/creature/q_xuanfeng_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_xuanfeng_idle_0.png",
+        "pixel/creature/q_xuanfeng_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_xuanfeng_skill_0.png",
+        "pixel/creature/q_xuanfeng_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_xuanfeng_walk_down_0.png",
+        "pixel/creature/q_xuanfeng_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_xuanfeng_walk_left_0.png",
+        "pixel/creature/q_xuanfeng_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_xuanfeng_walk_right_0.png",
+        "pixel/creature/q_xuanfeng_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_xuanfeng_walk_up_0.png",
+        "pixel/creature/q_xuanfeng_walk_up_1.png"
+      ]
+    },
+    "creature.yingzhao": {
+      "attack": [
+        "pixel/creature/q_yingzhao_attack_0.png",
+        "pixel/creature/q_yingzhao_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_yingzhao_hurt_0.png",
+        "pixel/creature/q_yingzhao_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_yingzhao_idle_0.png",
+        "pixel/creature/q_yingzhao_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_yingzhao_skill_0.png",
+        "pixel/creature/q_yingzhao_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_yingzhao_walk_down_0.png",
+        "pixel/creature/q_yingzhao_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_yingzhao_walk_left_0.png",
+        "pixel/creature/q_yingzhao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_yingzhao_walk_right_0.png",
+        "pixel/creature/q_yingzhao_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_yingzhao_walk_up_0.png",
+        "pixel/creature/q_yingzhao_walk_up_1.png"
+      ]
+    },
+    "creature.yu": {
+      "attack": [
+        "pixel/creature/q_yu_attack_0.png",
+        "pixel/creature/q_yu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_yu_hurt_0.png",
+        "pixel/creature/q_yu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_yu_idle_0.png",
+        "pixel/creature/q_yu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_yu_skill_0.png",
+        "pixel/creature/q_yu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_yu_walk_down_0.png",
+        "pixel/creature/q_yu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_yu_walk_left_0.png",
+        "pixel/creature/q_yu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_yu_walk_right_0.png",
+        "pixel/creature/q_yu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_yu_walk_up_0.png",
+        "pixel/creature/q_yu_walk_up_1.png"
+      ]
+    },
+    "creature.zhen": {
+      "attack": [
+        "pixel/creature/q_zhen_attack_0.png",
+        "pixel/creature/q_zhen_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_zhen_hurt_0.png",
+        "pixel/creature/q_zhen_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_zhen_idle_0.png",
+        "pixel/creature/q_zhen_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_zhen_skill_0.png",
+        "pixel/creature/q_zhen_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_zhen_walk_down_0.png",
+        "pixel/creature/q_zhen_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_zhen_walk_left_0.png",
+        "pixel/creature/q_zhen_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_zhen_walk_right_0.png",
+        "pixel/creature/q_zhen_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_zhen_walk_up_0.png",
+        "pixel/creature/q_zhen_walk_up_1.png"
+      ]
+    },
+    "creature.zhu": {
+      "attack": [
+        "pixel/creature/q_zhu_attack_0.png",
+        "pixel/creature/q_zhu_attack_1.png"
+      ],
+      "hurt": [
+        "pixel/creature/q_zhu_hurt_0.png",
+        "pixel/creature/q_zhu_hurt_1.png"
+      ],
+      "idle": [
+        "pixel/creature/q_zhu_idle_0.png",
+        "pixel/creature/q_zhu_idle_1.png"
+      ],
+      "skill": [
+        "pixel/creature/q_zhu_skill_0.png",
+        "pixel/creature/q_zhu_skill_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_zhu_walk_down_0.png",
+        "pixel/creature/q_zhu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_zhu_walk_left_0.png",
+        "pixel/creature/q_zhu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_zhu_walk_right_0.png",
+        "pixel/creature/q_zhu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_zhu_walk_up_0.png",
+        "pixel/creature/q_zhu_walk_up_1.png"
+      ]
+    },
+    "creature.qingniao": {
+      "idle": [
+        "pixel/creature/q_qingniao_idle_0.png",
+        "pixel/creature/q_qingniao_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/creature/q_qingniao_walk_down_0.png",
+        "pixel/creature/q_qingniao_walk_down_1.png"
+      ],
+      "walk_up": [
+        "pixel/creature/q_qingniao_walk_up_0.png",
+        "pixel/creature/q_qingniao_walk_up_1.png"
+      ],
+      "walk_left": [
+        "pixel/creature/q_qingniao_walk_left_0.png",
+        "pixel/creature/q_qingniao_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/creature/q_qingniao_walk_right_0.png",
+        "pixel/creature/q_qingniao_walk_right_1.png"
+      ]
+    }
+  },
+  "frame": {
+    "anchor": [
+      20,
+      60
+    ],
+    "h": 64,
+    "w": 40
+  },
+  "npc": {
+    "npc.danxue.flamekeeper": {
+      "idle_down": [
+        "pixel/npc/danxue_flamekeeper_idle_0.png",
+        "pixel/npc/danxue_flamekeeper_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/danxue_flamekeeper_walk_down_0.png",
+        "pixel/npc/danxue_flamekeeper_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/danxue_flamekeeper_walk_left_0.png",
+        "pixel/npc/danxue_flamekeeper_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/danxue_flamekeeper_walk_right_0.png",
+        "pixel/npc/danxue_flamekeeper_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/danxue_flamekeeper_walk_up_0.png",
+        "pixel/npc/danxue_flamekeeper_walk_up_1.png"
+      ]
+    },
+    "npc.danxue.priest": {
+      "idle_down": [
+        "pixel/npc/danxue_priest_idle_0.png",
+        "pixel/npc/danxue_priest_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/danxue_priest_walk_down_0.png",
+        "pixel/npc/danxue_priest_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/danxue_priest_walk_left_0.png",
+        "pixel/npc/danxue_priest_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/danxue_priest_walk_right_0.png",
+        "pixel/npc/danxue_priest_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/danxue_priest_walk_up_0.png",
+        "pixel/npc/danxue_priest_walk_up_1.png"
+      ]
+    },
+    "npc.dex.keeper": {
+      "idle_down": [
+        "pixel/npc/dex_keeper_idle_0.png",
+        "pixel/npc/dex_keeper_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/dex_keeper_walk_down_0.png",
+        "pixel/npc/dex_keeper_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/dex_keeper_walk_left_0.png",
+        "pixel/npc/dex_keeper_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/dex_keeper_walk_right_0.png",
+        "pixel/npc/dex_keeper_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/dex_keeper_walk_up_0.png",
+        "pixel/npc/dex_keeper_walk_up_1.png"
+      ]
+    },
+    "npc.guixu.ferryman": {
+      "idle_down": [
+        "pixel/npc/guixu_ferryman_idle_0.png",
+        "pixel/npc/guixu_ferryman_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/guixu_ferryman_walk_down_0.png",
+        "pixel/npc/guixu_ferryman_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/guixu_ferryman_walk_left_0.png",
+        "pixel/npc/guixu_ferryman_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/guixu_ferryman_walk_right_0.png",
+        "pixel/npc/guixu_ferryman_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/guixu_ferryman_walk_up_0.png",
+        "pixel/npc/guixu_ferryman_walk_up_1.png"
+      ]
+    },
+    "npc.guixu.pearlwright": {
+      "idle_down": [
+        "pixel/npc/guixu_pearlwright_idle_0.png",
+        "pixel/npc/guixu_pearlwright_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/guixu_pearlwright_walk_down_0.png",
+        "pixel/npc/guixu_pearlwright_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/guixu_pearlwright_walk_left_0.png",
+        "pixel/npc/guixu_pearlwright_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/guixu_pearlwright_walk_right_0.png",
+        "pixel/npc/guixu_pearlwright_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/guixu_pearlwright_walk_up_0.png",
+        "pixel/npc/guixu_pearlwright_walk_up_1.png"
+      ]
+    },
+    "npc.hermit": {
+      "idle_down": [
+        "pixel/npc/hermit_idle_0.png",
+        "pixel/npc/hermit_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/hermit_walk_down_0.png",
+        "pixel/npc/hermit_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/hermit_walk_left_0.png",
+        "pixel/npc/hermit_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/hermit_walk_right_0.png",
+        "pixel/npc/hermit_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/hermit_walk_up_0.png",
+        "pixel/npc/hermit_walk_up_1.png"
+      ]
+    },
+    "npc.kunlun.guard": {
+      "idle_down": [
+        "pixel/npc/kunlun_guard_idle_0.png",
+        "pixel/npc/kunlun_guard_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/kunlun_guard_walk_down_0.png",
+        "pixel/npc/kunlun_guard_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/kunlun_guard_walk_left_0.png",
+        "pixel/npc/kunlun_guard_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/kunlun_guard_walk_right_0.png",
+        "pixel/npc/kunlun_guard_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/kunlun_guard_walk_up_0.png",
+        "pixel/npc/kunlun_guard_walk_up_1.png"
+      ]
+    },
+    "npc.kunlun.smith": {
+      "idle_down": [
+        "pixel/npc/kunlun_smith_idle_0.png",
+        "pixel/npc/kunlun_smith_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/kunlun_smith_walk_down_0.png",
+        "pixel/npc/kunlun_smith_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/kunlun_smith_walk_left_0.png",
+        "pixel/npc/kunlun_smith_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/kunlun_smith_walk_right_0.png",
+        "pixel/npc/kunlun_smith_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/kunlun_smith_walk_up_0.png",
+        "pixel/npc/kunlun_smith_walk_up_1.png"
+      ]
+    },
+    "npc.qingqiu.child": {
+      "idle_down": [
+        "pixel/npc/qingqiu_child_idle_0.png",
+        "pixel/npc/qingqiu_child_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/qingqiu_child_walk_down_0.png",
+        "pixel/npc/qingqiu_child_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/qingqiu_child_walk_left_0.png",
+        "pixel/npc/qingqiu_child_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/qingqiu_child_walk_right_0.png",
+        "pixel/npc/qingqiu_child_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/qingqiu_child_walk_up_0.png",
+        "pixel/npc/qingqiu_child_walk_up_1.png"
+      ]
+    },
+    "npc.qingqiu.warden": {
+      "idle_down": [
+        "pixel/npc/qingqiu_warden_idle_0.png",
+        "pixel/npc/qingqiu_warden_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/qingqiu_warden_walk_down_0.png",
+        "pixel/npc/qingqiu_warden_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/qingqiu_warden_walk_left_0.png",
+        "pixel/npc/qingqiu_warden_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/qingqiu_warden_walk_right_0.png",
+        "pixel/npc/qingqiu_warden_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/qingqiu_warden_walk_up_0.png",
+        "pixel/npc/qingqiu_warden_walk_up_1.png"
+      ]
+    },
+    "npc.shop.qingqiu": {
+      "idle_down": [
+        "pixel/npc/shop_qingqiu_idle_0.png",
+        "pixel/npc/shop_qingqiu_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/shop_qingqiu_walk_down_0.png",
+        "pixel/npc/shop_qingqiu_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/shop_qingqiu_walk_left_0.png",
+        "pixel/npc/shop_qingqiu_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/shop_qingqiu_walk_right_0.png",
+        "pixel/npc/shop_qingqiu_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/shop_qingqiu_walk_up_0.png",
+        "pixel/npc/shop_qingqiu_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.bonesmith": {
+      "idle_down": [
+        "pixel/npc/youdu_bonesmith_idle_0.png",
+        "pixel/npc/youdu_bonesmith_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_bonesmith_walk_down_0.png",
+        "pixel/npc/youdu_bonesmith_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_bonesmith_walk_left_0.png",
+        "pixel/npc/youdu_bonesmith_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_bonesmith_walk_right_0.png",
+        "pixel/npc/youdu_bonesmith_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_bonesmith_walk_up_0.png",
+        "pixel/npc/youdu_bonesmith_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.child": {
+      "idle_down": [
+        "pixel/npc/youdu_child_idle_0.png",
+        "pixel/npc/youdu_child_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_child_walk_down_0.png",
+        "pixel/npc/youdu_child_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_child_walk_left_0.png",
+        "pixel/npc/youdu_child_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_child_walk_right_0.png",
+        "pixel/npc/youdu_child_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_child_walk_up_0.png",
+        "pixel/npc/youdu_child_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.gateguard": {
+      "idle_down": [
+        "pixel/npc/youdu_gateguard_idle_0.png",
+        "pixel/npc/youdu_gateguard_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_gateguard_walk_down_0.png",
+        "pixel/npc/youdu_gateguard_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_gateguard_walk_left_0.png",
+        "pixel/npc/youdu_gateguard_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_gateguard_walk_right_0.png",
+        "pixel/npc/youdu_gateguard_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_gateguard_walk_up_0.png",
+        "pixel/npc/youdu_gateguard_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.gateguard_east": {
+      "idle_down": [
+        "pixel/npc/youdu_gateguard_east_idle_0.png",
+        "pixel/npc/youdu_gateguard_east_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_gateguard_east_walk_down_0.png",
+        "pixel/npc/youdu_gateguard_east_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_gateguard_east_walk_left_0.png",
+        "pixel/npc/youdu_gateguard_east_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_gateguard_east_walk_right_0.png",
+        "pixel/npc/youdu_gateguard_east_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_gateguard_east_walk_up_0.png",
+        "pixel/npc/youdu_gateguard_east_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.gateguard_south": {
+      "idle_down": [
+        "pixel/npc/youdu_gateguard_south_idle_0.png",
+        "pixel/npc/youdu_gateguard_south_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_gateguard_south_walk_down_0.png",
+        "pixel/npc/youdu_gateguard_south_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_gateguard_south_walk_left_0.png",
+        "pixel/npc/youdu_gateguard_south_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_gateguard_south_walk_right_0.png",
+        "pixel/npc/youdu_gateguard_south_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_gateguard_south_walk_up_0.png",
+        "pixel/npc/youdu_gateguard_south_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.gateguard_west": {
+      "idle_down": [
+        "pixel/npc/youdu_gateguard_west_idle_0.png",
+        "pixel/npc/youdu_gateguard_west_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_gateguard_west_walk_down_0.png",
+        "pixel/npc/youdu_gateguard_west_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_gateguard_west_walk_left_0.png",
+        "pixel/npc/youdu_gateguard_west_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_gateguard_west_walk_right_0.png",
+        "pixel/npc/youdu_gateguard_west_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_gateguard_west_walk_up_0.png",
+        "pixel/npc/youdu_gateguard_west_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.lanternkeeper": {
+      "idle_down": [
+        "pixel/npc/youdu_lanternkeeper_idle_0.png",
+        "pixel/npc/youdu_lanternkeeper_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_lanternkeeper_walk_down_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_lanternkeeper_walk_left_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_lanternkeeper_walk_right_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_lanternkeeper_walk_up_0.png",
+        "pixel/npc/youdu_lanternkeeper_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.shaman": {
+      "idle_down": [
+        "pixel/npc/youdu_shaman_idle_0.png",
+        "pixel/npc/youdu_shaman_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_shaman_walk_down_0.png",
+        "pixel/npc/youdu_shaman_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_shaman_walk_left_0.png",
+        "pixel/npc/youdu_shaman_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_shaman_walk_right_0.png",
+        "pixel/npc/youdu_shaman_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_shaman_walk_up_0.png",
+        "pixel/npc/youdu_shaman_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.vendor": {
+      "idle_down": [
+        "pixel/npc/youdu_vendor_idle_0.png",
+        "pixel/npc/youdu_vendor_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_vendor_walk_down_0.png",
+        "pixel/npc/youdu_vendor_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_vendor_walk_left_0.png",
+        "pixel/npc/youdu_vendor_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_vendor_walk_right_0.png",
+        "pixel/npc/youdu_vendor_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_vendor_walk_up_0.png",
+        "pixel/npc/youdu_vendor_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.vendor_cloth": {
+      "idle_down": [
+        "pixel/npc/youdu_vendor_cloth_idle_0.png",
+        "pixel/npc/youdu_vendor_cloth_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_vendor_cloth_walk_down_0.png",
+        "pixel/npc/youdu_vendor_cloth_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_vendor_cloth_walk_left_0.png",
+        "pixel/npc/youdu_vendor_cloth_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_vendor_cloth_walk_right_0.png",
+        "pixel/npc/youdu_vendor_cloth_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_vendor_cloth_walk_up_0.png",
+        "pixel/npc/youdu_vendor_cloth_walk_up_1.png"
+      ]
+    },
+    "npc.youdu.vendor_herb": {
+      "idle_down": [
+        "pixel/npc/youdu_vendor_herb_idle_0.png",
+        "pixel/npc/youdu_vendor_herb_idle_1.png"
+      ],
+      "walk_down": [
+        "pixel/npc/youdu_vendor_herb_walk_down_0.png",
+        "pixel/npc/youdu_vendor_herb_walk_down_1.png"
+      ],
+      "walk_left": [
+        "pixel/npc/youdu_vendor_herb_walk_left_0.png",
+        "pixel/npc/youdu_vendor_herb_walk_left_1.png"
+      ],
+      "walk_right": [
+        "pixel/npc/youdu_vendor_herb_walk_right_0.png",
+        "pixel/npc/youdu_vendor_herb_walk_right_1.png"
+      ],
+      "walk_up": [
+        "pixel/npc/youdu_vendor_herb_walk_up_0.png",
+        "pixel/npc/youdu_vendor_herb_walk_up_1.png"
+      ]
+    }
+  },
+  "player": {
+    "battle": [
+      "pixel/player/battle_0.png",
+      "pixel/player/battle_1.png",
+      "pixel/player/battle_2.png"
+    ],
+    "idle_down": [
+      "pixel/player/idle_down_0.png",
+      "pixel/player/idle_down_1.png",
+      "pixel/player/idle_down_2.png",
+      "pixel/player/idle_down_3.png"
+    ],
+    "idle_left": [
+      "pixel/player/idle_left_0.png",
+      "pixel/player/idle_left_1.png",
+      "pixel/player/idle_left_2.png",
+      "pixel/player/idle_left_3.png"
+    ],
+    "idle_right": [
+      "pixel/player/idle_right_0.png",
+      "pixel/player/idle_right_1.png",
+      "pixel/player/idle_right_2.png",
+      "pixel/player/idle_right_3.png"
+    ],
+    "idle_up": [
+      "pixel/player/idle_up_0.png",
+      "pixel/player/idle_up_1.png",
+      "pixel/player/idle_up_2.png",
+      "pixel/player/idle_up_3.png"
+    ],
+    "walk_down": [
+      "pixel/player/walk_down_0.png",
+      "pixel/player/walk_down_1.png",
+      "pixel/player/walk_down_2.png",
+      "pixel/player/walk_down_3.png",
+      "pixel/player/walk_down_4.png",
+      "pixel/player/walk_down_5.png"
+    ],
+    "walk_left": [
+      "pixel/player/walk_left_0.png",
+      "pixel/player/walk_left_1.png",
+      "pixel/player/walk_left_2.png",
+      "pixel/player/walk_left_3.png",
+      "pixel/player/walk_left_4.png",
+      "pixel/player/walk_left_5.png"
+    ],
+    "walk_right": [
+      "pixel/player/walk_right_0.png",
+      "pixel/player/walk_right_1.png",
+      "pixel/player/walk_right_2.png",
+      "pixel/player/walk_right_3.png",
+      "pixel/player/walk_right_4.png",
+      "pixel/player/walk_right_5.png"
+    ],
+    "walk_up": [
+      "pixel/player/walk_up_0.png",
+      "pixel/player/walk_up_1.png",
+      "pixel/player/walk_up_2.png",
+      "pixel/player/walk_up_3.png",
+      "pixel/player/walk_up_4.png",
+      "pixel/player/walk_up_5.png"
+    ]
+  },
+  "prop": {
+    "danxue": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/danxue/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/danxue/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/danxue/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/danxue/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/danxue/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/danxue/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/danxue/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/danxue/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/danxue/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/danxue/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/danxue/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/danxue/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/danxue/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/danxue/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/danxue/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/danxue/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/danxue/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/danxue/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/danxue/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/danxue/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/danxue/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/danxue/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/danxue/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/danxue/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/danxue/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/danxue/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/danxue/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/danxue/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/danxue/wall_v_1.png"
+        }
+      ]
+    },
+    "guixu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/guixu/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/guixu/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/guixu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/guixu/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/guixu/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/guixu/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/guixu/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/guixu/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/guixu/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/guixu/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/guixu/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/guixu/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/guixu/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/guixu/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/guixu/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/guixu/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/guixu/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/guixu/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/guixu/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/guixu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/guixu/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/guixu/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/guixu/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/guixu/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/guixu/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/guixu/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/guixu/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/guixu/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/guixu/wall_v_1.png"
+        }
+      ]
+    },
+    "kunlun": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/kunlun/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/kunlun/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/kunlun/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/kunlun/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/kunlun/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/kunlun/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/kunlun/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/kunlun/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/kunlun/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/kunlun/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/kunlun/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/kunlun/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/kunlun/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/kunlun/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/kunlun/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/kunlun/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/kunlun/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/kunlun/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/kunlun/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/kunlun/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/kunlun/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/kunlun/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/kunlun/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/kunlun/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/kunlun/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/kunlun/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/kunlun/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/kunlun/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/kunlun/wall_v_1.png"
+        }
+      ]
+    },
+    "qingqiu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/qingqiu/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/qingqiu/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/qingqiu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/qingqiu/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/qingqiu/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/qingqiu/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/qingqiu/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/qingqiu/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/qingqiu/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/qingqiu/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/qingqiu/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/qingqiu/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/qingqiu/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/qingqiu/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/qingqiu/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/qingqiu/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/qingqiu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/qingqiu/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/qingqiu/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/qingqiu/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/qingqiu/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/qingqiu/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/qingqiu/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/qingqiu/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/qingqiu/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/qingqiu/wall_v_1.png"
+        }
+      ]
+    },
+    "shanhai": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/shanhai/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/shanhai/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/shanhai/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/shanhai/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/shanhai/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/shanhai/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/shanhai/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/shanhai/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/shanhai/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/shanhai/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/shanhai/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/shanhai/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/shanhai/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/shanhai/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/shanhai/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/shanhai/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/shanhai/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/shanhai/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/shanhai/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/shanhai/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/shanhai/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/shanhai/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/shanhai/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/shanhai/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/shanhai/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/shanhai/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/shanhai/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/shanhai/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/shanhai/wall_v_1.png"
+        }
+      ]
+    },
+    "youdu": {
+      "broadleaf": [
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/youdu/broadleaf_0.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            136.0
+          ],
+          "file": "pixel/prop/youdu/broadleaf_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            148.0
+          ],
+          "file": "pixel/prop/youdu/broadleaf_2.png"
+        }
+      ],
+      "fence": [
+        {
+          "anchor": [
+            106.0,
+            52.0
+          ],
+          "file": "pixel/prop/youdu/fence_0.png"
+        }
+      ],
+      "gate": [
+        {
+          "anchor": [
+            210.0,
+            300.0
+          ],
+          "file": "pixel/prop/youdu/gate_0.png"
+        }
+      ],
+      "gate_v": [
+        {
+          "anchor": [
+            80.0,
+            300.0
+          ],
+          "file": "pixel/prop/youdu/gate_v_0.png"
+        }
+      ],
+      "house": [
+        {
+          "anchor": [
+            126.0,
+            164.0
+          ],
+          "file": "pixel/prop/youdu/house_0.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            160.0
+          ],
+          "file": "pixel/prop/youdu/house_1.png"
+        },
+        {
+          "anchor": [
+            126.0,
+            220.0
+          ],
+          "file": "pixel/prop/youdu/house_2.png"
+        },
+        {
+          "anchor": [
+            146.0,
+            164.0
+          ],
+          "file": "pixel/prop/youdu/house_3.png"
+        }
+      ],
+      "lantern": [
+        {
+          "anchor": [
+            22.0,
+            96.0
+          ],
+          "file": "pixel/prop/youdu/lantern_0.png"
+        },
+        {
+          "anchor": [
+            28.0,
+            128.0
+          ],
+          "file": "pixel/prop/youdu/lantern_1.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            116.0
+          ],
+          "file": "pixel/prop/youdu/lantern_2.png"
+        }
+      ],
+      "pine": [
+        {
+          "anchor": [
+            44.0,
+            132.0
+          ],
+          "file": "pixel/prop/youdu/pine_0.png"
+        },
+        {
+          "anchor": [
+            48.0,
+            156.0
+          ],
+          "file": "pixel/prop/youdu/pine_1.png"
+        },
+        {
+          "anchor": [
+            46.0,
+            124.0
+          ],
+          "file": "pixel/prop/youdu/pine_2.png"
+        }
+      ],
+      "rock": [
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/youdu/rock_0.png"
+        },
+        {
+          "anchor": [
+            30.0,
+            28.0
+          ],
+          "file": "pixel/prop/youdu/rock_1.png"
+        },
+        {
+          "anchor": [
+            40.0,
+            52.0
+          ],
+          "file": "pixel/prop/youdu/rock_2.png"
+        },
+        {
+          "anchor": [
+            26.0,
+            48.0
+          ],
+          "file": "pixel/prop/youdu/rock_3.png"
+        }
+      ],
+      "shrine": [
+        {
+          "anchor": [
+            46.0,
+            116.0
+          ],
+          "file": "pixel/prop/youdu/shrine_0.png"
+        }
+      ],
+      "shrub": [
+        {
+          "anchor": [
+            24.0,
+            40.0
+          ],
+          "file": "pixel/prop/youdu/shrub_0.png"
+        }
+      ],
+      "stall": [
+        {
+          "anchor": [
+            92.0,
+            132.0
+          ],
+          "file": "pixel/prop/youdu/stall_0.png"
+        },
+        {
+          "anchor": [
+            88.0,
+            124.0
+          ],
+          "file": "pixel/prop/youdu/stall_1.png"
+        }
+      ],
+      "tower": [
+        {
+          "anchor": [
+            70.0,
+            210.0
+          ],
+          "file": "pixel/prop/youdu/tower_0.png"
+        }
+      ],
+      "wall": [
+        {
+          "anchor": [
+            130.0,
+            120.0
+          ],
+          "file": "pixel/prop/youdu/wall_0.png"
+        },
+        {
+          "anchor": [
+            130.0,
+            140.0
+          ],
+          "file": "pixel/prop/youdu/wall_1.png"
+        }
+      ],
+      "wall_v": [
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/youdu/wall_v_0.png"
+        },
+        {
+          "anchor": [
+            36.0,
+            268.0
+          ],
+          "file": "pixel/prop/youdu/wall_v_1.png"
+        }
+      ]
+    }
+  },
+  "tile": {
+    "qingqiu": {
+      "ground": [
+        "pixel/terrain/qingqiu_ground.png"
+      ],
+      "plateau": [
+        "pixel/terrain/qingqiu_plateau.png"
+      ],
+      "water": [
+        "pixel/terrain/qingqiu_water.png"
+      ]
+    }
+  }
+}

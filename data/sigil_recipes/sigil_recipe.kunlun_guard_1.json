@@ -1,0 +1,20 @@
+{
+  "id": "sigil_recipe.kunlun_guard_1",
+  "name_key": "sigil_recipe.kunlun_guard_1.name",
+  "desc_key": "sigil_recipe.kunlun_guard_1.desc",
+  "output": "sigil.kunlun_guard_1",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.sigil_shard",
+      "n": 3
+    }
+  ],
+  "cost": {
+    "currency": 120
+  },
+  "success_rate": 1.0,
+  "unlock_flag": "",
+  "workshop": "shrine"
+}

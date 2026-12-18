@@ -1,0 +1,31 @@
+{
+  "id": "sigil_set.cangwu",
+  "name_key": "sigil_set.cangwu.name",
+  "desc_key": "sigil_set.cangwu.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "hp",
+          "mode": "percent",
+          "value": 12
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "hp",
+          "mode": "percent",
+          "value": 6
+        }
+      ],
+      "special": {
+        "heal_per_turn_percent": 4
+      }
+    }
+  ]
+}

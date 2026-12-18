@@ -1,0 +1,63 @@
+{
+  "id": "creature.qinyuan",
+  "name_key": "creature.qinyuan.name",
+  "desc_key": "creature.qinyuan.desc",
+  "elements": [
+    "metal"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 50,
+    "atk": 60,
+    "def": 42,
+    "spd": 64,
+    "spirit": 44
+  },
+  "growth": {
+    "hp": 4.2,
+    "atk": 5.0,
+    "def": 3.5,
+    "spd": 5.3,
+    "spirit": 3.7
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_thousand",
+      "lv": 1
+    },
+    {
+      "id": "skill.metal_raid",
+      "lv": 7
+    },
+    {
+      "id": "skill.metal_pierce",
+      "lv": 12
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "kunlun",
+    "mountain",
+    "day"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_pursuit"
+  ]
+}

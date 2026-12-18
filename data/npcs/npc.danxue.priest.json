@@ -1,0 +1,27 @@
+{
+  "id": "npc.danxue.priest",
+  "name_key": "npc.danxue.priest.name",
+  "desc_key": "npc.danxue.priest.desc",
+  "role": "quest_giver",
+  "zone": "danxue",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        4350,
+        1400
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.quest.main.danxue_1",
+  "quest_hooks": [
+    "quest.main.danxue_1",
+    "quest.main.danxue_2",
+    "quest.main.danxue_3",
+    "quest.side.danxue_1",
+    "quest.side.danxue_2",
+    "quest.side.danxue_3",
+    "quest.side.danxue_4"
+  ]
+}

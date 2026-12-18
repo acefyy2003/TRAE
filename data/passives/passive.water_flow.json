@@ -1,0 +1,27 @@
+{
+  "id": "passive.water_flow",
+  "name_key": "passive.water_flow.name",
+  "desc_key": "passive.water_flow.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "spirit",
+      "mode": "flat",
+      "value": 1
+    }
+  ],
+  "params": {
+    "spirit_gain": 1
+  },
+  "element": "water"
+}

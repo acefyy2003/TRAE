@@ -1,0 +1,21 @@
+{
+  "id": "passive.wood_root",
+  "name_key": "passive.wood_root.name",
+  "desc_key": "passive.wood_root.desc",
+  "triggers": [
+    "turn_start"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "survive_once": 1
+  },
+  "element": "wood"
+}

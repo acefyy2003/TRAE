@@ -1,0 +1,63 @@
+{
+  "id": "creature.luwu",
+  "name_key": "creature.luwu.name",
+  "desc_key": "creature.luwu.desc",
+  "elements": [
+    "metal"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 80,
+    "atk": 74,
+    "def": 66,
+    "spd": 58,
+    "spirit": 60
+  },
+  "growth": {
+    "hp": 6.7,
+    "atk": 6.2,
+    "def": 5.5,
+    "spd": 4.8,
+    "spirit": 5.0
+  },
+  "skill_pool": [
+    {
+      "id": "skill.metal_tenblade",
+      "lv": 1
+    },
+    {
+      "id": "skill.metal_pierce",
+      "lv": 10
+    },
+    {
+      "id": "skill.metal_bell",
+      "lv": 14
+    }
+  ],
+  "capture": {
+    "base": 217,
+    "prefer_talisman": [
+      "talisman.seal"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "kunlun",
+    "mountain",
+    "night"
+  ],
+  "body_size": 3,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 16,
+    "resist": {}
+  },
+  "passives": [
+    "passive.metal_siege"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "quest.dex_baize",
+  "name_key": "quest.dex_baize.name",
+  "desc_key": "quest.dex_baize.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "dialogue": "dialogue.quest.dex.baize",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.baize",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.dex_baize",
+      "next": ""
+    }
+  ],
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 150
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 38,
+      "scope": "party"
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  }
+}

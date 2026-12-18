@@ -1,0 +1,27 @@
+{
+  "id": "skill.earth_slide",
+  "name_key": "skill.earth_slide.name",
+  "desc_key": "skill.earth_slide.desc",
+  "element": "earth",
+  "category": "physical",
+  "power": 50,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.stun",
+      "chance": 30,
+      "turns": 1
+    }
+  ],
+  "fx": "fx.earth_slide",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
+}

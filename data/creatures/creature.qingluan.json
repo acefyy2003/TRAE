@@ -1,0 +1,50 @@
+{
+  "id": "creature.qingluan",
+  "name_key": "creature.qingluan.name",
+  "desc_key": "creature.qingluan.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 3,
+  "stats": {
+    "hp": 88,
+    "atk": 80,
+    "def": 64,
+    "spd": 86,
+    "spirit": 70
+  },
+  "growth": {
+    "hp": 7.3,
+    "atk": 6.7,
+    "def": 5.3,
+    "spd": 7.2,
+    "spirit": 5.8
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_renew",
+      "lv": 20
+    }
+  ],
+  "capture": {
+    "base": 250,
+    "prefer_talisman": [
+      "talisman.ward"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.elite",
+  "spawn_tags": [
+    "evo"
+  ],
+  "body_size": 3,
+  "defense": {
+    "evasion": 5,
+    "crit_resist": 16,
+    "resist": {}
+  },
+  "passives": []
+}

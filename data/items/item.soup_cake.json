@@ -1,0 +1,7 @@
+{
+  "id": "item.soup_cake",
+  "name_key": "item.soup_cake.name",
+  "desc_key": "item.soup_cake.desc",
+  "kind": "food",
+  "restore_blood": 30
+}

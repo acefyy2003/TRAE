@@ -1,0 +1,26 @@
+{
+  "id": "status.shield",
+  "name_key": "status.shield.name",
+  "stack_max": 1,
+  "tick": "none",
+  "modifiers": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 50
+    }
+  ],
+  "dispel": [
+    "pierce"
+  ],
+  "element": "earth",
+  "absorb_percent": 50,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
+}

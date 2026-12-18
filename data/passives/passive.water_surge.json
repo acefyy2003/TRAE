@@ -1,0 +1,22 @@
+{
+  "id": "passive.water_surge",
+  "name_key": "passive.water_surge.name",
+  "desc_key": "passive.water_surge.desc",
+  "triggers": [
+    "on_hit"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "extra_damage_percent": 50,
+    "chance": 20
+  },
+  "element": "water"
+}

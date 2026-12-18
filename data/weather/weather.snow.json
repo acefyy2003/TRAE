@@ -1,0 +1,17 @@
+{
+  "id": "weather.snow",
+  "name_key": "weather.snow.name",
+  "capture_mult": 1.0,
+  "encounter_weight_mult": 1.1,
+  "stat_modifiers": [],
+  "tags": [
+    "cold",
+    "water_up"
+  ],
+  "vfx": "fx.weather_snow",
+  "element_damage": {
+    "water": 1.08,
+    "fire": 0.92
+  },
+  "freeze_chance_mult": 1.2
+}

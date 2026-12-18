@@ -1,0 +1,21 @@
+{
+  "id": "skill.metal_raid",
+  "name_key": "skill.metal_raid.name",
+  "desc_key": "skill.metal_raid.desc",
+  "element": "metal",
+  "category": "physical",
+  "power": 34,
+  "accuracy": 95,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.metal_raid",
+  "hits": 3,
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
+}

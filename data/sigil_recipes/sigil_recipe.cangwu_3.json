@@ -1,0 +1,25 @@
+{
+  "id": "sigil_recipe.cangwu_3",
+  "name_key": "sigil_recipe.cangwu_3.name",
+  "desc_key": "sigil_recipe.cangwu_3.desc",
+  "output": "sigil.cangwu_3",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.essence.wood",
+      "n": 3
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.cangwu_1",
+      "n": 1
+    }
+  ],
+  "cost": {
+    "currency": 320
+  },
+  "success_rate": 0.85,
+  "unlock_flag": "",
+  "workshop": "guixu"
+}

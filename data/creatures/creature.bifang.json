@@ -1,0 +1,63 @@
+{
+  "id": "creature.bifang",
+  "name_key": "creature.bifang.name",
+  "desc_key": "creature.bifang.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 2,
+  "stats": {
+    "hp": 54,
+    "atk": 44,
+    "def": 40,
+    "spd": 66,
+    "spirit": 52
+  },
+  "growth": {
+    "hp": 5.0,
+    "atk": 3.8,
+    "def": 3.2,
+    "spd": 4.8,
+    "spirit": 3.6
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_claw",
+      "lv": 1
+    },
+    {
+      "id": "skill.fire_field",
+      "lv": 6
+    },
+    {
+      "id": "skill.fire_soul",
+      "lv": 12
+    }
+  ],
+  "capture": {
+    "base": 166,
+    "prefer_talisman": [
+      "talisman.bind"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [],
+  "ai_profile": "ai.aggressive",
+  "spawn_tags": [
+    "danxue",
+    "volcano",
+    "dusk"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 4,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.fire_ember"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "quest.dex.shangao",
+  "name_key": "quest.dex.shangao.name",
+  "desc_key": "quest.dex.shangao.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.shangao",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.shangao",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 60
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 38,
+      "scope": "party"
+    }
+  ]
+}

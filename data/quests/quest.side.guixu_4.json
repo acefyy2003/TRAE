@@ -1,0 +1,49 @@
+{
+  "id": "quest.side.guixu_4",
+  "name_key": "quest.side.guixu_4.name",
+  "desc_key": "quest.side.guixu_4.desc",
+  "type": "side",
+  "chain": "chain.guixu",
+  "giver": "npc.guixu.ferryman",
+  "prereq": [
+    "quest.main.guixu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "talk",
+          "npc": "npc.guixu.ferryman",
+          "count": 1
+        },
+        {
+          "type": "reach",
+          "map": "map.shanhai",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.side.guixu_4",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dusk"
+    ],
+    "level_min": 17
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.plain",
+      "n": 3
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 166,
+      "scope": "party"
+    }
+  ]
+}

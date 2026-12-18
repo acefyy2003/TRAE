@@ -1,0 +1,44 @@
+{
+  "id": "quest.side.kunlun_1",
+  "name_key": "quest.side.kunlun_1.name",
+  "desc_key": "quest.side.kunlun_1.desc",
+  "type": "side",
+  "chain": "chain.kunlun",
+  "giver": "npc.hermit",
+  "prereq": [
+    "quest.main_kunlun_01"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.qinyuan",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.kunlun_1",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "dawn"
+    ],
+    "level_min": 23
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 90
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 214,
+      "scope": "party"
+    }
+  ]
+}

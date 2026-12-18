@@ -1,0 +1,20 @@
+{
+  "id": "skill.wind_howl",
+  "name_key": "skill.wind_howl.name",
+  "desc_key": "skill.wind_howl.desc",
+  "element": "wood",
+  "category": "special",
+  "power": 38,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "all_enemies",
+  "effects": [],
+  "fx": "fx.wind_howl",
+  "crit": {
+    "chance": 8,
+    "mult": 1.5
+  }
+}

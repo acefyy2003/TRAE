@@ -1,0 +1,21 @@
+{
+  "id": "talisman.bind",
+  "name_key": "talisman.bind.name",
+  "desc_key": "talisman.bind.desc",
+  "grade": 2,
+  "pattern": "pattern.bind_01",
+  "capture_mult": 1.2,
+  "element_bonus": {
+    "wood": 1.3,
+    "earth": 1.1
+  },
+  "consume": true,
+  "on_fail": {
+    "aggro": 20
+  },
+  "scoring": {
+    "shape": 0.8,
+    "stroke_order": 0.2
+  },
+  "allow_simple_mode": true
+}

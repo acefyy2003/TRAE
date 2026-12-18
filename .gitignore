@@ -1,0 +1,5 @@
+.godot/
+
+# 交付物：包与根目录截图不进源码包（docs/screenshots 仍保留）
+/TRAE-*.zip
+/screenshots-*/

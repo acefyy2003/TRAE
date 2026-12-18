@@ -1,0 +1,57 @@
+{
+  "id": "quest.main.qingqiu_3",
+  "name_key": "quest.main.qingqiu_3.name",
+  "desc_key": "quest.main.qingqiu_3.desc",
+  "type": "main",
+  "chain": "chain.qingqiu",
+  "giver": "npc.qingqiu.warden",
+  "prereq": [
+    "quest.main.qingqiu_2"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.jiuweihu",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.qingqiu.warden",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.qingqiu_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "day"
+    ],
+    "weather": [
+      "clear"
+    ],
+    "level_min": 3
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 240
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 54,
+      "scope": "party"
+    }
+  ]
+}

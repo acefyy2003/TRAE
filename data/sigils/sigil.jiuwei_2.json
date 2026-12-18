@@ -1,0 +1,36 @@
+{
+  "id": "sigil.jiuwei_2",
+  "name_key": "sigil.jiuwei_2.name",
+  "desc_key": "sigil.jiuwei_2.desc",
+  "set_id": "sigil_set.jiuwei",
+  "slot": 2,
+  "rarity": 3,
+  "effects": [
+    {
+      "stat": "spirit",
+      "mode": "percent",
+      "value": 5
+    }
+  ],
+  "tags": [
+    "jiuwei"
+  ],
+  "upgrade": {
+    "max_level": 3,
+    "cost_per_level": [
+      {
+        "currency": 220
+      },
+      {
+        "currency": 480
+      }
+    ],
+    "effects_per_level": [
+      {
+        "stat": "spirit",
+        "mode": "percent",
+        "value": 2
+      }
+    ]
+  }
+}

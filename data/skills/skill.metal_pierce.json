@@ -1,0 +1,27 @@
+{
+  "id": "skill.metal_pierce",
+  "name_key": "skill.metal_pierce.name",
+  "desc_key": "skill.metal_pierce.desc",
+  "element": "metal",
+  "category": "physical",
+  "power": 64,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.armor_break",
+      "chance": 60,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.metal_pierce",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
+}

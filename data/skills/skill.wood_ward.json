@@ -1,0 +1,27 @@
+{
+  "id": "skill.wood_ward",
+  "name_key": "skill.wood_ward.name",
+  "desc_key": "skill.wood_ward.desc",
+  "element": "wood",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 1,
+  "target": "all_allies",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.shield",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.wood_ward",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

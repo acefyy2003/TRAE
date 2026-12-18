@@ -1,0 +1,21 @@
+{
+  "id": "talisman.ward",
+  "name_key": "talisman.ward.name",
+  "desc_key": "talisman.ward.desc",
+  "grade": 4,
+  "pattern": "pattern.ward_01",
+  "capture_mult": 2.0,
+  "element_bonus": {
+    "earth": 1.3,
+    "metal": 1.2
+  },
+  "consume": true,
+  "on_fail": {
+    "aggro": 45
+  },
+  "scoring": {
+    "shape": 0.7,
+    "stroke_order": 0.3
+  },
+  "allow_simple_mode": true
+}

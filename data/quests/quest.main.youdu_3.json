@@ -1,0 +1,57 @@
+{
+  "id": "quest.main.youdu_3",
+  "name_key": "quest.main.youdu_3.name",
+  "desc_key": "quest.main.youdu_3.desc",
+  "type": "main",
+  "chain": "chain.youdu",
+  "giver": "npc.youdu.shaman",
+  "prereq": [
+    "quest.main.youdu_2"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.qiongqi",
+          "count": 1
+        },
+        {
+          "type": "talk",
+          "npc": "npc.youdu.shaman",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.main.youdu_3",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "night"
+    ],
+    "weather": [
+      "fog"
+    ],
+    "level_min": 9
+  },
+  "rewards": [
+    {
+      "type": "talisman",
+      "id": "talisman.ward",
+      "n": 2
+    },
+    {
+      "type": "currency",
+      "id": "",
+      "n": 360
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 102,
+      "scope": "party"
+    }
+  ]
+}

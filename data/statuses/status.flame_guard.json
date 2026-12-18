@@ -1,0 +1,27 @@
+{
+  "id": "status.flame_guard",
+  "name_key": "status.flame_guard.name",
+  "stack_max": 1,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 20
+    }
+  ],
+  "dispel": [],
+  "element": "fire",
+  "reflect_percent": 20,
+  "reflect_element": "fire",
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.2,
+      "tags": [
+        "special"
+      ]
+    }
+  }
+}

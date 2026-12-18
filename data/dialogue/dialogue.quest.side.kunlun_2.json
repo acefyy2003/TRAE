@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.side.kunlun_2",
+  "name_key": "dialogue.quest.side.kunlun_2.name",
+  "speaker_default": "npc.hermit",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.hermit",
+      "text_key": "dialogue.quest.side.kunlun_2.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.hermit",
+      "text_key": "dialogue.quest.side.kunlun_2.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.side.kunlun_2.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.side.kunlun_2"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.side.kunlun_2.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.hermit",
+      "text_key": "dialogue.quest.side.kunlun_2.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

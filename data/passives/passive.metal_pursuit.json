@@ -1,0 +1,21 @@
+{
+  "id": "passive.metal_pursuit",
+  "name_key": "passive.metal_pursuit.name",
+  "desc_key": "passive.metal_pursuit.desc",
+  "triggers": [
+    "on_faint"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [],
+  "params": {
+    "extra_attack": 1
+  },
+  "element": "metal"
+}

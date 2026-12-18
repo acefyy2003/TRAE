@@ -1,0 +1,69 @@
+{
+  "id": "creature.shangao",
+  "name_key": "creature.shangao.name",
+  "desc_key": "creature.shangao.desc",
+  "elements": [
+    "fire"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 66,
+    "atk": 56,
+    "def": 54,
+    "spd": 40,
+    "spirit": 40
+  },
+  "growth": {
+    "hp": 5.5,
+    "atk": 4.7,
+    "def": 4.5,
+    "spd": 3.3,
+    "spirit": 3.3
+  },
+  "skill_pool": [
+    {
+      "id": "skill.fire_claw",
+      "lv": 1
+    },
+    {
+      "id": "skill.fire_burst",
+      "lv": 8
+    },
+    {
+      "id": "skill.fire_guard",
+      "lv": 13
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "clear",
+      "storm"
+    ]
+  },
+  "evolution": [
+    {
+      "to": "creature.taotie",
+      "lv": 26,
+      "cutscene": "cutscene.evo_fire_2"
+    }
+  ],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "danxue",
+    "volcano",
+    "day"
+  ],
+  "body_size": 2,
+  "defense": {
+    "evasion": 2,
+    "crit_resist": 14,
+    "resist": {}
+  },
+  "passives": [
+    "passive.fire_heart"
+  ]
+}

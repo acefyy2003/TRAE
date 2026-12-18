@@ -1,0 +1,191 @@
+{
+  "id": "rogue_map.kunlun_tower",
+  "name_key": "rogue_map.kunlun_tower.name",
+  "layers": 3,
+  "nodes_per_layer": 6,
+  "entry": [
+    "n1_battle",
+    "n1_elite"
+  ],
+  "nodes": [
+    {
+      "id": "n1_battle",
+      "layer": 1,
+      "type": "battle",
+      "level": "level.floor_01",
+      "next": [
+        "n2_battle",
+        "n2_event"
+      ]
+    },
+    {
+      "id": "n1_elite",
+      "layer": 1,
+      "type": "elite",
+      "level": "level.floor_01",
+      "next": [
+        "n2_elite",
+        "n2_rest"
+      ]
+    },
+    {
+      "id": "n1_event",
+      "layer": 1,
+      "type": "event",
+      "level": "",
+      "next": [
+        "n2_event",
+        "n2_battle"
+      ]
+    },
+    {
+      "id": "n1_rest",
+      "layer": 1,
+      "type": "rest",
+      "level": "",
+      "next": [
+        "n2_rest",
+        "n2_elite"
+      ]
+    },
+    {
+      "id": "n1_battle2",
+      "layer": 1,
+      "type": "battle",
+      "level": "level.floor_01",
+      "next": [
+        "n2_battle",
+        "n2_event"
+      ]
+    },
+    {
+      "id": "n1_elite2",
+      "layer": 1,
+      "type": "elite",
+      "level": "level.floor_01",
+      "next": [
+        "n2_elite",
+        "n2_rest"
+      ]
+    },
+    {
+      "id": "n2_battle",
+      "layer": 2,
+      "type": "battle",
+      "level": "level.floor_01",
+      "next": [
+        "n3_boss",
+        "n3_elite"
+      ]
+    },
+    {
+      "id": "n2_elite",
+      "layer": 2,
+      "type": "elite",
+      "level": "level.floor_02",
+      "next": [
+        "n3_boss",
+        "n3_event"
+      ]
+    },
+    {
+      "id": "n2_event",
+      "layer": 2,
+      "type": "event",
+      "level": "",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n2_rest",
+      "layer": 2,
+      "type": "rest",
+      "level": "",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n2_battle2",
+      "layer": 2,
+      "type": "battle",
+      "level": "level.floor_02",
+      "next": [
+        "n3_boss",
+        "n3_elite"
+      ]
+    },
+    {
+      "id": "n2_elite2",
+      "layer": 2,
+      "type": "elite",
+      "level": "level.floor_02",
+      "next": [
+        "n3_boss",
+        "n3_rest"
+      ]
+    },
+    {
+      "id": "n3_boss",
+      "layer": 3,
+      "type": "boss",
+      "level": "level.floor_02",
+      "next": []
+    },
+    {
+      "id": "n3_elite",
+      "layer": 3,
+      "type": "elite",
+      "level": "level.floor_02",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n3_event",
+      "layer": 3,
+      "type": "event",
+      "level": "",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n3_rest",
+      "layer": 3,
+      "type": "rest",
+      "level": "",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n3_battle",
+      "layer": 3,
+      "type": "battle",
+      "level": "level.floor_02",
+      "next": [
+        "n3_boss"
+      ]
+    },
+    {
+      "id": "n3_rest2",
+      "layer": 3,
+      "type": "rest",
+      "level": "",
+      "next": [
+        "n3_boss"
+      ]
+    }
+  ],
+  "reward_pools": [
+    "rogue_reward.stat_boon",
+    "rogue_reward.talisman_cache"
+  ],
+  "modifier_pool": [
+    "rogue_mod.flame_heart",
+    "rogue_mod.iron_skin"
+  ],
+  "reward_choices": 3
+}

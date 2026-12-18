@@ -1,0 +1,27 @@
+{
+  "id": "skill.water_mirror",
+  "name_key": "skill.water_mirror.name",
+  "desc_key": "skill.water_mirror.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 2,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.mirror",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.water_mirror",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

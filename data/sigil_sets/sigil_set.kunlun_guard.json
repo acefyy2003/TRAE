@@ -1,0 +1,32 @@
+{
+  "id": "sigil_set.kunlun_guard",
+  "name_key": "sigil_set.kunlun_guard.name",
+  "desc_key": "sigil_set.kunlun_guard.desc",
+  "pieces": 3,
+  "bonuses": [
+    {
+      "pieces": 2,
+      "effects": [
+        {
+          "stat": "def",
+          "mode": "percent",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "pieces": 3,
+      "effects": [
+        {
+          "stat": "def",
+          "mode": "percent",
+          "value": 8
+        }
+      ],
+      "special": {
+        "stack_def_percent": 5,
+        "stack_max": 3
+      }
+    }
+  ]
+}

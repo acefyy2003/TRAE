@@ -1,0 +1,19 @@
+{
+  "id": "npc.danxue.flamekeeper",
+  "name_key": "npc.danxue.flamekeeper.name",
+  "desc_key": "npc.danxue.flamekeeper.desc",
+  "role": "wanderer",
+  "zone": "danxue",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        4366,
+        1900
+      ],
+      "facing": "right"
+    }
+  ],
+  "dialogue": "dialogue.npc.flamekeeper",
+  "quest_hooks": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "passive.metal_guard",
+  "name_key": "passive.metal_guard.name",
+  "desc_key": "passive.metal_guard.desc",
+  "triggers": [
+    "turn_end"
+  ],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  },
+  "effects": [
+    {
+      "stat": "def",
+      "mode": "percent",
+      "value": 6
+    }
+  ],
+  "params": {
+    "physical_reduce_percent": 6
+  },
+  "element": "metal"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "creature.guanguan",
+  "name_key": "creature.guanguan.name",
+  "desc_key": "creature.guanguan.desc",
+  "elements": [
+    "wood"
+  ],
+  "rarity": 1,
+  "stats": {
+    "hp": 52,
+    "atk": 48,
+    "def": 40,
+    "spd": 58,
+    "spirit": 46
+  },
+  "growth": {
+    "hp": 4.3,
+    "atk": 4.0,
+    "def": 3.3,
+    "spd": 4.8,
+    "spirit": 3.8
+  },
+  "skill_pool": [
+    {
+      "id": "skill.wood_vine_snare",
+      "lv": 1
+    },
+    {
+      "id": "skill.wood_petal_storm",
+      "lv": 6
+    },
+    {
+      "id": "skill.wood_spring",
+      "lv": 12
+    }
+  ],
+  "capture": {
+    "base": 102,
+    "prefer_talisman": [
+      "talisman.plain"
+    ],
+    "prefer_weather": [
+      "fog"
+    ]
+  },
+  "evolution": [
+    {
+      "to": "creature.qingluan",
+      "lv": 20,
+      "cutscene": "cutscene.evo_wood_1"
+    }
+  ],
+  "ai_profile": "ai.fodder",
+  "spawn_tags": [
+    "qingqiu",
+    "forest",
+    "day"
+  ],
+  "body_size": 1,
+  "defense": {
+    "evasion": 3,
+    "crit_resist": 10,
+    "resist": {}
+  },
+  "passives": [
+    "passive.wood_venom"
+  ]
+}

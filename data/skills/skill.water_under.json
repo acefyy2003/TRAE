@@ -1,0 +1,20 @@
+{
+  "id": "skill.water_under",
+  "name_key": "skill.water_under.name",
+  "desc_key": "skill.water_under.desc",
+  "element": "water",
+  "category": "physical",
+  "power": 88,
+  "accuracy": 90,
+  "cost": {
+    "spirit": 4
+  },
+  "priority": 1,
+  "target": "single",
+  "effects": [],
+  "fx": "fx.water_under",
+  "crit": {
+    "chance": 10,
+    "mult": 1.5
+  }
+}

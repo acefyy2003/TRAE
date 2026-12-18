@@ -1,0 +1,40 @@
+{
+  "id": "quest.dex.xuanfeng",
+  "name_key": "quest.dex.xuanfeng.name",
+  "desc_key": "quest.dex.xuanfeng.desc",
+  "type": "dex",
+  "chain": "chain.codex",
+  "giver": "npc.dex.keeper",
+  "prereq": [],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "dex",
+          "creature": "creature.xuanfeng",
+          "count": 1
+        }
+      ],
+      "dialogue": "dialogue.quest.dex.xuanfeng",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [],
+    "level_min": 1
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 60
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 38,
+      "scope": "party"
+    }
+  ]
+}

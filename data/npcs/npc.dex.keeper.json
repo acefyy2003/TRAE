@@ -1,0 +1,50 @@
+{
+  "id": "npc.dex.keeper",
+  "name_key": "npc.dex.keeper.name",
+  "desc_key": "npc.dex.keeper.desc",
+  "role": "dex_keeper",
+  "zone": "qingqiu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        450,
+        330
+      ],
+      "facing": "left"
+    }
+  ],
+  "dialogue": "dialogue.npc.dex",
+  "quest_hooks": [
+    "quest.dex.bifang",
+    "quest.dex.boyi",
+    "quest.dex.chenghuang",
+    "quest.dex.chiru",
+    "quest.dex.fenghuang",
+    "quest.dex.guanguan",
+    "quest.dex.heluo",
+    "quest.dex.jiao",
+    "quest.dex.jiaoren",
+    "quest.dex.jiuweihu",
+    "quest.dex.kun",
+    "quest.dex.lingyu",
+    "quest.dex.lushu",
+    "quest.dex.luwu",
+    "quest.dex.qingluan",
+    "quest.dex.qinyuan",
+    "quest.dex.qiongqi",
+    "quest.dex.qiongqi_king",
+    "quest.dex.shangao",
+    "quest.dex.taotie",
+    "quest.dex.tiangou",
+    "quest.dex.tulou",
+    "quest.dex.wangxiang",
+    "quest.dex.wenyao",
+    "quest.dex.xuanfeng",
+    "quest.dex.yingzhao",
+    "quest.dex.yu",
+    "quest.dex.zhen",
+    "quest.dex.zhu",
+    "quest.dex_baize"
+  ]
+}

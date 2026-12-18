@@ -1,0 +1,44 @@
+{
+  "id": "quest.side.youdu_2",
+  "name_key": "quest.side.youdu_2.name",
+  "desc_key": "quest.side.youdu_2.desc",
+  "type": "side",
+  "chain": "chain.youdu",
+  "giver": "npc.youdu.shaman",
+  "prereq": [
+    "quest.main.youdu_1"
+  ],
+  "stages": [
+    {
+      "id": "s1",
+      "objectives": [
+        {
+          "type": "defeat",
+          "creature": "creature.yu",
+          "count": 2
+        }
+      ],
+      "dialogue": "dialogue.quest.side.youdu_2",
+      "next": ""
+    }
+  ],
+  "triggers": {
+    "phase": [
+      "night"
+    ],
+    "level_min": 11
+  },
+  "rewards": [
+    {
+      "type": "currency",
+      "id": "",
+      "n": 90
+    },
+    {
+      "type": "exp",
+      "id": "",
+      "n": 118,
+      "scope": "party"
+    }
+  ]
+}

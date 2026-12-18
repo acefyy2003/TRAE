@@ -1,0 +1,26 @@
+{
+  "id": "status.acc_down",
+  "name_key": "status.acc_down.name",
+  "stack_max": 2,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "spd",
+      "mode": "percent",
+      "value": -10
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "earth",
+  "hit_percent": -20,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
+}

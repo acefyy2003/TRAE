@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.quest.side.guixu_4",
+  "name_key": "dialogue.quest.side.guixu_4.name",
+  "speaker_default": "npc.guixu.ferryman",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.guixu.ferryman",
+      "text_key": "dialogue.quest.side.guixu_4.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.guixu.ferryman",
+      "text_key": "dialogue.quest.side.guixu_4.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.quest.side.guixu_4.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.side.guixu_4"
+          }
+        },
+        {
+          "text_key": "dialogue.quest.side.guixu_4.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.guixu.ferryman",
+      "text_key": "dialogue.quest.side.guixu_4.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

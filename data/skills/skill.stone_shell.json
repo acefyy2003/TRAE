@@ -1,0 +1,27 @@
+{
+  "id": "skill.stone_shell",
+  "name_key": "skill.stone_shell.name",
+  "desc_key": "skill.stone_shell.desc",
+  "element": "earth",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 1,
+  "target": "self",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.shield",
+      "chance": 100,
+      "turns": 3
+    }
+  ],
+  "fx": "fx.stone_shell",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

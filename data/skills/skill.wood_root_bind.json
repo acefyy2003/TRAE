@@ -1,0 +1,27 @@
+{
+  "id": "skill.wood_root_bind",
+  "name_key": "skill.wood_root_bind.name",
+  "desc_key": "skill.wood_root_bind.desc",
+  "element": "wood",
+  "category": "status",
+  "power": 0,
+  "accuracy": 85,
+  "cost": {
+    "spirit": 3
+  },
+  "priority": 0,
+  "target": "single",
+  "effects": [
+    {
+      "type": "status",
+      "id": "status.root",
+      "chance": 100,
+      "turns": 2
+    }
+  ],
+  "fx": "fx.wood_root_bind",
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

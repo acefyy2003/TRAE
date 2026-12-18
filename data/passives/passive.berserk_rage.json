@@ -1,0 +1,14 @@
+{
+  "id": "passive.berserk_rage",
+  "name_key": "passive.berserk_rage.name",
+  "desc_key": "passive.berserk_rage.desc",
+  "triggers": ["battle_start"],
+  "flags": {
+    "skip_turn": false,
+    "force_target": "random_enemy",
+    "reflect": { "ratio": 0.0, "tags": [] }
+  },
+  "effects": [
+    { "stat": "atk", "mode": "percent", "value": 10 }
+  ]
+}

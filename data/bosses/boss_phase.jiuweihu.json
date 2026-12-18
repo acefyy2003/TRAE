@@ -1,0 +1,106 @@
+{
+  "id": "boss_phase.jiuweihu",
+  "name_key": "boss_phase.jiuweihu.name",
+  "boss": "creature.jiuweihu",
+  "phases": [
+    {
+      "index": 1,
+      "enter_when": {
+        "type": "always",
+        "value": 0
+      },
+      "skill_pool": [
+        {
+          "id": "skill.wood_root_bind",
+          "weight": 30
+        },
+        {
+          "id": "skill.wood_thorn_wood",
+          "weight": 25
+        },
+        {
+          "id": "skill.wood_parasite",
+          "weight": 25
+        },
+        {
+          "id": "skill.wood_vine_snare",
+          "weight": 20
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 3,
+          "skill": "skill.wood_petal_storm"
+        }
+      ],
+      "text_key": "boss_phase.jiuweihu.p1",
+      "on_enter": []
+    },
+    {
+      "index": 2,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.6
+      },
+      "skill_pool": [
+        {
+          "id": "skill.wood_petal_storm",
+          "weight": 30
+        },
+        {
+          "id": "skill.wood_parasite",
+          "weight": 30
+        },
+        {
+          "id": "skill.wood_root_bind",
+          "weight": 20
+        },
+        {
+          "id": "skill.wood_thorn_wood",
+          "weight": 20
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.wood_root_bind"
+        }
+      ],
+      "text_key": "boss_phase.jiuweihu.p2",
+      "on_enter": []
+    },
+    {
+      "index": 3,
+      "enter_when": {
+        "type": "hp_ratio_below",
+        "value": 0.3
+      },
+      "skill_pool": [
+        {
+          "id": "skill.wood_parasite",
+          "weight": 35
+        },
+        {
+          "id": "skill.wood_petal_storm",
+          "weight": 25
+        },
+        {
+          "id": "skill.wood_vine_snare",
+          "weight": 25
+        },
+        {
+          "id": "skill.wood_root_bind",
+          "weight": 15
+        }
+      ],
+      "skill_axis": [
+        {
+          "turn": 1,
+          "skill": "skill.wood_thorn_wood"
+        }
+      ],
+      "text_key": "boss_phase.jiuweihu.p3",
+      "on_enter": []
+    }
+  ]
+}

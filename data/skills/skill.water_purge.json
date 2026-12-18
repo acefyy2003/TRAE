@@ -1,0 +1,21 @@
+{
+  "id": "skill.water_purge",
+  "name_key": "skill.water_purge.name",
+  "desc_key": "skill.water_purge.desc",
+  "element": "water",
+  "category": "status",
+  "power": 0,
+  "accuracy": 100,
+  "cost": {
+    "spirit": 2
+  },
+  "priority": 2,
+  "target": "all_allies",
+  "effects": [],
+  "fx": "fx.water_purge",
+  "cleanse": 2,
+  "crit": {
+    "chance": 0,
+    "mult": 1.0
+  }
+}

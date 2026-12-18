@@ -1,0 +1,26 @@
+{
+  "id": "npc.qingqiu.warden",
+  "name_key": "npc.qingqiu.warden.name",
+  "desc_key": "npc.qingqiu.warden.desc",
+  "role": "quest_giver",
+  "zone": "qingqiu",
+  "placements": [
+    {
+      "map": "map.shanhai",
+      "pos": [
+        380,
+        420
+      ],
+      "facing": "down"
+    }
+  ],
+  "dialogue": "dialogue.quest.main.qingqiu_1",
+  "quest_hooks": [
+    "quest.main.qingqiu_1",
+    "quest.main.qingqiu_2",
+    "quest.main.qingqiu_3",
+    "quest.side.qingqiu_2",
+    "quest.side.qingqiu_3",
+    "quest.side.qingqiu_4"
+  ]
+}

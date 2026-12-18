@@ -1,0 +1,26 @@
+{
+  "id": "status.burn",
+  "name_key": "status.burn.name",
+  "stack_max": 3,
+  "tick": "turn_end",
+  "modifiers": [
+    {
+      "stat": "hp",
+      "mode": "percent",
+      "value": -6
+    }
+  ],
+  "dispel": [
+    "cleanse"
+  ],
+  "element": "fire",
+  "dot_percent": 6,
+  "flags": {
+    "skip_turn": false,
+    "force_target": "",
+    "reflect": {
+      "ratio": 0.0,
+      "tags": []
+    }
+  }
+}

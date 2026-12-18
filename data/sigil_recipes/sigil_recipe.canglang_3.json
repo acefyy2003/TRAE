@@ -1,0 +1,25 @@
+{
+  "id": "sigil_recipe.canglang_3",
+  "name_key": "sigil_recipe.canglang_3.name",
+  "desc_key": "sigil_recipe.canglang_3.desc",
+  "output": "sigil.canglang_3",
+  "output_n": 1,
+  "inputs": [
+    {
+      "type": "item",
+      "id": "item.essence.water",
+      "n": 3
+    },
+    {
+      "type": "sigil",
+      "id": "sigil.canglang_1",
+      "n": 1
+    }
+  ],
+  "cost": {
+    "currency": 340
+  },
+  "success_rate": 0.85,
+  "unlock_flag": "",
+  "workshop": "guixu"
+}

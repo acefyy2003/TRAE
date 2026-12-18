@@ -1,0 +1,7 @@
+{
+  "id": "element.wood",
+  "name_key": "element.wood.name",
+  "strong": { "earth": 1.5 },
+  "weak": { "metal": 0.5 },
+  "color": "#4a7c59"
+}

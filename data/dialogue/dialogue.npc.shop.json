@@ -1,0 +1,43 @@
+{
+  "id": "dialogue.npc.shop",
+  "name_key": "dialogue.npc.shop.name",
+  "speaker_default": "npc.shop.qingqiu",
+  "start": "n1",
+  "nodes": [
+    {
+      "id": "n1",
+      "speaker": "npc.shop.qingqiu",
+      "text_key": "dialogue.npc.shop.n1",
+      "next": "n2",
+      "choices": []
+    },
+    {
+      "id": "n2",
+      "speaker": "npc.shop.qingqiu",
+      "text_key": "dialogue.npc.shop.n2",
+      "next": "",
+      "choices": [
+        {
+          "text_key": "dialogue.npc.shop.accept",
+          "next": "n3",
+          "action": {
+            "type": "start_quest",
+            "id": "quest.side.qingqiu_2"
+          }
+        },
+        {
+          "text_key": "dialogue.npc.shop.later",
+          "next": "",
+          "action": {}
+        }
+      ]
+    },
+    {
+      "id": "n3",
+      "speaker": "npc.shop.qingqiu",
+      "text_key": "dialogue.npc.shop.n3",
+      "next": "",
+      "choices": []
+    }
+  ]
+}

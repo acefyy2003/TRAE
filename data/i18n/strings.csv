@@ -1,0 +1,1525 @@
+keys,zh,en
+app.title,拾山海,Shi Shanhai
+ui.common.confirm,确定,Confirm
+ui.common.cancel,取消,Cancel
+ui.common.back,返回,Back
+ui.common.close,关闭,Close
+ui.hud.time,时辰,Time
+ui.hud.weather,天象,Weather
+ui.battle.capture,画符,Draw Talisman
+ui.battle.flee,遁走,Flee
+ui.talisman.simple_mode,简易画符,Simple Trace
+ui.party.full,出战已满,A party is full
+ui.party.switch,调换出战,Switch member
+ui.quest.new,接受任务,Quest accepted
+ui.quest.stage_done,阶段完成,Stage complete
+ui.quest.done,任务完成,Quest complete
+ui.rogue.pick_reward,选择一件契物,Choose one boon
+ui.rogue.run_failed,此程止步,The climb ends here
+ui.sigil.slot_conflict,契印位冲突,Sigil slot conflict
+ui.sigil.set_bonus,契印共鸣,Sigil resonance
+ui.meta.level_up,灵兽成长,Creature grew
+ui.meta.evolve_ready,可以进化,Ready to evolve
+creature.qiongqi.name,穷奇,Qiongqi
+creature.qiongqi.desc,背生双翼，虎纹自臂缠到胸口，此人双臂套虎爪护手，獠牙从面甲下探出；他偏爱听谗言，见人相斗便先咬忠信者。,A winged tiger-striped warrior in clawed gauntlets who bares fangs under his mask; he loves slander and bites the loyal first.
+creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
+creature.qiongqi_king.desc,赤焰为冠的翼虎人形，黑金重甲压在虎纹肩背上，双翼火焰昼夜不熄；一声长嗥，山石应声而裂。,A winged tiger lord crowned in flame with black-gold armor on striped shoulders and fire never leaving his wings; one howl splits the rock.
+creature.bifang.name,毕方,Bifang
+creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上。《山海经》说它出现的地方会有讹火；所过之处，野火自草尖次第亮起。,"A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg. The Classic says its coming brings wildfire; where he steps, fire blooms from the grass."
+creature.baize.name,白泽,Baize
+creature.baize.desc,清瘦的学者披方领白袍，鹿角冠下，额间另有一对半闭的副眼；他手捧摊开的卷册，能一一唤出万物之名。,A lean scholar in a square-collared white robe and antler crown who keeps two half-shut eyes in his brow; his open scroll names every living thing.
+element.metal.name,金,Metal
+element.wood.name,木,Wood
+element.earth.name,土,Earth
+element.water.name,水,Water
+element.fire.name,火,Fire
+skill.flame_breath.name,焚风吐息,Blazing Breath
+skill.flame_breath.desc,喷出灼热气息，有概率使目标灼烧。,Exhales searing breath with a chance to burn the target.
+skill.vine_snare.name,缠藤,Vine Snare
+skill.vine_snare.desc,以灵藤束缚目标，降低其速度。,Binds the target with spirit vines and slows it.
+skill.stone_shell.name,磐石护体,Stone Shell
+skill.stone_shell.desc,聚土成甲，短时间大幅提升防御。,Gathers earth into armor and greatly raises defense for a time.
+skill.wind_howl.name,木魅长啸,Woodland Howl
+skill.wind_howl.desc,以灵木啸声冲击全体敌人。,A howl of living wood that strikes all enemies.
+status.burn.name,灼烧,Burn
+status.entangle.name,缠绕,Entangled
+status.shield.name,护体,Shielded
+talisman.bind.name,缚灵符,Binding Talisman
+talisman.bind.desc,最低阶的缚灵符，画符成功可拘住寻常灵兽。,The humblest binding talisman; a well-drawn one can hold common spirits.
+talisman.seal.name,镇灵符,Sealing Talisman
+talisman.seal.desc,以四方镇印为图，威力更强，失败则触怒灵兽。,A stronger talisman drawn as the four-cornered seal; failure angers the spirit.
+pattern.bind_01.name,缚字纹,Binding Sigil
+pattern.seal_01.name,镇字纹,Sealing Sigil
+level.floor_01.name,昆仑·山麓,Kunlun Foothills
+level.floor_02.name,昆仑·赤崖,Kunlun Red Cliff
+map.kunlun.name,昆仑,Kunlun
+enc.kunlun_outer.name,昆仑外围,Kunlun Outskirts
+quest.first_bind.name,初缚,First Binding
+quest.first_bind.desc,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky."
+quest.main_kunlun_01.name,昆仑问符,The Kunlun Sigil
+quest.main_kunlun_01.desc,循昆仑山道而上，收服穷奇，回禀隐者。,"Climb the Kunlun path, tame Qiongqi, and report back to the hermit."
+quest.dex_baize.name,山海图志·白泽,Codex: Baize
+quest.dex_baize.desc,记录一只白泽，补全山海图志。,Record one Baize to complete its codex entry.
+ai.aggressive.name,凶悍,Ferocious
+ai.tactician.name,善谋,Cunning
+dlg.first_bind_s1,青鸟是巫咸族衔药的神使，能治，不能咬。青丘草丛里有只从裂隙跌下来的毕方，翅骨断了，火性未熄。去，用这张缚灵符拘住它。它替你咬，青鸟替你续命。,"Qingniao is the Wuxian's medicine-bearing messenger. It can heal, not fight. A Bifang fell through the rift into the Qingqiu grass—wing broken, its fire still burning. Go and bind it with this talisman. It will bite for you; Qingniao will keep you alive."
+dlg.first_bind_s2,符成，契约落印。它替你咬人，青鸟替你续命。记住：画符耗的是你的神血，血空了，就回来吃口热的。往赤崖去吧，那里有更凶的东西。,"The sigil holds and the pact is sealed. It will bite for you; Qingniao will keep you standing. Remember: every talisman spends your divine blood. When it runs dry, come back and eat something hot. Go to the Red Cliff—fiercer things wait there."
+dlg.hermit_ask,敢不敢试？,Will you try?
+dlg.hermit_accept,去吧。山风会记得你的脚步。,Go. The mountain wind will remember your steps.
+dlg.choice.accept,愿意一试,I will.
+dlg.choice.later,容后再议,Not yet.
+dlg.dex_baize_report,白泽之名已入山海图志。它知道的事，比你我多得多。,Baize is recorded. It knows far more than you or I.
+weather.clear.name,晴,Clear
+weather.rain.name,雨,Rain
+weather.fog.name,雾,Fog
+weather.storm.name,雷暴,Storm
+weather.snow.name,雪,Snow
+time.daycycle.name,昼夜,Lunar Cycle
+sigil.kunlun_guard_1.name,契印·昆仑甲,Iron Sigil of Kunlun
+sigil.kunlun_guard_1.desc,昆仑三印之首，主守。,First of the three Kunlun sigils; the one that guards.
+sigil.kunlun_guard_2.name,契印·昆仑乙,Stone Sigil of Kunlun
+sigil.kunlun_guard_2.desc,昆仑三印之二，固本。,Second of the three Kunlun sigils; it steadies the body.
+sigil.kunlun_guard_3.name,契印·昆仑丙,Jade Sigil of Kunlun
+sigil.kunlun_guard_3.desc,昆仑三印之三，通灵。,Third of the three Kunlun sigils; it opens the spirit.
+sigil_set.kunlun_guard.name,昆仑守御,Kunlun Ward
+sigil_set.kunlun_guard.desc,集齐两枚则血脉稳固，三枚则山岳为盾。,Two pieces steady the blood; three turn the mountain into a shield.
+rogue_map.kunlun_tower.name,昆仑塔,Kunlun Tower
+rogue_mod.flame_heart.name,炎心,Ember Heart
+rogue_mod.flame_heart.desc,攻势渐盛，攻+12%。,Your assault burns hotter: ATK +12%.
+rogue_mod.iron_skin.name,铁肤,Iron Hide
+rogue_mod.iron_skin.desc,皮甲坚硬，防+4。,Hide like iron: DEF +4.
+rogue_reward.stat_boon.name,契物·增益,Boon Cache
+rogue_reward.talisman_cache.name,符匣,Talisman Cache
+dialogue.hermit_intro.name,隐者初见,Meeting the Hermit
+dialogue.dex_baize.name,白泽山海图志,Baize Codex
+ui.reward.talisman,获得符,Obtained talisman
+ui.reward.currency,获得灵钱,Gained spirit coins
+ui.reward.exp,灵兽获得经验,Creatures gained EXP
+ui.reward.item,获得物品,Obtained item
+ui.reward.sigil,获得契印,Obtained sigil
+ui.reward.unlock,解锁山海图志条目,Unlocked codex entry
+passive.berserk_rage.name,狂性,Feral Rage
+passive.berserk_rage.desc,进场即陷入狂性，攻势更盛，但出手难控。,"Enters battle enraged: more force, less control."
+passive.stone_ward.name,石骨,Stoneframe
+passive.stone_ward.desc,受击时以石骨反震部分伤害。,Stoneframe reflects part of incoming physical damage.
+shop.kunlun_hermit.name,隐者货摊,Hermit's Stall
+sigil_recipe.kunlun_guard_1.name,铸·昆仑甲,Forging: Iron Sigil
+sigil_recipe.kunlun_guard_1.desc,以三枚契印碎片铸成一枚昆仑甲。,Forge an Iron Sigil from three sigil shards.
+ui.shop.buy,购买,Buy
+ui.shop.no_stock,售罄,Sold out
+ui.sigil.upgrade,契印强化,Upgrade sigil
+ui.sigil.craft,契印铸造,Forge sigil
+ui.sigil.recipe_locked,尚未解锁配方,Recipe locked
+status.poison.name,中毒,Poison
+status.scorch.name,焦土,Scorch
+status.root.name,定身,Root
+status.freeze.name,冻结,Freeze
+status.stun.name,眩晕,Stun
+status.slow.name,迟缓,Slow
+status.taunt.name,嘲讽,Taunt
+status.acc_down.name,目眩,Dazzle
+status.armor_break.name,破甲,Armor Break
+status.disarm.name,缴械,Disarm
+status.def_up.name,磐石,Stone Skin
+status.atk_up.name,战意,Battle Spirit
+status.thorns.name,荆棘,Thorns
+status.mirror.name,水镜,Water Mirror
+status.flame_guard.name,炎护,Flame Ward
+skill.metal_cleave.name,断金斩,Metal Cleave
+skill.metal_cleave.desc,对单体造成 82 点金系伤害。,Metal Cleave
+skill.metal_thousand.name,千锋舞,Thousand Blades
+skill.metal_thousand.desc,对全体敌人造成 48 点金系伤害。,Thousand Blades
+skill.metal_pierce.name,破甲锥,Armor Piercer
+skill.metal_pierce.desc,对单体造成 64 点金系伤害，60% 概率附加破甲 3 回合。,Armor Piercer
+skill.metal_bell.name,金钟罩,Golden Bell
+skill.metal_bell.desc,对自身施加效果，100% 概率附加护盾 3 回合。,Golden Bell
+skill.metal_tenblade.name,万刃归宗,Ten Thousand Blades
+skill.metal_tenblade.desc,对单体造成 132 点金系伤害。,Ten Thousand Blades
+skill.metal_disarm.name,缴械,Disarm
+skill.metal_disarm.desc,对单体施加效果，100% 概率附加缴械 2 回合。,Disarm
+skill.metal_raid.name,疾锋连斩,Swift Raid
+skill.metal_raid.desc,对单体造成 34 点金系伤害，连击 3 次。,Swift Raid
+skill.metal_edge.name,锐意,Keen Edge
+skill.metal_edge.desc,对自身施加效果，100% 概率附加战意 3 回合。,Keen Edge
+skill.wood_vine_snare.name,藤蔓绞,Vine Snare
+skill.wood_vine_snare.desc,对单体造成 70 点木系伤害，50% 概率附加缠绕 2 回合。,Vine Snare
+skill.wood_spring.name,春生,Spring Growth
+skill.wood_spring.desc,对全体友方施加效果，回复 22% 最大生命。,Spring Growth
+skill.wood_parasite.name,寄生种,Parasite Seed
+skill.wood_parasite.desc,对单体造成 40 点木系伤害，80% 概率附加中毒 3 回合。,Parasite Seed
+skill.wood_renew.name,万木回春,Forest Renewal
+skill.wood_renew.desc,对全体友方施加效果，回复 30% 最大生命，驱散 1 个负面。,Forest Renewal
+skill.wood_thorn_wood.name,荆棘林,Thorn Grove
+skill.wood_thorn_wood.desc,对全体敌人造成 46 点木系伤害，100% 概率附加荆棘 2 回合。,Thorn Grove
+skill.wood_ward.name,木灵庇佑,Wood Ward
+skill.wood_ward.desc,对全体友方施加效果，100% 概率附加护盾 2 回合。,Wood Ward
+skill.wood_root_bind.name,缠绕根须,Root Bind
+skill.wood_root_bind.desc,对单体施加效果，100% 概率附加定身 2 回合。,Root Bind
+skill.wood_petal_storm.name,花叶纷飞,Petal Storm
+skill.wood_petal_storm.desc,对全体敌人造成 42 点木系伤害，40% 概率附加中毒 2 回合。,Petal Storm
+skill.water_tide.name,碧海潮生,Azure Tide
+skill.water_tide.desc,对全体敌人造成 46 点水系伤害。,Azure Tide
+skill.water_chill.name,寒潭刺骨,Chilling Pool
+skill.water_chill.desc,对单体造成 72 点水系伤害，35% 概率附加冻结 1 回合。,Chilling Pool
+skill.water_bind.name,潮汐束缚,Tidal Bind
+skill.water_bind.desc,对单体施加效果，100% 概率附加迟缓 3 回合。,Tidal Bind
+skill.water_purge.name,清心咒,Clarity Charm
+skill.water_purge.desc,对全体友方施加效果，驱散 2 个负面。,Clarity Charm
+skill.water_under.name,暗流涌动,Undercurrent
+skill.water_under.desc,对单体造成 88 点水系伤害。,Undercurrent
+skill.water_echo.name,深渊回响,Abyss Echo
+skill.water_echo.desc,对全体敌人造成 58 点水系伤害，50% 概率附加迟缓 2 回合。,Abyss Echo
+skill.water_mirror.name,水镜,Water Mirror
+skill.water_mirror.desc,对自身施加效果，100% 概率附加水镜 2 回合。,Water Mirror
+skill.water_wrath.name,沧浪之怒,Wrath of Waves
+skill.water_wrath.desc,对单体造成 136 点水系伤害。,Wrath of Waves
+skill.fire_claw.name,烈焰爪,Flame Claw
+skill.fire_claw.desc,对单体造成 78 点火系伤害，60% 概率附加灼烧 3 回合。,Deals 78 Fire damage to one target; 60% chance to inflict Burn for 3 turns.
+skill.fire_field.name,焚野,Field Burn
+skill.fire_field.desc,对全体敌人造成 52 点火系伤害，40% 概率附加灼烧 3 回合。,Deals 52 Fire damage to all enemies; 40% chance to inflict Burn for 3 turns.
+skill.fire_burst.name,炎爆,Flame Burst
+skill.fire_burst.desc,对单体造成 112 点火系伤害。,Flame Burst
+skill.fire_soul.name,燃魂,Soul Ignite
+skill.fire_soul.desc,自身获得战意 3 回合，自损 8% 生命。,Grants self Attack Up for 3 turns; costs 8% max HP.
+skill.fire_rain.name,火雨,Fire Rain
+skill.fire_rain.desc,对全体敌人造成 62 点火系伤害，50% 概率附加灼烧 2 回合。,Fire Rain
+skill.fire_scorch.name,焦土,Scorched Earth
+skill.fire_scorch.desc,对全体敌人施加效果，100% 概率附加焦土 4 回合。,Scorched Earth
+skill.fire_guard.name,赤炎护体,Crimson Guard
+skill.fire_guard.desc,对自身施加效果，100% 概率附加炎护 2 回合。,Crimson Guard
+skill.fire_pyre.name,焚尽八荒,Pyre of the Eight Wilds
+skill.fire_pyre.desc,对全体敌人造成 86 点火系伤害。,Pyre of the Eight Wilds
+skill.earth_rock.name,落石,Rockfall
+skill.earth_rock.desc,对单体造成 76 点土系伤害。,Rockfall
+skill.earth_slide.name,山崩,Landslide
+skill.earth_slide.desc,对全体敌人造成 50 点土系伤害，30% 概率附加眩晕 1 回合。,Landslide
+skill.earth_bulk.name,磐石之躯,Stone Body
+skill.earth_bulk.desc,对自身施加效果，100% 概率附加磐石 3 回合。,Stone Body
+skill.earth_spike.name,地刺,Earth Spike
+skill.earth_spike.desc,对单体造成 84 点土系伤害，50% 概率附加破甲 2 回合。,Earth Spike
+skill.earth_shield.name,厚土护盾,Thick Earth Shield
+skill.earth_shield.desc,对全体友方施加效果，100% 概率附加护盾 3 回合。,Thick Earth Shield
+skill.earth_roar.name,嘲讽怒吼,Taunting Roar
+skill.earth_roar.desc,对全体敌人施加效果，100% 概率附加嘲讽 2 回合。,Taunting Roar
+skill.earth_sand.name,砂暴,Sandstorm
+skill.earth_sand.desc,对全体敌人造成 40 点土系伤害，70% 概率附加目眩 3 回合。,Sandstorm
+skill.earth_wrath.name,大地之怒,Earthwrath
+skill.earth_wrath.desc,对单体造成 124 点土系伤害，40% 概率附加眩晕 1 回合。,Earthwrath
+sigil_set.xuanyu.name,玄玉髓,Obsidian Marrow
+sigil_set.xuanyu.desc,三件套：玄玉髓。,Three-piece set: Obsidian Marrow.
+sigil.xuanyu_1.name,玄玉髓·甲,Obsidian Marrow I
+sigil.xuanyu_1.desc,玄玉髓套装的第 1 件。,Piece 1 of the Obsidian Marrow set.
+sigil.xuanyu_2.name,玄玉髓·乙,Obsidian Marrow II
+sigil.xuanyu_2.desc,玄玉髓套装的第 2 件。,Piece 2 of the Obsidian Marrow set.
+sigil.xuanyu_3.name,玄玉髓·丙,Obsidian Marrow III
+sigil.xuanyu_3.desc,玄玉髓套装的第 3 件。,Piece 3 of the Obsidian Marrow set.
+sigil_set.cangwu.name,苍梧叶,Cangwu Leaf
+sigil_set.cangwu.desc,三件套：苍梧叶。,Three-piece set: Cangwu Leaf.
+sigil.cangwu_1.name,苍梧叶·甲,Cangwu Leaf I
+sigil.cangwu_1.desc,苍梧叶套装的第 1 件。,Piece 1 of the Cangwu Leaf set.
+sigil.cangwu_2.name,苍梧叶·乙,Cangwu Leaf II
+sigil.cangwu_2.desc,苍梧叶套装的第 2 件。,Piece 2 of the Cangwu Leaf set.
+sigil.cangwu_3.name,苍梧叶·丙,Cangwu Leaf III
+sigil.cangwu_3.desc,苍梧叶套装的第 3 件。,Piece 3 of the Cangwu Leaf set.
+sigil_set.canglang.name,沧浪珠,Canglang Pearl
+sigil_set.canglang.desc,三件套：沧浪珠。,Three-piece set: Canglang Pearl.
+sigil.canglang_1.name,沧浪珠·甲,Canglang Pearl I
+sigil.canglang_1.desc,沧浪珠套装的第 1 件。,Piece 1 of the Canglang Pearl set.
+sigil.canglang_2.name,沧浪珠·乙,Canglang Pearl II
+sigil.canglang_2.desc,沧浪珠套装的第 2 件。,Piece 2 of the Canglang Pearl set.
+sigil.canglang_3.name,沧浪珠·丙,Canglang Pearl III
+sigil.canglang_3.desc,沧浪珠套装的第 3 件。,Piece 3 of the Canglang Pearl set.
+sigil_set.chixiao.name,赤霄羽,Crimson Sky Feather
+sigil_set.chixiao.desc,三件套：赤霄羽。,Three-piece set: Crimson Sky Feather.
+sigil.chixiao_1.name,赤霄羽·甲,Crimson Sky Feather I
+sigil.chixiao_1.desc,赤霄羽套装的第 1 件。,Piece 1 of the Crimson Sky Feather set.
+sigil.chixiao_2.name,赤霄羽·乙,Crimson Sky Feather II
+sigil.chixiao_2.desc,赤霄羽套装的第 2 件。,Piece 2 of the Crimson Sky Feather set.
+sigil.chixiao_3.name,赤霄羽·丙,Crimson Sky Feather III
+sigil.chixiao_3.desc,赤霄羽套装的第 3 件。,Piece 3 of the Crimson Sky Feather set.
+sigil_set.jiuwei.name,九尾毫,Nine-Tail Whisker
+sigil_set.jiuwei.desc,三件套：九尾毫。,Three-piece set: Nine-Tail Whisker.
+sigil.jiuwei_1.name,九尾毫·甲,Nine-Tail Whisker I
+sigil.jiuwei_1.desc,九尾毫套装的第 1 件。,Piece 1 of the Nine-Tail Whisker set.
+sigil.jiuwei_2.name,九尾毫·乙,Nine-Tail Whisker II
+sigil.jiuwei_2.desc,九尾毫套装的第 2 件。,Piece 2 of the Nine-Tail Whisker set.
+sigil.jiuwei_3.name,九尾毫·丙,Nine-Tail Whisker III
+sigil.jiuwei_3.desc,九尾毫套装的第 3 件。,Piece 3 of the Nine-Tail Whisker set.
+sigil_set.youdu.name,幽都骨,Youdu Bone
+sigil_set.youdu.desc,三件套：幽都骨。,Three-piece set: Youdu Bone.
+sigil.youdu_1.name,幽都骨·甲,Youdu Bone I
+sigil.youdu_1.desc,幽都骨套装的第 1 件。,Piece 1 of the Youdu Bone set.
+sigil.youdu_2.name,幽都骨·乙,Youdu Bone II
+sigil.youdu_2.desc,幽都骨套装的第 2 件。,Piece 2 of the Youdu Bone set.
+sigil.youdu_3.name,幽都骨·丙,Youdu Bone III
+sigil.youdu_3.desc,幽都骨套装的第 3 件。,Piece 3 of the Youdu Bone set.
+sigil_set.guixu.name,归墟鳞,Guixu Scale
+sigil_set.guixu.desc,三件套：归墟鳞。,Three-piece set: Guixu Scale.
+sigil.guixu_1.name,归墟鳞·甲,Guixu Scale I
+sigil.guixu_1.desc,归墟鳞套装的第 1 件。,Piece 1 of the Guixu Scale set.
+sigil.guixu_2.name,归墟鳞·乙,Guixu Scale II
+sigil.guixu_2.desc,归墟鳞套装的第 2 件。,Piece 2 of the Guixu Scale set.
+sigil.guixu_3.name,归墟鳞·丙,Guixu Scale III
+sigil.guixu_3.desc,归墟鳞套装的第 3 件。,Piece 3 of the Guixu Scale set.
+sigil_set.baize.name,白泽简,Baize Tablet
+sigil_set.baize.desc,三件套：白泽简。,Three-piece set: Baize Tablet.
+sigil.baize_1.name,白泽简·甲,Baize Tablet I
+sigil.baize_1.desc,白泽简套装的第 1 件。,Piece 1 of the Baize Tablet set.
+sigil.baize_2.name,白泽简·乙,Baize Tablet II
+sigil.baize_2.desc,白泽简套装的第 2 件。,Piece 2 of the Baize Tablet set.
+sigil.baize_3.name,白泽简·丙,Baize Tablet III
+sigil.baize_3.desc,白泽简套装的第 3 件。,Piece 3 of the Baize Tablet set.
+sigil_set.danxue.name,丹穴焰,Danxue Flame
+sigil_set.danxue.desc,三件套：丹穴焰。,Three-piece set: Danxue Flame.
+sigil.danxue_1.name,丹穴焰·甲,Danxue Flame I
+sigil.danxue_1.desc,丹穴焰套装的第 1 件。,Piece 1 of the Danxue Flame set.
+sigil.danxue_2.name,丹穴焰·乙,Danxue Flame II
+sigil.danxue_2.desc,丹穴焰套装的第 2 件。,Piece 2 of the Danxue Flame set.
+sigil.danxue_3.name,丹穴焰·丙,Danxue Flame III
+sigil.danxue_3.desc,丹穴焰套装的第 3 件。,Piece 3 of the Danxue Flame set.
+sigil_set.shangui.name,山鬼藤,Mountain Ghost Vine
+sigil_set.shangui.desc,三件套：山鬼藤。,Three-piece set: Mountain Ghost Vine.
+sigil.shangui_1.name,山鬼藤·甲,Mountain Ghost Vine I
+sigil.shangui_1.desc,山鬼藤套装的第 1 件。,Piece 1 of the Mountain Ghost Vine set.
+sigil.shangui_2.name,山鬼藤·乙,Mountain Ghost Vine II
+sigil.shangui_2.desc,山鬼藤套装的第 2 件。,Piece 2 of the Mountain Ghost Vine set.
+sigil.shangui_3.name,山鬼藤·丙,Mountain Ghost Vine III
+sigil.shangui_3.desc,山鬼藤套装的第 3 件。,Piece 3 of the Mountain Ghost Vine set.
+sigil_set.shaohao.name,少昊铃,Shaohao Bell
+sigil_set.shaohao.desc,三件套：少昊铃。,Three-piece set: Shaohao Bell.
+sigil.shaohao_1.name,少昊铃·甲,Shaohao Bell I
+sigil.shaohao_1.desc,少昊铃套装的第 1 件。,Piece 1 of the Shaohao Bell set.
+sigil.shaohao_2.name,少昊铃·乙,Shaohao Bell II
+sigil.shaohao_2.desc,少昊铃套装的第 2 件。,Piece 2 of the Shaohao Bell set.
+sigil.shaohao_3.name,少昊铃·丙,Shaohao Bell III
+sigil.shaohao_3.desc,少昊铃套装的第 3 件。,Piece 3 of the Shaohao Bell set.
+talisman.plain.name,黄符,Yellow Talisman
+talisman.plain.desc,1 品符，画符成功后捕获倍率 1.0。,Grade 1 talisman with a 1.0x capture multiplier.
+talisman.ward.name,镇岳符,Mountain-Warding Talisman
+talisman.ward.desc,4 品符，画符成功后捕获倍率 2.0。,Grade 4 talisman with a 2.0x capture multiplier.
+talisman.void.name,太虚符,Void Talisman
+talisman.void.desc,4 品符，画符成功后捕获倍率 2.5。,Grade 4 talisman with a 2.5x capture multiplier.
+pattern.ward_01.name,岳纹,Warding Glyph
+pattern.ban_01.name,禁纹,Forbidden Glyph
+creature.guanguan.name,灌灌,Guanguan
+creature.guanguan.desc,娇小的青羽少年，鸟冠头巾压着软发，短披风随步轻扬，腰间挂一枚铃；他极善鸣，一开口便引林中百鸟相和。,A small blue-feathered boy in a crested kerchief and short cape with a bell at his waist; his song draws every bird in the woods to answer.
+creature.lushu.name,鹿蜀,Lushu
+creature.lushu.desc,白首鹿角的少年披一袭虎纹长衣，马尾自衣摆后垂落；他行路时纹样如水波动，传闻佩其毛者宜子孙。,White-headed and antlered in a long tiger-striped robe with a horse tail trailing behind; his fur is said to bless a bloodline.
+creature.boyi.name,猼訑,Boyi
+creature.boyi.desc,雪发少年一身赤褐短打，雪白长尾在腰间缠了两匝，尾尖分作两岔垂地；他行止极轻，过林不惊一叶。,A snow-haired youth in russet clothes whose long white tail coils twice at his waist and forks at the tip; he walks without stirring a leaf.
+creature.zhen.name,鸩,Zhen
+creature.zhen.desc,紫羽毒师以鸮眼面具遮住半张脸，长翎披风拖在身后，羽色浓紫近乎发黑；振翅一瞬，百虫无声坠地。,A poison-master masked in owl eyes and cloaked in long feathers of near-black purple; one beat of his wings drops a hundred insects.
+creature.jiuweihu.name,九尾狐,Nine-Tailed Fox
+creature.jiuweihu.desc,狐面藏于广袖白袍之下，九条尾自身后扇形铺开，尾梢染着赤红纹样；她不语时最是惑人，青丘的少年多不敢直视。,A fox mask under wide white sleeves and nine tails fanned behind her with vermilion tips; her silence beguiles and Qingqiu's youths look away.
+creature.xuanfeng.name,玄蜂,Dark Hornet
+creature.xuanfeng.desc,着蜂纹紧身衣的玄衣人，黑黄条纹自肩缠到腰，薄翼如纱拢在背后，尾后一枚长针；他悬停半空时，只闻细响。,A dark figure in a tight hornet-striped suit with gauze wings folded at his back; hovering he is only a thin hum.
+creature.tulou.name,土蝼,Earth Grub
+creature.tulou.desc,背着圆弧甲壳的矮甲士，头顶一对虫角，短腿一踏土即陷；遇敌便缩成一枚圆石，任人翻找也不出声。,A squat shell-backed soldier with insect horns and short legs that sink into soil; threatened he curls into a round stone.
+creature.wangxiang.name,罔象,Wangxiang
+creature.wangxiang.desc,幽魂般的水鬼披半透长袍，衣上水纹缓缓流动，额前一角微弯；他踏过之处不留足印，只余一圈圈涟漪。,A specter in a half-transparent robe of drifting water patterns with one horn at his brow; he leaves no prints at all — only ripples.
+creature.yu.name,蜮,Yu
+creature.yu.desc,矮小的犬耳少年穿斑点短衣，短尾在身后轻晃，犬齿藏在唇边；他伏于水畔含沙射影，中者归家便病。,A short dog-eared boy in a spotted jacket with a stub tail and hidden fangs; crouched by the water he spits sand at shadows.
+creature.wenyao.name,文鳐,Wenyao
+creature.wenyao.desc,生着鱼翼的滑翔者，广袖连成翼膜，细鳞甲贴着肋侧；他夜里掠过海面，人见其影便知来年丰穰。,A glider with fish wings and sleeves joined into membranes over fine scale armor; when his shadow crosses the night sea the harvest will be full.
+creature.chiru.name,赤鱬,Chiru
+creature.chiru.desc,人面鱼灵以腮鳍作耳，丹红鳞甲覆身，脚踝处垂着鱼尾似的飘带；他啼声婉转如鸳鸯，闻者往往忘归。,A human-faced fish spirit with gill fins for ears and red scale armor; his call is sweet as a mandarin duck's and listeners forget home.
+creature.heluo.name,何罗鱼,Heluo Fish
+creature.heluo.desc,上身是水纹衣的人形，下摆垂着十条细鱼形的布片，每片各缀一点眼纹；一首而十身，游动时满水腥气。,Human to the waist in a water-patterned robe with ten fish-shaped panels hanging from the hem — each marked with an eye; one head and ten bodies.
+creature.lingyu.name,陵鱼,Lingyu
+creature.lingyu.desc,鳍耳少年披一领背鳍短披风，手足皆似人，鳞光藏在袖口；他栖于海中礁石，声如婴啼，诱人近水。,A fin-eared youth in a short dorsal-fin cape with human hands and feet; he cries like an infant on sea rocks to draw people to the water.
+creature.kun.name,鲲,Kun
+creature.kun.desc,鲸甲覆胸，鳍状肩甲向两侧张开，肤色深青近墨；这巨躯大汉立在北冥岸上，投下的影长不见其尾。,Whale armor on his chest and fin-shaped pauldrons spread wide over deep blue-black skin; the shadow he casts on the northern shore has no end.
+creature.qinyuan.name,钦原,Qinyuan
+creature.qinyuan.desc,矮个的蜂装童子，黄黑条纹衣裹得紧实，薄翼披风一展即鸣，尾后蜂针泛着乌光；被他蛰过的草木当场枯死。,A small hornet-clad boy in tight yellow-and-black stripes whose wing cape hums and whose black sting withers the plants it pierces.
+creature.jiao.name,狡,Jiao
+creature.jiao.desc,额生双角的少年肩披青鳞甲，斑点围巾绕过颈侧，犬齿微露，一双赤足踏石无声；他奔起来如犬逐风。,A horned youth in blue scale armor and a spotted scarf with fangs just showing and bare feet silent on stone; he runs like a hound in wind.
+creature.yingzhao.name,英招,Yingzhao
+creature.yingzhao.desc,人面虎纹的守园人，长袖垂落成翼形，长腿束着马靴；他终日巡行昆仑之圃，一声长吟，草木皆低伏。,A tiger-striped warden with a human face and sleeves hanging like wings; at his long cry the plants of Kunlun's garden bow.
+creature.luwu.name,陆吾,Luwu
+creature.luwu.desc,虎纹重甲压身，兽面护肩露出獠牙，九条尾自腰后散开如屏；这位人面虎将守着昆仑天门，从不侧目。,A tiger-striped general in heavy armor with beast-faced pauldrons baring fangs and nine tails spread like a screen; he guards Kunlun's gate.
+creature.zhu.name,鴸,Zhu
+creature.zhu.desc,鸮面人足的羽士，斗篷垂落遮住半身，足下五趾分明，踩在石上留人足印记；他所至之邑，士人多遭放逐。,An owl-faced figure in a long cloak with human feet that leave five-toed prints on stone; where he appears the scholars are exiled.
+creature.shangao.name,山膏,Shangao
+creature.shangao.desc,猪面的矮壮汉子，锦衣短打勒出肩背，獠牙顶起唇角；他最好骂人，苦山道上远远便听得他的骂声。,A stocky pig-faced man in a brocade jacket with fangs lifting his lip; his cursing carries far along the road of Mount Ku.
+creature.fenghuang.name,凤凰,Fenghuang
+creature.fenghuang.desc,凤冠高立，五色羽衣层层相叠，长羽披风拖成尾屏；她起舞时青赤黄白玄一同流转，四野便觉安宁。,A high phoenix crest and layered five-colored feather robes with a plumed cape trailing into a tail fan; her dance quiets the whole land.
+creature.qingluan.name,青鸾,Qingluan
+creature.qingluan.desc,青羽长裙的女子戴羽冠，长翎自冠后垂到肩，广袖张开便如双翼；她鸣声清越，能涤去一山浊气。,A woman in a long blue-feather gown and feathered crown with wide sleeves opening like wings; her clear call washes the mountain clean.
+creature.chenghuang.name,乘黄,Chenghuang
+creature.chenghuang.desc,高个的狐面青年，金色鬃毛披过双肩，额间只生一角，长腿套着白靴；世传尝乘之者寿至两千岁。,A tall fox-faced youth with a golden mane and a single horn in white boots; riders are said to live two thousand years.
+creature.jiaoren.name,鲛人,Jiaoren
+creature.jiaoren.desc,长发鲛人以耳鳍听潮，鳞纹长裙曳在水中，手里握一柄分水短匕；她泣时泪落成珠，织水便成绡。,A long-haired merfolk with finned ears and a scaled gown trailing in water holds a short splitting dagger; her tears become pearls.
+creature.tiangou.name,天狗,Tiangou
+creature.tiangou.desc,白首犬耳的夜行者，一身深衣劲装，獠牙半露，腰间挂着符袋；他在月下长嗥，声如榴榴，能御凶邪。,A white-headed dog-eared night runner in dark clothes with bared fangs and a charm pouch; his howl under the moon wards off evil.
+creature.taotie.name,饕餮,Taotie
+creature.taotie.desc,面甲便是一张巨口，腹上另刻吞口纹，颈项细得几乎不存；他食而不饱，终至连自身也一并吞下。,His faceplate is one vast mouth and another devouring maw is carved on his belly with almost no neck; he eats and at last swallows himself.
+ai.fodder.name,杂兵,Fodder
+ai.elite.name,精英,Elite
+ai.boss.name,首领,Boss
+enc.shanhai_world.qingqiu.dawn.name,青丘·晨,Qingqiu Dawn
+enc.shanhai_world.qingqiu.day.name,青丘·昼,Qingqiu Day
+enc.shanhai_world.qingqiu.dusk.name,青丘·暮,Qingqiu Dusk
+enc.shanhai_world.qingqiu.night.name,青丘·夜,Qingqiu Night
+enc.shanhai_world.youdu.dawn.name,幽都·晨,Youdu Dawn
+enc.shanhai_world.youdu.day.name,幽都·昼,Youdu Day
+enc.shanhai_world.youdu.dusk.name,幽都·暮,Youdu Dusk
+enc.shanhai_world.youdu.night.name,幽都·夜,Youdu Night
+enc.shanhai_world.guixu.dawn.name,归墟·晨,Guixu Dawn
+enc.shanhai_world.guixu.day.name,归墟·昼,Guixu Day
+enc.shanhai_world.guixu.dusk.name,归墟·暮,Guixu Dusk
+enc.shanhai_world.guixu.night.name,归墟·夜,Guixu Night
+enc.shanhai_world.kunlun.dawn.name,昆仑·晨,Kunlun Dawn
+enc.shanhai_world.kunlun.day.name,昆仑·昼,Kunlun Day
+enc.shanhai_world.kunlun.dusk.name,昆仑·暮,Kunlun Dusk
+enc.shanhai_world.kunlun.night.name,昆仑·夜,Kunlun Night
+enc.shanhai_world.danxue.dawn.name,丹穴·晨,Danxue Dawn
+enc.shanhai_world.danxue.day.name,丹穴·昼,Danxue Day
+enc.shanhai_world.danxue.dusk.name,丹穴·暮,Danxue Dusk
+enc.shanhai_world.danxue.night.name,丹穴·夜,Danxue Night
+enc.shanhai_world.name,山海全域遇敌,Shanhai World Encounters
+map.shanhai.name,山海大荒,Shanhai Wilds
+dialogue.quest.main.qingqiu_1.name,青丘其一,Qingqiu I
+dialogue.quest.main.qingqiu_1.n1,你终于来了。青丘近来不太平，风里都带着腥气。,You came at last. Qingqiu has been restless; even the wind smells of blood.
+dialogue.quest.main.qingqiu_1.n2,随我沿青丘走一程，把界碑看过一遍。,Walk Qingqiu with me and check every boundary stone.
+dialogue.quest.main.qingqiu_1.accept,接下此事,Accept
+dialogue.quest.main.qingqiu_1.later,稍后再说,Later
+dialogue.quest.main.qingqiu_1.n3,好。别掉队，脚下的路比看上去滑。,Good. Keep close; the path is slicker than it looks.
+quest.main.qingqiu_1.name,青丘·初至,Qingqiu: First Steps
+quest.main.qingqiu_1.desc,抵达青丘，与守林人碰面。,Reach Qingqiu and meet the Warden.
+dialogue.quest.main.qingqiu_2.name,青丘其二,Qingqiu II
+dialogue.quest.main.qingqiu_2.n1,鹿蜀在青丘出没，已经伤了三个人。,A Lushu prowls Qingqiu and has wounded three travellers.
+dialogue.quest.main.qingqiu_2.n2,抓一只活的回来，我要看它身上的纹。先削弱，再画符。,"Bring one back alive. Weaken it first, then draw the talisman."
+dialogue.quest.main.qingqiu_2.accept,接下此事,Accept
+dialogue.quest.main.qingqiu_2.later,稍后再说,Later
+dialogue.quest.main.qingqiu_2.n3,记住，符要一气呵成，断笔就废了。,"One breath, one stroke. Break it and the talisman is ruined."
+quest.main.qingqiu_2.name,青丘·鹿蜀,Qingqiu: Lushu
+quest.main.qingqiu_2.desc,捕捉一只鹿蜀。,Capture one Lushu.
+dialogue.quest.main.qingqiu_3.name,青丘其三,Qingqiu III
+dialogue.quest.main.qingqiu_3.n1,九尾狐又现身了。界碑碎了两块。,The Nine-Tailed Fox has shown itself again. Two boundary stones are shattered.
+dialogue.quest.main.qingqiu_3.n2,这一战避不开。带上这道符，活着回来。,"This fight cannot be avoided. Take this talisman, and come back alive."
+dialogue.quest.main.qingqiu_3.accept,接下此事,Accept
+dialogue.quest.main.qingqiu_3.later,稍后再说,Later
+dialogue.quest.main.qingqiu_3.n3,我会在这里等你。,I will be waiting here.
+quest.main.qingqiu_3.name,青丘·九尾狐,Qingqiu: The Nine-Tailed Fox
+quest.main.qingqiu_3.desc,击败九尾狐，回禀守林人。,Defeat the Nine-Tailed Fox and report to the Warden.
+dialogue.quest.main.youdu_1.name,幽都其一,Youdu I
+dialogue.quest.main.youdu_1.n1,你终于来了。幽都近来不太平，风里都带着腥气。,You came at last. Youdu has been restless; even the wind smells of blood.
+dialogue.quest.main.youdu_1.n2,随我沿幽都走一程，把界碑看过一遍。,Walk Youdu with me and check every boundary stone.
+dialogue.quest.main.youdu_1.accept,接下此事,Accept
+dialogue.quest.main.youdu_1.later,稍后再说,Later
+dialogue.quest.main.youdu_1.n3,好。别掉队，脚下的路比看上去滑。,Good. Keep close; the path is slicker than it looks.
+quest.main.youdu_1.name,幽都·初至,Youdu: First Steps
+quest.main.youdu_1.desc,抵达幽都，与巫祝碰面。,Reach Youdu and meet the Shaman.
+dialogue.quest.main.youdu_2.name,幽都其二,Youdu II
+dialogue.quest.main.youdu_2.n1,土蝼在幽都出没，已经伤了三个人。,A Earth Grub prowls Youdu and has wounded three travellers.
+dialogue.quest.main.youdu_2.n2,抓一只活的回来，我要看它身上的纹。先削弱，再画符。,"Bring one back alive. Weaken it first, then draw the talisman."
+dialogue.quest.main.youdu_2.accept,接下此事,Accept
+dialogue.quest.main.youdu_2.later,稍后再说,Later
+dialogue.quest.main.youdu_2.n3,记住，符要一气呵成，断笔就废了。,"One breath, one stroke. Break it and the talisman is ruined."
+quest.main.youdu_2.name,幽都·土蝼,Youdu: Earth Grub
+quest.main.youdu_2.desc,捕捉一只土蝼。,Capture one Earth Grub.
+dialogue.quest.main.youdu_3.name,幽都其三,Youdu III
+dialogue.quest.main.youdu_3.n1,穷奇又现身了。界碑碎了两块。,The Qiongqi has shown itself again. Two boundary stones are shattered.
+dialogue.quest.main.youdu_3.n2,这一战避不开。带上这道符，活着回来。,"This fight cannot be avoided. Take this talisman, and come back alive."
+dialogue.quest.main.youdu_3.accept,接下此事,Accept
+dialogue.quest.main.youdu_3.later,稍后再说,Later
+dialogue.quest.main.youdu_3.n3,我会在这里等你。,I will be waiting here.
+quest.main.youdu_3.name,幽都·穷奇,Youdu: The Qiongqi
+quest.main.youdu_3.desc,击败穷奇，回禀巫祝。,Defeat the Qiongqi and report to the Shaman.
+dialogue.quest.main.guixu_1.name,归墟其一,Guixu I
+dialogue.quest.main.guixu_1.n1,你终于来了。归墟近来不太平，风里都带着腥气。,You came at last. Guixu has been restless; even the wind smells of blood.
+dialogue.quest.main.guixu_1.n2,随我沿归墟走一程，把界碑看过一遍。,Walk Guixu with me and check every boundary stone.
+dialogue.quest.main.guixu_1.accept,接下此事,Accept
+dialogue.quest.main.guixu_1.later,稍后再说,Later
+dialogue.quest.main.guixu_1.n3,好。别掉队，脚下的路比看上去滑。,Good. Keep close; the path is slicker than it looks.
+quest.main.guixu_1.name,归墟·初至,Guixu: First Steps
+quest.main.guixu_1.desc,抵达归墟，与渡者碰面。,Reach Guixu and meet the Ferryman.
+dialogue.quest.main.guixu_2.name,归墟其二,Guixu II
+dialogue.quest.main.guixu_2.n1,赤鱬在归墟出没，已经伤了三个人。,A Chiru prowls Guixu and has wounded three travellers.
+dialogue.quest.main.guixu_2.n2,抓一只活的回来，我要看它身上的纹。先削弱，再画符。,"Bring one back alive. Weaken it first, then draw the talisman."
+dialogue.quest.main.guixu_2.accept,接下此事,Accept
+dialogue.quest.main.guixu_2.later,稍后再说,Later
+dialogue.quest.main.guixu_2.n3,记住，符要一气呵成，断笔就废了。,"One breath, one stroke. Break it and the talisman is ruined."
+quest.main.guixu_2.name,归墟·赤鱬,Guixu: Chiru
+quest.main.guixu_2.desc,捕捉一只赤鱬。,Capture one Chiru.
+dialogue.quest.main.guixu_3.name,归墟其三,Guixu III
+dialogue.quest.main.guixu_3.n1,鲲又现身了。界碑碎了两块。,The Kun has shown itself again. Two boundary stones are shattered.
+dialogue.quest.main.guixu_3.n2,这一战避不开。带上这道符，活着回来。,"This fight cannot be avoided. Take this talisman, and come back alive."
+dialogue.quest.main.guixu_3.accept,接下此事,Accept
+dialogue.quest.main.guixu_3.later,稍后再说,Later
+dialogue.quest.main.guixu_3.n3,我会在这里等你。,I will be waiting here.
+quest.main.guixu_3.name,归墟·鲲,Guixu: The Kun
+quest.main.guixu_3.desc,击败鲲，回禀渡者。,Defeat the Kun and report to the Ferryman.
+dialogue.quest.main.kunlun_2.name,昆仑其二,Kunlun II
+dialogue.quest.main.kunlun_2.n1,狡在昆仑出没，已经伤了三个人。,A Jiao prowls Kunlun and has wounded three travellers.
+dialogue.quest.main.kunlun_2.n2,抓一只活的回来，我要看它身上的纹。先削弱，再画符。,"Bring one back alive. Weaken it first, then draw the talisman."
+dialogue.quest.main.kunlun_2.accept,接下此事,Accept
+dialogue.quest.main.kunlun_2.later,稍后再说,Later
+dialogue.quest.main.kunlun_2.n3,记住，符要一气呵成，断笔就废了。,"One breath, one stroke. Break it and the talisman is ruined."
+quest.main.kunlun_2.name,昆仑·狡,Kunlun: Jiao
+quest.main.kunlun_2.desc,捕捉一只狡。,Capture one Jiao.
+dialogue.quest.main.kunlun_3.name,昆仑其三,Kunlun III
+dialogue.quest.main.kunlun_3.n1,陆吾又现身了。界碑碎了两块。,The Luwu has shown itself again. Two boundary stones are shattered.
+dialogue.quest.main.kunlun_3.n2,这一战避不开。带上这道符，活着回来。,"This fight cannot be avoided. Take this talisman, and come back alive."
+dialogue.quest.main.kunlun_3.accept,接下此事,Accept
+dialogue.quest.main.kunlun_3.later,稍后再说,Later
+dialogue.quest.main.kunlun_3.n3,我会在这里等你。,I will be waiting here.
+quest.main.kunlun_3.name,昆仑·陆吾,Kunlun: The Luwu
+quest.main.kunlun_3.desc,击败陆吾，回禀隐者。,Defeat the Luwu and report to the Hermit.
+dialogue.quest.main.danxue_1.name,丹穴其一,Danxue I
+dialogue.quest.main.danxue_1.n1,你终于来了。丹穴近来不太平，风里都带着腥气。,You came at last. Danxue has been restless; even the wind smells of blood.
+dialogue.quest.main.danxue_1.n2,随我沿丹穴走一程，把界碑看过一遍。,Walk Danxue with me and check every boundary stone.
+dialogue.quest.main.danxue_1.accept,接下此事,Accept
+dialogue.quest.main.danxue_1.later,稍后再说,Later
+dialogue.quest.main.danxue_1.n3,好。别掉队，脚下的路比看上去滑。,Good. Keep close; the path is slicker than it looks.
+quest.main.danxue_1.name,丹穴·初至,Danxue: First Steps
+quest.main.danxue_1.desc,抵达丹穴，与祭司碰面。,Reach Danxue and meet the Priest.
+dialogue.quest.main.danxue_2.name,丹穴其二,Danxue II
+dialogue.quest.main.danxue_2.n1,山膏在丹穴出没，已经伤了三个人。,A Shangao prowls Danxue and has wounded three travellers.
+dialogue.quest.main.danxue_2.n2,抓一只活的回来，我要看它身上的纹。先削弱，再画符。,"Bring one back alive. Weaken it first, then draw the talisman."
+dialogue.quest.main.danxue_2.accept,接下此事,Accept
+dialogue.quest.main.danxue_2.later,稍后再说,Later
+dialogue.quest.main.danxue_2.n3,记住，符要一气呵成，断笔就废了。,"One breath, one stroke. Break it and the talisman is ruined."
+quest.main.danxue_2.name,丹穴·山膏,Danxue: Shangao
+quest.main.danxue_2.desc,捕捉一只山膏。,Capture one Shangao.
+dialogue.quest.main.danxue_3.name,丹穴其三,Danxue III
+dialogue.quest.main.danxue_3.n1,凤凰又现身了。界碑碎了两块。,The Fenghuang has shown itself again. Two boundary stones are shattered.
+dialogue.quest.main.danxue_3.n2,这一战避不开。带上这道符，活着回来。,"This fight cannot be avoided. Take this talisman, and come back alive."
+dialogue.quest.main.danxue_3.accept,接下此事,Accept
+dialogue.quest.main.danxue_3.later,稍后再说,Later
+dialogue.quest.main.danxue_3.n3,我会在这里等你。,I will be waiting here.
+quest.main.danxue_3.name,丹穴·凤凰,Danxue: The Fenghuang
+quest.main.danxue_3.desc,击败凤凰，回禀祭司。,Defeat the Fenghuang and report to the Priest.
+dialogue.quest.side.qingqiu_2.name,青丘·清剿鸩,Qingqiu: Cull the Zhen
+dialogue.quest.side.qingqiu_2.n1,鸩堵了商路，货郎不敢过来。,Zhen block the trade road; no peddler dares pass.
+dialogue.quest.side.qingqiu_2.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.qingqiu_2.accept,接下此事,Accept
+dialogue.quest.side.qingqiu_2.later,稍后再说,Later
+dialogue.quest.side.qingqiu_2.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.qingqiu_2.name,青丘·清剿鸩,Qingqiu: Cull the Zhen
+quest.side.qingqiu_2.desc,击退两只鸩，保住商路。,Drive off two Zhen to keep the road open.
+dialogue.quest.side.qingqiu_3.name,青丘·备符,Qingqiu: Talisman Stock
+dialogue.quest.side.qingqiu_3.n1,守备的符快用完了。,The watch is nearly out of talismans.
+dialogue.quest.side.qingqiu_3.n2,凑两枚缚灵符来，我给你换些盘缠。,Bring two Binding Talismans and I will pay your way.
+dialogue.quest.side.qingqiu_3.accept,接下此事,Accept
+dialogue.quest.side.qingqiu_3.later,稍后再说,Later
+dialogue.quest.side.qingqiu_3.n3,符纸别受潮。,Keep the paper dry.
+quest.side.qingqiu_3.name,青丘·备符,Qingqiu: Talisman Stock
+quest.side.qingqiu_3.desc,交付两枚缚灵符，补给守备。,Deliver two Binding Talismans to the watch.
+dialogue.quest.side.qingqiu_4.name,青丘·巡界,Qingqiu: Patrol
+dialogue.quest.side.qingqiu_4.n1,界碑那边昨夜有动静。,Something stirred by the boundary stones last night.
+dialogue.quest.side.qingqiu_4.n2,去看一眼，回来告诉我。,Take a look and report back.
+dialogue.quest.side.qingqiu_4.accept,接下此事,Accept
+dialogue.quest.side.qingqiu_4.later,稍后再说,Later
+dialogue.quest.side.qingqiu_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
+quest.side.qingqiu_4.name,青丘·巡界,Qingqiu: Patrol
+quest.side.qingqiu_4.desc,沿青丘巡一圈，回报守林人。,Patrol Qingqiu and report to the Warden.
+dialogue.quest.side.youdu_1.name,幽都·清剿玄蜂,Youdu: Cull the Dark Hornet
+dialogue.quest.side.youdu_1.n1,玄蜂堵了商路，货郎不敢过来。,Dark Hornet block the trade road; no peddler dares pass.
+dialogue.quest.side.youdu_1.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.youdu_1.accept,接下此事,Accept
+dialogue.quest.side.youdu_1.later,稍后再说,Later
+dialogue.quest.side.youdu_1.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.youdu_1.name,幽都·清剿玄蜂,Youdu: Cull the Dark Hornet
+quest.side.youdu_1.desc,击退两只玄蜂，保住商路。,Drive off two Dark Hornet to keep the road open.
+dialogue.quest.side.youdu_2.name,幽都·清剿蜮,Youdu: Cull the Yu
+dialogue.quest.side.youdu_2.n1,蜮堵了商路，货郎不敢过来。,Yu block the trade road; no peddler dares pass.
+dialogue.quest.side.youdu_2.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.youdu_2.accept,接下此事,Accept
+dialogue.quest.side.youdu_2.later,稍后再说,Later
+dialogue.quest.side.youdu_2.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.youdu_2.name,幽都·清剿蜮,Youdu: Cull the Yu
+quest.side.youdu_2.desc,击退两只蜮，保住商路。,Drive off two Yu to keep the road open.
+dialogue.quest.side.youdu_3.name,幽都·备符,Youdu: Talisman Stock
+dialogue.quest.side.youdu_3.n1,守备的符快用完了。,The watch is nearly out of talismans.
+dialogue.quest.side.youdu_3.n2,凑两枚缚灵符来，我给你换些盘缠。,Bring two Binding Talismans and I will pay your way.
+dialogue.quest.side.youdu_3.accept,接下此事,Accept
+dialogue.quest.side.youdu_3.later,稍后再说,Later
+dialogue.quest.side.youdu_3.n3,符纸别受潮。,Keep the paper dry.
+quest.side.youdu_3.name,幽都·备符,Youdu: Talisman Stock
+quest.side.youdu_3.desc,交付两枚缚灵符，补给守备。,Deliver two Binding Talismans to the watch.
+dialogue.quest.side.youdu_4.name,幽都·巡界,Youdu: Patrol
+dialogue.quest.side.youdu_4.n1,界碑那边昨夜有动静。,Something stirred by the boundary stones last night.
+dialogue.quest.side.youdu_4.n2,去看一眼，回来告诉我。,Take a look and report back.
+dialogue.quest.side.youdu_4.accept,接下此事,Accept
+dialogue.quest.side.youdu_4.later,稍后再说,Later
+dialogue.quest.side.youdu_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
+quest.side.youdu_4.name,幽都·巡界,Youdu: Patrol
+quest.side.youdu_4.desc,沿幽都巡一圈，回报巫祝。,Patrol Youdu and report to the Shaman.
+dialogue.quest.side.guixu_1.name,归墟·清剿文鳐,Guixu: Cull the Wenyao
+dialogue.quest.side.guixu_1.n1,文鳐堵了商路，货郎不敢过来。,Wenyao block the trade road; no peddler dares pass.
+dialogue.quest.side.guixu_1.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.guixu_1.accept,接下此事,Accept
+dialogue.quest.side.guixu_1.later,稍后再说,Later
+dialogue.quest.side.guixu_1.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.guixu_1.name,归墟·清剿文鳐,Guixu: Cull the Wenyao
+quest.side.guixu_1.desc,击退两只文鳐，保住商路。,Drive off two Wenyao to keep the road open.
+dialogue.quest.side.guixu_2.name,归墟·清剿陵鱼,Guixu: Cull the Lingyu
+dialogue.quest.side.guixu_2.n1,陵鱼堵了商路，货郎不敢过来。,Lingyu block the trade road; no peddler dares pass.
+dialogue.quest.side.guixu_2.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.guixu_2.accept,接下此事,Accept
+dialogue.quest.side.guixu_2.later,稍后再说,Later
+dialogue.quest.side.guixu_2.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.guixu_2.name,归墟·清剿陵鱼,Guixu: Cull the Lingyu
+quest.side.guixu_2.desc,击退两只陵鱼，保住商路。,Drive off two Lingyu to keep the road open.
+dialogue.quest.side.guixu_3.name,归墟·备符,Guixu: Talisman Stock
+dialogue.quest.side.guixu_3.n1,守备的符快用完了。,The watch is nearly out of talismans.
+dialogue.quest.side.guixu_3.n2,凑两枚缚灵符来，我给你换些盘缠。,Bring two Binding Talismans and I will pay your way.
+dialogue.quest.side.guixu_3.accept,接下此事,Accept
+dialogue.quest.side.guixu_3.later,稍后再说,Later
+dialogue.quest.side.guixu_3.n3,符纸别受潮。,Keep the paper dry.
+quest.side.guixu_3.name,归墟·备符,Guixu: Talisman Stock
+quest.side.guixu_3.desc,交付两枚缚灵符，补给守备。,Deliver two Binding Talismans to the watch.
+dialogue.quest.side.guixu_4.name,归墟·巡界,Guixu: Patrol
+dialogue.quest.side.guixu_4.n1,界碑那边昨夜有动静。,Something stirred by the boundary stones last night.
+dialogue.quest.side.guixu_4.n2,去看一眼，回来告诉我。,Take a look and report back.
+dialogue.quest.side.guixu_4.accept,接下此事,Accept
+dialogue.quest.side.guixu_4.later,稍后再说,Later
+dialogue.quest.side.guixu_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
+quest.side.guixu_4.name,归墟·巡界,Guixu: Patrol
+quest.side.guixu_4.desc,沿归墟巡一圈，回报渡者。,Patrol Guixu and report to the Ferryman.
+dialogue.quest.side.kunlun_1.name,昆仑·清剿钦原,Kunlun: Cull the Qinyuan
+dialogue.quest.side.kunlun_1.n1,钦原堵了商路，货郎不敢过来。,Qinyuan block the trade road; no peddler dares pass.
+dialogue.quest.side.kunlun_1.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.kunlun_1.accept,接下此事,Accept
+dialogue.quest.side.kunlun_1.later,稍后再说,Later
+dialogue.quest.side.kunlun_1.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.kunlun_1.name,昆仑·清剿钦原,Kunlun: Cull the Qinyuan
+quest.side.kunlun_1.desc,击退两只钦原，保住商路。,Drive off two Qinyuan to keep the road open.
+dialogue.quest.side.kunlun_2.name,昆仑·清剿英招,Kunlun: Cull the Yingzhao
+dialogue.quest.side.kunlun_2.n1,英招堵了商路，货郎不敢过来。,Yingzhao block the trade road; no peddler dares pass.
+dialogue.quest.side.kunlun_2.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.kunlun_2.accept,接下此事,Accept
+dialogue.quest.side.kunlun_2.later,稍后再说,Later
+dialogue.quest.side.kunlun_2.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.kunlun_2.name,昆仑·清剿英招,Kunlun: Cull the Yingzhao
+quest.side.kunlun_2.desc,击退两只英招，保住商路。,Drive off two Yingzhao to keep the road open.
+dialogue.quest.side.kunlun_3.name,昆仑·备符,Kunlun: Talisman Stock
+dialogue.quest.side.kunlun_3.n1,守备的符快用完了。,The watch is nearly out of talismans.
+dialogue.quest.side.kunlun_3.n2,凑两枚缚灵符来，我给你换些盘缠。,Bring two Binding Talismans and I will pay your way.
+dialogue.quest.side.kunlun_3.accept,接下此事,Accept
+dialogue.quest.side.kunlun_3.later,稍后再说,Later
+dialogue.quest.side.kunlun_3.n3,符纸别受潮。,Keep the paper dry.
+quest.side.kunlun_3.name,昆仑·备符,Kunlun: Talisman Stock
+quest.side.kunlun_3.desc,交付两枚缚灵符，补给守备。,Deliver two Binding Talismans to the watch.
+dialogue.quest.side.kunlun_4.name,昆仑·巡界,Kunlun: Patrol
+dialogue.quest.side.kunlun_4.n1,界碑那边昨夜有动静。,Something stirred by the boundary stones last night.
+dialogue.quest.side.kunlun_4.n2,去看一眼，回来告诉我。,Take a look and report back.
+dialogue.quest.side.kunlun_4.accept,接下此事,Accept
+dialogue.quest.side.kunlun_4.later,稍后再说,Later
+dialogue.quest.side.kunlun_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
+quest.side.kunlun_4.name,昆仑·巡界,Kunlun: Patrol
+quest.side.kunlun_4.desc,沿昆仑巡一圈，回报隐者。,Patrol Kunlun and report to the Hermit.
+dialogue.quest.side.danxue_1.name,丹穴·清剿鴸,Danxue: Cull the Zhu
+dialogue.quest.side.danxue_1.n1,鴸堵了商路，货郎不敢过来。,Zhu block the trade road; no peddler dares pass.
+dialogue.quest.side.danxue_1.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.danxue_1.accept,接下此事,Accept
+dialogue.quest.side.danxue_1.later,稍后再说,Later
+dialogue.quest.side.danxue_1.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.danxue_1.name,丹穴·清剿鴸,Danxue: Cull the Zhu
+quest.side.danxue_1.desc,击退两只鴸，保住商路。,Drive off two Zhu to keep the road open.
+dialogue.quest.side.danxue_2.name,丹穴·清剿凤凰,Danxue: Cull the Fenghuang
+dialogue.quest.side.danxue_2.n1,凤凰堵了商路，货郎不敢过来。,Fenghuang block the trade road; no peddler dares pass.
+dialogue.quest.side.danxue_2.n2,替我清掉两只，酬劳照付。,Clear two of them and you will be paid.
+dialogue.quest.side.danxue_2.accept,接下此事,Accept
+dialogue.quest.side.danxue_2.later,稍后再说,Later
+dialogue.quest.side.danxue_2.n3,利落点，别拖到天黑。,Be quick; do not let it drag past dusk.
+quest.side.danxue_2.name,丹穴·清剿凤凰,Danxue: Cull the Fenghuang
+quest.side.danxue_2.desc,击退两只凤凰，保住商路。,Drive off two Fenghuang to keep the road open.
+dialogue.quest.side.danxue_3.name,丹穴·备符,Danxue: Talisman Stock
+dialogue.quest.side.danxue_3.n1,守备的符快用完了。,The watch is nearly out of talismans.
+dialogue.quest.side.danxue_3.n2,凑两枚缚灵符来，我给你换些盘缠。,Bring two Binding Talismans and I will pay your way.
+dialogue.quest.side.danxue_3.accept,接下此事,Accept
+dialogue.quest.side.danxue_3.later,稍后再说,Later
+dialogue.quest.side.danxue_3.n3,符纸别受潮。,Keep the paper dry.
+quest.side.danxue_3.name,丹穴·备符,Danxue: Talisman Stock
+quest.side.danxue_3.desc,交付两枚缚灵符，补给守备。,Deliver two Binding Talismans to the watch.
+dialogue.quest.side.danxue_4.name,丹穴·巡界,Danxue: Patrol
+dialogue.quest.side.danxue_4.n1,界碑那边昨夜有动静。,Something stirred by the boundary stones last night.
+dialogue.quest.side.danxue_4.n2,去看一眼，回来告诉我。,Take a look and report back.
+dialogue.quest.side.danxue_4.accept,接下此事,Accept
+dialogue.quest.side.danxue_4.later,稍后再说,Later
+dialogue.quest.side.danxue_4.n3,若见着不该见的东西，别硬拼。,"If you see what should not be there, do not fight it."
+quest.side.danxue_4.name,丹穴·巡界,Danxue: Patrol
+quest.side.danxue_4.desc,沿丹穴巡一圈，回报祭司。,Patrol Danxue and report to the Priest.
+dialogue.quest.dex.guanguan.name,山海图志·灌灌,Codex: Guanguan
+dialogue.quest.dex.guanguan.n1,山海图志上还缺灌灌。,The codex still lacks the Guanguan.
+dialogue.quest.dex.guanguan.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.guanguan.accept,接下此事,Accept
+dialogue.quest.dex.guanguan.later,稍后再说,Later
+dialogue.quest.dex.guanguan.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.guanguan.name,山海图志·灌灌,Codex: Guanguan
+quest.dex.guanguan.desc,捕获一只灌灌，补全山海图志。,Capture one Guanguan to complete the entry.
+dialogue.quest.dex.lushu.name,山海图志·鹿蜀,Codex: Lushu
+dialogue.quest.dex.lushu.n1,山海图志上还缺鹿蜀。,The codex still lacks the Lushu.
+dialogue.quest.dex.lushu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.lushu.accept,接下此事,Accept
+dialogue.quest.dex.lushu.later,稍后再说,Later
+dialogue.quest.dex.lushu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.lushu.name,山海图志·鹿蜀,Codex: Lushu
+quest.dex.lushu.desc,捕获一只鹿蜀，补全山海图志。,Capture one Lushu to complete the entry.
+dialogue.quest.dex.boyi.name,山海图志·猼訑,Codex: Boyi
+dialogue.quest.dex.boyi.n1,山海图志上还缺猼訑。,The codex still lacks the Boyi.
+dialogue.quest.dex.boyi.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.boyi.accept,接下此事,Accept
+dialogue.quest.dex.boyi.later,稍后再说,Later
+dialogue.quest.dex.boyi.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.boyi.name,山海图志·猼訑,Codex: Boyi
+quest.dex.boyi.desc,捕获一只猼訑，补全山海图志。,Capture one Boyi to complete the entry.
+dialogue.quest.dex.zhen.name,山海图志·鸩,Codex: Zhen
+dialogue.quest.dex.zhen.n1,山海图志上还缺鸩。,The codex still lacks the Zhen.
+dialogue.quest.dex.zhen.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.zhen.accept,接下此事,Accept
+dialogue.quest.dex.zhen.later,稍后再说,Later
+dialogue.quest.dex.zhen.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.zhen.name,山海图志·鸩,Codex: Zhen
+quest.dex.zhen.desc,捕获一只鸩，补全山海图志。,Capture one Zhen to complete the entry.
+dialogue.quest.dex.jiuweihu.name,山海图志·九尾狐,Codex: Nine-Tailed Fox
+dialogue.quest.dex.jiuweihu.n1,山海图志上还缺九尾狐。,The codex still lacks the Nine-Tailed Fox.
+dialogue.quest.dex.jiuweihu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.jiuweihu.accept,接下此事,Accept
+dialogue.quest.dex.jiuweihu.later,稍后再说,Later
+dialogue.quest.dex.jiuweihu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.jiuweihu.name,山海图志·九尾狐,Codex: Nine-Tailed Fox
+quest.dex.jiuweihu.desc,捕获一只九尾狐，补全山海图志。,Capture one Nine-Tailed Fox to complete the entry.
+dialogue.quest.dex.xuanfeng.name,山海图志·玄蜂,Codex: Dark Hornet
+dialogue.quest.dex.xuanfeng.n1,山海图志上还缺玄蜂。,The codex still lacks the Dark Hornet.
+dialogue.quest.dex.xuanfeng.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.xuanfeng.accept,接下此事,Accept
+dialogue.quest.dex.xuanfeng.later,稍后再说,Later
+dialogue.quest.dex.xuanfeng.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.xuanfeng.name,山海图志·玄蜂,Codex: Dark Hornet
+quest.dex.xuanfeng.desc,捕获一只玄蜂，补全山海图志。,Capture one Dark Hornet to complete the entry.
+dialogue.quest.dex.tulou.name,山海图志·土蝼,Codex: Earth Grub
+dialogue.quest.dex.tulou.n1,山海图志上还缺土蝼。,The codex still lacks the Earth Grub.
+dialogue.quest.dex.tulou.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.tulou.accept,接下此事,Accept
+dialogue.quest.dex.tulou.later,稍后再说,Later
+dialogue.quest.dex.tulou.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.tulou.name,山海图志·土蝼,Codex: Earth Grub
+quest.dex.tulou.desc,捕获一只土蝼，补全山海图志。,Capture one Earth Grub to complete the entry.
+dialogue.quest.dex.wangxiang.name,山海图志·罔象,Codex: Wangxiang
+dialogue.quest.dex.wangxiang.n1,山海图志上还缺罔象。,The codex still lacks the Wangxiang.
+dialogue.quest.dex.wangxiang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.wangxiang.accept,接下此事,Accept
+dialogue.quest.dex.wangxiang.later,稍后再说,Later
+dialogue.quest.dex.wangxiang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.wangxiang.name,山海图志·罔象,Codex: Wangxiang
+quest.dex.wangxiang.desc,捕获一只罔象，补全山海图志。,Capture one Wangxiang to complete the entry.
+dialogue.quest.dex.yu.name,山海图志·蜮,Codex: Yu
+dialogue.quest.dex.yu.n1,山海图志上还缺蜮。,The codex still lacks the Yu.
+dialogue.quest.dex.yu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.yu.accept,接下此事,Accept
+dialogue.quest.dex.yu.later,稍后再说,Later
+dialogue.quest.dex.yu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.yu.name,山海图志·蜮,Codex: Yu
+quest.dex.yu.desc,捕获一只蜮，补全山海图志。,Capture one Yu to complete the entry.
+dialogue.quest.dex.qiongqi.name,山海图志·穷奇,Codex: Qiongqi
+dialogue.quest.dex.qiongqi.n1,山海图志上还缺穷奇。,The codex still lacks the Qiongqi.
+dialogue.quest.dex.qiongqi.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.qiongqi.accept,接下此事,Accept
+dialogue.quest.dex.qiongqi.later,稍后再说,Later
+dialogue.quest.dex.qiongqi.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.qiongqi.name,山海图志·穷奇,Codex: Qiongqi
+quest.dex.qiongqi.desc,捕获一只穷奇，补全山海图志。,Capture one Qiongqi to complete the entry.
+dialogue.quest.dex.wenyao.name,山海图志·文鳐,Codex: Wenyao
+dialogue.quest.dex.wenyao.n1,山海图志上还缺文鳐。,The codex still lacks the Wenyao.
+dialogue.quest.dex.wenyao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.wenyao.accept,接下此事,Accept
+dialogue.quest.dex.wenyao.later,稍后再说,Later
+dialogue.quest.dex.wenyao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.wenyao.name,山海图志·文鳐,Codex: Wenyao
+quest.dex.wenyao.desc,捕获一只文鳐，补全山海图志。,Capture one Wenyao to complete the entry.
+dialogue.quest.dex.chiru.name,山海图志·赤鱬,Codex: Chiru
+dialogue.quest.dex.chiru.n1,山海图志上还缺赤鱬。,The codex still lacks the Chiru.
+dialogue.quest.dex.chiru.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.chiru.accept,接下此事,Accept
+dialogue.quest.dex.chiru.later,稍后再说,Later
+dialogue.quest.dex.chiru.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.chiru.name,山海图志·赤鱬,Codex: Chiru
+quest.dex.chiru.desc,捕获一只赤鱬，补全山海图志。,Capture one Chiru to complete the entry.
+dialogue.quest.dex.heluo.name,山海图志·何罗鱼,Codex: Heluo Fish
+dialogue.quest.dex.heluo.n1,山海图志上还缺何罗鱼。,The codex still lacks the Heluo Fish.
+dialogue.quest.dex.heluo.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.heluo.accept,接下此事,Accept
+dialogue.quest.dex.heluo.later,稍后再说,Later
+dialogue.quest.dex.heluo.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.heluo.name,山海图志·何罗鱼,Codex: Heluo Fish
+quest.dex.heluo.desc,捕获一只何罗鱼，补全山海图志。,Capture one Heluo Fish to complete the entry.
+dialogue.quest.dex.lingyu.name,山海图志·陵鱼,Codex: Lingyu
+dialogue.quest.dex.lingyu.n1,山海图志上还缺陵鱼。,The codex still lacks the Lingyu.
+dialogue.quest.dex.lingyu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.lingyu.accept,接下此事,Accept
+dialogue.quest.dex.lingyu.later,稍后再说,Later
+dialogue.quest.dex.lingyu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.lingyu.name,山海图志·陵鱼,Codex: Lingyu
+quest.dex.lingyu.desc,捕获一只陵鱼，补全山海图志。,Capture one Lingyu to complete the entry.
+dialogue.quest.dex.kun.name,山海图志·鲲,Codex: Kun
+dialogue.quest.dex.kun.n1,山海图志上还缺鲲。,The codex still lacks the Kun.
+dialogue.quest.dex.kun.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.kun.accept,接下此事,Accept
+dialogue.quest.dex.kun.later,稍后再说,Later
+dialogue.quest.dex.kun.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.kun.name,山海图志·鲲,Codex: Kun
+quest.dex.kun.desc,捕获一只鲲，补全山海图志。,Capture one Kun to complete the entry.
+dialogue.quest.dex.qinyuan.name,山海图志·钦原,Codex: Qinyuan
+dialogue.quest.dex.qinyuan.n1,山海图志上还缺钦原。,The codex still lacks the Qinyuan.
+dialogue.quest.dex.qinyuan.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.qinyuan.accept,接下此事,Accept
+dialogue.quest.dex.qinyuan.later,稍后再说,Later
+dialogue.quest.dex.qinyuan.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.qinyuan.name,山海图志·钦原,Codex: Qinyuan
+quest.dex.qinyuan.desc,捕获一只钦原，补全山海图志。,Capture one Qinyuan to complete the entry.
+dialogue.quest.dex.jiao.name,山海图志·狡,Codex: Jiao
+dialogue.quest.dex.jiao.n1,山海图志上还缺狡。,The codex still lacks the Jiao.
+dialogue.quest.dex.jiao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.jiao.accept,接下此事,Accept
+dialogue.quest.dex.jiao.later,稍后再说,Later
+dialogue.quest.dex.jiao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.jiao.name,山海图志·狡,Codex: Jiao
+quest.dex.jiao.desc,捕获一只狡，补全山海图志。,Capture one Jiao to complete the entry.
+dialogue.quest.dex.yingzhao.name,山海图志·英招,Codex: Yingzhao
+dialogue.quest.dex.yingzhao.n1,山海图志上还缺英招。,The codex still lacks the Yingzhao.
+dialogue.quest.dex.yingzhao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.yingzhao.accept,接下此事,Accept
+dialogue.quest.dex.yingzhao.later,稍后再说,Later
+dialogue.quest.dex.yingzhao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.yingzhao.name,山海图志·英招,Codex: Yingzhao
+quest.dex.yingzhao.desc,捕获一只英招，补全山海图志。,Capture one Yingzhao to complete the entry.
+dialogue.quest.dex.luwu.name,山海图志·陆吾,Codex: Luwu
+dialogue.quest.dex.luwu.n1,山海图志上还缺陆吾。,The codex still lacks the Luwu.
+dialogue.quest.dex.luwu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.luwu.accept,接下此事,Accept
+dialogue.quest.dex.luwu.later,稍后再说,Later
+dialogue.quest.dex.luwu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.luwu.name,山海图志·陆吾,Codex: Luwu
+quest.dex.luwu.desc,捕获一只陆吾，补全山海图志。,Capture one Luwu to complete the entry.
+dialogue.quest.dex.zhu.name,山海图志·鴸,Codex: Zhu
+dialogue.quest.dex.zhu.n1,山海图志上还缺鴸。,The codex still lacks the Zhu.
+dialogue.quest.dex.zhu.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.zhu.accept,接下此事,Accept
+dialogue.quest.dex.zhu.later,稍后再说,Later
+dialogue.quest.dex.zhu.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.zhu.name,山海图志·鴸,Codex: Zhu
+quest.dex.zhu.desc,捕获一只鴸，补全山海图志。,Capture one Zhu to complete the entry.
+dialogue.quest.dex.shangao.name,山海图志·山膏,Codex: Shangao
+dialogue.quest.dex.shangao.n1,山海图志上还缺山膏。,The codex still lacks the Shangao.
+dialogue.quest.dex.shangao.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.shangao.accept,接下此事,Accept
+dialogue.quest.dex.shangao.later,稍后再说,Later
+dialogue.quest.dex.shangao.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.shangao.name,山海图志·山膏,Codex: Shangao
+quest.dex.shangao.desc,捕获一只山膏，补全山海图志。,Capture one Shangao to complete the entry.
+dialogue.quest.dex.bifang.name,山海图志·毕方,Codex: Bifang
+dialogue.quest.dex.bifang.n1,山海图志上还缺毕方。,The codex still lacks the Bifang.
+dialogue.quest.dex.bifang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.bifang.accept,接下此事,Accept
+dialogue.quest.dex.bifang.later,稍后再说,Later
+dialogue.quest.dex.bifang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+dialogue.quest.dex.baize.name,山海图志·白泽,Codex: Baize
+dialogue.quest.dex.baize.n1,白泽通晓万物，山海图志里却还是空白。,"Baize knows all things, yet its codex page is blank."
+dialogue.quest.dex.baize.n2,带一只白泽回来，让它亲口讲讲这山海。,Bring a Baize back and let it speak of these lands.
+dialogue.quest.dex.baize.accept,我去寻它,Accept
+dialogue.quest.dex.baize.later,之后再谈,Later
+dialogue.quest.dex.baize.n3,有白泽相助，这山海图志才算圆满。,"With Baize's aid, this codex is finally complete."
+quest.dex.bifang.name,山海图志·毕方,Codex: Bifang
+quest.dex.bifang.desc,捕获一只毕方，补全山海图志。,Capture one Bifang to complete the entry.
+dialogue.quest.dex.fenghuang.name,山海图志·凤凰,Codex: Fenghuang
+dialogue.quest.dex.fenghuang.n1,山海图志上还缺凤凰。,The codex still lacks the Fenghuang.
+dialogue.quest.dex.fenghuang.n2,抓一只回来，我要拓它的纹。,Bring one back; I want to trace its markings.
+dialogue.quest.dex.fenghuang.accept,接下此事,Accept
+dialogue.quest.dex.fenghuang.later,稍后再说,Later
+dialogue.quest.dex.fenghuang.n3,拓完就还你，不耽误。,I will return it when the tracing is done.
+quest.dex.fenghuang.name,山海图志·凤凰,Codex: Fenghuang
+quest.dex.fenghuang.desc,捕获一只凤凰，补全山海图志。,Capture one Fenghuang to complete the entry.
+dialogue.quest.dex.qingluan.name,山海图志·青鸾,Codex: Qingluan
+dialogue.quest.dex.qingluan.n1,青鸾不是抓来的，是养出来的。,A Qingluan is not caught. It is raised.
+dialogue.quest.dex.qingluan.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.qingluan.accept,接下此事,Accept
+dialogue.quest.dex.qingluan.later,稍后再说,Later
+dialogue.quest.dex.qingluan.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.qingluan.name,山海图志·青鸾,Codex: Qingluan
+quest.dex.qingluan.desc,让青鸾完成进化，录其形貌。,Evolve a creature into Qingluan and record its form.
+dialogue.quest.dex.chenghuang.name,山海图志·乘黄,Codex: Chenghuang
+dialogue.quest.dex.chenghuang.n1,乘黄不是抓来的，是养出来的。,A Chenghuang is not caught. It is raised.
+dialogue.quest.dex.chenghuang.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.chenghuang.accept,接下此事,Accept
+dialogue.quest.dex.chenghuang.later,稍后再说,Later
+dialogue.quest.dex.chenghuang.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.chenghuang.name,山海图志·乘黄,Codex: Chenghuang
+quest.dex.chenghuang.desc,让乘黄完成进化，录其形貌。,Evolve a creature into Chenghuang and record its form.
+dialogue.quest.dex.qiongqi_king.name,山海图志·穷奇王,Codex: Qiongqi King
+dialogue.quest.dex.qiongqi_king.n1,穷奇王不是抓来的，是养出来的。,A Qiongqi King is not caught. It is raised.
+dialogue.quest.dex.qiongqi_king.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.qiongqi_king.accept,接下此事,Accept
+dialogue.quest.dex.qiongqi_king.later,稍后再说,Later
+dialogue.quest.dex.qiongqi_king.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.qiongqi_king.name,山海图志·穷奇王,Codex: Qiongqi King
+quest.dex.qiongqi_king.desc,让穷奇王完成进化，录其形貌。,Evolve a creature into Qiongqi King and record its form.
+dialogue.quest.dex.jiaoren.name,山海图志·鲛人,Codex: Jiaoren
+dialogue.quest.dex.jiaoren.n1,鲛人不是抓来的，是养出来的。,A Jiaoren is not caught. It is raised.
+dialogue.quest.dex.jiaoren.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.jiaoren.accept,接下此事,Accept
+dialogue.quest.dex.jiaoren.later,稍后再说,Later
+dialogue.quest.dex.jiaoren.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.jiaoren.name,山海图志·鲛人,Codex: Jiaoren
+quest.dex.jiaoren.desc,让鲛人完成进化，录其形貌。,Evolve a creature into Jiaoren and record its form.
+dialogue.quest.dex.tiangou.name,山海图志·天狗,Codex: Tiangou
+dialogue.quest.dex.tiangou.n1,天狗不是抓来的，是养出来的。,A Tiangou is not caught. It is raised.
+dialogue.quest.dex.tiangou.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.tiangou.accept,接下此事,Accept
+dialogue.quest.dex.tiangou.later,稍后再说,Later
+dialogue.quest.dex.tiangou.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.tiangou.name,山海图志·天狗,Codex: Tiangou
+quest.dex.tiangou.desc,让天狗完成进化，录其形貌。,Evolve a creature into Tiangou and record its form.
+dialogue.quest.dex.taotie.name,山海图志·饕餮,Codex: Taotie
+dialogue.quest.dex.taotie.n1,饕餮不是抓来的，是养出来的。,A Taotie is not caught. It is raised.
+dialogue.quest.dex.taotie.n2,凑齐材料，让它走完那一步。,Gather the materials and let it take that step.
+dialogue.quest.dex.taotie.accept,接下此事,Accept
+dialogue.quest.dex.taotie.later,稍后再说,Later
+dialogue.quest.dex.taotie.n3,进化那一刻，记得别眨眼。,Do not blink when it happens.
+quest.dex.taotie.name,山海图志·饕餮,Codex: Taotie
+quest.dex.taotie.desc,让饕餮完成进化，录其形貌。,Evolve a creature into Taotie and record its form.
+dialogue.npc.shop.name,青丘货郎,Peddler of Qingqiu
+dialogue.npc.shop.n1,符纸、干粮、灯油，要哪样？,"Talisman paper, rations, lamp oil — which will it be?"
+dialogue.npc.shop.n2,画符的手艺若不到家，多买两张备用总没错。,"If your brushwork is shaky, a spare sheet or two never hurts."
+dialogue.npc.shop.accept,接下此事,Accept
+dialogue.npc.shop.later,稍后再说,Later
+dialogue.npc.shop.n3,钱货两清，路上当心。,Paid and done. Mind the road.
+dialogue.npc.dex.name,山海图志录事,Codex Keeper
+dialogue.npc.dex.n1,见得多了，才写得出山海图志。,Only by seeing much can one write a codex.
+dialogue.npc.dex.n2,每抓到一种，我都会记下一笔。,Each new capture earns a line from me.
+dialogue.npc.dex.accept,接下此事,Accept
+dialogue.npc.dex.later,稍后再说,Later
+dialogue.npc.dex.n3,缺的那几页，就靠你了。,The missing pages are up to you.
+dialogue.main.kunlun_01.name,昆仑其一,Kunlun I
+dialogue.main.kunlun_01.n1,你终于上到昆仑了。这里离天最近，也离祸最近。,You have climbed to Kunlun at last. Closest to heaven — and to disaster.
+dialogue.main.kunlun_01.n2,先看看这座山，再替我做件事。,"Walk the mountain first, then do something for me."
+dialogue.main.kunlun_01.accept,接下此事,Accept
+dialogue.main.kunlun_01.later,稍后再说,Later
+dialogue.main.kunlun_01.n3,山道结冰，脚下留神。,The path is iced over. Watch your step.
+dialogue.ambient.child.n1.choice1,见过，离得很远。,"Once, from far off."
+dialogue.ambient.child.n1.choice2,没看清。,Not clearly.
+dialogue.ambient.child.n1,哥哥姐姐，你们见过九条尾巴的狐狸吗？它夜里会在坡上看我们。,Have you two seen a fox with nine tails? At night it watches us from the slope.
+dialogue.ambient.child.n2,阿爹说看见它就要往回跑。可我觉得它不吃人，只是孤单。,"Father says we must run home if we see it. But I think it is not hungry, only lonely."
+dialogue.ambient.child.name,牧童·阿翎,Shepherd Aling
+dialogue.npc.bonesmith.n1,骨头不会说谎。你身上有刚死不久的兽骨味。,Bones do not lie. You carry the scent of a beast not long dead.
+dialogue.npc.bonesmith.n2.choice1,知道了。,Understood.
+dialogue.npc.bonesmith.n2.choice2,改坏了怎么办？,What if you ruin it?
+dialogue.npc.bonesmith.n2,契印要改，就把材料摆上来。同套三件，才见真章。,"If you want your sigils reforged, lay the materials out. Only a full set of three shows its worth."
+dialogue.npc.bonesmith.n3,改坏了算我的。手艺在这儿，名声也在这儿。,"Then it is on me. My craft is here, and so is my name."
+dialogue.npc.bonesmith.name,骨匠·无咎,Bonesmith Wujiu
+dialogue.npc.pearlwright.n1,泪珠凝的珠子，比玉暖，比玉轻。,"Pearls born of tears run warmer than jade, and lighter."
+dialogue.npc.pearlwright.n2,契印要换，拿鲛绡来。换得好不好，看你的眼力。,Bring merfolk silk if you want to trade sigils. Whether it is a good trade depends on your eye.
+dialogue.npc.pearlwright.n3,别急着走，先看看货。归墟底下的东西，岸上见不着。,Do not hurry off. Look over the stock; nothing from the sea floor reaches the shore.
+dialogue.npc.pearlwright.name,珠匠·鲛娘,Pearlwright Jiaoniang
+dialogue.npc.smith.n1,昆仑的铁，冻过三个冬天才肯服人。,Kunlun iron must freeze through three winters before it submits.
+dialogue.npc.smith.n2,三件成套，才配得上这炉火。单件拿来，我只能替你磨个边。,Only a set of three deserves this forge. Bring a single piece and I can merely grind its edge.
+dialogue.npc.smith.n3,炉子不熄，你随时来。,The forge never goes cold. Come whenever you like.
+dialogue.npc.smith.name,铸师·昆吾,Smith Kunwu
+dialogue.npc.flamekeeper.n1,这火是从凤凰羽上落下来的，灭不得。,This flame fell from a phoenix feather. It must not go out.
+dialogue.npc.flamekeeper.n2,契印要淬火，得挑对时辰。白日太燥，黄昏太软。,"Sigils need quenching at the right hour. Noon is too dry, dusk too soft."
+dialogue.npc.flamekeeper.n3,夜半火最旺，那时来。,The fire burns fiercest at midnight. Come then.
+dialogue.npc.flamekeeper.name,守焰人·祝余,Flamekeeper Zhuyu
+boss_phase.jiuweihu.p1,九尾狐·狐影,Nine-Tailed Fox: Fox Shadow
+boss_phase.jiuweihu.p2,九尾狐·三尾,Nine-Tailed Fox: Three Tails
+boss_phase.jiuweihu.p3,九尾狐·九尾,Nine-Tailed Fox: Nine Tails
+boss_phase.jiuweihu.name,九尾狐（青丘异境）,Nine-Tailed Fox (Qingqiu Rogue)
+boss_phase.kun.p1,鲲·潜渊,Kun: Sunken Abyss
+boss_phase.kun.p2,鲲·覆海,Kun: Sea Overturned
+boss_phase.kun.p3,鲲·化鹏,Kun: Peng Ascendant
+boss_phase.kun.name,鲲（归墟异境）,Kun (Guixu Rogue)
+boss_phase.fenghuang.p1,凤凰·栖火,Fenghuang: Roosting Flame
+boss_phase.fenghuang.p2,凤凰·涅槃,Fenghuang: Nirvana
+boss_phase.fenghuang.p3,凤凰·焚天,Fenghuang: Sky Ablaze
+boss_phase.fenghuang.p4,凤凰·余烬,Fenghuang: Embers
+boss_phase.fenghuang.name,凤凰（丹穴异境）,Fenghuang (Danxue Rogue)
+cutscene.evo_wood_1.a,旧羽落地，林间气息忽然清亮。,The old feathers fall; the grove brightens at once.
+cutscene.evo_wood_1.b,青鸾振翅，风过三匝。,"Qingluan spreads its wings, and the wind turns three times."
+cutscene.evo_wood_1.name,灌灌→青鸾,Guanguan to Qingluan
+cutscene.evo_wood_2.a,白首长鸣，蹄下生出新草。,The white head cries out; new grass springs beneath its hooves.
+cutscene.evo_wood_2.b,乘黄立定，寿数加身。,"Chenghuang stands, and long life settles upon it."
+cutscene.evo_wood_2.name,鹿蜀→乘黄,Lushu to Chenghuang
+cutscene.evo_fire_1.a,骨血翻涌，翼骨撑破旧皮。,Bone and blood churn as wings split the old hide.
+cutscene.evo_fire_1.b,穷奇王睁眼，山影都矮了一截。,"The Qiongqi King opens its eyes, and the mountain seems to shrink."
+cutscene.evo_fire_1.c,凶煞成形，退者不追。,The omen takes shape; it does not chase those who flee.
+cutscene.evo_fire_1.name,穷奇→穷奇王,Qiongqi to Qiongqi King
+cutscene.evo_water_1.a,鳞片剥落，水声漫过脚踝。,Scales fall away as water rises past the ankles.
+cutscene.evo_water_1.b,鲛人抬眼，泪已成珠。,"Jiaoren looks up, and its tears have already become pearls."
+cutscene.evo_water_1.name,陵鱼→鲛人,Lingyu to Jiaoren
+cutscene.evo_metal_1.a,角断声起，铁气冲天。,"The horn breaks with a ring, and iron fills the air."
+cutscene.evo_metal_1.b,天狗仰首，其声如榴。,Tiangou lifts its head; its cry bursts like a pomegranate.
+cutscene.evo_metal_1.name,狡→天狗,Jiao to Tiangou
+cutscene.evo_fire_2.a,旧口撕裂，腹中空鸣。,"The old mouth tears open, and hunger echoes within."
+cutscene.evo_fire_2.b,饕餮成身，有首无躯。,Taotie takes form: a head without a body.
+cutscene.evo_fire_2.c,它开始吃自己，也吃天地。,"It begins to eat itself, then heaven and earth."
+cutscene.evo_fire_2.name,山膏→饕餮,Shangao to Taotie
+npc.qingqiu.warden.name,守林人·阿禾,Warden Ahe
+npc.qingqiu.warden.desc,青丘守林人，管着界碑与林中动静。,"Warden of Qingqiu, keeper of the boundary stones."
+npc.shop.qingqiu.name,货郎·桑吉,Peddler Sangji
+npc.shop.qingqiu.desc,背着符纸与干粮走遍五区的行商。,A peddler carrying talisman paper and rations across the five regions.
+npc.dex.keeper.name,山海图志录事·简,Codex Keeper Jian
+npc.dex.keeper.desc,替山海异兽拓形录名的人。,The one who traces and names every beast of Shanhai.
+npc.qingqiu.child.name,牧童·阿翎,Shepherd Aling
+npc.qingqiu.child.desc,常在青丘坡上放羊的孩子。,A child who grazes sheep on the Qingqiu slope.
+npc.youdu.shaman.name,巫祝·冥禾,Shaman Minghe
+npc.youdu.shaman.desc,幽都巫祝，通晓夜行之物。,"Shaman of Youdu, versed in things that walk at night."
+npc.youdu.bonesmith.name,骨匠·无咎,Bonesmith Wujiu
+npc.youdu.bonesmith.desc,以兽骨淬炼契印的匠人。,An artisan who tempers sigils with beast bone.
+npc.youdu.gateguard.name,戍卒·石三,Warder Shisan
+npc.youdu.gateguard.desc,在城门洞里来回踱步的老兵。,An old soldier pacing the gate arch.
+npc.youdu.vendor.name,摊主·阿沅,Stallkeeper Ayuan
+npc.youdu.vendor.desc,主街上卖热汤饼的小贩。,A vendor selling hot soup cakes on the main street.
+npc.youdu.lanternkeeper.name,掌灯人·烛九,Lampkeeper Zhujiu
+npc.youdu.lanternkeeper.desc,专管都城街灯的老者。,The old man who tends the city street lamps.
+dialogue.npc.youdu_gateguard.name,戍卒·石三,Warder Shisan
+dialogue.npc.youdu_gateguard.n1,进城靠右走，别踩了石板缝里的灯油。,Keep to the right entering the city. Mind the lamp oil in the cracks.
+dialogue.npc.youdu_gateguard.n2,城门外就别去了。这几夜雾重，走夜路的没几个回来。,"Do not wander past the gate. The fog is thick these nights, and few who walk it return."
+dialogue.npc.youdu_vendor.name,摊主·阿沅,Stallkeeper Ayuan
+dialogue.npc.youdu_vendor.n1,热汤饼，刚出锅。要来一张？香得很。,"Hot soup cakes, fresh off the pan. Care for one? Smells wonderful."
+dialogue.npc.youdu_vendor.n2,城里灯亮到三更，做夜里的生意不愁没人。,The city keeps its lamps lit till midnight; night trade never lacks customers.
+dialogue.npc.youdu_lanternkeeper.name,掌灯人·烛九,Lampkeeper Zhujiu
+dialogue.npc.youdu_lanternkeeper.n1,街口的灯要一盏盏点起来，少一盏，夜里就多一分险。,"The lamps at the crossing are lit one by one. Miss one, and the night grows a little more dangerous."
+dialogue.npc.youdu_lanternkeeper.n2,你若要出城，回程时替我看看灯还亮不亮。,"If you leave the city, tell me on your way back whether the lamps still burn."
+npc.guixu.ferryman.name,渡者·沧,Ferryman Cang
+npc.guixu.ferryman.desc,往来归墟与岸上的渡者。,The ferryman who crosses between Guixu and the shore.
+npc.guixu.pearlwright.name,珠匠·鲛娘,Pearlwright Jiaoniang
+npc.guixu.pearlwright.desc,以鲛绡与泪珠换契印的珠匠。,A pearlwright trading sigils for merfolk silk and tears.
+npc.hermit.name,隐者·陆,Hermit Lu
+npc.hermit.desc,昆仑山道上的隐者，话少，眼很准。,"A hermit on the Kunlun path: few words, sharp eyes."
+npc.kunlun.smith.name,铸师·昆吾,Smith Kunwu
+npc.kunlun.smith.desc,昆仑炉前的铸师，只认成套的契印。,"The smith at the Kunlun forge, who accepts only full sigil sets."
+npc.danxue.priest.name,祭司·丹朱,Priest Danzhu
+npc.danxue.priest.desc,丹穴祭司，守着不灭的火。,"Priest of Danxue, keeper of an undying flame."
+npc.danxue.flamekeeper.name,守焰人·祝余,Flamekeeper Zhuyu
+npc.danxue.flamekeeper.desc,看火的人，只在夜半开口。,"The keeper of the flame, who speaks only at midnight."
+shop.qingqiu.name,青丘货摊,Qingqiu Stall
+shop.guixu.name,归墟珠肆,Guixu Pearl Shop
+shop.kunlun.name,昆仑炉铺,Kunlun Forge Stall
+sigil_recipe.xuanyu_3.name,铸造·玄玉髓·丙,Forging: Black Jade Marrow III
+sigil_recipe.xuanyu_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
+sigil_recipe.cangwu_3.name,铸造·苍梧叶·丙,Forging: Cangwu Leaf III
+sigil_recipe.cangwu_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
+sigil_recipe.canglang_3.name,铸造·沧浪珠·丙,Forging: Canglang Pearl III
+sigil_recipe.canglang_3.desc,以水精与同套甲件铸出第三件。,Cast the third piece from water essence and the first piece of the set.
+sigil_recipe.chixiao_3.name,铸造·赤霄羽·丙,Forging: Crimson Sky Feather III
+sigil_recipe.chixiao_3.desc,以火精与同套甲件铸出第三件。,Cast the third piece from fire essence and the first piece of the set.
+sigil_recipe.kunlun_guard_3.name,铸造·昆吾铁·丙,Forging: Kunwu Iron III
+sigil_recipe.kunlun_guard_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
+sigil_recipe.jiuwei_3.name,铸造·九尾毫·丙,Forging: Nine-tail Fur III
+sigil_recipe.jiuwei_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
+sigil_recipe.youdu_3.name,铸造·幽都骨·丙,Forging: Youdu Bone III
+sigil_recipe.youdu_3.desc,以土精与同套甲件铸出第三件。,Cast the third piece from earth essence and the first piece of the set.
+sigil_recipe.guixu_3.name,铸造·归墟鳞·丙,Forging: Guixu Scale III
+sigil_recipe.guixu_3.desc,以水精与同套甲件铸出第三件。,Cast the third piece from water essence and the first piece of the set.
+sigil_recipe.baize_3.name,铸造·白泽简·丙,Forging: Baize Slip III
+sigil_recipe.baize_3.desc,以金精与同套甲件铸出第三件。,Cast the third piece from metal essence and the first piece of the set.
+sigil_recipe.danxue_3.name,铸造·丹穴焰·丙,Forging: Danxue Flame III
+sigil_recipe.danxue_3.desc,以火精与同套甲件铸出第三件。,Cast the third piece from fire essence and the first piece of the set.
+sigil_recipe.shangui_3.name,铸造·山鬼藤·丙,Forging: Mountain Spirit Vine III
+sigil_recipe.shangui_3.desc,以木精与同套甲件铸出第三件。,Cast the third piece from wood essence and the first piece of the set.
+sigil_recipe.shaohao_3.name,铸造·少昊铃·丙,Forging: Shaohao Bell III
+sigil_recipe.shaohao_3.desc,以土精与同套甲件铸出第三件。,Cast the third piece from earth essence and the first piece of the set.
+passive.earth_mount.name,山岳,Mountain
+passive.earth_mount.desc,每次受击 +4% 防御，最多 3 层。,Mountain
+passive.earth_rebound.name,反震,Rebound
+passive.earth_rebound.desc,反弹 10% 受到的伤害。,Rebound
+passive.earth_still.name,沉稳,Stillness
+passive.earth_still.desc,速度 −10%，受到伤害 −12%。,Stillness
+passive.earth_wall.name,坚壁,Bulwark
+passive.earth_wall.desc,开局获得 8% 最大生命护盾。,Bulwark
+passive.fire_ash.name,余烬,Ashes
+passive.fire_ash.desc,阵亡时对全体敌人造成 30 点固定伤害。,Ashes
+passive.fire_ember.name,炽烈,Ember
+passive.fire_ember.desc,对已灼烧的目标伤害 +15%。,Deals +15% damage to burned targets.
+passive.fire_heart.name,焚心,Burning Heart
+passive.fire_heart.desc,生命低于 50% 时伤害 +20%。,Burning Heart
+passive.fire_seed.name,火种,Fire Seed
+passive.fire_seed.desc,暴击时附加灼烧 2 回合。,Fire Seed
+passive.metal_edge.name,锋锐,Keenness
+passive.metal_edge.desc,暴击率 +8%。,Keenness
+passive.metal_guard.name,格挡,Parry
+passive.metal_guard.desc,受到物理伤害 −6%。,Parry
+passive.metal_pursuit.name,追击,Pursuit
+passive.metal_pursuit.desc,击杀后追加一次普攻，每回合 1 次。,Pursuit
+passive.metal_siege.name,破军,Siegebreaker
+passive.metal_siege.desc,对带护盾目标伤害 +25%。,Siegebreaker
+passive.water_calm.name,冰心,Calm Mind
+passive.water_calm.desc,免疫控制类状态 20%。,Calm Mind
+passive.water_cleanse.name,净化,Purify
+passive.water_cleanse.desc,回合末驱散自身 1 个负面。,Purify
+passive.water_flow.name,润泽,Flow
+passive.water_flow.desc,回合末回复 1 点灵力。,Flow
+passive.water_surge.name,潮涌,Surge
+passive.water_surge.desc,20% 概率追加 50% 伤害，每回合 1 次。,Surge
+passive.wood_bloom.name,繁茂,Bloom
+passive.wood_bloom.desc,造成的治疗 +20%。,Bloom
+passive.wood_root.name,根性,Tenacity
+passive.wood_root.desc,每场首次致死保留 1 点生命。,Tenacity
+passive.wood_venom.name,毒腺,Venom Gland
+passive.wood_venom.desc,攻击附带中毒 30%/2 回合。,Venom Gland
+passive.wood_vigor.name,生息,Vigor
+passive.wood_vigor.desc,回合末回复 3% 最大生命。,Vigor
+ui.hud.time_line,第 {day} 天 {clock},Day {day} {clock}
+ui.menu.subtitle,水墨神话 · 画符捕灵（1.18）,Ink-wash myth · talisman capture (1.18)
+ui.menu.new_game,新游戏,New Game
+ui.menu.continue,继续游戏,Continue
+ui.menu.load_slots,读取存档,Load Save
+ui.menu.language,语言：{name},Language: {name}
+ui.menu.language_zh,中文,Chinese
+ui.menu.language_en,English,English
+ui.menu.hint,WASD/方向键移动，走进草丛遇敌；战斗中画符捕捉。,Move with WASD / arrows; step into grass to meet creatures; draw talismans to capture.
+ui.menu.new_save,新建存档,New Save
+ui.menu.save_name,存档名字,Save Name
+ui.saves.title,存档槽位,Save Slots
+ui.saves.hint_load,选择存档读取或删除,Choose a save to load or delete
+ui.saves.hint_manage,保存当前进度，或读取 / 删除其他存档,Save your progress or load / delete another save
+ui.saves.hint_new,选择槽位开始新游戏；非空槽位会先确认覆盖,Choose a slot to start; occupied slots ask before overwriting
+ui.saves.slot,槽位 {n},Slot {n}
+ui.saves.empty,空槽位,Empty slot
+ui.saves.no_saves,暂无存档，先开始新游戏,No saves yet - start a new game
+ui.saves.unknown_time,时间未知,Unknown time
+ui.saves.play_time,共 {hours}小时{minutes}分,{hours}h {minutes}m played
+ui.saves.play_time_short,共 {minutes}分,{minutes}m played
+ui.saves.party,队伍 {count} 只 · 最高 Lv{level},Party {count} · Max Lv{level}
+ui.saves.dex,山海图志 见 {seen} / 捕 {caught},Dex seen {seen} / caught {caught}
+ui.saves.leader,{name} Lv{level},{name} Lv{level}
+ui.saves.migrated,由旧存档迁移,Migrated from legacy save
+ui.saves.load,读取,Load
+ui.saves.save,覆盖保存,Overwrite
+ui.saves.save_new,新建存档,New Save
+ui.saves.delete,删除,Delete
+ui.saves.start,在此新游戏,Start Here
+ui.saves.overwrite_start,覆盖并新游戏,Overwrite & Start
+ui.saves.saved,已保存到槽位 {n},Saved to slot {n}
+ui.saves.save_failed,存档写入失败,Failed to save
+ui.saves.load_failed,存档读取失败,Failed to load save
+ui.saves.delete_done,已删除槽位 {n},Slot {n} deleted
+ui.saves.delete_failed,存档删除失败,Failed to delete save
+ui.saves.confirm_delete_title,删除存档,Delete Save
+ui.saves.confirm_delete_body,确定删除槽位 {n} 的存档吗？此操作不可撤销。,Delete the save in slot {n}? This cannot be undone.
+ui.saves.confirm_overwrite_title,覆盖存档,Overwrite Save
+ui.saves.confirm_overwrite_body,槽位 {n} 已有存档，确定覆盖并重新开始吗？,Slot {n} already has a save. Overwrite and start over?
+ui.saves.new,新建,New
+ui.saves.new_slot,在此新建,New Here
+ui.saves.name_title,给存档起名,Name Your Save
+ui.saves.name_label,存档名字,Save Name
+ui.saves.name_placeholder,给这段山海旅程起个名字,Name this journey
+ui.saves.name_empty,名字不能为空,The name cannot be empty
+ui.saves.name_duplicate,已有同名存档，请换一个名字,Another save already uses this name
+ui.saves.default_name,山海行记 {n},Shanhai Journal {n}
+ui.saves.rename_hint,名字最多 16 个字,Up to 16 characters
+ui.saves.last_saved,最近保存,Last saved
+ui.world.hint,WASD/方向键移动 · E 交谈/传送 · J 任务日志 · 草丛遇敌,Move with WASD / arrows · E talk/portal · J journal · grass triggers encounters
+ui.world.save,存档,Save
+ui.world.saved,已存档,Saved
+ui.world.menu,主菜单,Main Menu
+ui.creature.form_locked,未解锁 · 满级后显露完整形态,Locked - reach max level to reveal the true form
+ui.dex.progress,山海图志：已见 {seen} 种，已捕 {caught} 种,Shanhai Codex: {seen} seen / {caught} caught
+ui.dex.title,山海图志,Shanhai Codex
+ui.dex.unseen,未发现,Unknown
+ui.dex.seen,已见,Seen
+ui.dex.caught,已捕获,Caught
+ui.dex.unseen_hint,尚未在野外遇见，继续探索吧,Not encountered yet. Keep exploring.
+ui.dex.form_q,Q 版,Chibi
+ui.dex.form_full,完整形态,Full Form
+ui.dex.model_title,异兽形貌,Creature Form
+ui.dex.detail_level,等级,Level
+ui.dex.detail_stats,属性,Stats
+ui.dex.detail_skills,技能,Skills
+ui.dex.detail_materials,材料,Materials
+ui.dex.not_caught,尚未捕获,Not captured
+ui.dex.owned,拥有 {n},Owned {n}
+ui.dex.none,无,None
+ui.dex.learn_level,{lv} 级习得,Learns at Lv.{lv}
+ui.dex.locked_form,完整形态未解锁,Full form locked
+ui.bag.title,乾坤袋,Qiankun Bag
+ui.bag.currency,灵币 {n},Coins {n}
+ui.bag.talismans,符纸,Talismans
+ui.bag.materials,材料,Materials
+ui.bag.empty,还没有材料,No materials yet
+item.sigil_shard,契印碎片,Sigil Shard
+ui.tracker.empty,暂无任务,No quests
+ui.tracker.in_progress,进行中,In progress
+ui.battle.command,战斗指令,Commands
+ui.battle.attack,攻击,Attack
+ui.battle.skill,技能,Skill
+ui.battle.back,返回,Back
+ui.battle.spirit_cost,灵力,SP
+ui.battle.no_status,无状态,No status
+ui.battle.no_talisman,没有符纸,No talismans
+ui.battle.wild_prefix,野生 · {name},Wild {name}
+ui.battle.log_draw_cancel,你收笔作罢，符力散去。,You stop drawing and the talisman fizzles.
+ui.talisman.title,画符,Draw Talisman
+ui.talisman.hint,按住鼠标左键沿灰色引导线描画，松开一笔再画下一笔。,Hold the left mouse button and trace the grey guide lines. Release to end each stroke.
+ui.talisman.hint_simple,简易模式：不用描画，点“结符”直接结算。,Simple mode: skip tracing and press Finish.
+ui.talisman.info,已画 {drawn}/{expected} 笔 · 剩余 {time}s,Strokes {drawn}/{expected} · {time}s left
+ui.talisman.info_simple,简易模式：直接结符,Simple mode: press Finish
+ui.talisman.timeout,时间到！符力将散，正在结符……,Time's up! The talisman is fading—finishing now…
+ui.talisman.result,覆盖率 {coverage}% · 笔顺 {order}% · 符品 {quality}%,Coverage {coverage}% · Stroke order {order}% · Quality {quality}%
+ui.talisman.clear,重画,Clear
+ui.talisman.submit,结符,Finish
+ui.result.win,战斗胜利,Victory
+ui.result.captured,画符成功,Captured
+ui.result.fled,已脱离,Escaped
+ui.result.lose,战斗失败,Defeated
+ui.result.caught,成功收服 {name}。,You captured {name}.
+ui.result.sent_to_box,队伍已满，{name} 送入乾坤袋。,Party is full; {name} was sent to the box.
+ui.result.exp,获得经验 {exp}。,Gained {exp} EXP.
+ui.result.level_up,升到 Lv.{lv}！,Reached Lv.{lv}!
+ui.result.continue,继续,Continue
+weather.clear,晴,Clear
+weather.rain,雨,Rain
+weather.fog,雾,Fog
+weather.storm,暴风雨,Storm
+weather.snow,雪,Snow
+log.battle_start,{enemy}（Lv.{lv}）挡住了去路。,{enemy} (Lv.{lv}) blocks your way.
+log.turn_player,—— 轮到你行动 ——,-- Your turn --
+log.turn_enemy,—— {actor} 行动 ——,-- {actor} acts --
+log.player_attack,{actor} 挥出一击。,{actor} strikes.
+log.use_skill,{actor} 施展「{skill}」（灵力 -{cost}）。,{actor} uses {skill} (SP -{cost}).
+log.enemy_skill,{actor} 施展「{skill}」。,{actor} uses {skill}.
+log.enemy_attack,{actor} 发起攻击。,{actor} attacks.
+log.damage,{actor} 对 {target} 造成 {dmg} 点伤害。,{actor} hits {target} for {dmg}.
+log.miss,{actor} 的攻击被 {target} 躲开了。,{target} dodges {actor}'s attack.
+log.element_strong,属性克制，效果拔群！,Element advantage! It is super effective.
+log.element_weak,属性受制，效果不佳。,Element disadvantage. It is not very effective.
+log.status_added,{target} 陷入「{status}」。,{target} is afflicted by {status}.
+log.status_tick,{target} 因「{status}」损失 {dmg} 点气血。,{target} loses {dmg} HP to {status}.
+log.spirit_low,{actor} 灵力不足。,{actor} lacks spirit.
+log.no_talisman,没有可用的符纸。,No talismans available.
+log.draw_fail,笔迹散乱，符纸自燃，{target} 挣脱了。,The strokes scatter and the talisman burns; {target} breaks free.
+log.draw_quality,画符：覆盖率 {coverage}% · 笔顺 {order}% · 符品 {quality}%,Talisman: coverage {coverage}% · stroke order {order}% · quality {quality}%
+log.capture_attempt,{target} 的捕获率：{pct}%,Capture chance for {target}: {pct}%
+log.capture_success,符成！{target} 被收服了。,The talisman holds! {target} is captured.
+log.capture_fail,符纸碎裂，{target} 挣脱了。,The talisman tears; {target} breaks free.
+log.flee_success,你带着同伴退走了。,You retreat with your companion.
+log.flee_fail,没能脱身。,You fail to escape.
+log.enemy_down,{target} 倒下了。,{target} is defeated.
+log.player_down,{actor} 失去意识……,{actor} blacks out...
+ui.battle.switch,换宠,Switch
+ui.battle.switch_panel,换上哪一只？,Send out which one?
+ui.battle.pick_title,选择出战异兽,Choose Your Creatures
+ui.battle.pick_hint,选择 3 只异兽出战,Choose 3 creatures to fight
+ui.battle.pick_selected,已选 {n} / {total},Selected {n} / {total}
+ui.battle.pick_confirm,出战,Fight
+ui.battle.pick_cancel,取消,Cancel
+ui.battle.pick_default,默认阵容,Default Team
+ui.battle.pick_few,队伍不足 3 只，将全部出战,Fewer than 3 creatures - all will fight
+ui.battle.pick_min,至少选择 1 只,Choose at least 1
+ui.battle.team,我方队伍,Your Team
+ui.battle.enemies,敌方队伍,Enemies
+ui.battle.spirit_pool,灵力池,Spirit Pool
+ui.battle.active,出战,Active
+ui.battle.down,倒下,Down
+ui.result.captured_list,收服：{names},Captured: {names}
+ui.result.exp_party,全队获得经验 {exp}。,Whole party gained {exp} EXP.
+log.team_appear,{names} 拦住了去路。,{names} block your way.
+log.switch_in,你换上了 {actor}。,You send out {actor}.
+log.enemy_switch,{actor} 替换上场。,{actor} steps in.
+log.auto_switch,{actor} 倒下了，{next} 自动接替。,{actor} falls; {next} takes over.
+log.enemy_auto_switch,{actor} 倒下了，{next} 接替上场。,{actor} falls; {next} steps in.
+log.dispel,{target} 的「{status}」被驱散了。,{target}'s {status} is dispelled.
+log.dispel_none,{target} 没有可驱散的状态。,{target} has nothing to dispel.
+log.all_down,队伍全员倒下……,Your whole party has fallen...
+log.enemies_clear,敌方全部倒下。,All enemies are down.
+log.capture_team_left,{target} 被收服，敌方还剩 {count} 只。,{target} is captured; {count} enemies remain.
+log.passive_survive,{target} 的被动守住最后一口气。,{target}'s passive keeps it at 1 HP.
+zone.qingqiu.name,青丘,Qingqiu
+zone.youdu.name,幽都,Youdu
+zone.guixu.name,归墟,Guixu
+zone.kunlun.name,昆仑墟,Kunlun Ruins
+zone.danxue.name,丹穴,Danxue
+zone.kunlun_outer.name,昆仑·山麓,Kunlun Foothills
+zone.kunlun_ridge.name,昆仑·山脊,Kunlun Ridge
+ui.world.talk,按 E 与 {name} 交谈,Press E to talk to {name}
+ui.world.portal,按 E 前往 {zone},Press E to travel to {zone}
+ui.world.region,区域：{map} · {zone},Region: {map} · {zone}
+ui.world.quest_log,任务,Journals
+ui.quest.log_title,任务日志,Quest Journal
+ui.quest.group.main,主线,Main
+ui.quest.group.side,支线,Side
+ui.quest.group.dex,山海图志,Dex
+ui.quest.empty,暂无进行中的任务,No active quests
+ui.quest.completed,已完成 {n} 个任务,Completed quests: {n}
+ui.quest.obj.capture,捕获 {target}（{count}/{required}）,Capture {target} ({count}/{required})
+ui.quest.obj.defeat,击败 {target}（{count}/{required}）,Defeat {target} ({count}/{required})
+ui.quest.obj.talk,与 {target} 交谈（{count}/{required}）,Talk to {target} ({count}/{required})
+ui.quest.obj.reach,抵达 {target}（{count}/{required}）,Reach {target} ({count}/{required})
+ui.quest.obj.talisman,使用 {target}（{count}/{required}）,Use {target} ({count}/{required})
+ui.quest.obj.dex,收录 {target}（{count}/{required}）,Record {target} ({count}/{required})
+ui.quest.obj.dex_distinct,收录灵兽 {required} 种（{count}/{required}）,Record {required} species ({count}/{required})
+ui.quest.tracker,任务：{name},Quest: {name}
+ui.dialogue.speaker,对方,Someone
+ui.dialogue.continue,按 E / 空格继续,E / Space to continue
+log.crit,{target} 被暴击，受到 {dmg} 点伤害。,{target} is critically hit for {dmg}.
+stat.hp,生命,HP
+stat.atk,攻击,ATK
+stat.def,防御,DEF
+stat.spd,速度,SPD
+stat.spirit,灵力,Spirit
+ui.rogue.title,异境 · 昆仑残塔,Otherworld · Kunlun Tower
+ui.rogue.floor,第 {n} 层,Floor {n}
+ui.rogue.current_floor,第 {n} 层 · 可前往,Floor {n} · routes
+ui.rogue.no_route,本层暂无可前往节点,No route on this floor
+ui.rogue.confirm_close_title,离开异境？,Leave the rogue realm?
+ui.rogue.confirm_close_body,关闭会放弃本局进度，已得奖励按失败结算。,Closing abandons this run; rewards settle as a failure.
+ui.rogue.status,第 {floor} 层 · 已过 {nodes} 节点 · 种子 {seed},Floor {floor} · {nodes} cleared · seed {seed}
+ui.rogue.node.battle,战斗,Battle
+ui.rogue.node.elite,精英,Elite
+ui.rogue.node.event,奇遇,Event
+ui.rogue.node.rest,休整,Rest
+ui.rogue.node.boss,首领,Boss
+ui.rogue.boss_hint,击败首领即可通关,Defeat the boss to clear the run
+ui.rogue.relics,灵签词条,Sigil boons
+ui.rogue.no_relics,暂无灵签词条,No boons yet
+ui.rogue.rewards,三选一奖励,Choose one reward
+ui.rogue.result_win,异境通关,Run cleared
+ui.rogue.result_fail,异境失败,Run failed
+ui.rogue.result_line,已过节点 {nodes} · 经验 {exp} · 灵币 {currency},{nodes} nodes · {exp} EXP · {currency} coins
+ui.rogue.ended,本局已结束,Run finished
+ui.rogue.map_missing,异境数据缺失,Rogue map missing
+ui.rogue.node_blocked,该节点尚不可前往,Node not reachable
+ui.rogue.reward_failed,奖励领取失败,Failed to take reward
+ui.world.rogue,异境入口,Otherworld gate
+ui.world.enter_rogue,按 E 进入 异境,Press E to enter the otherworld
+ui.world.team,队伍,Team
+ui.team.title,队伍,Party
+ui.team.detail_in_dex,详细资料与成长信息已移到「山海图志」,Detailed info and growth now live in the Shanhai Codex
+ui.team.slot_empty,空位,Empty
+ui.team.hp,气血,HP
+ui.team.empty,暂无灵兽,No creatures
+ui.team.exp,经验 {exp}/{need},EXP {exp}/{need}
+ui.team.dex,山海图志：已见 {seen} / 已捕 {caught},Codex: seen {seen} / caught {caught}
+ui.team.affinity,亲密度 {n},Affinity {n}
+ui.team.affinity_up,亲密 +10,Affinity +10
+ui.team.sigil_bonus,契印加成：{text},Sigil bonus: {text}
+ui.team.train,特训（升 1 级）,Train (1 level)
+ui.team.train_cost,特训（{n} 灵币）,Train ({n} coins)
+ui.team.affinity_cost,亲密 +10（{n} 灵币）,Affinity +10 ({n} coins)
+ui.team.no_currency,灵币不足，需要 {n},Not enough coins: {n} needed
+ui.team.unlock_level,（{lv} 级解锁）,(unlocks at Lv.{lv})
+ui.team.evolve,进化,Evolve
+ui.team.not_evolvable,暂时无法进化,Cannot evolve yet
+ui.team.skills,技能,Skills
+ui.team.learn,学习,Learn
+ui.team.upgrade,升级,Upgrade
+ui.team.no_skill,暂无技能,No skills
+ui.team.sigils,契印,Sigils
+ui.team.equip,装备,Equip
+ui.team.equipped,已装备,Equipped
+ui.team.strengthen,强化,Upgrade
+ui.team.no_sigil,暂无可装备契印,No sigils
+ui.team.crafting,契印铸造,Sigil forging
+ui.team.craft,铸造,Forge
+ui.team.craft_ready,材料充足,Ready
+ui.team.craft_missing,材料不足,Missing materials
+ui.team.status_level,升到 Lv.{lv},Reached Lv.{lv}
+ui.team.status_evolved,进化为 {name},Evolved into {name}
+ui.team.status_learned,已学会 {name},Learned {name}
+ui.team.status_skill_up,{name} 升到 Lv.{lv},{name} reached Lv.{lv}
+ui.team.status_equipped,已装备 {name},Equipped {name}
+ui.team.status_strengthened,强化到 +{lv}（花费 {cost}）,Upgraded to +{lv} (cost {cost})
+ui.team.status_crafted,铸造出 {name},Forged {name}
+ui.team.reason.no_slot,契印位已满,No free sigil slot
+ui.team.reason.slot_conflict,同部位已有契印,Slot conflict
+ui.team.reason.already_equipped,已装备该契印,Already equipped
+ui.team.reason.not_enough_currency,灵币不足,Not enough coins
+ui.team.reason.max_level,已达上限,Already at max level
+ui.team.reason.not_learned,尚未学会该技能,Skill not learned
+ui.team.reason.missing_materials,材料不足,Missing materials
+ui.team.reason.failed_roll,铸造失败,Forge failed
+ui.team.reason.instance_missing,灵兽不存在,Creature missing
+ui.team.reason.sigil_missing,契印不存在,Sigil missing
+ui.team.reason.recipe_missing,配方不存在,Recipe missing
+ui.team.reason.no_upgrade,该契印无法强化,This sigil cannot be upgraded
+ui.team.reason.locked,尚未解锁,Locked
+ui.cutscene.skip,跳过,Skip
+npc.kunlun.guard.name,巡山守卫,Mountain Guard
+npc.kunlun.guard.desc,守在昆仑山道上的守卫。,A guard watching the Kunlun pass.
+dialogue.npc.guard.name,巡山守卫,Mountain Guard
+dialogue.npc.guard.n1,山道风大，过了残塔就别回头。,"Winds are strong. Past the tower, do not look back."
+ui.world.in_grass,草丛中,In grass
+ui.hud.region_short,{map} · {zone},{map} · {zone}
+ui.pause.title,暂停,Paused
+ui.pause.resume,继续,Continue
+ui.pause.save,存档,Save
+ui.pause.menu,回主菜单,Main Menu
+ui.menu.settings,设置,Settings
+ui.menu.quit,退出游戏,Quit Game
+ui.settings.title,设置,Settings
+ui.settings.language,语言,Language
+ui.settings.language_hint,切换后立即生效并自动保存。,Applies immediately and is saved automatically.
+ui.pause.settings,设置,Settings
+ui.settings.open_hint,主菜单与暂停菜单都从这里切语言。,Language is switched here from both the main and pause menus.
+npc.youdu.gateguard_south.name,戍卒·阿陶,Warden Atao
+npc.youdu.gateguard_south.desc,南门值守的年轻兵卒。,A young soldier posted at the south gate.
+npc.youdu.gateguard_east.name,戍卒·祁五,Warden Qiwu
+npc.youdu.gateguard_east.desc,东门箭楼下的老兵。,An old soldier beneath the east gate tower.
+npc.youdu.gateguard_west.name,戍卒·辛禾,Warden Xinhe
+npc.youdu.gateguard_west.desc,西门查夜归人的守卒。,The guard who checks night wanderers at the west gate.
+npc.youdu.child.name,巷童·小满,Alley Child Xiaoman
+npc.youdu.child.desc,都城巷口踢石子的孩子。,A child kicking pebbles at the city corner.
+npc.youdu.vendor_herb.name,药贩·白芷,Herbalist Baizhi
+npc.youdu.vendor_herb.desc,摊上卖草药的小贩。,A vendor selling herbs from his stall.
+npc.youdu.vendor_cloth.name,布贩·绛娘,Cloth Seller Jiangniang
+npc.youdu.vendor_cloth.desc,卖粗布与彩线的女贩。,A woman selling coarse cloth and bright thread.
+dialogue.npc.youdu_gateguard_south.name,戍卒·阿陶,Warden Atao
+dialogue.npc.youdu_gateguard_south.n1,南门风大，把帽带系紧。,The south gate is windy—tie your hat strap.
+dialogue.npc.youdu_gateguard_south.n2,夜里若听见骨响，别回头，一直往灯下走。,"If you hear bones rattle at night, don't look back. Walk toward the lamps."
+dialogue.npc.youdu_gateguard_east.name,戍卒·祁五,Warden Qiwu
+dialogue.npc.youdu_gateguard_east.n1,东门只开半边，车马走外侧。,Only half the east gate is open; carts keep to the outer lane.
+dialogue.npc.youdu_gateguard_east.n2,城里城外都是这个雾，别把雾带进来。,The fog is the same inside and out—don't carry it in.
+dialogue.npc.youdu_gateguard_west.name,戍卒·辛禾,Warden Xinhe
+dialogue.npc.youdu_gateguard_west.n1,西门查得紧，包袱打开瞧瞧。,The west gate inspects closely—open your bundle.
+dialogue.npc.youdu_gateguard_west.n2,灯油贵，别在墙根点火。,Lamp oil is dear; don't strike fire by the wall.
+dialogue.ambient.youdu_child.name,巷童·小满,Xiaoman
+dialogue.ambient.youdu_child.n1,我在数城门有几块砖，数到三百就乱了。,I'm counting the bricks in the gate. I lose count at three hundred.
+dialogue.ambient.youdu_child.n2,娘说灯亮着，就不能出城。,Mother says we can't leave the city while the lamps are lit.
+dialogue.npc.youdu_vendor_herb.name,药贩·白芷,Baizhi
+dialogue.npc.youdu_vendor_herb.n1,车前草、半夏，都是今早采的。,"Plantain and pinellia, all picked this morning."
+dialogue.npc.youdu_vendor_herb.n2,夜里咳嗽的，多半是走雾走多了。,Those who cough at night have mostly walked too long in the fog.
+dialogue.npc.youdu_vendor_cloth.name,布贩·绛娘,Jiangniang
+dialogue.npc.youdu_vendor_cloth.n1,粗布耐穿，彩线给娃儿扎辫子。,Coarse cloth wears long; bright thread for the children's braids.
+dialogue.npc.youdu_vendor_cloth.n2,城里这些颜色，全靠这几匹布。,The colour of this city comes from these few bolts.
+story.speaker.narrator,旁白,Narration
+story.speaker.highpriest,大祭师,High Priest
+story.speaker.zhurong,祝融,Zhurong
+story.speaker.gonggong,共工,Gonggong
+story.speaker.qingniao,青鸟,Qingniao
+story.speaker.player,少祭司,Young Priest
+story.goal.sky_rift.title,补天,Mend the Sky
+story.goal.sky_rift.desc,集齐《山海图志》所载可收服异兽与关键神兽之神力，以巫咸血符缝合天裂，重立山海结界。,"Gather the divine power of the catchable beasts recorded in the Shanhai Codex and of the key divine beasts, suture the rift with Wuxian blood sigils, and restore the Shanhai Ward."
+cutscene.prologue_00.name,序章·天未裂,Prologue: Before the Tear
+cutscene.prologue_00.n1,天未裂之前，巫咸族替天地传话。,"Before the sky tore, the Wuxian carried words between Heaven and Earth."
+cutscene.prologue_00.n2,传话的人，不许替天择主。,A messenger does not choose Heaven's sovereign.
+cutscene.prologue_00.n3,只许守住山下的人。,A messenger only guards the living below.
+cutscene.prologue_00.n4,十巫从此升降，百药爰在。,Ten shamans rose and descended from here; a hundred medicines are found herein.
+cutscene.prologue_00.source,——《山海经·大荒西经》,"— Classic of Mountains and Seas, Great Wilderness West"
+cutscene.prologue_01.name,序章·山巅,Prologue: The Summit
+cutscene.prologue_01.n1,不周山巅，风雪倒着往上吹。,"On Mount Buzhou, snow falls upward."
+cutscene.prologue_01.n2,火与水在半空相撞，天被烧红，又被浇灭。,"Fire and water collide in midair; the sky burns red, then drowns."
+cutscene.prologue_01.n3,少祭司立于山脊，脚下是最后一道锁岳结界。,"The young priest stands on the ridge, the last Mountain-Warding Ward beneath his feet."
+cutscene.prologue_01.n4,少祭司，听符。不周山巅，共工与祝融争帝。神力外溢，山下已经起了山火与洪水。,"Young priest. Hear the sigil. On Mount Buzhou, Gonggong and Zhurong fight for the throne. Their power spills over; fire and flood already reach below."
+cutscene.prologue_01.n5,你带青鸟上去，设「锁岳结界」。只守山，不助战。巫咸不替天择主。,Take Qingniao up and raise the Mountain-Warding Ward. Hold the mountain. Do not join the fight. The Wuxian do not choose Heaven's sovereign.
+cutscene.prologue_01.n5b,谁赢，与我们无关；山下的活人，与我们有关。若结界破了……先保住你自己。,Who wins is not our concern. The living below are. If the ward breaks... save yourself first.
+cutscene.prologue_01.n6,「弟子明白。」,"""I understand."""
+cutscene.prologue_01.n7,第一张镇岳血符落下，结界如薄纸般张开。,"The first Mountain-Warding blood sigil falls, and the ward opens like thin paper."
+cutscene.prologue_02.name,序章·三日,Prologue: Three Days
+cutscene.prologue_02.n1,第一日，火雨落在结界上，像烧红的针。,"On the first day, fire rain struck the ward like red-hot needles."
+cutscene.prologue_02.n2,第二日，水漫过山腰，结界裂了七道缝。,"On the second day, water climbed the mountainside and split the ward in seven places."
+cutscene.prologue_02.n3,第三日，两位神君都见了血。,"On the third day, both gods had drawn blood."
+cutscene.prologue_02.n4,他以神血补符，一张，又一张。,"He mended the sigils with his own blood, one after another."
+cutscene.prologue_02.n5,青鸟衔来干粮。他咽下最后一口，继续画。,Qingniao brought him rations. He swallowed the last bite and kept drawing.
+cutscene.prologue_02.n6,「还撑得住。」,"""Still standing."""
+cutscene.prologue_02.n7,神血只剩三成。再画一张，他就得倒下。,"His divine blood was down to three tenths. One more sigil, and he would fall."
+cutscene.prologue_03.name,序章·共工触山,Prologue: Gonggong Strikes the Mountain
+cutscene.prologue_03.n1,第四日，共工败了。,"On the fourth day, Gonggong lost."
+cutscene.prologue_03.n2,祝融：认输。火让人有路可走、有食可熟；你这一撞，先毁的是他们的路。,"Zhurong: Yield. Fire gave them roads to walk and food to cook. Strike now, and theirs is the first road you break."
+cutscene.prologue_03.n3,共工：路是你画的。水无常形，你偏要它走一条死道。,Gonggong: The roads are yours. Water has no fixed shape; you would force it into a dead channel.
+cutscene.prologue_03.n4,祝融：法度可改，不该由你一怒来改。,Zhurong: The law may change. It must not change in one fit of rage.
+cutscene.prologue_03.n5,共工：那就让这一怒，替天下人问一句——这帝位，凭什么你坐？,Gonggong: Then let this rage ask for every soul below—by what right do you take the throne?
+cutscene.prologue_03.n6,共工：「小子，让开。」,"Gonggong: ""Boy. Move."""
+cutscene.prologue_03.n7,少祭司：「神君，山下还有人。」,"Young Priest: ""My lord, there are still people at the foot of the mountain."""
+cutscene.prologue_03.n8,共工：「我撞的不是山。是他写好的那根柱子。」,"Gonggong: ""I am not striking the mountain. I am striking the pillar he wrote."""
+cutscene.prologue_03.n9,祝融：「共工——住手！」,"Zhurong: ""Gonggong—stop!"""
+cutscene.prologue_03.n10,他撞了上去。,He charged.
+cutscene.prologue_03.n11,共工的神魂散作万点水光，渗入地脉。他没有死透——水脉里还留着一缕气息。,Gonggong's soul scattered into water-light and seeped into the mountain's veins. He did not wholly die—a thread of him remained.
+cutscene.prologue_03.n12,没有声音。天地先白，再黑。,"There was no sound. The world went white, then black."
+cutscene.prologue_03.n13,锁岳结界裂开，像一面被石头击中的冰。,The Mountain-Warding Ward cracked like ice struck by stone.
+cutscene.prologue_03.n14,天柱折，地维绝。,The pillar of Heaven snapped. The cords of Earth broke.
+cutscene.prologue_04.name,序章·天裂,Prologue: The Sky Rift
+cutscene.prologue_04.n1,天幕裂开一道紫黑色的口子。共工散入地脉的神力被它吸住，成了裂口的底火。,A purple-black wound tore across the sky. The divine power Gonggong left in the earth was drawn into it and became the rift's ember.
+cutscene.prologue_04.n2,裂隙这头，是人间的稻禾与炊烟。,On this side lay rice fields and kitchen smoke.
+cutscene.prologue_04.n3,那一头，是异兽与神的旧土。,On the other lay the old lands of beasts and gods.
+cutscene.prologue_04.n4,兽潮涌出。有的在逃，有的在找，有的只是被卷了出来。,"The beasts poured through—some fleeing, some hunting, some simply swept out."
+cutscene.prologue_04.n5,少祭司把最后一点神力推成护罩。,The young priest shaped the last of his divine power into a shield.
+cutscene.prologue_04.n6,「青鸟，走！」,"""Qingniao, go!"""
+cutscene.prologue_04.n7,护罩碎了。裂隙的气流把他卷出山巅，他抱着半卷《山海图志》，坠了下去。,"The shield broke. The rift's current swept him off the summit. Clutching half a volume of the Shanhai Codex, he fell."
+cutscene.prologue_05.name,序章·坠入人间,Prologue: Falling
+cutscene.prologue_05.n1,风把山、火、水都吹远了。,"The wind carried the mountain, the fire, and the water away."
+cutscene.prologue_05.n2,他只记得青鸟的羽毛是暖的。,He remembered only that Qingniao's feathers were warm.
+cutscene.prologue_05.n3,然后，什么都不知道了。,Then there was nothing.
+cutscene.prologue_06.name,序章·青丘醒来,Prologue: Waking in Qingqiu
+cutscene.prologue_06.n1,再睁眼时，天是青的，草是湿的。,"When he opened his eyes, the sky was green and the grass was wet."
+cutscene.prologue_06.n2,怀里只剩半卷《山海图志》，页角沾着干涸的血。,"Only half a volume of the Shanhai Codex remained in his arms, its corners stained with dried blood."
+cutscene.prologue_06.n3,青鸟站在他胸口，歪着头看他。,"Qingniao stood on his chest, head tilted, watching him."
+cutscene.prologue_06.n4,「……我还活着。」,"""...I'm alive."""
+cutscene.prologue_06.n5,他试着起身。神血空空荡荡，像一口见底的井。,"He tried to rise. His divine blood felt hollow, like a well scraped dry."
+cutscene.prologue_06.n6,他记得山巅的每一息。记忆还在，神力却空了。,He remembered every breath on the summit. His memories remained; his divine power did not.
+cutscene.prologue_06.n7,天上没有裂缝。可他知道，那道口子还在。,There was no rift in the sky above. But he knew the wound was still there.
+cutscene.prologue_08.name,序章·初缚,Prologue: First Binding
+cutscene.prologue_08.n1,血落符成。,Blood fell. The sigil held.
+cutscene.prologue_08.n2,毕方的翅骨还在流血，眼里的火却没有熄。,"Bifang's wing was still bleeding, but the fire in its eyes had not gone out."
+cutscene.prologue_08.n3,少祭司：「跟我走。我带你去看没有裂开的天。」,"Young Priest: ""Come with me. I will show you a sky without a rift."""
+cutscene.prologue_08.n4,契约印在毕方的手背上，像一枚小小的朱砂。,"The pact mark settled on Bifang's hand, small as a grain of cinnabar."
+cutscene.prologue_08.n5,青鸟落下，替它理了理断羽。,Qingniao landed and smoothed the broken feathers.
+cutscene.prologue_08.n6,第一只战兽，收服。,His first battle-beast was bound.
+dialogue.prologue_highpriest.name,大祭师符音,The High Priest's Sigil
+dialogue.hermit_after_bind.name,初缚之后,After the First Binding
+dlg.hermit_open_1,天裂了。你也掉下来了。,The sky tore. You fell with it.
+dlg.hermit_open_2,天上……还有一道口子。,There is... still a wound in the sky.
+dlg.hermit_open_3,看得见的人不多。你现在这副样子，补不了天。,"Few can see it. And as you are now, you cannot mend it."
+dlg.hermit_why,为什么帮我？,Why help me?
+dlg.hermit_why_answer,我不是帮你。山下的人已经看见天裂了，总得有人去缝。,I am not helping you. The people below have seen the rift. Someone must sew it shut.
+dlg.hermit_boundary,青丘的界碑，是山海结界的旧钉。天裂之后，钉子松了，兽才进得来。,"The boundary stones of Qingqiu are old nails of the Shanhai Ward. When the sky tore, the nails loosened, and the beasts came through."
+dlg.hermit_goal,补天不是一日的事。集齐图志所载异兽与关键神兽的神力，才有得谈。先活下去。,Mending the sky is no single day's work. Gather the divine power of the beasts recorded in the Codex and of the key divine beasts. Stay alive until then.
+dlg.hermit_after_1,符印落得很稳。它认你了。,The pact mark settled cleanly. It knows you now.
+dlg.hermit_after_2,别急着谢。青鸟治伤，不治你的神血。画符画到血空，一样会倒下。,"Do not thank me yet. Qingniao heals wounds, not your divine blood. Draw until it runs dry and you will fall all the same."
+dlg.hermit_blood,神血只剩三成。先坐下，喝口热的。画符不是割腕逞强，血要养回来。,Your divine blood is down to three tenths. Sit. Eat something hot. Drawing talismans is not a contest in bleeding; blood must be fed.
+dlg.hermit_after_3,往昆仑去吧。山道上有更凶的东西，也有补天的线索。到了天门，问陆吾。,"Go to Kunlun. Fiercer things wait on the path—and so do clues to mending the sky. At the Heavenly Gate, ask Luwu."
+dlg.hermit_refill,符不够就来拿。别硬撑。,Out of talismans? Take two. Do not force it.
+quest.first_bind.log,天裂之后，你只剩青鸟与半卷《山海图志》。青鸟是巫咸族衔药的神使，能治不能战；先在青丘收服一只火属性毕方护身，再谈补天。画符耗的是你的神血，血空了就回来休养或进食。,"After the sky tore, you kept only Qingniao and half the Shanhai Codex. Qingniao is the Wuxian's medicine-bearing messenger: it can heal, not fight. Bind a Fire-type Bifang in Qingqiu to guard you, then think of mending the sky. Talismans spend your divine blood; when it runs dry, come back to rest or eat."
+quest.first_bind.log_done,毕方已随你。第一道契约落印，补天之路从脚下开始。,Bifang walks with you. The first pact is sealed; the road to mend the sky begins beneath your feet.
+quest.first_bind.hint,去青丘草丛找那只受伤的毕方。,Find the wounded Bifang in the Qingqiu grass.
+quest.first_bind.hint_talk,回去找隐者·陆。,Return to Hermit Lu.
+quest.first_bind.done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
+tut.move.title,行走,Moving
+tut.move.body,WASD 或方向键移动。走到发光处，按 E 互动。,Move with WASD or the arrow keys. Press E at the glow to interact.
+tut.codex.title,山海图志,Shanhai Codex
+tut.codex.body,按 C 打开山海图志，按 B 打开乾坤袋。残卷会记下你见过的每一只异兽。,Press C for the Shanhai Codex and B for the Qiankun Bag. The broken volume records every beast you meet.
+tut.blood.title,神血,Divine Blood
+tut.blood.body,画符以神血为墨。每画一张，神血有损；低于三成，便不能再画。休养或进食可以恢复。,"Talismans are inked in divine blood. Each drawing costs blood; below thirty percent, you cannot draw. Rest or eat to recover."
+tut.battle.title,战斗,Battle
+tut.battle.body,每战最多三只异兽出战。青鸟是辅助，会衔药治疗，不会攻击。,"Up to three beasts fight for you. Qingniao supports with medicine: it heals, but does not attack."
+tut.capture.title,画符收服,Binding a Beast
+tut.capture.body,选「画符」，按住左键沿灰色引导线描画，松开一笔；画完点「结符」。,"Choose Draw Talisman, hold the left button and trace the grey guide, then release each stroke. When done, confirm the sigil."
+tut.rest.title,休养,Rest
+tut.rest.body,神血见底了。回隐者的火边休养，或吃一份干粮。,"Your divine blood is spent. Rest at the hermit's fire, or eat some rations."
+tut.first_bind.title,第一只异兽,Your First Beast
+tut.first_bind.body,毕方是火属性输出型异兽，让它护在你身前；青鸟是木属性辅助，在后治疗。,"Bifang is your Fire-type damage dealer. Keep it in front; Qingniao, your Wood-type support, heals from behind."
+ui.tutorial.skip,按 Esc 跳过,Press Esc to skip
+ui.blood.label,神血,Divine Blood
+ui.blood.low,血虚,Blood-Drained
+ui.blood.low_hint,神血不足。休养或进食后方可画符。,Divine blood low. Rest or eat before drawing again.
+ui.blood.cost,神血 -{n},Divine Blood -{n}
+ui.blood.gain,神血 +{n},Divine Blood +{n}
+ui.blood.blocked,神血低于三成，无法画符。,Below thirty percent divine blood; cannot draw.
+ui.blood.rest_prompt,按 E 在火边休养,Press E to rest by the fire
+ui.blood.eat_prompt,按 E 进食,Press E to eat
+ui.blood.full,神血已满,Divine blood full
+ui.talisman.retry,符未成，再画一次。,The sigil failed. Try again.
+ui.quest.retry,毕方还在草坡。,The Bifang is still in the grass.
+item.ration.name,干粮,Dry Rations
+item.ration.desc,硬得硌牙，但能填肚子。进食回复 15 点神血。,"Hard enough to crack a tooth, but it fills the belly. Restores 15 divine blood."
+item.herb.name,草药,Herb
+item.herb.desc,晒干的青丘草药。进食回复 25 点神血。,Dried Qingqiu herbs. Restores 25 divine blood.
+item.soup_cake.name,热汤饼,Hot Soup Cake
+item.soup_cake.desc,幽都主街的热食。进食回复 30 点神血。,Hot food from the Youdu main street. Restores 30 divine blood.
+creature.qingniao.name,青鸟,Qingniao
+creature.qingniao.desc,巫咸族祭坛上的青羽小雀，鸣声清越。它衔药而来，不善争斗，却能以春生之气为同伴续命。,"A small blue-feathered bird from the Wuxian altar. It carries medicine, not weapons; its spring breath can keep companions alive."
+dialogue.hermit_rest.name,火边休养,Rest by the Fire
+dlg.hermit_rest_1,火还旺着。坐下歇会儿，血要慢慢养。,The fire is still strong. Sit a while; blood must be fed slowly.
+dlg.choice.rest,在火边休养,Rest by the fire
+log.heal,{target} 回复了 {hp} 点生命。,{target} recovered {hp} HP.
+ui.tutorial.title,引导,Guide
+ui.blood.hud,神血 {hp}/{max},Divine Blood {hp}/{max}
+tut.hermit.title,寻访隐者,Seek the Hermit
+ui.blood.first_bind,首缚落印，神血大损。,The first pact is sealed; your divine blood is badly spent.
+ui.battle.tutorial_capture,这一符是引导符：画满六成即可结契。,This is a guiding sigil: reach sixty percent to seal the pact.
+ui.battle.tutorial_hint,画符会消耗神血；青鸟只治疗，不攻击。,"Drawing spends divine blood; Qingniao only heals, never attacks."
+ui.result.first_bind,毕方已随你。回去找隐者·陆。,Bifang follows you. Return to Hermit Lu.
+ui.quest.first_bind_done,初缚完成。昆仑的山道已经开了。,First Binding complete. The Kunlun path is open.
+ui.common.use,使用,Use
+ui.bag.blood,神血 {hp}/{max},Divine Blood {hp}/{max}
+tut.hermit.body,往青丘坡上走，找火边的隐者·陆。他手上有缚灵符，也知道毕方在哪。,Head up the Qingqiu slope to Hermit Lu by the fire. He keeps the binding talismans and knows where Bifang is.
