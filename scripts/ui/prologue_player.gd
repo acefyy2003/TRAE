@@ -8,9 +8,9 @@ signal sequence_finished()
 signal gameplay_requested()
 
 const PROLOGUE_00 := "cutscene.prologue_00"
-## 序章背景：P00/P01/P05 仍用主菜单断柱底图占位；P02–P06 按 data/story 的
+## 序章背景：P00/P01/P05 仍用主菜单山海全景底图占位；P02–P06 按 data/story 的
 ## backdrop 字段切到 1.21.1 的三张 key art（640×360 原尺寸，整数放大）。
-const BACKDROP_PATH := "res://assets/art/menu_ritual_640.png"
+const BACKDROP_PATH := "res://assets/art/menu_shanhai_640.png"
 ## 说话人 id 前缀；story.speaker.* 直接查 i18n。
 const SKIP_HINT_KEY := "ui.tutorial.skip"
 

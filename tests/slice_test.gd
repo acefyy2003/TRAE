@@ -71,7 +71,8 @@ func _run() -> void:
 	await _test_forms_1_12()
 	await _test_1_13()
 	await _test_1_14()
-	await _test_1_17()
+	await _test_1_21_6()
+	await _test_1_21_7()
 	await _test_1_18()
 	await _test_1_19()
 	await _test_1_20()
@@ -4243,21 +4244,14 @@ func _test_1_14() -> void:
 	_assert(MenuWarArt.SOURCE != null and MenuWarArt.SOURCE.get_size() == Vector2(640.0, 360.0),
 		"主菜单底图是 640×360 PNG", str(MenuWarArt.SOURCE.get_size())
 		if MenuWarArt.SOURCE != null else "缺底图")
-	_assert(MenuWarArt.HERO_RECT.position.x > MenuWarArt.MENU_SAFE_X,
-		"主角半身像整体在按钮列右侧", "主角 %.0f / 安全带 %.0f"
-		% [MenuWarArt.HERO_RECT.position.x, MenuWarArt.MENU_SAFE_X])
-	_assert(MenuWarArt.HERO_RECT.size.x >= 240.0 and MenuWarArt.HERO_RECT.end.y >= 350.0,
-		"半身像占右侧大部分画面、落到画面底部", str(MenuWarArt.HERO_RECT))
-	_assert(MenuWarArt.RING_CENTER.x > MenuWarArt.MENU_SAFE_X
-		and MenuWarArt.CLASH.x < MenuWarArt.RING_CENTER.x
-		and MenuWarArt.CLASH_RIGHT.x > MenuWarArt.RING_CENTER.x
-		and MenuWarArt.CLASH.y > MenuWarArt.HERO_HEAD.y,
-		"水火环在按钮列右侧，两道在环的左右两端穿插，蒸汽不落发髻",
-		"%s / %s / %s" % [str(MenuWarArt.RING_CENTER), str(MenuWarArt.CLASH),
-			str(MenuWarArt.CLASH_RIGHT)])
-	_assert(MenuWarArt.MOUNTAIN_BASE.x < MenuWarArt.HERO_RECT.position.x,
-		"不周山断柱在主角左侧", str(MenuWarArt.MOUNTAIN_BASE))
-	_assert(MenuWarArt.LAYER_COUNT >= 5, "主菜单至少五层画面", str(MenuWarArt.LAYER_COUNT))
+	# 1.21.6：世界全景，主体在右侧 2/3，断柱立于云海之上。
+	_assert(MenuWarArt.PILLAR_RECT.position.x > MenuWarArt.MENU_SAFE_X,
+		"不周山断柱整体在按钮列右侧", "断柱 %.0f / 安全带 %.0f"
+		% [MenuWarArt.PILLAR_RECT.position.x, MenuWarArt.MENU_SAFE_X])
+	_assert(MenuWarArt.PILLAR_RECT.end.y > MenuWarArt.CLOUD_TOP,
+		"断柱柱脚没入云海", "%s / 云脊 %.0f" % [str(MenuWarArt.PILLAR_RECT),
+			MenuWarArt.CLOUD_TOP])
+	_assert(MenuWarArt.LAYER_COUNT >= 6, "主菜单至少六层画面", str(MenuWarArt.LAYER_COUNT))
 	_assert(not FileAccess.file_exists("res://scripts/art/menu_figures.gd"),
 		"旧的手摆人物脚本已删除", "仍存在 menu_figures.gd")
 	_assert(not MenuWarArt.new().has_method("paint_gonggong")
@@ -4513,9 +4507,9 @@ func _image_bbox(img: Image) -> Rect2i:
 	return Rect2i(min_x, min_y, max_x - min_x + 1, max_y - min_y + 1)
 
 
-## 1.17：主视觉 = 少祭祀半身像 + 水火相生相克 + 不周山裂开，一张 640×360 PNG。
-func _test_1_17() -> void:
-	var path: String = "res://assets/art/menu_ritual_640.png"
+## 1.21.6：主视觉换成山海经世界全景，一张 640×360 PNG + 四类粒子。
+func _test_1_21_6() -> void:
+	var path: String = "res://assets/art/menu_shanhai_640.png"
 	_assert(FileAccess.file_exists(path), "主菜单底图已入库", path)
 	var image: Image = Image.new()
 	var err: int = image.load(ProjectSettings.globalize_path(path))
@@ -4526,7 +4520,7 @@ func _test_1_17() -> void:
 		for x: int in image.get_width():
 			palette[image.get_pixel(x, y).to_rgba32()] = true
 	_assert(palette.size() >= 24 and palette.size() <= 48,
-		"底图限色在 32~48 之间", "实际 %d 色" % palette.size())
+		"底图限色在 24~48 之间", "实际 %d 色" % palette.size())
 	_assert(MenuWarArt.SOURCE != null
 		and MenuWarArt.SOURCE.get_size() == Vector2(640.0, 360.0),
 		"运行时加载的就是这张 640×360 底图", str(MenuWarArt.SOURCE.get_size())
@@ -4538,29 +4532,89 @@ func _test_1_17() -> void:
 	probe.size = Vector2(1920.0, 1080.0)
 	_assert(is_equal_approx(probe.art_scale(), 3.0), "1920 按 3×", str(probe.art_scale()))
 	probe.free()
-	# 只留主角一个人物：半身像占右侧，左侧安全带只有背景。
-	_assert(MenuWarArt.HERO_RECT.position.x > MenuWarArt.MENU_SAFE_X + 150.0,
-		"主角与按钮列之间留出背景", "%.0f / %.0f" % [MenuWarArt.HERO_RECT.position.x,
+	# 左侧安全带：标题与按钮列压不到主体。
+	_assert(MenuWarArt.MENU_SAFE_X >= 178.0 and MenuWarArt.MENU_SAFE_X <= 200.0,
+		"左侧安全带收到 x≈196", str(MenuWarArt.MENU_SAFE_X))
+	_assert(MenuWarArt.PILLAR_RECT.position.x > MenuWarArt.MENU_SAFE_X + 100.0,
+		"断柱与按钮列之间留出远景", "%.0f / %.0f" % [MenuWarArt.PILLAR_RECT.position.x,
 			MenuWarArt.MENU_SAFE_X])
-	_assert(MenuWarArt.HERO_RECT.size.y >= 300.0
-		and MenuWarArt.HERO_HEAD.y < MenuWarArt.HERO_RECT.end.y,
-		"半身像从头顶画到腰胸", str(MenuWarArt.HERO_RECT))
-	# 水火相生相克：水带在左、火带在右，交汇点在头顶。
-	_assert(MenuWarArt.WATER_ARC.x < MenuWarArt.RING_CENTER.x
-		and MenuWarArt.FIRE_ARC.x > MenuWarArt.RING_CENTER.x,
-		"水带在左、火带在右", "%s / %s" % [str(MenuWarArt.WATER_ARC),
-			str(MenuWarArt.FIRE_ARC)])
-	_assert(MenuWarArt.RING_RADIUS >= 150.0
-		and absf(MenuWarArt.CLASH.y - MenuWarArt.RING_CENTER.y) < 20.0,
-		"水火环足够大、穿插点在环的左右两端", "%.0f / %s" % [MenuWarArt.RING_RADIUS,
-			str(MenuWarArt.CLASH)])
-	# 不周山裂开：断柱在左、天缝在画面上半部。
-	_assert(MenuWarArt.MOUNTAIN_BASE.x < MenuWarArt.HERO_RECT.position.x
-		and MenuWarArt.RIFT.y < 160.0
-		and MenuWarArt.RIFT.x > MenuWarArt.RIFT_SPAN.x
-		and MenuWarArt.RIFT.x < MenuWarArt.MOUNTAIN_BASE.x + 40.0,
-		"天缝横在断柱后方天上", "%s / %s" % [str(MenuWarArt.MOUNTAIN_BASE),
-			str(MenuWarArt.RIFT)])
+	# 天裂：从画面顶端撕到断柱断口，只在上半部。
+	_assert(MenuWarArt.RIFT_TOP.y <= 4.0
+		and MenuWarArt.RIFT_END.y >= MenuWarArt.PILLAR_TOP - 12.0
+		and MenuWarArt.RIFT_END.y <= MenuWarArt.PILLAR_TOP + 12.0,
+		"天裂从天顶撕到断柱断口", "%s / %s" % [str(MenuWarArt.RIFT_TOP),
+			str(MenuWarArt.RIFT_END)])
+	_assert(MenuWarArt.RIFT_END.x > MenuWarArt.PILLAR_RECT.position.x
+		and MenuWarArt.RIFT_END.x < MenuWarArt.PILLAR_RECT.end.x,
+		"天裂落点在断柱宽度之内", "%.0f" % MenuWarArt.RIFT_END.x)
+	# 月亮与异兽：淡月在右，毕方掠月，青鸟在高空左侧，九尾狐与行者在前景。
+	_assert(MenuWarArt.MOON_CENTER.x > MenuWarArt.PILLAR_RECT.end.x,
+		"淡月在断柱右侧天上", str(MenuWarArt.MOON_CENTER))
+	_assert(absf(MenuWarArt.BIFANG_C.x - MenuWarArt.MOON_CENTER.x) < MenuWarArt.MOON_RADIUS
+		and absf(MenuWarArt.BIFANG_C.y - MenuWarArt.MOON_CENTER.y) < MenuWarArt.MOON_RADIUS,
+		"毕方从月面前掠过", "%s / %s" % [str(MenuWarArt.BIFANG_C),
+			str(MenuWarArt.MOON_CENTER)])
+	_assert(MenuWarArt.QINGNIAO_C.y < MenuWarArt.CLOUD_TOP - 100.0
+		and MenuWarArt.QINGNIAO_C.x > MenuWarArt.MENU_SAFE_X + 30.0,
+		"青鸟在高空、避开标题区", str(MenuWarArt.QINGNIAO_C))
+	_assert(MenuWarArt.FOX_FEET.y >= MenuWarArt.CLOUD_TOP + 60.0
+		and MenuWarArt.HERO_FEET.y >= MenuWarArt.CLOUD_TOP + 60.0,
+		"九尾狐与行者在云海之下的前景崖上", "%s / %s" % [str(MenuWarArt.FOX_FEET),
+			str(MenuWarArt.HERO_FEET)])
+	_assert(MenuWarArt.KUN_APEX.y > MenuWarArt.CLOUD_TOP
+		and MenuWarArt.KUN_APEX.x < MenuWarArt.PILLAR_RECT.position.x,
+		"鲲背在断柱左侧的云海里拱起", str(MenuWarArt.KUN_APEX))
+	# 旧稿的常量与脚本必须清干净。
+	_assert(not FileAccess.file_exists("res://assets/art/menu_ritual_640.png"),
+		"旧半身像底图已删除", "仍存在 menu_ritual_640.png")
+	_assert(not FileAccess.file_exists("res://tools/menu_ritual_pil.py"),
+		"旧底图生成脚本已删除", "仍存在 menu_ritual_pil.py")
+	_assert(not MenuWarArt.new().has_method("paint_gonggong")
+		and not MenuWarArt.new().has_method("paint_zhurong"),
+		"不再用 GDScript 重画人物", "仍有 paint_gonggong / paint_zhurong")
+
+
+## 1.21.7：三个按钮整列（含间距）垂直中心对齐 640×360 的 y=180。
+func _test_1_21_7() -> void:
+	LocaleManager.set_locale("zh")
+	var menu: Control = MainMenuScene.instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var buttons: VBoxContainer = menu.get_node_or_null("LeftColumn/Column/Buttons")
+	_assert(buttons != null, "主菜单有按钮列")
+	if buttons == null:
+		menu.queue_free()
+		return
+	var union: Rect2 = Rect2()
+	var first: bool = true
+	var sizes_ok: bool = true
+	var gaps_ok: bool = true
+	var previous: Rect2 = Rect2()
+	for child: Node in buttons.get_children():
+		var button: Button = child as Button
+		if button == null:
+			continue
+		var rect: Rect2 = button.get_global_rect()
+		if absf(rect.size.x - 300.0) > 0.5 or absf(rect.size.y - 50.0) > 0.5:
+			sizes_ok = false
+		if not first and absf(rect.position.y - previous.end.y - 12.0) > 0.5:
+			gaps_ok = false
+		union = rect if first else union.merge(rect)
+		previous = rect
+		first = false
+	_assert(sizes_ok, "三个按钮仍是 300×50（设计 150×25）", str(buttons.get_child_count()))
+	_assert(gaps_ok, "按钮间距仍是 12（设计 6）")
+	_assert(absf(union.position.x - 56.0) <= 0.5,
+		"按钮列左缘仍在 x=56（设计 28）", str(union.position.x))
+	_assert(absf(union.position.y + union.size.y * 0.5 - 360.0) <= 0.5,
+		"按钮列（含间距）垂直中心落在 y=360（设计 180）",
+		"中心 %.1f / 列 %s" % [union.position.y + union.size.y * 0.5, str(union)])
+	var title: Label = menu.get_node_or_null("LeftColumn/Column/Title")
+	_assert(title != null and absf(title.get_global_rect().position.y - 40.0) <= 0.5,
+		"标题仍在左上角（设计 y=20）",
+		str(title.get_global_rect()) if title != null else "缺标题")
+	menu.queue_free()
 
 
 ## 1.18：设置面板输入命中、两个高台 NPC 站位、40° 无距离上限视野。

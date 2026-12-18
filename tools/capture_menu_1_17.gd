@@ -81,5 +81,5 @@ func _measure(menu: Control) -> void:
 			var control: Control = child as Control
 			if control != null:
 				right = maxf(right, control.get_global_rect().end.x)
-	print("按钮列右缘 %.0f（安全带 %.0f，主角左缘 %.0f）" % [right,
-		MenuWarArt.MENU_SAFE_X * 2.0, MenuWarArt.HERO_RECT.position.x * 2.0])
+	print("按钮列右缘 %.0f（安全带 %.0f，断柱左缘 %.0f）" % [right,
+		MenuWarArt.MENU_SAFE_X * 2.0, MenuWarArt.PILLAR_RECT.position.x * 2.0])
