@@ -82,6 +82,7 @@ func _run() -> void:
 	await _test_1_21_4()
 	await _test_1_21_5()
 	await _test_1_21_8()
+	await _test_1_21_9()
 	_test_i18n()
 	print("")
 	print("结果：%d 通过，%d 失败" % [_passed, _failed])
@@ -4044,7 +4045,7 @@ func _test_1_21_8() -> void:
 	_assert(zh_bad.is_empty(), "1.21.8：序章/任务/对话为 v0.4 白话原文", zh_bad)
 	_assert(tr("cutscene.prologue_01.n5b").contains("只守山，别帮任何一边")
 		and tr("cutscene.prologue_03.n5").contains("凭什么你坐")
-		and tr("cutscene.prologue_06.n7").contains("那道口子还在")
+		and tr("cutscene.prologue_06.n7").contains("这里安静得不正常")
 		and tr("dlg.first_bind_s1").contains("草坡里有只毕方")
 		and tr("dlg.hermit_why_answer").contains("我不是帮你")
 		and tr("tut.blood.body").contains("神血低于三成")
@@ -4111,6 +4112,96 @@ func _test_1_21_8() -> void:
 		guard_dlg += 1
 	_assert(not DialogueRunner.is_running(), "1.21.8：P09 火边休息对话推进到结束")
 	DialogueRunner.end()
+
+
+## 1.21.9：v0.4.1 文本补丁（P06 第一人称、白泽/毕方白话、P01 n5b 三句、包内对照表）。
+func _test_1_21_9() -> void:
+	LocaleManager.set_locale("zh")
+	var patched: Dictionary = {
+		"cutscene.prologue_06.n3": "青鸟站在我胸口，看着我。",
+		"cutscene.prologue_06.n4": "……我还活着。",
+		"cutscene.prologue_06.n5": "我想站起来，可腿是软的。",
+		"cutscene.prologue_06.n6": "山上那一仗，我记得。神血和神力都没了。",
+		"cutscene.prologue_06.n7": "这里安静得不正常。",
+		"dlg.dex_baize_report": "白泽记进山海图志了。它知道的事，比你我多得多。",
+		"creature.bifang.desc": "毕方走到哪，哪里就容易起火，一条腿站在崖上像根火把。",
+		"cutscene.prologue_01.n5b": "你带青鸟上去，设结界。只守山，别帮任何一边，山下还有人。结界破了，先保住自己。",
+	}
+	var patch_bad: String = ""
+	for key: String in patched:
+		if tr(key) != str(patched[key]):
+			patch_bad += "%s=%s; " % [key, tr(key)]
+	_assert(patch_bad.is_empty(), "1.21.9：v0.4.1 八条文本全部替换", patch_bad)
+
+	# P06 n3~n7 统一第一人称，且不再重复“站起来 / 神血空了”。
+	var pronoun_bad: String = ""
+	for index: int in range(3, 8):
+		var text: String = tr("cutscene.prologue_06.n%d" % index)
+		if text.contains("他"):
+			pronoun_bad += "n%d=%s; " % [index, text]
+	_assert(pronoun_bad.is_empty(), "1.21.9：P06 n3~n7 不再混用第三人称", pronoun_bad)
+	_assert(tr("cutscene.prologue_06.n5").contains("腿是软的")
+		and not tr("cutscene.prologue_06.n5").contains("神血空了")
+		and tr("cutscene.prologue_06.n6").contains("神血和神力都没了"),
+		"1.21.9：P06 删掉 n5/n6 的重复句", tr("cutscene.prologue_06.n6"))
+	var p06_keys: Array[String] = []
+	for step: Dictionary in DataRegistry.get_story_cutscene("cutscene.prologue_06").get("timeline", []):
+		if str(step.get("type", "")) == "text":
+			p06_keys.append(str(step.get("text_key", "")))
+	_assert(",".join(p06_keys).contains("cutscene.prologue_06.n3")
+		and ",".join(p06_keys).contains("cutscene.prologue_06.n7"),
+		"1.21.9：P06 时间轴仍按序播 n3~n7", ",".join(p06_keys))
+
+	# P01 n5b 压到三句。
+	var n5b: String = tr("cutscene.prologue_01.n5b")
+	var sentences: PackedStringArray = n5b.split("。", false)
+	_assert(sentences.size() == 3 and n5b.ends_with("。"),
+		"1.21.9：P01 n5b 压到三句", "%d 句：%s" % [sentences.size(), n5b])
+	_assert(n5b.contains("只守山，别帮任何一边，山下还有人")
+		and not n5b.contains("山下的活人要紧"), "1.21.9：P01 n5b 只留三句要点", n5b)
+
+	# 白泽与毕方图鉴：改为白话，不再用文言/外貌设定说明。
+	_assert(not tr("dlg.dex_baize_report").contains("之名已入")
+		and not tr("creature.bifang.desc").contains("《山海经》")
+		and not tr("creature.bifang.desc").contains("少年")
+		and not tr("creature.bifang.desc").contains("半面甲"),
+		"1.21.9：白泽对话与毕方图鉴已是白话")
+
+	# 包内 docs/story：v0.4 文档与 102 条替换表，便于以后对照。
+	var md_path: String = "res://docs/story/00_序章_对白与旁白_v0.4.md"
+	var csv_path: String = "res://docs/story/02_序章_i18n_v0.4.csv"
+	_assert(FileAccess.file_exists(md_path)
+		and FileAccess.get_file_as_bytes(md_path).size() == 12208,
+		"1.21.9：包内 docs/story 收 v0.4 对白文档")
+	_assert(FileAccess.file_exists(csv_path)
+		and FileAccess.get_file_as_bytes(csv_path).size() == 13238,
+		"1.21.9：包内 docs/story 收 v0.4 替换表")
+	var doc_rows: int = 0
+	var doc_csv: FileAccess = FileAccess.open(csv_path, FileAccess.READ)
+	doc_csv.get_csv_line()
+	while doc_csv.get_position() < doc_csv.get_length():
+		var cols: PackedStringArray = doc_csv.get_csv_line()
+		if cols.size() >= 3 and not cols[0].strip_edges().is_empty():
+			doc_rows += 1
+	_assert(doc_rows == 102, "1.21.9：包内替换表 102 条", str(doc_rows))
+
+	# 8 条均为覆盖，无新增/停用 key。
+	var csv_file: FileAccess = FileAccess.open("res://data/i18n/strings.csv", FileAccess.READ)
+	var row_count: int = 0
+	csv_file.get_csv_line()
+	while csv_file.get_position() < csv_file.get_length():
+		var cols: PackedStringArray = csv_file.get_csv_line()
+		if cols.size() >= 1 and not cols[0].strip_edges().is_empty():
+			row_count += 1
+	_assert(row_count == 1522, "1.21.9：补丁未新增/停用 key", str(row_count))
+
+	LocaleManager.set_locale("en")
+	_assert(tr("cutscene.prologue_06.n3") == "Qingniao stood on my chest, looking at me."
+		and tr("dlg.dex_baize_report") == "Baize is in the Codex now. It knows far more than we do."
+		and tr("creature.bifang.desc").contains("stands on one leg like a torch")
+		and tr("cutscene.prologue_01.n5b").contains("there are still people below"),
+		"1.21.9：英文同步补丁", tr("cutscene.prologue_06.n3"))
+	LocaleManager.set_locale("zh")
 
 
 func _spawn_pending_world() -> Node2D:

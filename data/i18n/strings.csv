@@ -25,7 +25,7 @@ creature.qiongqi.desc,背生双翼，虎纹自臂缠到胸口，此人双臂套�
 creature.qiongqi_king.name,穷奇·焰君,Qiongqi the Flame Lord
 creature.qiongqi_king.desc,赤焰为冠的翼虎人形，黑金重甲压在虎纹肩背上，双翼火焰昼夜不熄；一声长嗥，山石应声而裂。,A winged tiger lord crowned in flame with black-gold armor on striped shoulders and fire never leaving his wings; one howl splits the rock.
 creature.bifang.name,毕方,Bifang
-creature.bifang.desc,头生三簇火羽的少年，鸟喙半面甲掩住口鼻，一腿化作赤红鹤足，单足立于崖上。《山海经》说它出现的地方会有讹火；所过之处，野火自草尖次第亮起。,"A youth with three crests of flame and half a beak-mask; one leg is a scarlet crane leg. The Classic says its coming brings wildfire; where he steps, fire blooms from the grass."
+creature.bifang.desc,毕方走到哪，哪里就容易起火，一条腿站在崖上像根火把。,"Wherever Bifang goes, fires start—it stands on one leg like a torch on a cliff."
 creature.baize.name,白泽,Baize
 creature.baize.desc,清瘦的学者披方领白袍，鹿角冠下，额间另有一对半闭的副眼；他手捧摊开的卷册，能一一唤出万物之名。,A lean scholar in a square-collared white robe and antler crown who keeps two half-shut eyes in his brow; his open scroll names every living thing.
 element.metal.name,金,Metal
@@ -68,7 +68,7 @@ dlg.hermit_ask,敢试吗？,Think you can do it?
 dlg.hermit_accept,去吧。,Go.
 dlg.choice.accept,我试试。,I'll try.
 dlg.choice.later,以后再说。,Not now.
-dlg.dex_baize_report,白泽之名已入山海图志。它知道的事，比你我多得多。,Baize is recorded. It knows far more than you or I.
+dlg.dex_baize_report,白泽记进山海图志了。它知道的事，比你我多得多。,Baize is in the Codex now. It knows far more than we do.
 weather.clear.name,晴,Clear
 weather.rain.name,雨,Rain
 weather.fog.name,雾,Fog
@@ -1400,7 +1400,7 @@ cutscene.prologue_01.n2,火和水撞在一起，天一会儿红，一会儿黑�
 cutscene.prologue_01.n3,少祭司站在山脊上，脚边是巫咸族的小祭坛。,The young priest stood on the ridge. The Wuxian altar was at his feet.
 cutscene.prologue_01.n4,少祭司，听我说。,Young priest. Listen.
 cutscene.prologue_01.n5,共工和祝融在争帝位。他们的神力漏到山下，已经起火、发水了。,Gonggong and Zhurong are fighting for the throne. Their power is spilling down the mountain. Fires and floods have already started.
-cutscene.prologue_01.n5b,你带青鸟上去，设结界。只守山，别帮任何一边。山下的活人要紧。结界破了，先保住自己。,"Take Qingniao up and raise the ward. Hold the mountain. Don't help either side. The people below matter most. If the ward breaks, save yourself first."
+cutscene.prologue_01.n5b,你带青鸟上去，设结界。只守山，别帮任何一边，山下还有人。结界破了，先保住自己。,"Take Qingniao up and set the ward. Hold the mountain, don't take sides—there are still people below. If the ward breaks, save yourself first."
 cutscene.prologue_01.n6,弟子明白。,I understand.
 cutscene.prologue_01.n7,第一张血符落下，结界撑开了。,The first blood sigil fell. The ward opened.
 cutscene.prologue_02.name,序章·三天,Prologue: Three Days
@@ -1441,11 +1441,11 @@ cutscene.prologue_05.n3,然后什么都不知道了。,Then everything went dark
 cutscene.prologue_06.name,序章·醒来,Prologue: Waking Up
 cutscene.prologue_06.n1,再睁眼时，天是青的。,"When he opened his eyes, the sky was green."
 cutscene.prologue_06.n2,怀里只剩半本《山海图志》。,Only half the Shanhai Codex was left in his arms.
-cutscene.prologue_06.n3,青鸟站在他胸口，看着他。,"Qingniao stood on his chest, looking at him."
+cutscene.prologue_06.n3,青鸟站在我胸口，看着我。,"Qingniao stood on my chest, looking at me."
 cutscene.prologue_06.n4,……我还活着。,...I'm alive.
-cutscene.prologue_06.n5,他想站起来，可神血空了。,"He tried to stand, but his divine blood was empty."
-cutscene.prologue_06.n6,山上的事，他都记得。神力却没了。,He remembered everything on the mountain. His power was gone.
-cutscene.prologue_06.n7,这里的天看不出裂缝。可他知道，那道口子还在。,The sky here looked whole. But he knew the rift was still there.
+cutscene.prologue_06.n5,我想站起来，可腿是软的。,"I tried to stand, but my legs gave out."
+cutscene.prologue_06.n6,山上那一仗，我记得。神血和神力都没了。,I remember the fight on the mountain. My blood and power are gone.
+cutscene.prologue_06.n7,这里安静得不正常。,It's too quiet here.
 cutscene.prologue_08.name,序章·收服,Prologue: The First Beast
 cutscene.prologue_08.n1,血落在符上，符成了。,Blood fell on the talisman. It held.
 cutscene.prologue_08.n2,毕方的翅膀还在流血，眼里的火没灭。,Bifang's wing was still bleeding. The fire in its eyes was still there.
