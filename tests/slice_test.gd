@@ -72,6 +72,7 @@ func _run() -> void:
 	await _test_1_13()
 	await _test_1_14()
 	await _test_1_21_6()
+	await _test_1_21_7()
 	await _test_1_18()
 	await _test_1_19()
 	await _test_1_20()
@@ -4571,6 +4572,49 @@ func _test_1_21_6() -> void:
 	_assert(not MenuWarArt.new().has_method("paint_gonggong")
 		and not MenuWarArt.new().has_method("paint_zhurong"),
 		"不再用 GDScript 重画人物", "仍有 paint_gonggong / paint_zhurong")
+
+
+## 1.21.7：三个按钮整列（含间距）垂直中心对齐 640×360 的 y=180。
+func _test_1_21_7() -> void:
+	LocaleManager.set_locale("zh")
+	var menu: Control = MainMenuScene.instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var buttons: VBoxContainer = menu.get_node_or_null("LeftColumn/Column/Buttons")
+	_assert(buttons != null, "主菜单有按钮列")
+	if buttons == null:
+		menu.queue_free()
+		return
+	var union: Rect2 = Rect2()
+	var first: bool = true
+	var sizes_ok: bool = true
+	var gaps_ok: bool = true
+	var previous: Rect2 = Rect2()
+	for child: Node in buttons.get_children():
+		var button: Button = child as Button
+		if button == null:
+			continue
+		var rect: Rect2 = button.get_global_rect()
+		if absf(rect.size.x - 300.0) > 0.5 or absf(rect.size.y - 50.0) > 0.5:
+			sizes_ok = false
+		if not first and absf(rect.position.y - previous.end.y - 12.0) > 0.5:
+			gaps_ok = false
+		union = rect if first else union.merge(rect)
+		previous = rect
+		first = false
+	_assert(sizes_ok, "三个按钮仍是 300×50（设计 150×25）", str(buttons.get_child_count()))
+	_assert(gaps_ok, "按钮间距仍是 12（设计 6）")
+	_assert(absf(union.position.x - 56.0) <= 0.5,
+		"按钮列左缘仍在 x=56（设计 28）", str(union.position.x))
+	_assert(absf(union.position.y + union.size.y * 0.5 - 360.0) <= 0.5,
+		"按钮列（含间距）垂直中心落在 y=360（设计 180）",
+		"中心 %.1f / 列 %s" % [union.position.y + union.size.y * 0.5, str(union)])
+	var title: Label = menu.get_node_or_null("LeftColumn/Column/Title")
+	_assert(title != null and absf(title.get_global_rect().position.y - 40.0) <= 0.5,
+		"标题仍在左上角（设计 y=20）",
+		str(title.get_global_rect()) if title != null else "缺标题")
+	menu.queue_free()
 
 
 ## 1.18：设置面板输入命中、两个高台 NPC 站位、40° 无距离上限视野。

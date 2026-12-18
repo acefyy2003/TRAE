@@ -424,6 +424,11 @@ PILLAR_BREAK = [(376, 96), (384, 104), (392, 95), (400, 106), (408, 97),
 
 
 def _interp(pts, y):
+    """按 y 在折线上取 x；y 超出首尾时贴住端点（不能落到最后一笔上，否则柱顶会横出一块）。"""
+    if y <= pts[0][1]:
+        return pts[0][0]
+    if y >= pts[-1][1]:
+        return pts[-1][0]
     for i in range(len(pts) - 1):
         (x0, y0), (x1, y1) = pts[i], pts[i + 1]
         if y0 <= y <= y1:

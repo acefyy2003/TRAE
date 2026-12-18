@@ -13,7 +13,14 @@ const STARTER_LEVEL := 1
 ## 序章 P00–P06 期间进度标记；世界场景读它决定是否播开场。
 const FLAG_PROLOGUE_PENDING := "prologue_pending"
 
+## 三个按钮整列（含间距）的垂直中心，逻辑坐标；640×360 设计稿里就是 y=180。
+const BUTTON_COLUMN_CENTER_Y := 360.0
+## 左栏内边距与列内间距（逻辑像素，与 _build_ui 里的常量一致）。
+const COLUMN_MARGIN_TOP := 40.0
+const COLUMN_SEPARATION := 8.0
+
 var _title: Label
+var _top_spacer: Control
 var _load_slots_button: Button
 var _settings_button: Button
 var _quit_button: Button
@@ -36,6 +43,23 @@ func _ready() -> void:
 	_save_slots.new_game_requested.connect(_start_new_game)
 	EventBus.locale_changed.connect(func(_locale: String) -> void: _refresh_text())
 	_refresh_text()
+	_fit_button_column.call_deferred()
+
+
+## 三按钮整列（含间距）垂直居中：列高按实测最小尺寸算，中心对齐 640×360 的 y=180。
+func _fit_button_column() -> void:
+	if _top_spacer == null or _title == null:
+		return
+	var buttons: VBoxContainer = _top_spacer.get_parent().get_node_or_null("Buttons") \
+		as VBoxContainer
+	if buttons == null:
+		return
+	var buttons_h: float = buttons.get_combined_minimum_size().y
+	var title_h: float = _title.get_combined_minimum_size().y
+	var top: float = BUTTON_COLUMN_CENTER_Y - buttons_h * 0.5
+	# 列内顺序：Title → 间距 → TopSpacer → 间距 → Buttons。
+	_top_spacer.custom_minimum_size.y = maxf(0.0, top - COLUMN_MARGIN_TOP - title_h
+		- COLUMN_SEPARATION * 2.0)
 
 
 ## 左侧竖排：标题在左上角，按钮居中排在画面中段，左下角留白给结印的主角。
@@ -65,12 +89,12 @@ func _build_ui() -> void:
 	_title.add_theme_constant_override("shadow_offset_y", 3)
 	column.add_child(_title)
 
-	# 标题与按钮之间用可伸缩留白撑开，按钮落在左栏中段。
+	# 标题与按钮之间的留白按实测高度算，让三按钮整列的中心落在 y=180（设计稿）。
 	var top_spacer: Control = Control.new()
 	top_spacer.name = "TopSpacer"
-	top_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	top_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(top_spacer)
+	_top_spacer = top_spacer
 
 	var buttons: VBoxContainer = VBoxContainer.new()
 	buttons.name = "Buttons"
@@ -110,6 +134,8 @@ func _refresh_text() -> void:
 	_load_slots_button.text = tr("ui.menu.load_slots")
 	_settings_button.text = tr("ui.menu.settings")
 	_quit_button.text = tr("ui.menu.quit")
+	# 换语言后标题 / 按钮高度会变，重新算一次留白，列中心仍旧在 y=180。
+	_fit_button_column.call_deferred()
 
 
 ## 新建 / 读取 / 删除都走同一个存档面板。
