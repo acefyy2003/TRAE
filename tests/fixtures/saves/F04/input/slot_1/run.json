@@ -1,0 +1,20 @@
+{
+  "schema_version": 4,
+  "run": {
+    "active": true,
+    "seed": 20261216,
+    "map": "rogue_map.kunlun_tower",
+    "node": "n2_battle",
+    "layer": 2,
+    "visited": [
+      "n1_battle",
+      "n2_battle"
+    ]
+  },
+  "world": {
+    "day": 4,
+    "minute": 900.0,
+    "weather": "rain",
+    "daycycle": "time.daycycle"
+  }
+}

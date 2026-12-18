@@ -1,0 +1,796 @@
+{
+  "at": "2026-12-19T02:54:56",
+  "checks": [
+    {
+      "detail": "d5a3c46544bd1b60ace3df70603f9d5a",
+      "name": "规范 md5 与 validate 常量表一致",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F01 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "1",
+      "name": "F01 src_schema",
+      "pass": true
+    },
+    {
+      "detail": "2",
+      "name": "F01 队伍条数不变",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F01 roster 条数",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F01 图鉴条数不变",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F01 无 save_name 补空",
+      "pass": true
+    },
+    {
+      "detail": "(4608.0, 2560.0)",
+      "name": "F01 落 entry_spawn",
+      "pass": true
+    },
+    {
+      "detail": "qingqiu",
+      "name": "F01 zone 正确",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "F01 deltas 为空",
+      "pass": true
+    },
+    {
+      "detail": "[\"pos\", \"clock\", \"map\", \"battle\"]",
+      "name": "F01 dropped 含 pos",
+      "pass": true
+    },
+    {
+      "detail": "[\"pos\", \"clock\", \"map\", \"battle\"]",
+      "name": "F01 dropped 含 clock",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F01 升到 v5",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F02 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "2",
+      "name": "F02 src_schema",
+      "pass": true
+    },
+    {
+      "detail": "2",
+      "name": "F02 队伍条数",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F02 roster 条数",
+      "pass": true
+    },
+    {
+      "detail": "[\"inst_0001\", \"inst_0002\"]",
+      "name": "F02 party 全 inst_",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F02 deltas 为空",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F02 升到 v5",
+      "pass": true
+    },
+    {
+      "detail": "bifang lv=7",
+      "name": "F02 等级不丢",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F03 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F03 src_schema",
+      "pass": true
+    },
+    {
+      "detail": "2",
+      "name": "F03 队伍条数",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F03 roster 条数",
+      "pass": true
+    },
+    {
+      "detail": "[\"inst_0001\", \"inst_0002\"]",
+      "name": "F03 party 全 inst_",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F03 deltas 为空",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F03 升到 v5",
+      "pass": true
+    },
+    {
+      "detail": "[\"quest.first_bind\", \"quest.find_hermit\"]",
+      "name": "F03 任务全为结构体",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F03 任务保留 quest.first_bind",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F03 任务保留 quest.find_hermit",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F04 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "4",
+      "name": "F04 src_schema",
+      "pass": true
+    },
+    {
+      "detail": "qingqiu",
+      "name": "F04 src_zone",
+      "pass": true
+    },
+    {
+      "detail": "(4608.0, 2560.0)",
+      "name": "F04 位置落 entry_spawn",
+      "pass": true
+    },
+    {
+      "detail": "1",
+      "name": "F04 day=1",
+      "pass": true
+    },
+    {
+      "detail": "480.0",
+      "name": "F04 minute=480",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 deltas={}",
+      "pass": true
+    },
+    {
+      "detail": "73",
+      "name": "F04 player_hp 保留",
+      "pass": true
+    },
+    {
+      "detail": "2",
+      "name": "F04 队伍条数",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F04 roster 条数",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F04 图鉴条数",
+      "pass": true
+    },
+    {
+      "detail": "[\"pos\", \"clock\", \"map\", \"battle\", \"run\"]",
+      "name": "F04 dropped 含 pos",
+      "pass": true
+    },
+    {
+      "detail": "[\"pos\", \"clock\", \"map\", \"battle\", \"run\"]",
+      "name": "F04 dropped 含 clock",
+      "pass": true
+    },
+    {
+      "detail": "[\"pos\", \"clock\", \"map\", \"battle\", \"run\"]",
+      "name": "F04 dropped 含 run",
+      "pass": true
+    },
+    {
+      "detail": "12",
+      "name": "F04 affinity→bond 保留",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 meta 无旧字段 map",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 meta 无旧字段 zone",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 meta 无旧字段 pos",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 meta 无旧字段 battle",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F04 run.json 已丢弃",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[\"primary_corrupt\", \"backup_restored\"]",
+      "name": "F05 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F05 使用 .bak",
+      "pass": true
+    },
+    {
+      "detail": "测试",
+      "name": "F05 .bak 数据正确",
+      "pass": true
+    },
+    {
+      "detail": "73",
+      "name": "F05 .bak player_hp",
+      "pass": true
+    },
+    {
+      "detail": "[\"primary_corrupt\", \"backup_restored\"]",
+      "name": "F05 回退提示一次",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F06 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "73",
+      "name": "F06 迁移后进度正确",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F06 写回成功",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F06 写回不含 xxx",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F06 写回不含 yyy",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F06 写回不含 unknown_top",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F06 写回不含 legacy_weird",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[\"integrity_missing\"]",
+      "name": "F07 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F07 3 块 deltas",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 写回成功",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 写回可解析",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 键序为字典序",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 写回校验通过",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 meta 规范化字节一致",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F07 world 规范化字节一致",
+      "pass": true
+    },
+    {
+      "detail": "13",
+      "name": "F07 revision +1",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[\"integrity_missing\"]",
+      "name": "F08 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "202606 B",
+      "name": "F08 淘汰到 80% 阈值",
+      "pass": true
+    },
+    {
+      "detail": "14400",
+      "name": "F08 props 被淘汰",
+      "pass": true
+    },
+    {
+      "detail": "50",
+      "name": "F08 events 一条不少",
+      "pass": true
+    },
+    {
+      "detail": "50",
+      "name": "F08 uniques 一条不少",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F08 淘汰后可写盘",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F08 淘汰档可回读",
+      "pass": true
+    },
+    {
+      "detail": "50/50",
+      "name": "F08 回读后 events/uniques 不变",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[\"integrity_missing\", \"deltas_reset\"]",
+      "name": "F09 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "F09 deltas 整份丢弃",
+      "pass": true
+    },
+    {
+      "detail": "100",
+      "name": "F09 meta 全保 hp",
+      "pass": true
+    },
+    {
+      "detail": "1",
+      "name": "F09 meta 全保 party",
+      "pass": true
+    },
+    {
+      "detail": "{ \"deltas_reset\": true, \"from\": \"v5\", \"src_schema\": 5, \"src_zone\": \"qingqiu\", \"at_unix\": 1797700000, \"dropped\": [], \"remapped_quests\": [] }",
+      "name": "F09 deltas_reset 标记",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[\"battle_json_ignored\", \"prebattle_restored\"]",
+      "name": "F10 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F10 meta 与快照逐字段一致",
+      "pass": true
+    },
+    {
+      "detail": "1",
+      "name": "F10 回滚队伍",
+      "pass": true
+    },
+    {
+      "detail": "100",
+      "name": "F10 回滚神血",
+      "pass": true
+    },
+    {
+      "detail": "3",
+      "name": "F10 回滚 deltas",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F10 battle.json 忽略并删除",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F10 prebattle 回滚后删除",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F10 非备份回退",
+      "pass": true
+    },
+    {
+      "detail": "got=E03",
+      "name": "F11 错误码 E03",
+      "pass": true
+    },
+    {
+      "detail": "2573 B",
+      "name": "F11 原文件字节不变",
+      "pass": true
+    },
+    {
+      "detail": "[\"meta.json\"]",
+      "name": "F11 未产生新文件",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F11 断言声明",
+      "pass": true
+    },
+    {
+      "detail": "err= notices=[]",
+      "name": "F12 载入成功",
+      "pass": true
+    },
+    {
+      "detail": "[\"quest.reach_altar\"]",
+      "name": "F12 remapped_quests",
+      "pass": true
+    },
+    {
+      "detail": "{ \"obj.kill_3\": 1 }",
+      "name": "F12 位置目标计数清零",
+      "pass": true
+    },
+    {
+      "detail": "{ \"obj.kill_3\": 1 }",
+      "name": "F12 非位置计数保留",
+      "pass": true
+    },
+    {
+      "detail": "s2",
+      "name": "F12 阶段不变不判失败",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "F12 普通任务不受影响",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 原子写：首次写入",
+      "pass": true
+    },
+    {
+      "detail": "E09",
+      "name": "X 第 8 步失败报 E09",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 失败时 meta.json 字节不变",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 失败保留 meta.tmp",
+      "pass": true
+    },
+    {
+      "detail": "E07",
+      "name": "X 主档 >640KB 拒绝写",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X E07 不落盘",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 损坏：建主档",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 损坏：建备份",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X integrity 不符回退 bak",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 标记使用备份",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 备份提示一次",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 迁移链可执行",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 迁移幂等：二次字节不变",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X revision：第一次保存",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X revision：第二次保存",
+      "pass": true
+    },
+    {
+      "detail": "1→2",
+      "name": "X revision 单调 +1",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X prebattle 可写",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X prebattle 文件存在",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X battle.json 永不生成",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X prebattle ≤648KB",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 战前快照不改主档",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X prebattle 回滚成功",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 回滚后删除 prebattle",
+      "pass": true
+    },
+    {
+      "detail": "E03",
+      "name": "X 超前档拒绝覆盖",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 超前档字节不变",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X E05 越界可载入",
+      "pass": true
+    },
+    {
+      "detail": "1",
+      "name": "X player_hp 夹到 1",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "X currency 夹到 0",
+      "pass": true
+    },
+    {
+      "detail": "(81920.0, 0.0)",
+      "name": "X pos 夹到世界边界",
+      "pass": true
+    },
+    {
+      "detail": "(79, 0)",
+      "name": "X chunk 按 pos 重算",
+      "pass": true
+    },
+    {
+      "detail": "560.0",
+      "name": "X minute 取模",
+      "pass": true
+    },
+    {
+      "detail": "E05",
+      "name": "X 坐标系常量不符拒读 E05",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X tmp：建主档",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X tmp：模拟崩溃残留",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X tmp 可恢复",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X tmp 提升为主档",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X tmp_promoted 提示",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 快照：写入",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 快照：主档更新",
+      "pass": true
+    },
+    {
+      "detail": "主档更新",
+      "name": "X 主档较新时不用过期快照",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 标记过期快照",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "X 删除过期快照",
+      "pass": true
+    }
+  ],
+  "fail": 0,
+  "metrics": {
+    "F01": {
+      "error": "",
+      "notices": []
+    },
+    "F02": {
+      "error": "",
+      "notices": []
+    },
+    "F03": {
+      "error": "",
+      "notices": []
+    },
+    "F04": {
+      "error": "",
+      "notices": []
+    },
+    "F05": {
+      "error": "",
+      "notices": [
+        "primary_corrupt",
+        "backup_restored"
+      ]
+    },
+    "F06": {
+      "error": "",
+      "notices": []
+    },
+    "F07": {
+      "error": "",
+      "notices": [
+        "integrity_missing"
+      ]
+    },
+    "F08": {
+      "error": "",
+      "notices": [
+        "integrity_missing"
+      ]
+    },
+    "F09": {
+      "error": "",
+      "notices": [
+        "integrity_missing",
+        "deltas_reset"
+      ]
+    },
+    "F10": {
+      "error": "",
+      "notices": [
+        "battle_json_ignored",
+        "prebattle_restored"
+      ]
+    },
+    "F11": {
+      "error": "E03",
+      "notices": []
+    },
+    "F12": {
+      "error": "",
+      "notices": []
+    }
+  },
+  "pass": 145,
+  "spec_md5": "d5a3c46544bd1b60ace3df70603f9d5a"
+}

@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "locale": "zh_CN",
+  "meta": {
+    "slot": 0,
+    "play_time": 6200.0,
+    "map": "map.shanhai",
+    "pos": [
+      6144.0,
+      4096.0
+    ],
+    "party": [
+      "inst_0001",
+      "inst_0002"
+    ],
+    "box": [
+      "inst_0003"
+    ],
+    "talismans": {
+      "talisman.bind": 2
+    },
+    "items": {
+      "item.herb": 3
+    },
+    "currency": 80,
+    "dex": {
+      "creature.bifang": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.baize": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.qiongqi": {
+        "seen": true,
+        "caught": false,
+        "count": 0
+      }
+    },
+    "quests": {
+      "quest.first_bind": "s2",
+      "quest.find_hermit": {
+        "stage": "s1",
+        "counts": {
+          "obj.talk": 1
+        }
+      }
+    },
+    "flags": {
+      "prologue_done": true
+    },
+    "roster": {
+      "inst_0001": {
+        "species": "creature.bifang",
+        "level": 7,
+        "exp": 120,
+        "skills": {
+          "skill.ember": 2,
+          "skill.guard": 1
+        },
+        "affinity": 12,
+        "sigils": [
+          "sigil.fire_1"
+        ],
+        "evolved": false
+      },
+      "inst_0002": {
+        "species": "creature.baize",
+        "level": 4,
+        "exp": 20,
+        "skills": {
+          "skill.stone_shell": 1
+        },
+        "affinity": 3,
+        "sigils": [],
+        "evolved": false
+      },
+      "inst_0003": {
+        "species": "creature.qiongqi",
+        "level": 3,
+        "exp": 0,
+        "skills": {},
+        "affinity": 0,
+        "sigils": [],
+        "evolved": false
+      }
+    },
+    "save_name": "测试",
+    "sigil_levels": {
+      "sigil.fire_1": 2
+    }
+  },
+  "world": {
+    "day": 4,
+    "minute": 900.0,
+    "weather": "rain",
+    "daycycle": "time.daycycle"
+  }
+}

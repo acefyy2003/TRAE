@@ -1,0 +1,14 @@
+{
+  "case": "F05",
+  "source": "F04 主档截断 + 有效 meta.bak.json",
+  "kind": "fallback_bak",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "used_backup": true,
+    "notice": "backup_restored",
+    "save_name": "测试",
+    "player_hp": 73,
+    "party_size": 2
+  }
+}

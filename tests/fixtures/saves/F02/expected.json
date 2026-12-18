@@ -1,0 +1,15 @@
+{
+  "case": "F02",
+  "source": "v2 历史结构（feat/slice 3290da3；脱敏重建）",
+  "kind": "migrate_v2",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "src_schema": 2,
+    "party_size": 2,
+    "roster_size": 3,
+    "all_inst": true,
+    "bifang_level": 7,
+    "deltas_empty": true
+  }
+}

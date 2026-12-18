@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "locale": "zh_CN",
+  "meta": {
+    "slot": 0,
+    "play_time": 5400.0,
+    "map": "map.shanhai",
+    "pos": [
+      5120.0,
+      3072.0
+    ],
+    "party": [
+      "creature.bifang",
+      "creature.baize"
+    ],
+    "box": [
+      "creature.qiongqi"
+    ],
+    "talismans": {
+      "talisman.bind": 2
+    },
+    "items": {
+      "item.herb": 3
+    },
+    "currency": 80,
+    "dex": {
+      "creature.bifang": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.baize": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.qiongqi": {
+        "seen": true,
+        "caught": false,
+        "count": 0
+      }
+    },
+    "quests": {
+      "quest.first_bind": "s1"
+    },
+    "flags": {
+      "prologue_done": true
+    }
+  },
+  "world": {
+    "day": 4,
+    "minute": 900.0,
+    "weather": "rain",
+    "daycycle": "time.daycycle"
+  }
+}

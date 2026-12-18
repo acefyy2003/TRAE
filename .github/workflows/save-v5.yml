@@ -1,0 +1,34 @@
+name: save-v5
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  save-v5:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Godot 4.7.2
+        run: |
+          mkdir -p "$HOME/tools/godot"
+          curl -fsSL --retry 3 -o /tmp/godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d "$HOME/tools/godot"
+          chmod +x "$HOME/tools/godot/Godot_v4.7.2-stable_linux.x86_64"
+          echo "GODOT_BIN=$HOME/tools/godot/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: 存档 v5 夹具与 CI 断言
+        run: tools/run_save.sh
+
+      - name: B1 回归（不破坏 1.x 内容）
+        run: $GODOT_BIN --headless --path . --script res://tests/run_b1_tests.gd
+
+      - name: 上传自检报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: save-v5-report
+          path: reports/save_v5/save_tests.json
+          if-no-files-found: warn

@@ -1,0 +1,11 @@
+{
+  "case": "F11",
+  "source": "F07 变体：schema_version=6",
+  "kind": "schema_ahead",
+  "slot": 1,
+  "expect_error": "E03",
+  "assert": {
+    "bytes_unchanged": true,
+    "no_new_files": true
+  }
+}

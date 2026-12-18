@@ -1,0 +1,13 @@
+{
+  "case": "F12",
+  "source": "F04 + 位置型任务 quest.reach_altar",
+  "kind": "quest_remap",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "remapped_has": "quest.reach_altar",
+    "reach_counts_cleared": true,
+    "other_counts_kept": true,
+    "normal_quest_kept": true
+  }
+}

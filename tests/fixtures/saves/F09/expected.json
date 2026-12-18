@@ -1,0 +1,15 @@
+{
+  "case": "F09",
+  "source": "F07 变体：gen_version=2",
+  "kind": "gen_mismatch",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "deltas_empty": true,
+    "meta_preserved": true,
+    "deltas_reset_flag": true,
+    "notice": "deltas_reset",
+    "player_hp": 100,
+    "party_size": 1
+  }
+}

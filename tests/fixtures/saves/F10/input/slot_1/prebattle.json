@@ -1,0 +1,135 @@
+{
+  "schema_version": 5,
+  "captured_unix": 1797700000,
+  "meta": {
+    "slot": 1,
+    "save_name": "南山",
+    "play_time": 3600.0,
+    "party": [
+      "inst_0001"
+    ],
+    "box": [
+      "inst_0002"
+    ],
+    "roster": {
+      "inst_0001": {
+        "species": "creature.bifang",
+        "level": 12,
+        "exp": 340,
+        "hp": 31,
+        "hp_max": 40,
+        "mp": 4,
+        "mp_max": 10,
+        "skills": [
+          "skill.ember"
+        ],
+        "passives": [
+          "passive.thick_hide"
+        ],
+        "sigils": [
+          "sigil.fire_1"
+        ],
+        "nickname_key": "",
+        "bond": 3,
+        "locked": false
+      },
+      "inst_0002": {
+        "species": "creature.baize",
+        "level": 5,
+        "exp": 10,
+        "hp": 20,
+        "hp_max": 20,
+        "mp": 0,
+        "mp_max": 0,
+        "skills": [],
+        "passives": [],
+        "sigils": [],
+        "nickname_key": "",
+        "bond": 0,
+        "locked": false
+      }
+    },
+    "talismans": {
+      "talisman.bind": 1
+    },
+    "sigil_levels": {
+      "sigil.fire_1": 3
+    },
+    "items": {
+      "item.herb": 3
+    },
+    "currency": 120,
+    "dex": {
+      "creature.bifang": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.baize": {
+        "seen": true,
+        "caught": false,
+        "count": 0
+      }
+    },
+    "quests": {
+      "quest.first_bind": {
+        "stage": "s2",
+        "counts": {
+          "obj.capture_1": 2
+        }
+      }
+    },
+    "flags": {
+      "prologue_done": true
+    },
+    "player_hp": 100
+  },
+  "world": {
+    "unit_px_per_m": 32,
+    "chunk_px": 1024,
+    "origin_version": 2,
+    "region_id": "region.nan_shan",
+    "zone_id": "qingqiu",
+    "chunk": [
+      3,
+      0
+    ],
+    "pos": [
+      3200.0,
+      512.0
+    ],
+    "day": 1,
+    "minute": 480.0,
+    "weather": "clear",
+    "daycycle": "time.daycycle",
+    "spawn_seed": 20260101,
+    "deltas": {
+      "qingqiu:3:17": {
+        "props": [
+          12,
+          13
+        ],
+        "events": [
+          "event.qingqiu_first_bind"
+        ],
+        "uniques": []
+      },
+      "youdu:20:2": {
+        "props": [
+          5
+        ],
+        "events": [],
+        "uniques": [
+          "wild.elite_baize_01"
+        ]
+      },
+      "danxue:68:2": {
+        "props": [],
+        "events": [
+          "event.danxue_gate"
+        ],
+        "uniques": []
+      }
+    }
+  }
+}

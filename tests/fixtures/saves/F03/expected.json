@@ -1,0 +1,19 @@
+{
+  "case": "F03",
+  "source": "v3 历史结构（feat/systems 1f7d229；脱敏重建）",
+  "kind": "migrate_v3",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "src_schema": 3,
+    "party_size": 2,
+    "roster_size": 3,
+    "all_inst": true,
+    "quests_struct": true,
+    "quests": [
+      "quest.first_bind",
+      "quest.find_hermit"
+    ],
+    "deltas_empty": true
+  }
+}

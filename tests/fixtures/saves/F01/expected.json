@@ -1,0 +1,24 @@
+{
+  "case": "F01",
+  "source": "v1 历史结构（bootstrap b079544，slot_0 旧单档；脱敏重建）",
+  "kind": "migrate_v1",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "src_schema": 1,
+    "party_size": 2,
+    "roster_size": 3,
+    "dex_entries": 3,
+    "pos": [
+      4608.0,
+      2560.0
+    ],
+    "zone_id": "qingqiu",
+    "deltas_empty": true,
+    "save_name": "",
+    "dropped_has": [
+      "pos",
+      "clock"
+    ]
+  }
+}

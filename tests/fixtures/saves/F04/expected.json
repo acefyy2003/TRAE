@@ -1,0 +1,34 @@
+{
+  "case": "F04",
+  "source": "v4 1.21.10 结构（d875d72；脱敏重建）",
+  "kind": "import_v4",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "src_schema": 4,
+    "src_zone": "qingqiu",
+    "pos": [
+      4608.0,
+      2560.0
+    ],
+    "day": 1,
+    "minute": 480.0,
+    "deltas_empty": true,
+    "dropped_has": [
+      "pos",
+      "clock",
+      "run"
+    ],
+    "player_hp": 73,
+    "party_size": 2,
+    "roster_size": 3,
+    "dex_entries": 3,
+    "meta_has_no": [
+      "map",
+      "zone",
+      "pos",
+      "battle"
+    ],
+    "bifang_bond": 12
+  }
+}

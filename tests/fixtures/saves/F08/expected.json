@@ -1,0 +1,15 @@
+{
+  "case": "F08",
+  "source": "v5 大 deltas：20,000 props + 50 events + 50 uniques（生成）",
+  "kind": "evict",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "input_props": 20000,
+    "events_total": 50,
+    "uniques_total": 50,
+    "max_bytes": 209715,
+    "props_less_than": 20000,
+    "save_slot": 2
+  }
+}

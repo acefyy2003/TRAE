@@ -1,0 +1,17 @@
+{
+  "case": "F10",
+  "source": "v5 只有 prebattle.json，另附伪造 battle.json",
+  "kind": "prebattle_rollback",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "used_backup": false,
+    "meta_equal_snapshot": true,
+    "battle_deleted": true,
+    "prebattle_deleted": true,
+    "notice": "prebattle_restored",
+    "party_size": 1,
+    "player_hp": 100,
+    "deltas_blocks": 3
+  }
+}

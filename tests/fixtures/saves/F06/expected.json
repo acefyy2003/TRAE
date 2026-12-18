@@ -1,0 +1,17 @@
+{
+  "case": "F06",
+  "source": "F04 + meta/world/top/roster 未知字段",
+  "kind": "unknown_drop",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "forbid_text": [
+      "xxx",
+      "yyy",
+      "unknown_top",
+      "legacy_weird"
+    ],
+    "save_slot": 2,
+    "player_hp": 73
+  }
+}

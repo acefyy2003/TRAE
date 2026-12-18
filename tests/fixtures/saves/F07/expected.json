@@ -1,0 +1,14 @@
+{
+  "case": "F07",
+  "source": "v5 标准档：3 块 deltas（手工构造）",
+  "kind": "v5_roundtrip",
+  "slot": 1,
+  "expect_error": "",
+  "assert": {
+    "deltas_blocks": 3,
+    "save_slot": 1,
+    "revision_after": 13,
+    "canonical_body_equal": true,
+    "keys_sorted": true
+  }
+}

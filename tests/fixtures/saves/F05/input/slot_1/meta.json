@@ -1,0 +1,64 @@
+{
+  "schema_version": 4,
+  "locale": "zh_CN",
+  "meta": {
+    "slot": 1,
+    "play_time": 9000.0,
+    "map": "map.shanhai",
+    "pos": [
+      1024.0,
+      2048.0
+    ],
+    "party": [
+      "inst_0001",
+      "inst_0002"
+    ],
+    "box": [
+      "inst_0003"
+    ],
+    "talismans": {
+      "talisman.bind": 2
+    },
+    "items": {
+      "item.herb": 3
+    },
+    "currency": 80,
+    "dex": {
+      "creature.bifang": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.baize": {
+        "seen": true,
+        "caught": true,
+        "count": 1
+      },
+      "creature.qiongqi": {
+        "seen": true,
+        "caught": false,
+        "count": 0
+      }
+    },
+    "quests": {
+      "quest.first_bind": {
+        "stage": "s2",
+        "counts": {
+          "obj.capture_1": 2
+        }
+      },
+      "quest.find_hermit": {
+        "stage": "s1",
+        "counts": {
+          "obj.talk": 1
+        }
+      }
+    },
+    "flags": {
+      "prologue_done": true
+    },
+    "roster": {
+      "inst_0001": {
+        "species": "creature.bifang",
+        "level": 7,
+     
