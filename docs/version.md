@@ -554,3 +554,25 @@
 - **断言**：slice 911 通过 / 0 失败；system_smoke 80/0；validate_data 0 错 1 警告。
 - **截图**：`docs/screenshots/1.21.7/` 下 menu_640/1280/1920 + zoom_left/zoom_fox/zoom_rift，
   由 `tools/capture_menu_1_21_7.gd` 生成，会打印按钮列矩形与垂直中心。
+
+## 1.21.8 — 序章 v0.4 大白话版
+
+- **文本范围**：按 `story_v0.4/02_序章_i18n_v0.4.csv` 覆盖 **102 条**现有 key（其中 100 条改文，
+  `cutscene.prologue_03.n10`、`cutscene.prologue_05.n1` 原文已是白话，保持同文），
+  覆盖 P00–P09 场次标题、旁白、祝融/共工/少祭司对白、`quest.first_bind`、
+  隐者/青鸟对话与带剧情说明的教程卡；未新增 key，未改代码逻辑。
+- **删除引文**：移除 `cutscene.prologue_00.n4`（“十巫从此升降……”）与
+  `cutscene.prologue_00.source`（《山海经·大荒西经》），`strings.csv` 同步删两行，
+  P00 时间轴的 `text` / `source` 两步一并删除。
+- **P00 重排**：`0.0 fade_in 0.8` → `1.0 n1 3.5` → `5.0 n2 3.5` → `9.0 n3 3.5` →
+  `12.5 title 2.0` → `14.5 fade_out 0.5`，总时长 25s → **15s**，删后不再留 5 秒空档。
+- **时长压缩**：P01 75s、P02 75s、P03 95s、P04 60s、P05 20s、P06 35s、P08 25s，
+  八场过场合计 **400s（6:40）**；P07/P09 仍由对话点击推进，不写入过场时长。
+- **校验**：`strings.csv` 删除两行后 **1522 条**，逐行检查中英均非空；
+  序章 8 场的时间轴 `text_key` / `speaker` / `name_key` 全部可解析，无缺失 key。
+- **实播**：headless 逐场播放 P00–P08（0.25s 步进）全部正常结束，无软锁；
+  P07 隐者开场推进到两个选项，P09 火边休息对话推进到结束。
+- **断言**：slice **928 通过 / 0 失败**（1.21.7 的 911 条全绿 + 17 条 v0.4 文本/时长/实播断言）；
+  `system_smoke` 80/0；`validate_data` 0 错 1 警告。
+- **截图**：`tools/capture_1_21_8.gd` 生成 `docs/screenshots/1.21.8/` 下
+  `P00_1280.png` / `P02_1280.png` / `P06_1280.png`，均显示 v0.4 白话字幕与对应背景。

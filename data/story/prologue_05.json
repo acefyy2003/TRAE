@@ -2,15 +2,15 @@
   "id": "cutscene.prologue_05",
   "name_key": "cutscene.prologue_05.name",
   "skippable": true,
-  "total_duration": 30.0,
+  "total_duration": 20.0,
   "tint": "#202a33",
   "timeline": [
     { "at": 0.0, "type": "fade_in", "duration": 1.0 },
     { "at": 2.0, "type": "title", "text_key": "cutscene.prologue_05.name", "duration": 2.0 },
-    { "at": 2.0, "type": "text", "text_key": "cutscene.prologue_05.n1", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 6.0, "type": "text", "text_key": "cutscene.prologue_05.n2", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 10.0, "type": "text", "text_key": "cutscene.prologue_05.n3", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 14.0, "type": "hold", "duration": 12.0 },
-    { "at": 26.0, "type": "fade_out", "duration": 4.0 }
+    { "at": 2.0, "type": "text", "text_key": "cutscene.prologue_05.n1", "speaker": "story.speaker.narrator", "duration": 3.0 },
+    { "at": 5.0, "type": "text", "text_key": "cutscene.prologue_05.n2", "speaker": "story.speaker.narrator", "duration": 3.0 },
+    { "at": 8.0, "type": "text", "text_key": "cutscene.prologue_05.n3", "speaker": "story.speaker.narrator", "duration": 3.0 },
+    { "at": 11.0, "type": "hold", "duration": 6.0 },
+    { "at": 17.0, "type": "fade_out", "duration": 3.0 }
   ]
 }

@@ -2,21 +2,21 @@
   "id": "cutscene.prologue_06",
   "name_key": "cutscene.prologue_06.name",
   "skippable": false,
-  "total_duration": 42.0,
+  "total_duration": 35.0,
   "tint": "#31443a",
   "backdrop": "res://assets/art/prologue/prologue_c_qingqiu_awake_640.png",
   "timeline": [
     { "at": 0.0, "type": "fade_in", "duration": 2.0 },
     { "at": 2.0, "type": "title", "text_key": "cutscene.prologue_06.name", "duration": 2.0 },
-    { "at": 2.0, "type": "text", "text_key": "cutscene.prologue_06.n1", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 9.0, "type": "text", "text_key": "cutscene.prologue_06.n2", "speaker": "story.speaker.narrator", "duration": 5.0 },
-    { "at": 14.0, "type": "text", "text_key": "cutscene.prologue_06.n3", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 18.0, "type": "text", "text_key": "cutscene.prologue_06.n4", "speaker": "story.speaker.player", "duration": 3.0 },
-    { "at": 21.0, "type": "blood", "to": 38, "duration": 2.0 },
-    { "at": 23.0, "type": "text", "text_key": "cutscene.prologue_06.n5", "speaker": "story.speaker.narrator", "duration": 4.0 },
-    { "at": 27.0, "type": "text", "text_key": "cutscene.prologue_06.n6", "speaker": "story.speaker.narrator", "duration": 5.0 },
-    { "at": 32.0, "type": "text", "text_key": "cutscene.prologue_06.n7", "speaker": "story.speaker.narrator", "duration": 5.0 },
-    { "at": 37.0, "type": "gameplay", "duration": 0.1 },
-    { "at": 40.0, "type": "fade_out", "duration": 2.0 }
+    { "at": 2.0, "type": "text", "text_key": "cutscene.prologue_06.n1", "speaker": "story.speaker.narrator", "duration": 3.5 },
+    { "at": 5.5, "type": "text", "text_key": "cutscene.prologue_06.n2", "speaker": "story.speaker.narrator", "duration": 3.5 },
+    { "at": 9.0, "type": "text", "text_key": "cutscene.prologue_06.n3", "speaker": "story.speaker.narrator", "duration": 3.5 },
+    { "at": 12.5, "type": "text", "text_key": "cutscene.prologue_06.n4", "speaker": "story.speaker.player", "duration": 2.5 },
+    { "at": 15.0, "type": "blood", "to": 38, "duration": 2.0 },
+    { "at": 17.0, "type": "text", "text_key": "cutscene.prologue_06.n5", "speaker": "story.speaker.narrator", "duration": 3.5 },
+    { "at": 20.5, "type": "text", "text_key": "cutscene.prologue_06.n6", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 24.5, "type": "text", "text_key": "cutscene.prologue_06.n7", "speaker": "story.speaker.narrator", "duration": 4.0 },
+    { "at": 28.5, "type": "gameplay", "duration": 0.1 },
+    { "at": 31.0, "type": "fade_out", "duration": 4.0 }
   ]
 }
