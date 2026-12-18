@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "metrics": {
+    "chunks": 5040,
+    "bytes": 2829470,
+    "crc_bad": 0,
+    "props_total": 197337,
+    "props_per_screen": 8.603,
+    "tall_avg": 21.16,
+    "low_avg": 18.0,
+    "tall_max": 22,
+    "low_max": 18,
+    "spawns": 9986,
+    "events": 219,
+    "npc_chunks": 5,
+    "water_chunks": 475,
+    "landmarks": 1280,
+    "landmark_groups": 1280,
+    "chunk_size_p50": 514,
+    "chunk_size_p95": 950,
+    "chunk_size_max": 1478,
+    "connectivity": {
+      "0": {
+        "components": 1,
+        "coverage": 1.0,
+        "entry_ok": true
+      },
+      "1": {
+        "components": 1,
+        "coverage": 1.0,
+        "entry_ok": true
+      },
+      "2": {
+        "components": 1,
+        "coverage": 1.0,
+        "entry_ok": true
+      },
+      "3": {
+        "components": 1,
+        "coverage": 1.0,
+        "entry_ok": true
+      },
+      "4": {
+        "components": 1,
+        "coverage": 1.0,
+        "entry_ok": true
+      }
+    },
+    "json_checked": 0,
+    "elapsed_s": 4.35
+  }
+}

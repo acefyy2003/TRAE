@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-19 01:52:27",
+  "generator": "tools/bake_world.py",
+  "seed": 20261219,
+  "gen_version": 3,
+  "world": {
+    "w": 81920,
+    "h": 64512,
+    "chunk_px": 1024,
+    "tile_px": 32,
+    "cols": 80,
+    "rows": 63,
+    "chunks": 5040,
+    "last_row_padded": true
+  },
+  "bytes": {
+    "idx": 80732,
+    "segments": 2829470,
+    "strings": 156,
+    "total": 2910358
+  },
+  "layers": {
+    "header": 90720,
+    "ground_rle": 579024,
+    "decal_rle": 409684,
+    "collision_rle": 505666,
+    "tall": 639774,
+    "low": 544248,
+    "spawns": 59916,
+    "events": 438
+  },
+  "density": {
+    "props_total": 197337,
+    "props_per_chunk": 39.15,
+    "props_per_screen": 8.6,
+    "tall_avg": 21.16,
+    "low_avg": 18.0
+  },
+  "landmarks": {
+    "count": 1280,
+    "groups": 1280,
+    "coverage": 1.0
+  },
+  "spawns": 9986,
+  "events": 219,
+  "npc_chunks": 5,
+  "water_chunks": 475,
+  "chunk_size": {
+    "p50": 514,
+    "p95": 950,
+    "max": 1478,
+    "min": 438
+  },
+  "bake_ms": 3710
+}

@@ -1,0 +1,12 @@
+{
+  "content_version": "2.0.0-b1",
+  "gen_version": 3,
+  "schema_version": 5,
+  "world": {
+    "w": 81920,
+    "h": 64512,
+    "chunk_px": 1024,
+    "cols": 80,
+    "rows": 63
+  }
+}

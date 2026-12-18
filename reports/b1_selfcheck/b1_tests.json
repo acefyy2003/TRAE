@@ -1,0 +1,327 @@
+{
+  "at": "2026-12-19T02:04:24",
+  "checks": [
+    {
+      "detail": "136.2 ms",
+      "name": "world_data.load_all(full)",
+      "pass": true
+    },
+    {
+      "detail": "checked 5040 / failed 0",
+      "name": "world_data CRC 全量",
+      "pass": true
+    },
+    {
+      "detail": "2.78 MB",
+      "name": "常驻二进制 ≤4MB",
+      "pass": true
+    },
+    {
+      "detail": "80×63",
+      "name": "网格 80×63=5040",
+      "pass": true
+    },
+    {
+      "detail": "81920×64512",
+      "name": "世界 81920×64512",
+      "pass": true
+    },
+    {
+      "detail": "[P: (80896, 63488), S: (1024, 1024)]",
+      "name": "末行块 y=63488 h=1024",
+      "pass": true
+    },
+    {
+      "detail": "62→1024",
+      "name": "chunk_h() 查表",
+      "pass": true
+    },
+    {
+      "detail": "4 块",
+      "name": "角落 3×3 裁剪",
+      "pass": true
+    },
+    {
+      "detail": "538 B",
+      "name": "末行块可取字节",
+      "pass": true
+    },
+    {
+      "detail": "11.0 ms",
+      "name": "world_data 冷启动抽样 ≤120ms",
+      "pass": true
+    },
+    {
+      "detail": "corrupt=0",
+      "name": "chunk_codec 解码 600 块",
+      "pass": true
+    },
+    {
+      "detail": "0.320 ms（3 轮中位）",
+      "name": "单块解码 p95 ≤0.4ms",
+      "pass": true
+    },
+    {
+      "detail": "60 块 + 末行",
+      "name": "编解码往返一致",
+      "pass": true
+    },
+    {
+      "detail": "10.1 ms（prewarm 8.3）",
+      "name": "首帧可交互 ≤900ms",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "prewarm 后 3×3 warm",
+      "pass": true
+    },
+    {
+      "detail": "built=9",
+      "name": "prewarm 建 9 块",
+      "pass": true
+    },
+    {
+      "detail": "preloaded=16",
+      "name": "ring2 只预解码 ≤25",
+      "pass": true
+    },
+    {
+      "detail": "built=9",
+      "name": "常驻 built ≤17",
+      "pass": true
+    },
+    {
+      "detail": "chunk=(5, 2)",
+      "name": "跨块后新位置 warm",
+      "pass": true
+    },
+    {
+      "detail": "peak=3",
+      "name": "构建队列积压 ≤3",
+      "pass": true
+    },
+    {
+      "detail": "built=12",
+      "name": "跨界后 built ≤17",
+      "pass": true
+    },
+    {
+      "detail": "peak=12",
+      "name": "峰值 built ≤17",
+      "pass": true
+    },
+    {
+      "detail": "48",
+      "name": "相位样本充足",
+      "pass": true
+    },
+    {
+      "detail": "0.352 ms",
+      "name": "单帧流式 p95 ≤2.5ms",
+      "pass": true
+    },
+    {
+      "detail": "0.827 ms",
+      "name": "单块累计 p95 ≤8ms",
+      "pass": true
+    },
+    {
+      "detail": "chunk=(4, 62)",
+      "name": "末行 teleport warm",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "末行块高 1024",
+      "pass": true
+    },
+    {
+      "detail": "evicts 12→18",
+      "name": "远距传送触发卸载",
+      "pass": true
+    },
+    {
+      "detail": "built=9",
+      "name": "传送后 built=9",
+      "pass": true
+    },
+    {
+      "detail": "0",
+      "name": "节点 ≤2200",
+      "pass": true
+    },
+    {
+      "detail": "1024",
+      "name": "ground 1024 格",
+      "pass": true
+    },
+    {
+      "detail": "118",
+      "name": "decal 有格",
+      "pass": true
+    },
+    {
+      "detail": "28",
+      "name": "collision 有格",
+      "pass": true
+    },
+    {
+      "detail": "used=0",
+      "name": "erase 无残留 cell",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "高物件容器 y-sort 开启",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "矮物件 0 y-sort / z=-1",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "矮物件全部在 GroundProps",
+      "pass": true
+    },
+    {
+      "detail": "39 = 21+18",
+      "name": "物件节点数一致",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "despawn 清空",
+      "pass": true
+    },
+    {
+      "detail": "npc_visible=2",
+      "name": "屏内 NPC ≤8",
+      "pass": true
+    },
+    {
+      "detail": "wild_visible=2",
+      "name": "屏内明雷 ≤4",
+      "pass": true
+    },
+    {
+      "detail": "wild_total=24",
+      "name": "明雷总数 ≤24",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "set_tick_hz(30)",
+      "pass": true
+    },
+    {
+      "detail": "34",
+      "name": "entities_in_rect 可用",
+      "pass": true
+    },
+    {
+      "detail": "10000/10000",
+      "name": "1 万条 delta 读写命中",
+      "pass": true
+    },
+    {
+      "detail": "apply 4.60 ms / to_delta 4.44 ms（3 轮中位）",
+      "name": "1 万条 delta 批量读写 ≤5ms",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "delta 往返",
+      "pass": true
+    },
+    {
+      "detail": "0.0081 ms",
+      "name": "PerfProbe 开销 ≤0.3ms/帧",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "summary.json 落盘",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "frames.csv 落盘",
+      "pass": true
+    },
+    {
+      "detail": "",
+      "name": "summary 字段完整",
+      "pass": true
+    }
+  ],
+  "fail": 0,
+  "metrics": {
+    "codec": {
+      "bad": 0,
+      "decode_p95_ms": 0.319999992847443
+    },
+    "data": {
+      "bytes": 2910358,
+      "chunk_px": 1024,
+      "chunks": 5040,
+      "cols": 80,
+      "crc_checked": 5040,
+      "crc_failed": 0,
+      "full_crc_ms": 136.227,
+      "gen_version": 3,
+      "load_ms": 136.221,
+      "rows": 63,
+      "runtime_file_reads": 0,
+      "sample_load_ms": 10.997,
+      "tile_px": 32,
+      "world_h": 64512,
+      "world_w": 81920
+    },
+    "entities": {
+      "chunks": 14,
+      "hz_scale": 1.0,
+      "npc_total": 10,
+      "npc_visible": 2,
+      "wild_total": 24,
+      "wild_visible": 2
+    },
+    "painters": {
+      "low": 18,
+      "tall": 21
+    },
+    "probe": {
+      "overhead_ms": 0.00805333333333333
+    },
+    "state": {
+      "apply_ms": 4.597,
+      "count": {
+        "chunks": 5040,
+        "events": 1,
+        "props": 10000
+      },
+      "read_ms": 4.127,
+      "to_delta_ms": 4.442,
+      "write_ms": 7.111
+    },
+    "state_per_call": {
+      "read_ms": 4.127,
+      "write_ms": 7.111
+    },
+    "streaming": {
+      "build_p95_ms": 0.827000021934509,
+      "built": 12,
+      "crosses": 1,
+      "evicts": 0,
+      "first_interactive_ms": 10.082,
+      "peak_built": 12,
+      "peak_queue": 3,
+      "phase_p95_ms": 0.351999998092651,
+      "preloaded": 13,
+      "prewarm_ms": 8.341
+    }
+  },
+  "pass": 51
+}

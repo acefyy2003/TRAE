@@ -1,0 +1,109 @@
+{
+  "unit_px_per_m": 32,
+  "chunk_px": 1024,
+  "tile_px": 32,
+  "world": [
+    81920,
+    64512
+  ],
+  "cols": 80,
+  "rows": 63,
+  "origin_version": 2,
+  "regions": [
+    {
+      "id": "region.nan_shan",
+      "zone": "qingqiu",
+      "name_key": "region.nan_shan.name",
+      "bounds": [
+        0,
+        0,
+        16384,
+        64512
+      ],
+      "entry_spawn": [
+        4608,
+        2560
+      ],
+      "npc_chunk": [
+        4,
+        2
+      ]
+    },
+    {
+      "id": "region.xi_shan",
+      "zone": "youdu",
+      "name_key": "region.xi_shan.name",
+      "bounds": [
+        16384,
+        0,
+        16384,
+        64512
+      ],
+      "entry_spawn": [
+        20992,
+        2560
+      ],
+      "npc_chunk": [
+        20,
+        2
+      ]
+    },
+    {
+      "id": "region.bei_shan",
+      "zone": "guixu",
+      "name_key": "region.bei_shan.name",
+      "bounds": [
+        32768,
+        0,
+        16384,
+        64512
+      ],
+      "entry_spawn": [
+        37376,
+        2560
+      ],
+      "npc_chunk": [
+        36,
+        2
+      ]
+    },
+    {
+      "id": "region.dong_shan",
+      "zone": "kunlun",
+      "name_key": "region.dong_shan.name",
+      "bounds": [
+        49152,
+        0,
+        16384,
+        64512
+      ],
+      "entry_spawn": [
+        53760,
+        2560
+      ],
+      "npc_chunk": [
+        52,
+        2
+      ]
+    },
+    {
+      "id": "region.zhong_shan",
+      "zone": "danxue",
+      "name_key": "region.zhong_shan.name",
+      "bounds": [
+        65536,
+        0,
+        16384,
+        64512
+      ],
+      "entry_spawn": [
+        70144,
+        2560
+      ],
+      "npc_chunk": [
+        68,
+        2
+      ]
+    }
+  ]
+}

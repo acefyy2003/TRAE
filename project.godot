@@ -1,0 +1,35 @@
+; 《拾山海》2.0 B1 世界流式最小闭环
+; 逻辑分辨率 640×360，1280×720 = 2×，最近邻整数放大
+config_version=5
+
+[application]
+config/name="拾山海 2.0 B1"
+config/description="S0/B1 世界流式最小闭环：烘焙→二进制→流式→PerfProbe"
+run/main_scene="res://scenes/b1_world.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+WorldData="*res://autoload/world_data.gd"
+WorldState="*res://autoload/world_state.gd"
+PerfProbe="*res://autoload/perf_probe.gd"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.06, 0.07, 0.08, 1)
+
+[physics]
+common/physics_ticks_per_second=60
+2d/default_gravity=0.0
+
+[debug]
+gdscript/warnings/inference_on_variant=1

@@ -1,0 +1,7 @@
+t_sec,event,data
+0.000,start,{"minutes":10.0,"speed":4.0,"teleport_every":120.0}
+120.000,teleport,{"ms":10.312,"pos":[76000.0,30000.0],"warm":true}
+239.983,teleport,{"ms":7.769,"pos":[81408.0,64000.0],"warm":true}
+359.983,teleport,{"ms":6.259,"pos":[512.0,64000.0],"warm":true}
+480.000,teleport,{"ms":12.103,"pos":[4608.0,2560.0],"warm":true}
+600.000,end,{"coverage":223,"crossings":218,"sim":600.01666666645}
