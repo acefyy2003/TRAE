@@ -335,7 +335,8 @@ def draw_sky(img):
                 continue
             k = (1.0 - (d - MOON_R) / (180.0 - MOON_R)) ** 2.0
             if ch(x, y) and h2(x, y, 9) < k * 0.55:
-                img.putpixel((x, y), SKY[3] if k < 0.45 else SKY[4])
+                img.putpixel((x, y), SKY[3] if k < 0.45 else
+                             (SKY[5] if k > 0.72 else SKY[4]))
     # 星野
     rng = random.Random(20260118)
     for _ in range(120):
@@ -357,7 +358,7 @@ def draw_sky(img):
 
 
 def draw_moon(img):
-    """淡月：月盘平涂，左下压一弯暗面与三块月海，边缘一圈提亮收口。"""
+    """淡月：整盘受光（近白），偏右上一点更亮，左下压三块月海，边缘一圈提亮。"""
     cx, cy = MOON_C
     r = MOON_R
     for y in range(int(cy - r - 2), int(cy + r + 2)):
@@ -369,19 +370,18 @@ def draw_moon(img):
                 if d <= r + 1.5:
                     dith(img, x, y, MOON[2], 0.35)
                 continue
-            # 暗面：偏心圆裁出的一弯，边界干净
-            dark = math.hypot(x - (cx + 10), y - (cy + 12))
-            if dark > r * 0.96:
-                img.putpixel((x, y), MOON[2])
-            elif dark > r * 0.84:
-                img.putpixel((x, y), MOON[3] if ch(x, y) else MOON[2])
-            else:
+            core = math.hypot(x - (cx + 11), y - (cy - 10))
+            if core < r * 0.55:
                 img.putpixel((x, y), MOON[4])
+            elif core < r * 0.9:
+                img.putpixel((x, y), MOON[4] if ch(x, y) else MOON[3])
+            else:
+                img.putpixel((x, y), MOON[3])
             if d > r - 1.6:
                 img.putpixel((x, y), MOON[4])
-    # 月海
-    for bx, by, rr, tone in ((482, 80, 8, MOON[2]), (514, 108, 6, MOON[2]),
-                             (489, 112, 5, MOON[3])):
+    # 月海：三块，边界走弧线
+    for bx, by, rr, tone in ((482, 84, 8, MOON[2]), (514, 108, 6, MOON[2]),
+                             (489, 114, 5, MOON[3])):
         for y in range(int(by - rr - 1), int(by + rr) + 2):
             for x in range(int(bx - rr - 1), int(bx + rr) + 2):
                 d = math.hypot(x - bx, y - by)
@@ -414,9 +414,9 @@ def draw_rift(img):
                 continue
             if ot[x, y]:
                 if gl[x, y]:
-                    dith(img, x, y, MOON[1], 0.4)
+                    dith(img, x, y, MOON[1], 0.26)
                 else:
-                    dith(img, x, y, MOON[0], 0.16)
+                    dith(img, x, y, MOON[0], 0.09)
     for i in range(len(jag) - 1):
         x0, y0 = jag[i]
         x1, y1 = jag[i + 1]
@@ -474,11 +474,11 @@ def draw_far_ranges(img):
            (596, 196), (616, 206), (636, 212), (640, 214),
            (640, 258), (0, 258)]
     m = mask_poly(far)
-    shade(img, m, HAZE, amb=0.3, lit=0.5, depth_k=-0.36, tex=0.03, seed=11,
-          near_k=0.4)
+    shade(img, m, HAZE, amb=0.16, lit=0.92, depth_k=-0.52, tex=0.02, seed=11,
+          near_k=0.35)
     outline_mask(img, m, HAZE[0])
     rim_light(img, m, HAZE[3], 0.42, ("top", "right"), 12)
-    striations(img, m, spacing=11, color=HAZE[0], ratio=0.14, seed=13, start=7)
+    striations(img, m, spacing=12, color=HAZE[0], ratio=0.07, seed=13, start=7)
 
     mid = [(0, 236), (18, 226), (40, 218), (62, 210), (80, 208), (98, 216),
            (120, 226), (146, 232), (172, 236), (198, 232), (220, 222), (240, 214),
@@ -487,11 +487,11 @@ def draw_far_ranges(img):
            (528, 236), (550, 226), (570, 218), (588, 216), (606, 224), (626, 232),
            (640, 236), (640, 266), (0, 266)]
     m2 = mask_poly(mid)
-    shade(img, m2, [HAZE[0], HAZE[1], HAZE[2]], amb=0.24, lit=0.56, depth_k=-0.14,
-          tex=0.03, seed=15, near_k=0.4)
+    shade(img, m2, [HAZE[0], HAZE[1], HAZE[2]], amb=0.1, lit=0.95, depth_k=-0.3,
+          tex=0.02, seed=15, near_k=0.35)
     outline_mask(img, m2, HAZE[0])
     rim_light(img, m2, HAZE[2], 0.38, ("top",), 16)
-    striations(img, m2, spacing=9, color=HAZE[0], ratio=0.18, seed=17, start=6)
+    striations(img, m2, spacing=10, color=HAZE[0], ratio=0.09, seed=17, start=6)
 
     # 谷底：一层压到水线的低丘，让城、林、柱脚都有落处
     valley = [(0, 276), (26, 268), (56, 264), (90, 268), (124, 274), (156, 278),
@@ -500,9 +500,9 @@ def draw_far_ranges(img):
               (554, 276), (582, 268), (608, 266), (632, 272), (640, 274),
               (640, 322), (0, 322)]
     m3 = mask_poly(valley)
-    shade(img, m3, [MID[0], MID[1], MID[2], MID[3]], amb=0.14, lit=0.95,
-          depth_k=0.35, tex=0.04, seed=19, near_k=0.3)
-    striations(img, m3, spacing=7, color=INK, ratio=0.16, seed=21, start=5)
+    shade(img, m3, [MID[0], MID[1], MID[2], MID[3]], amb=0.05, lit=1.1,
+          depth_k=0.5, tex=0.03, seed=19, near_k=0.3)
+    striations(img, m3, spacing=8, color=INK, ratio=0.1, seed=21, start=5)
     outline_mask(img, m3, INK)
     rim_light(img, m3, MID[4], 0.35, ("top",), 23)
     # 谷底草坡：沿脊线压短竖笔，再点几丛灌木，别让谷底空成一块板
@@ -627,9 +627,12 @@ def draw_youdu(img):
         px(img, lx + 1, ly, ACCENT)
         px(img, lx, ly + 1, VERM[2])
         px(img, lx + 1, ly + 1, VERM[3])
+        px(img, lx + 1, ly + 2, VERM[0])
+        px(img, lx, ly + 2, VERM[0])
         dith(img, lx - 1, ly, VERM[1], 0.7)
         dith(img, lx + 2, ly, VERM[1], 0.7)
         dith(img, lx, ly - 2, VERM[1], 0.4)
+        px(img, lx + 1, ly + 1, GOLD[1])
     # 城下灯火洇出的暖雾
     for x in range(192, 284):
         for y in range(248, 276):
@@ -920,7 +923,7 @@ def draw_clouds(img):
     """
     for base, thick, tones, ph, seed, amp in (
             (270, 22, (CLOUD[4], CLOUD[6], CLOUD[2]), 1.4, 301, (5.0, 2.4, 1.2)),
-            (286, 22, (CLOUD[5], CLOUD[7], CLOUD[2]), 4.1, 303, (6.5, 3.0, 1.5))):
+            (286, 22, (CLOUD[5], CLOUD[7], CLOUD[0]), 4.1, 303, (6.5, 3.0, 1.5))):
         body, crest, shade = tones
         rng = random.Random(seed)
         bumps = [(rng.uniform(0, W), rng.uniform(30, 60), rng.uniform(2.5, 7.0))
@@ -1296,7 +1299,8 @@ def draw_hero(img):
             if h2(x, y, 235) < 0.5:
                 px(img, x, y, VERM[3])
     px(img, hx + 15, hy - 22, ACCENT)
-    px(img, hx + 14, hy - 21, ACCENT)
+    px(img, hx + 14, hy - 21, GOLD[1])
+    px(img, hx + 15, hy - 21, VERM[0])
     outline_mask(img, mask_poly([(hx + 12, hy - 24), (hx + 17, hy - 24),
                                  (hx + 16, hy - 18), (hx + 13, hy - 18)]), INK)
     for dy in range(-2, 7):
